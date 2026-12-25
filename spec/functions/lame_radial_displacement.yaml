@@ -1,0 +1,9 @@
+name: lame_radial_displacement
+signature: "fn lame_radial_displacement(p_i: f64, p_o: f64, r_i: f64, r_o: f64, r: f64, e_modulus: f64, nu: f64, ends: EndCondition) -> Result<f64, Error>"
+formula: "u = r (s_t - nu (s_r + s_z)) / E; s_z of the end condition"
+units: "p, E Pa; radii m; u m"
+range: "0 < r_i < r_o, r_i <= r <= r_o, E > 0, nu in [-1, 1/2]"
+errors: "OutOfRange{r|E|nu|r_i|r_o}"
+settings: "none (no `_with` form)"
+derivatives: "exact, by the product rule from the Lame derivatives and the axial stress derivatives"
+citation: "derived from the equilibrium and compatibility of a thick ring (Lame solution); no source document was read; see docs/expansion/cylinders-under-pressure-rs.md"

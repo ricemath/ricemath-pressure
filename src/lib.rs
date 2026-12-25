@@ -17,6 +17,7 @@
 #![forbid(unsafe_code)]
 
 pub mod config;
+pub mod cylinder;
 pub mod error;
 pub mod exact;
 pub mod settings;

@@ -1,0 +1,9 @@
+name: thin_wall_required_thickness
+signature: "fn thin_wall_required_thickness(p: f64, r: f64, sigma_allow: f64, joint_efficiency: f64, shape: Shape) -> Result<f64, Error>"
+formula: "cylinder t = p r / (eff s); sphere t = p r / (2 eff s)"
+units: "p, s Pa; r, t m"
+range: "p >= 0, r > 0, s > 0, 0 < eff <= 1"
+errors: "OutOfRange{p|r|sigma_allow|joint_efficiency}"
+settings: "none (no `_with` form)"
+derivatives: "exact: c r/(eff s), c p/(eff s), -t/s, -t/eff"
+citation: "derived from the equilibrium and compatibility of a thick ring (Lame solution); no source document was read; see docs/expansion/cylinders-under-pressure-rs.md"

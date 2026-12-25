@@ -1,0 +1,9 @@
+name: lame_radial_stress
+signature: "fn lame_radial_stress(p_i: f64, p_o: f64, r_i: f64, r_o: f64, r: f64) -> Result<f64, Error>"
+formula: "s_r = (p_i r_i^2 - p_o r_o^2 - (p_i - p_o) r_i^2 r_o^2 / r^2) / ((r_o - r_i)(r_o + r_i))"
+units: "p Pa; radii m; result Pa"
+range: "0 < r_i < r_o, r_i <= r <= r_o"
+errors: "OutOfRange{r_i|r_o|r|p_i|p_o}, NotFinite"
+settings: "none (no `_with` form)"
+derivatives: "exact partial derivatives of the quotient for p_i, p_o, r_i, r_o, r"
+citation: "derived from the equilibrium and compatibility of a thick ring (Lame solution); no source document was read; see docs/expansion/cylinders-under-pressure-rs.md"

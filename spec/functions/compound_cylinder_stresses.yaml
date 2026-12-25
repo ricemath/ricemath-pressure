@@ -1,0 +1,9 @@
+name: compound_cylinder_stresses
+signature: "fn compound_cylinder_stresses(delta: f64, p_i: f64, p_o: f64, r_i: f64, r_c: f64, r_o: f64, e_inner: f64, nu_inner: f64, e_outer: f64, nu_outer: f64, r: f64) -> Result<CompoundStresses<f64>, Error>"
+formula: "fit stress (Lame of the inner part under p_c outside for r <= r_c, of the outer part under p_c inside for r > r_c) plus the Lame stress of the whole cylinder under p_i and p_o; one material only when p_i or p_o is not 0"
+units: "delta, radii m; E, p, stresses Pa"
+range: "as the interface pressure; r_i <= r <= r_o"
+errors: "OutOfRange{...}; OutOfRange{E_outer} for two materials with a pressure"
+settings: "none (no `_with` form)"
+derivatives: "exact by the chain rule through p_c; the derivative for r_c has a seam at r = r_c"
+citation: "derived from the equilibrium and compatibility of a thick ring (Lame solution); no source document was read; see docs/expansion/cylinders-under-pressure-rs.md"

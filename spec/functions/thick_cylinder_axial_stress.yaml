@@ -1,0 +1,9 @@
+name: thick_cylinder_axial_stress
+signature: "fn thick_cylinder_axial_stress(p_i: f64, p_o: f64, r_i: f64, r_o: f64, nu: f64, ends: EndCondition) -> Result<f64, Error>"
+formula: "closed: (p_i r_i^2 - p_o r_o^2) / (r_o^2 - r_i^2); open: 0; plane strain: nu (s_r + s_t) = 2 nu (p_i r_i^2 - p_o r_o^2) / (r_o^2 - r_i^2)"
+units: "p Pa; radii m; result Pa"
+range: "0 < r_i < r_o; nu in [-1, 1/2]"
+errors: "OutOfRange{r_i|r_o|nu|p_i|p_o}"
+settings: "none (no `_with` form)"
+derivatives: "exact; plane strain derivative for nu is 2 A with A the closed value"
+citation: "derived from the equilibrium and compatibility of a thick ring (Lame solution); no source document was read; see docs/expansion/cylinders-under-pressure-rs.md"

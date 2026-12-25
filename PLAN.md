@@ -34,7 +34,7 @@ SI everywhere: m, kg, s, N, Pa, rad, K. Another unit is in the name of the argum
 |---|---|
 | `PRESS-SETTINGS-AND-CONFIG-TEXT-RS` (done) | settings, cited constants and the config text forms |
 | `PRESS-EXACT-NUMBERS-STAY-EXACT-RS` | exact numbers: fractions in code and config text, and the gate check |
-| `PRESS-CYLINDERS-UNDER-PRESSURE-RS` | thin and thick cylinders, spheres and shrink-fitted cylinders |
+| `PRESS-CYLINDERS-UNDER-PRESSURE-RS` (done) | thin and thick cylinders, spheres and shrink-fitted cylinders |
 | `PRESS-VESSEL-CODE-THICKNESS-FORMULAS-RS` | thickness formulas of the type of ASME VIII Division 1: shells, heads, covers, nozzles and bolts |
 | `PRESS-EXTERNAL-PRESSURE-YIELD-AND-BURST-RS` | collapse under external pressure, autofrettage, burst and thermal stress |
 | `PRESS-PIPING-AND-SADDLE-SUPPORTS-RS` | pipe wall thickness, pipe stresses and vessels on two saddles |
