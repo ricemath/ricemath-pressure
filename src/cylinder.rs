@@ -883,10 +883,10 @@ const MEMBRANE_RANGES: [(f64, f64); 3] = [ANY, POS, POS];
 /// `p` in Pa, `r` (the mean or inner radius) and `t` (wall thickness) in m. `ends` has no effect on
 /// a sphere. A cylinder with `PlaneStrain` is refused (the membrane formula has no `nu`).
 ///
-/// How large is the error for a thick wall? With `r` the mean radius and `p` inside, the thin hoop
-/// stress exceeds the Lame hoop stress ([`lame_hoop_stress`]) at the mean radius by the fraction
-/// `e + e^2/2 - e^4/2` (to first order `e`), where `e = t / (2 r)`: 0.05 percent for `t/r = 0.001`,
-/// 5 percent for `t/r = 0.1`, 10.8 percent for `t/r = 0.2`. At the bore the thick stress is larger
+/// How large is the error for a thick wall? With `r` the mean radius and `p` inside, the Lame hoop
+/// stress ([`lame_hoop_stress`]) at the mean radius is this value times `1 - e - e^2/2 + e^4/2`, where
+/// `e = t / (2 r)`. The thin value is too high by 0.05 percent for `t/r = 0.001`, by 5.1 percent for
+/// `t/r = 0.1` and by 10.5 percent for `t/r = 0.2`. The bore stress of the thick wall is higher
 /// than `p r_i / t` by about `t / (2 r_i)`. Use [`lame_hoop_stress`] when `t/r` is above 0.1.
 /// The same formulas are in the library `ricemath-plates-shells`.
 ///

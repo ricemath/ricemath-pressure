@@ -107,9 +107,9 @@ fn run(function: &str, opt: &str, x: &[f64]) -> (Vec<f64>, Vec<(f64, Vec<f64>)>)
     }
 }
 
-fn close(a: f64, b: f64, what: &str) {
+fn close(a: f64, b: f64, floor: f64, what: &str) {
     assert!(
-        (a - b).abs() <= 1e-9 * b.abs() + 1e-30,
+        (a - b).abs() <= 1e-9 * b.abs() + floor,
         "{what}: got {a:e}, reference {b:e}"
     );
 }
@@ -138,10 +138,14 @@ fn fixtures_values_and_derivatives_match_the_oracle() {
         let (plain, got) = run(&function, &opt, &x);
         assert_eq!(got.len(), rows.len(), "{key}");
         for (k, (name, value, grad)) in rows.iter().enumerate() {
-            close(plain[k], *value, &format!("{key} {name} plain"));
+            // A value that is 0 in the equations can carry rounding noise of the other terms.
+            let floor = if value.abs() < 1e-30 { 1e-6 } else { 0.0 };
+            close(plain[k], *value, floor, &format!("{key} {name} plain"));
+            // A derivative that is 0 in the equations can carry rounding noise of the other terms.
+            let scale = grad.iter().zip(&x).map(|(g, v)| (g * v).abs()).fold(0.0, f64::max);
             assert_eq!(plain[k].to_bits(), got[k].0.to_bits(), "{key} {name} bits");
             for (i, g) in grad.iter().enumerate() {
-                close(got[k].1[i], *g, &format!("{key} {name} d/dx{i}"));
+                close(got[k].1[i], *g, 1e-13 * scale / x[i].abs().max(1e-300), &format!("{key} {name} d/dx{i}"));
             }
         }
     }
@@ -200,10 +204,10 @@ fn thin_and_thick_agree_for_a_thin_wall() {
     let thin = thin_wall_membrane_stresses(p, rm, t, Shape::Cylinder, EndCondition::Closed).unwrap();
     let thick = lame_hoop_stress(p, 0.0, rm - t / 2.0, rm + t / 2.0, rm).unwrap();
     assert!(((thin.hoop - thick) / thick).abs() < 1e-3);
-    // The error of the doc: e + e^2/2 - e^4/2 with e = t / (2 r).
+    // The error of the doc: thick / thin = 1 - e - e^2/2 + e^4/2 with e = t / (2 r).
     let e = t / (2.0 * rm);
-    let predicted = e + e * e / 2.0 - e.powi(4) / 2.0;
-    assert!(((thin.hoop / thick - 1.0) - predicted).abs() < 1e-12);
+    let predicted = 1.0 - e - e * e / 2.0 + e.powi(4) / 2.0;
+    assert!((thick / thin.hoop - predicted).abs() < 1e-12);
     assert_eq!(thin.radial, -p / 2.0);
     assert_eq!(thin.axial, thin.hoop / 2.0);
     let open = thin_wall_membrane_stresses(p, rm, t, Shape::Cylinder, EndCondition::Open).unwrap();
