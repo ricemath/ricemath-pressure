@@ -68,3 +68,39 @@ assert!((vm.value - 115.47e6).abs() < 1e4 && (vm.std_dev - 2.309e6).abs() < 1e4)
 
 Do not use these functions for a vessel with openings, supports, cracks or creep, or for a real vessel
 design. The governing code and a licensed engineer decide.
+
+## Module `thickness`
+
+This is a calculation aid. It does not show that a vessel meets a code.
+
+The module gives the wall thickness of a cylinder, a sphere, an ellipsoidal head, a cone and a flat cover for a pressure, and the pressure for a thickness. It also gives the area balance of an opening and the loads of flange bolts. A person who sizes a vessel wall by hand needs it. Each formula is derived from mechanics (Lame, membrane theory, thin plate theory, balance of forces); no rule of a code is used. `s` is the largest permitted stress in Pa and `e` a weld efficiency above 0 and at most 1; both are arguments with no default. The corrosion allowance is not added.
+
+| Function | Result |
+|---|---|
+| `cylinder_thickness_hoop(p, r, s, e)`, `cylinder_pressure_hoop(t, r, s, e)` | thickness in m with the Lame hoop stress at the bore equal to `s e`; and the inverse |
+| `cylinder_thickness_axial(p, r, s, e)`, `cylinder_pressure_axial(t, r, s, e)` | the same for the axial stress of a closed-end cylinder |
+| `sphere_thickness(p, r, s, e)`, `sphere_pressure(t, r, s, e)` | the same for a sphere or hemispherical head |
+| `ellipsoidal_head_stresses(p, a, b, t)` | crown, equator meridian and equator hoop stress in Pa (membrane theory, no bending at the joint) |
+| `ellipsoidal_head_thickness(p, a, b, s, e)`, `ellipsoidal_head_pressure(t, a, b, s, e)` | thickness or pressure for a limit on the largest of these stresses in size |
+| `conical_shell_stresses(p, r, t, alpha)`, `conical_shell_thickness(p, r, s, e, alpha)`, `conical_shell_pressure(t, r, s, e, alpha)` | cone stresses (hoop and meridian), thickness and pressure; `alpha` in rad |
+| `flat_circular_cover_thickness(p, a, s, e, nu, edge)`, `flat_circular_cover_pressure(t, a, s, e, nu, edge)` | thin plate cover, `CoverEdge::Clamped` or `CoverEdge::FreeTurning` |
+| `opening_area_balance(d, t_r, t, width, t_n, t_rn, height, extra)` | removed, shell, nozzle, extra and spare areas in m^2 and the difference |
+| `flange_bolt_loads(g, b, p, gasket_stress_operation, gasket_stress_seating, bolt_stress)` | operating, seating and governing load in N and the bolt area in m^2 |
+
+Each function has the plain call, `name_u` (inputs `Measured<f64>`) and `name_propagate` (values, standard deviations, correlation, gradient). There are no `_with` forms: no function uses a setting. A pressure that no wall can carry (`p >= s e` for a cylinder hoop, `p >= 2 s e` for a sphere) is an `OutOfRange` error. A torispherical head needs a knuckle factor that has no public source here; it is not in the module.
+
+```rust
+use ricemath_pressure::thickness::{cylinder_thickness_hoop, cylinder_thickness_hoop_u};
+use ricemath_pressure::Measured;
+// R = 500 mm, S = 138 MPa, E = 0.85, P = 2 MPa.
+let t = cylinder_thickness_hoop(2e6, 0.5, 138e6, 0.85).unwrap(); // 8.599 mm
+// With P = 2 MPa +/- 0.1 MPa and R = 500 mm +/- 1 mm: t = 8.599 mm +/- 0.434 mm.
+let u = cylinder_thickness_hoop_u(Measured::new(2e6, 1e5).unwrap(), Measured::new(0.5, 1e-3).unwrap(),
+    Measured::exact(138e6), Measured::exact(0.85)).unwrap();
+assert_eq!(u.value, t);
+assert!((u.std_dev - 0.434e-3).abs() < 1e-6);
+```
+
+### When not to use this
+
+Do not use these functions as proof that a vessel meets a code, for external pressure, or for a vessel with fatigue load. Bending near the joint of a head or cone and the effect of a nozzle load are not in them.

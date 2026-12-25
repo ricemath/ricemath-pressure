@@ -29,7 +29,7 @@
 )]
 
 use crate::cylinder::{
-    finite_ev, need_fin, need_pos, propagate, run_multi, Ev, PropagatedSet, INF, POS,
+    Ev, INF, POS, PropagatedSet, finite_ev, need_fin, need_pos, propagate, run_multi,
 };
 use crate::error::Error;
 use crate::exact;
@@ -218,7 +218,11 @@ fn ev_cyl_hoop_p(v: &[f64; 4]) -> Result<Ev<4, 1>, Error> {
     check_p_r_w(&[v[0], v[1], v[2], v[3]], "t")?;
     let x = v[0] / v[1];
     let y = x * (x + 2.0);
-    inverse(v, y / (y + 2.0), 2.0 * (2.0 * x + 2.0) / ((y + 2.0) * (y + 2.0)))
+    inverse(
+        v,
+        y / (y + 2.0),
+        2.0 * (2.0 * x + 2.0) / ((y + 2.0) * (y + 2.0)),
+    )
 }
 
 /// Wall thickness `t` in m of a cylinder for the pressure `p`, so that the hoop stress of Lame at the
@@ -241,7 +245,17 @@ fn ev_cyl_hoop_p(v: &[f64; 4]) -> Result<Ev<4, 1>, Error> {
 pub fn cylinder_thickness_hoop(p: f64, r: f64, s: f64, e: f64) -> Result<f64, Error> {
     Ok(ev_cyl_hoop_t(&[p, r, s, e])?.v[0])
 }
-single_forms!(cylinder_thickness_hoop, cylinder_thickness_hoop_u, cylinder_thickness_hoop_propagate, 4, [p, r, s, e], [], ev_cyl_hoop_t, PRSE, PRSE_R);
+single_forms!(
+    cylinder_thickness_hoop,
+    cylinder_thickness_hoop_u,
+    cylinder_thickness_hoop_propagate,
+    4,
+    [p, r, s, e],
+    [],
+    ev_cyl_hoop_t,
+    PRSE,
+    PRSE_R
+);
 
 /// Pressure `P` in Pa that a cylinder of inner radius `r` and wall `t` carries when the hoop stress of
 /// Lame at the bore is `S E`: `P = S E x (x + 2) / (x^2 + 2 x + 2)` with `x = t / R`.
@@ -262,7 +276,17 @@ single_forms!(cylinder_thickness_hoop, cylinder_thickness_hoop_u, cylinder_thick
 pub fn cylinder_pressure_hoop(t: f64, r: f64, s: f64, e: f64) -> Result<f64, Error> {
     Ok(ev_cyl_hoop_p(&[t, r, s, e])?.v[0])
 }
-single_forms!(cylinder_pressure_hoop, cylinder_pressure_hoop_u, cylinder_pressure_hoop_propagate, 4, [t, r, s, e], [], ev_cyl_hoop_p, TRSE, PRSE_R);
+single_forms!(
+    cylinder_pressure_hoop,
+    cylinder_pressure_hoop_u,
+    cylinder_pressure_hoop_propagate,
+    4,
+    [t, r, s, e],
+    [],
+    ev_cyl_hoop_p,
+    TRSE,
+    PRSE_R
+);
 
 // ---------------------------------------------------------------- cylinder, axial stress
 
@@ -299,7 +323,17 @@ fn ev_cyl_axial_p(v: &[f64; 4]) -> Result<Ev<4, 1>, Error> {
 pub fn cylinder_thickness_axial(p: f64, r: f64, s: f64, e: f64) -> Result<f64, Error> {
     Ok(ev_cyl_axial_t(&[p, r, s, e])?.v[0])
 }
-single_forms!(cylinder_thickness_axial, cylinder_thickness_axial_u, cylinder_thickness_axial_propagate, 4, [p, r, s, e], [], ev_cyl_axial_t, PRSE, PRSE_R);
+single_forms!(
+    cylinder_thickness_axial,
+    cylinder_thickness_axial_u,
+    cylinder_thickness_axial_propagate,
+    4,
+    [p, r, s, e],
+    [],
+    ev_cyl_axial_t,
+    PRSE,
+    PRSE_R
+);
 
 /// Pressure `P` in Pa for a closed-end cylinder of inner radius `r` and wall `t`:
 /// `P = S E x (x + 2)` with `x = t / R`.
@@ -319,7 +353,17 @@ single_forms!(cylinder_thickness_axial, cylinder_thickness_axial_u, cylinder_thi
 pub fn cylinder_pressure_axial(t: f64, r: f64, s: f64, e: f64) -> Result<f64, Error> {
     Ok(ev_cyl_axial_p(&[t, r, s, e])?.v[0])
 }
-single_forms!(cylinder_pressure_axial, cylinder_pressure_axial_u, cylinder_pressure_axial_propagate, 4, [t, r, s, e], [], ev_cyl_axial_p, TRSE, PRSE_R);
+single_forms!(
+    cylinder_pressure_axial,
+    cylinder_pressure_axial_u,
+    cylinder_pressure_axial_propagate,
+    4,
+    [t, r, s, e],
+    [],
+    ev_cyl_axial_p,
+    TRSE,
+    PRSE_R
+);
 
 // ---------------------------------------------------------------- sphere
 
@@ -342,7 +386,11 @@ fn ev_sphere_p(v: &[f64; 4]) -> Result<Ev<4, 1>, Error> {
     let x = v[0] / v[1];
     let n = x * (x * x + 3.0 * x + 3.0);
     let d = (n + 3.0) * (n + 3.0);
-    inverse(v, 2.0 * n / (n + 3.0), 6.0 / d * 3.0 * (1.0 + x) * (1.0 + x))
+    inverse(
+        v,
+        2.0 * n / (n + 3.0),
+        6.0 / d * 3.0 * (1.0 + x) * (1.0 + x),
+    )
 }
 
 /// Wall thickness `t` in m of a sphere or a hemispherical head, so that the hoop stress of the thick
@@ -364,7 +412,17 @@ fn ev_sphere_p(v: &[f64; 4]) -> Result<Ev<4, 1>, Error> {
 pub fn sphere_thickness(p: f64, r: f64, s: f64, e: f64) -> Result<f64, Error> {
     Ok(ev_sphere_t(&[p, r, s, e])?.v[0])
 }
-single_forms!(sphere_thickness, sphere_thickness_u, sphere_thickness_propagate, 4, [p, r, s, e], [], ev_sphere_t, PRSE, PRSE_R);
+single_forms!(
+    sphere_thickness,
+    sphere_thickness_u,
+    sphere_thickness_propagate,
+    4,
+    [p, r, s, e],
+    [],
+    ev_sphere_t,
+    PRSE,
+    PRSE_R
+);
 
 /// Pressure `P` in Pa for a sphere of inner radius `r` and wall `t`: `P = 2 S E n / (n + 3)` with
 /// `x = t / R` and `n = x (x^2 + 3 x + 3)`.
@@ -384,7 +442,17 @@ single_forms!(sphere_thickness, sphere_thickness_u, sphere_thickness_propagate, 
 pub fn sphere_pressure(t: f64, r: f64, s: f64, e: f64) -> Result<f64, Error> {
     Ok(ev_sphere_p(&[t, r, s, e])?.v[0])
 }
-single_forms!(sphere_pressure, sphere_pressure_u, sphere_pressure_propagate, 4, [t, r, s, e], [], ev_sphere_p, TRSE, PRSE_R);
+single_forms!(
+    sphere_pressure,
+    sphere_pressure_u,
+    sphere_pressure_propagate,
+    4,
+    [t, r, s, e],
+    [],
+    ev_sphere_p,
+    TRSE,
+    PRSE_R
+);
 
 // ---------------------------------------------------------------- ellipsoidal head
 
@@ -428,7 +496,12 @@ fn ev_ell_stress(v: &[f64; 4]) -> Result<Ev<4, 3>, Error> {
     let mer = p * a / (2.0 * t);
     let hoop = p * a * k / t;
     o.v = [crown, mer, hoop];
-    o.g[0] = [a * a / (2.0 * b * t), p * a / (b * t), -crown / b, -crown / t];
+    o.g[0] = [
+        a * a / (2.0 * b * t),
+        p * a / (b * t),
+        -crown / b,
+        -crown / t,
+    ];
     o.g[1] = [a / (2.0 * t), p / (2.0 * t), 0.0, -mer / t];
     o.g[2] = [
         a * k / t,
@@ -463,9 +536,22 @@ pub fn ellipsoidal_head_stresses(
     b: f64,
     t: f64,
 ) -> Result<EllipsoidalHeadStresses<f64>, Error> {
-    Ok(EllipsoidalHeadStresses::from_array(ev_ell_stress(&[p, a, b, t])?.v))
+    Ok(EllipsoidalHeadStresses::from_array(
+        ev_ell_stress(&[p, a, b, t])?.v,
+    ))
 }
-multi_forms!(ellipsoidal_head_stresses, ellipsoidal_head_stresses_u, ellipsoidal_head_stresses_propagate, 4, 3, EllipsoidalHeadStresses, [p, a, b, t], ev_ell_stress, ["p", "a", "b", "t"], [NONNEG, POS, POS, POS]);
+multi_forms!(
+    ellipsoidal_head_stresses,
+    ellipsoidal_head_stresses_u,
+    ellipsoidal_head_stresses_propagate,
+    4,
+    3,
+    EllipsoidalHeadStresses,
+    [p, a, b, t],
+    ev_ell_stress,
+    ["p", "a", "b", "t"],
+    [NONNEG, POS, POS, POS]
+);
 
 fn ev_ell_t(v: &[f64; 5]) -> Result<Ev<5, 1>, Error> {
     let [p, a, b, s, e] = *v;
@@ -523,7 +609,17 @@ fn ev_ell_p(v: &[f64; 5]) -> Result<Ev<5, 1>, Error> {
 pub fn ellipsoidal_head_thickness(p: f64, a: f64, b: f64, s: f64, e: f64) -> Result<f64, Error> {
     Ok(ev_ell_t(&[p, a, b, s, e])?.v[0])
 }
-single_forms!(ellipsoidal_head_thickness, ellipsoidal_head_thickness_u, ellipsoidal_head_thickness_propagate, 5, [p, a, b, s, e], [], ev_ell_t, ["p", "a", "b", "s", "e"], [NONNEG, POS, POS, POS, EFF]);
+single_forms!(
+    ellipsoidal_head_thickness,
+    ellipsoidal_head_thickness_u,
+    ellipsoidal_head_thickness_propagate,
+    5,
+    [p, a, b, s, e],
+    [],
+    ev_ell_t,
+    ["p", "a", "b", "s", "e"],
+    [NONNEG, POS, POS, POS, EFF]
+);
 
 /// Pressure `P` in Pa for an ellipsoidal head of wall `t`: `P = S E t / m` (see [`ellipsoidal_head_thickness`]).
 ///
@@ -542,7 +638,17 @@ single_forms!(ellipsoidal_head_thickness, ellipsoidal_head_thickness_u, ellipsoi
 pub fn ellipsoidal_head_pressure(t: f64, a: f64, b: f64, s: f64, e: f64) -> Result<f64, Error> {
     Ok(ev_ell_p(&[t, a, b, s, e])?.v[0])
 }
-single_forms!(ellipsoidal_head_pressure, ellipsoidal_head_pressure_u, ellipsoidal_head_pressure_propagate, 5, [t, a, b, s, e], [], ev_ell_p, ["t", "a", "b", "s", "e"], [NONNEG, POS, POS, POS, EFF]);
+single_forms!(
+    ellipsoidal_head_pressure,
+    ellipsoidal_head_pressure_u,
+    ellipsoidal_head_pressure_propagate,
+    5,
+    [t, a, b, s, e],
+    [],
+    ev_ell_p,
+    ["t", "a", "b", "s", "e"],
+    [NONNEG, POS, POS, POS, EFF]
+);
 
 // ---------------------------------------------------------------- conical shell
 
@@ -558,7 +664,12 @@ fn ev_cone_stress(v: &[f64; 4]) -> Result<Ev<4, 2>, Error> {
     let mut o = Ev::<4, 2>::new();
     o.v = [h, h / 2.0];
     o.g[0] = [r / (t * c), p / (t * c), -h / t, h * tn];
-    o.g[1] = [r / (2.0 * t * c), p / (2.0 * t * c), -h / (2.0 * t), h * tn / 2.0];
+    o.g[1] = [
+        r / (2.0 * t * c),
+        p / (2.0 * t * c),
+        -h / (2.0 * t),
+        h * tn / 2.0,
+    ];
     finite_ev(o, "alpha")
 }
 
@@ -585,9 +696,22 @@ pub fn conical_shell_stresses(
     t: f64,
     alpha: f64,
 ) -> Result<ConicalShellStresses<f64>, Error> {
-    Ok(ConicalShellStresses::from_array(ev_cone_stress(&[p, r, t, alpha])?.v))
+    Ok(ConicalShellStresses::from_array(
+        ev_cone_stress(&[p, r, t, alpha])?.v,
+    ))
 }
-multi_forms!(conical_shell_stresses, conical_shell_stresses_u, conical_shell_stresses_propagate, 4, 2, ConicalShellStresses, [p, r, t, alpha], ev_cone_stress, ["p", "r", "t", "alpha"], [NONNEG, POS, POS, ANGLE]);
+multi_forms!(
+    conical_shell_stresses,
+    conical_shell_stresses_u,
+    conical_shell_stresses_propagate,
+    4,
+    2,
+    ConicalShellStresses,
+    [p, r, t, alpha],
+    ev_cone_stress,
+    ["p", "r", "t", "alpha"],
+    [NONNEG, POS, POS, ANGLE]
+);
 
 fn ev_cone_t(v: &[f64; 5]) -> Result<Ev<5, 1>, Error> {
     let [p, r, s, e, al] = *v;
@@ -639,7 +763,17 @@ fn ev_cone_p(v: &[f64; 5]) -> Result<Ev<5, 1>, Error> {
 pub fn conical_shell_thickness(p: f64, r: f64, s: f64, e: f64, alpha: f64) -> Result<f64, Error> {
     Ok(ev_cone_t(&[p, r, s, e, alpha])?.v[0])
 }
-single_forms!(conical_shell_thickness, conical_shell_thickness_u, conical_shell_thickness_propagate, 5, [p, r, s, e, alpha], [], ev_cone_t, ["p", "r", "s", "e", "alpha"], [NONNEG, POS, POS, EFF, ANGLE]);
+single_forms!(
+    conical_shell_thickness,
+    conical_shell_thickness_u,
+    conical_shell_thickness_propagate,
+    5,
+    [p, r, s, e, alpha],
+    [],
+    ev_cone_t,
+    ["p", "r", "s", "e", "alpha"],
+    [NONNEG, POS, POS, EFF, ANGLE]
+);
 
 /// Pressure `P` in Pa of a conical shell of wall `t`: `P = S E t cos(alpha) / r`.
 ///
@@ -658,7 +792,17 @@ single_forms!(conical_shell_thickness, conical_shell_thickness_u, conical_shell_
 pub fn conical_shell_pressure(t: f64, r: f64, s: f64, e: f64, alpha: f64) -> Result<f64, Error> {
     Ok(ev_cone_p(&[t, r, s, e, alpha])?.v[0])
 }
-single_forms!(conical_shell_pressure, conical_shell_pressure_u, conical_shell_pressure_propagate, 5, [t, r, s, e, alpha], [], ev_cone_p, ["t", "r", "s", "e", "alpha"], [NONNEG, POS, POS, EFF, ANGLE]);
+single_forms!(
+    conical_shell_pressure,
+    conical_shell_pressure_u,
+    conical_shell_pressure_propagate,
+    5,
+    [t, r, s, e, alpha],
+    [],
+    ev_cone_p,
+    ["t", "r", "s", "e", "alpha"],
+    [NONNEG, POS, POS, EFF, ANGLE]
+);
 
 // ---------------------------------------------------------------- flat circular cover
 
@@ -683,7 +827,13 @@ fn ev_cover_t(v: &[f64; 5], edge: CoverEdge) -> Result<Ev<5, 1>, Error> {
     let t = a * libm::sqrt(k * p / w);
     let mut o = Ev::<5, 1>::new();
     o.v[0] = t;
-    o.g[0] = [t / (2.0 * p), t / a, -t / (2.0 * s), -t / (2.0 * e), t * dk / (2.0 * k)];
+    o.g[0] = [
+        t / (2.0 * p),
+        t / a,
+        -t / (2.0 * s),
+        -t / (2.0 * e),
+        t * dk / (2.0 * k),
+    ];
     finite_ev(o, "p")
 }
 
@@ -698,7 +848,13 @@ fn ev_cover_p(v: &[f64; 5], edge: CoverEdge) -> Result<Ev<5, 1>, Error> {
     let p = w * t * t / (k * a * a);
     let mut o = Ev::<5, 1>::new();
     o.v[0] = p;
-    o.g[0] = [2.0 * w * t / (k * a * a), -2.0 * p / a, p / s, p / e, -p * dk / k];
+    o.g[0] = [
+        2.0 * w * t / (k * a * a),
+        -2.0 * p / a,
+        p / s,
+        p / e,
+        -p * dk / k,
+    ];
     finite_ev(o, "t")
 }
 
@@ -852,7 +1008,18 @@ pub fn opening_area_balance(
         ev_opening(&[d, t_r, t, width, t_n, t_rn, height, extra])?.v,
     ))
 }
-multi_forms!(opening_area_balance, opening_area_balance_u, opening_area_balance_propagate, 8, 6, OpeningBalance, [d, t_r, t, width, t_n, t_rn, height, extra], ev_opening, ["d", "t_r", "t", "width", "t_n", "t_rn", "height", "extra"], [POS, NONNEG, POS, POS, NONNEG, NONNEG, NONNEG, NONNEG]);
+multi_forms!(
+    opening_area_balance,
+    opening_area_balance_u,
+    opening_area_balance_propagate,
+    8,
+    6,
+    OpeningBalance,
+    [d, t_r, t, width, t_n, t_rn, height, extra],
+    ev_opening,
+    ["d", "t_r", "t", "width", "t_n", "t_rn", "height", "extra"],
+    [POS, NONNEG, POS, POS, NONNEG, NONNEG, NONNEG, NONNEG]
+);
 
 // ---------------------------------------------------------------- flange bolts
 
@@ -869,7 +1036,14 @@ fn ev_bolts(v: &[f64; 6]) -> Result<Ev<6, 4>, Error> {
     let op = q * g * g * p + PI * b * g * so;
     let se = PI * b * g * ss;
     o.v[0] = op;
-    o.g[0] = [2.0 * q * g * p + PI * b * so, PI * g * so, q * g * g, PI * b * g, 0.0, 0.0];
+    o.g[0] = [
+        2.0 * q * g * p + PI * b * so,
+        PI * g * so,
+        q * g * g,
+        PI * b * g,
+        0.0,
+        0.0,
+    ];
     o.v[1] = se;
     o.g[1] = [PI * b * ss, PI * g * ss, 0.0, 0.0, PI * b * g, 0.0];
     let first = op >= se;
@@ -917,7 +1091,40 @@ pub fn flange_bolt_loads(
     bolt_stress: f64,
 ) -> Result<FlangeBoltLoads<f64>, Error> {
     Ok(FlangeBoltLoads::from_array(
-        ev_bolts(&[g, b, p, gasket_stress_operation, gasket_stress_seating, bolt_stress])?.v,
+        ev_bolts(&[
+            g,
+            b,
+            p,
+            gasket_stress_operation,
+            gasket_stress_seating,
+            bolt_stress,
+        ])?
+        .v,
     ))
 }
-multi_forms!(flange_bolt_loads, flange_bolt_loads_u, flange_bolt_loads_propagate, 6, 4, FlangeBoltLoads, [g, b, p, gasket_stress_operation, gasket_stress_seating, bolt_stress], ev_bolts, ["g", "b", "p", "gasket_stress_operation", "gasket_stress_seating", "bolt_stress"], [POS, POS, NONNEG, NONNEG, NONNEG, POS]);
+multi_forms!(
+    flange_bolt_loads,
+    flange_bolt_loads_u,
+    flange_bolt_loads_propagate,
+    6,
+    4,
+    FlangeBoltLoads,
+    [
+        g,
+        b,
+        p,
+        gasket_stress_operation,
+        gasket_stress_seating,
+        bolt_stress
+    ],
+    ev_bolts,
+    [
+        "g",
+        "b",
+        "p",
+        "gasket_stress_operation",
+        "gasket_stress_seating",
+        "bolt_stress"
+    ],
+    [POS, POS, NONNEG, NONNEG, NONNEG, POS]
+);

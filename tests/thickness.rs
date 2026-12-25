@@ -35,7 +35,10 @@ fn run(function: &str, opt: &str, x: &[f64]) -> (Vec<f64>, Vec<(f64, Vec<f64>)>)
     macro_rules! single {
         ($plain:expr, $prop:expr) => {{
             let p = $prop.unwrap();
-            (vec![$plain.unwrap()], vec![(p.output.value, p.gradient.to_vec())])
+            (
+                vec![$plain.unwrap()],
+                vec![(p.output.value, p.gradient.to_vec())],
+            )
         }};
     }
     macro_rules! multi {
@@ -57,7 +60,10 @@ fn run(function: &str, opt: &str, x: &[f64]) -> (Vec<f64>, Vec<(f64, Vec<f64>)>)
     }
     macro_rules! five {
         ($f:ident, $fp:ident) => {
-            single!($f(x[0], x[1], x[2], x[3], x[4]), $fp(&arr!(5), &[0.0; 5], None))
+            single!(
+                $f(x[0], x[1], x[2], x[3], x[4]),
+                $fp(&arr!(5), &[0.0; 5], None)
+            )
         };
     }
     macro_rules! cover {
@@ -69,10 +75,16 @@ fn run(function: &str, opt: &str, x: &[f64]) -> (Vec<f64>, Vec<(f64, Vec<f64>)>)
         };
     }
     match function {
-        "cylinder_thickness_hoop" => four!(cylinder_thickness_hoop, cylinder_thickness_hoop_propagate),
+        "cylinder_thickness_hoop" => {
+            four!(cylinder_thickness_hoop, cylinder_thickness_hoop_propagate)
+        }
         "cylinder_pressure_hoop" => four!(cylinder_pressure_hoop, cylinder_pressure_hoop_propagate),
-        "cylinder_thickness_axial" => four!(cylinder_thickness_axial, cylinder_thickness_axial_propagate),
-        "cylinder_pressure_axial" => four!(cylinder_pressure_axial, cylinder_pressure_axial_propagate),
+        "cylinder_thickness_axial" => {
+            four!(cylinder_thickness_axial, cylinder_thickness_axial_propagate)
+        }
+        "cylinder_pressure_axial" => {
+            four!(cylinder_pressure_axial, cylinder_pressure_axial_propagate)
+        }
         "sphere_thickness" => four!(sphere_thickness, sphere_thickness_propagate),
         "sphere_pressure" => four!(sphere_pressure, sphere_pressure_propagate),
         "ellipsoidal_head_stresses" => multi!(
@@ -80,17 +92,31 @@ fn run(function: &str, opt: &str, x: &[f64]) -> (Vec<f64>, Vec<(f64, Vec<f64>)>)
             ellipsoidal_head_stresses_propagate(&arr!(4), &[0.0; 4], None),
             [crown, equator_meridian, equator_hoop]
         ),
-        "ellipsoidal_head_thickness" => five!(ellipsoidal_head_thickness, ellipsoidal_head_thickness_propagate),
-        "ellipsoidal_head_pressure" => five!(ellipsoidal_head_pressure, ellipsoidal_head_pressure_propagate),
+        "ellipsoidal_head_thickness" => five!(
+            ellipsoidal_head_thickness,
+            ellipsoidal_head_thickness_propagate
+        ),
+        "ellipsoidal_head_pressure" => five!(
+            ellipsoidal_head_pressure,
+            ellipsoidal_head_pressure_propagate
+        ),
         "conical_shell_stresses" => multi!(
             conical_shell_stresses(x[0], x[1], x[2], x[3]),
             conical_shell_stresses_propagate(&arr!(4), &[0.0; 4], None),
             [hoop, meridian]
         ),
-        "conical_shell_thickness" => five!(conical_shell_thickness, conical_shell_thickness_propagate),
+        "conical_shell_thickness" => {
+            five!(conical_shell_thickness, conical_shell_thickness_propagate)
+        }
         "conical_shell_pressure" => five!(conical_shell_pressure, conical_shell_pressure_propagate),
-        "flat_circular_cover_thickness" => cover!(flat_circular_cover_thickness, flat_circular_cover_thickness_propagate),
-        "flat_circular_cover_pressure" => cover!(flat_circular_cover_pressure, flat_circular_cover_pressure_propagate),
+        "flat_circular_cover_thickness" => cover!(
+            flat_circular_cover_thickness,
+            flat_circular_cover_thickness_propagate
+        ),
+        "flat_circular_cover_pressure" => cover!(
+            flat_circular_cover_pressure,
+            flat_circular_cover_pressure_propagate
+        ),
         "opening_area_balance" => multi!(
             opening_area_balance(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7]),
             opening_area_balance_propagate(&arr!(8), &[0.0; 8], None),
@@ -225,7 +251,7 @@ fn ellipsoidal_head_limits() {
         assert!((v - 5e7).abs() < 1e-3);
     }
     // a = b gives the thickness of the thin sphere P a / (2 S E).
-    let t = ellipsoidal_head_thickness(2e6, 0.5, 0.5 * (1.0 + 1e-3), 138e6, 0.85).unwrap();
+    let t = ellipsoidal_head_thickness(2e6, 0.5, 0.5005, 138e6, 0.85).unwrap();
     assert!((t / (2e6 * 0.5 / (2.0 * 138e6 * 0.85)) - 1.0).abs() < 2e-3);
 }
 
@@ -276,7 +302,10 @@ fn errors_name_the_argument() {
     fn oor<T>(a: &'static str) -> Result<T, Error> {
         Err(Error::OutOfRange { argument: a })
     }
-    assert_eq!(cylinder_thickness_hoop(138e6 * 0.85, 0.5, 138e6, 0.85), oor("p"));
+    assert_eq!(
+        cylinder_thickness_hoop(138e6 * 0.85, 0.5, 138e6, 0.85),
+        oor("p")
+    );
     assert_eq!(cylinder_thickness_hoop(2e8, 0.5, 138e6, 0.85), oor("p"));
     assert_eq!(cylinder_thickness_hoop(-1.0, 0.5, 138e6, 0.85), oor("p"));
     assert_eq!(cylinder_thickness_hoop(2e6, 0.5, 138e6, 0.0), oor("e"));
@@ -285,7 +314,10 @@ fn errors_name_the_argument() {
     assert_eq!(cylinder_thickness_hoop(2e6, 0.5, f64::NAN, 0.85), oor("s"));
     assert_eq!(sphere_thickness(2.0 * 138e6, 0.5, 138e6, 1.0), oor("p"));
     assert_eq!(cylinder_pressure_hoop(-1e-3, 0.5, 138e6, 0.85), oor("t"));
-    assert_eq!(conical_shell_thickness(2e6, 0.5, 138e6, 0.85, 1.6), oor("alpha"));
+    assert_eq!(
+        conical_shell_thickness(2e6, 0.5, 138e6, 0.85, 1.6),
+        oor("alpha")
+    );
     assert_eq!(
         flat_circular_cover_thickness(1e6, 0.3, 100e6, 1.0, 0.7, CoverEdge::Clamped),
         oor("nu")
@@ -303,14 +335,16 @@ fn errors_name_the_argument() {
 #[test]
 fn uncertain_forms_follow_the_rules() {
     let m = Measured::exact;
-    let u = cylinder_thickness_hoop_u(Measured::new(2e6, 1e5).unwrap(), m(0.5), m(138e6), m(0.85)).unwrap();
+    let u = cylinder_thickness_hoop_u(Measured::new(2e6, 1e5).unwrap(), m(0.5), m(138e6), m(0.85))
+        .unwrap();
     let plain = cylinder_thickness_hoop(2e6, 0.5, 138e6, 0.85).unwrap();
     assert_eq!(u.value.to_bits(), plain.to_bits());
     assert!(u.std_dev > 0.0 && u.warning.is_none());
     let z = cylinder_thickness_hoop_u(m(2e6), m(0.5), m(138e6), m(0.85)).unwrap();
     assert_eq!(z.std_dev, 0.0);
     // The efficiency near 1: a warning for the input, not an error.
-    let w = cylinder_thickness_hoop_u(m(2e6), m(0.5), m(138e6), Measured::new(0.99, 0.01).unwrap()).unwrap();
+    let w = cylinder_thickness_hoop_u(m(2e6), m(0.5), m(138e6), Measured::new(0.99, 0.01).unwrap())
+        .unwrap();
     assert_eq!(w.warning.unwrap().input, "e");
     // Bad standard deviation and bad correlation.
     assert!(matches!(
@@ -323,7 +357,7 @@ fn uncertain_forms_follow_the_rules() {
     }
     c[0][1] = 0.5;
     assert!(matches!(
-        cylinder_thickness_hoop_propagate(&[2e6, 0.5, 138e6, 0.85], &[1.0; 4], Some(&c), ),
+        cylinder_thickness_hoop_propagate(&[2e6, 0.5, 138e6, 0.85], &[1.0; 4], Some(&c),),
         Err(UncertainError::BadCorrelation { .. })
     ));
 }
@@ -332,17 +366,51 @@ fn uncertain_forms_follow_the_rules() {
 fn unavailable_at_a_tie() {
     // a = b: the crown and the meridian stress of the head are equal in size.
     let m = Measured::exact;
-    let r = ellipsoidal_head_thickness_u(m(2e6), Measured::new(0.5, 1e-3).unwrap(), m(0.5), m(138e6), m(0.85));
+    let r = ellipsoidal_head_thickness_u(
+        m(2e6),
+        Measured::new(0.5, 1e-3).unwrap(),
+        m(0.5),
+        m(138e6),
+        m(0.85),
+    );
     assert!(matches!(r, Err(UncertainError::Unavailable(_))));
     let r = ellipsoidal_head_thickness_u(m(2e6), m(0.5), m(0.5), m(138e6), m(0.85)).unwrap();
     assert_eq!(r.std_dev, 0.0);
     // Both loads equal: the larger one has no single derivative.
-    let l = flange_bolt_loads_u(m(0.5), m(0.01), m(0.0), m(0.0), m(0.0), Measured::new(150e6, 1e6).unwrap()).unwrap();
+    let l = flange_bolt_loads_u(
+        m(0.5),
+        m(0.01),
+        m(0.0),
+        m(0.0),
+        m(0.0),
+        Measured::new(150e6, 1e6).unwrap(),
+    )
+    .unwrap();
     assert!(l.governing.is_err() || l.governing.unwrap().std_dev == 0.0);
     // Shell with no spare thickness.
-    let b = opening_area_balance_u(m(0.1), m(0.01), m(0.01), m(0.2), m(0.01), m(0.002), m(0.03), Measured::new(0.0, 0.0).unwrap()).unwrap();
+    let b = opening_area_balance_u(
+        m(0.1),
+        m(0.01),
+        m(0.01),
+        m(0.2),
+        m(0.01),
+        m(0.002),
+        m(0.03),
+        Measured::new(0.0, 0.0).unwrap(),
+    )
+    .unwrap();
     assert_eq!(b.shell.unwrap().value, 0.0);
-    let b = opening_area_balance_u(m(0.1), m(0.01), Measured::new(0.01, 1e-4).unwrap(), m(0.2), m(0.01), m(0.002), m(0.03), m(0.0)).unwrap();
+    let b = opening_area_balance_u(
+        m(0.1),
+        m(0.01),
+        Measured::new(0.01, 1e-4).unwrap(),
+        m(0.2),
+        m(0.01),
+        m(0.002),
+        m(0.03),
+        m(0.0),
+    )
+    .unwrap();
     assert!(b.shell.is_err() && b.removed.is_ok());
 }
 
@@ -398,11 +466,16 @@ fn monte_carlo_agrees_with_propagation() {
         )
         .unwrap()
     });
-    assert!((mc / p.output.std_dev - 1.0).abs() < 0.03, "{mc} {}", p.output.std_dev);
+    assert!(
+        (mc / p.output.std_dev - 1.0).abs() < 0.03,
+        "{mc} {}",
+        p.output.std_dev
+    );
     // 2. flat cover.
     let v = [1e6, 0.3, 100e6, 0.85, 0.3];
     let sds = [5e4, 1e-3, 3e6, 0.02, 0.02];
-    let p = flat_circular_cover_thickness_propagate(&v, &sds, None, CoverEdge::FreeTurning).unwrap();
+    let p =
+        flat_circular_cover_thickness_propagate(&v, &sds, None, CoverEdge::FreeTurning).unwrap();
     let mc = sample_sd(|g| {
         let mut x = v;
         for i in 0..5 {
@@ -410,7 +483,11 @@ fn monte_carlo_agrees_with_propagation() {
         }
         flat_circular_cover_thickness(x[0], x[1], x[2], x[3], x[4], CoverEdge::FreeTurning).unwrap()
     });
-    assert!((mc / p.output.std_dev - 1.0).abs() < 0.03, "{mc} {}", p.output.std_dev);
+    assert!(
+        (mc / p.output.std_dev - 1.0).abs() < 0.03,
+        "{mc} {}",
+        p.output.std_dev
+    );
     // 3. bolt area.
     let v = [0.5, 0.01, 2e6, 20e6, 5e6, 150e6];
     let sds = [2e-3, 5e-4, 1e5, 1e6, 1e6, 5e6];
@@ -420,7 +497,9 @@ fn monte_carlo_agrees_with_propagation() {
         for i in 0..6 {
             x[i] += sds[i] * g.normal();
         }
-        flange_bolt_loads(x[0], x[1], x[2], x[3], x[4], x[5]).unwrap().bolt_area
+        flange_bolt_loads(x[0], x[1], x[2], x[3], x[4], x[5])
+            .unwrap()
+            .bolt_area
     });
     let sd = p.outputs.bolt_area.unwrap().std_dev;
     assert!((mc / sd - 1.0).abs() < 0.03, "{mc} {sd}");
