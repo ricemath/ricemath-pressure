@@ -11,7 +11,7 @@ from pathlib import Path
 import mpmath
 from mpmath import mp, mpf
 
-mp.prec = 169
+mp.dps = 50
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 

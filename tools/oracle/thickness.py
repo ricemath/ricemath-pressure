@@ -6,16 +6,16 @@ not from the Rust code: each thickness is solved from the stress equation `stres
 it. Columns: function, case id, option (cover edge or -), inputs (;), output name, value, gradient (;).
 The derivatives are numerical derivatives of the equations at 50 digits (mpmath.diff).
 """
-import importlib.util
+import sys
 from pathlib import Path
 
 import mpmath
 from mpmath import mp, mpf
 
-mp.prec = 169
-_spec = importlib.util.spec_from_file_location("_shared", Path(__file__).with_name("cylinder.py"))
-_shared = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_shared)
+mp.dps = 50
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cylinder as _shared  # noqa: E402
+
 _add = _shared._add
 TOL = mpf(10) ** -40
 
@@ -164,4 +164,5 @@ def main():
     _shared.write("thickness", rows())
 
 
-main()
+if __name__ == "__main__":
+    main()
