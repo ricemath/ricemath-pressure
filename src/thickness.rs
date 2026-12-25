@@ -29,7 +29,7 @@
 )]
 
 use crate::cylinder::{
-    finite_ev, need_fin, need_pos, propagate, run_multi, Ev, PropagatedSet, ANY, INF, POS,
+    finite_ev, need_fin, need_pos, propagate, run_multi, Ev, PropagatedSet, INF, POS,
 };
 use crate::error::Error;
 use crate::exact;
