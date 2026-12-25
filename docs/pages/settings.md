@@ -47,6 +47,34 @@ The name is the prefix and the key in capitals; a `.` is two underscores. Use `a
 `apply_env_var(name, value)` for one variable (it returns `false` for a name that is not for this library).
 Lines of other programs are ignored.
 
+## Fractions
+
+An exact number can be a fraction of two integers: an optional sign, digits, `/`, digits. There is no space, no decimal point and no exponent. The denominator is 1 or more, and each part is at most 2^53 in size (9007199254740992). The value is the nearest `f64`. A `_sd` line can be a fraction too. Each other text with a `/` is `BadNumber`.
+
+In a `.yml` file:
+
+```yaml
+pressure:
+  constants.gravitational_constant: 1/3
+```
+
+In a `.env` file:
+
+```
+RICEMATH_PRESSURE_CONSTANTS__GRAVITATIONAL_CONSTANT=1/3
+```
+
+In code, `set_fraction` sets a value to a fraction, with a standard deviation of 0:
+
+```rust
+use ricemath_pressure::settings::Settings;
+let mut s = Settings::DEFAULT;
+s.set_fraction("constants.gravitational_constant", 1, 3).unwrap();
+assert_eq!(s.get("constants.gravitational_constant").unwrap().value(), 1.0 / 3.0);
+```
+
+`settings.yaml()` writes an exact value as a fraction when its decimal text has more than 15 digits and a fraction with a denominator of at most 100000 gives the same `f64` (`1/3`, not `0.3333333333333333`). Other values are written as decimals.
+
 ## Written text and fingerprint
 
 `settings.yaml()` writes all settings, each line with its citation key. `Settings::from_yaml` reads it back.

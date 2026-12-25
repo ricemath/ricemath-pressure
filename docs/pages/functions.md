@@ -13,6 +13,7 @@ The formulas of the library are added by later versions. This page lists the typ
 | `Propagated<T, N>` | a result with its gradient |
 | `Budget<T>` | the parts of an estimate: inputs, settings, scatter and total |
 | `linear_from_log10`, `log10_from_linear` | change between a value in log10 (dex) and a linear value |
+| `exact::fraction` | the `f64` nearest to a fraction of two integers; `None` for a denominator below 1 or a part above 2^53 |
 | `Settings`, `Constants` | the settings and the physical constants; see `settings.md` |
 
 ```rust

@@ -21,7 +21,8 @@ Run no other project's tests. Pin every CI action by its full commit hash.
 
 These rules go before the rules above when the two differ.
 
-Read spec/settings.md and spec/uncertainty.md before the first change. Do not change these two files.
+Read spec/settings.md, spec/uncertainty.md and spec/exact.md before the first change. Do not change these three files.
+An exact number is a fraction of two integers (`exact::ratio`) and never rounded decimal text; `tools/check_exact_numbers.py` stops the gate on each other decimal literal in src/.
 `f64` only. All transcendental mathematics goes through `libm`. No other dependency.
 No memory allocation: the caller gives the work memory. No file, network, clock or environment access.
 The line `#![forbid(unsafe_code)]` of src/lib.rs stays; only a SIMD task changes it, as its text says.

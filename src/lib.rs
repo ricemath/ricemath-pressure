@@ -18,6 +18,7 @@
 
 pub mod config;
 pub mod error;
+pub mod exact;
 pub mod settings;
 pub mod uncertain;
 
