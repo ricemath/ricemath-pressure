@@ -1,0 +1,9 @@
+name: ellipsoidal_head_stresses
+signature: "fn ellipsoidal_head_stresses(p: f64, a: f64, b: f64, t: f64) -> Result<EllipsoidalHeadStresses<f64>, Error>"
+formula: "crown P a^2 / (2 b t); equator meridian P a / (2 t); equator hoop P a / t (1 - a^2 / (2 b^2))"
+units: "p Pa; a, b, t m; result Pa"
+range: "p >= 0, a, b, t > 0"
+errors: "OutOfRange{p|a|b|t}"
+settings: "none (no `_with` form)"
+derivatives: "exact partial derivatives"
+citation: "derived from mechanics (Lame solution, membrane theory, thin plate theory, balance of forces); no source document was read; see docs/expansion/vessel-code-thickness-formulas-rs.md"
