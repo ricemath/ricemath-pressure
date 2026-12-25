@@ -624,7 +624,7 @@ fn ev_thickness(v: &[f64; 4], shape: Shape) -> Result<Ev<4, 1>, Error> {
 single_forms!(
     thin_wall_required_thickness, thin_wall_required_thickness_u, thin_wall_required_thickness_propagate, 4,
     [p, r, sigma_allow, joint_efficiency], [shape: Shape], ev_thickness,
-    ["p", "r", "sigma_allow", "joint_efficiency"], [POS_OR_ZERO, POS, POS, (0.0, 1.0)],
+    ["p", "r", "sigma_allow", "joint_efficiency"], [POS, POS, POS, (0.0, 1.0)],
     plain[
         /// Required wall thickness in m of a thin wall: cylinder `p r / (eff s)`, sphere
         /// `p r / (2 eff s)`.
@@ -735,7 +735,7 @@ single_forms!(
     compound_cylinder_interface_pressure_propagate, 8,
     [delta, r_i, r_c, r_o, e_inner, nu_inner, e_outer, nu_outer], [], ev_fit,
     ["delta", "r_i", "r_c", "r_o", "E_inner", "nu_inner", "E_outer", "nu_outer"],
-    [POS_OR_ZERO, POS, POS, POS, POS, NU, POS, NU],
+    [POS, POS, POS, POS, POS, NU, POS, NU],
     plain[
         /// Contact pressure in Pa of a shrink fit of two cylinders with open ends. The inner cylinder
         /// (`r_i` to `r_c`) and the outer cylinder (`r_c` to `r_o`) differ in the radius at `r_c` by
@@ -1054,7 +1054,7 @@ fn ev_bore(v: &[f64; 6], ends: EndCondition) -> Result<Ev<6, 6>, Error> {
     // Hoop stress at r = r_i: (p_i (r_i^2 + r_o^2) - 2 p_o r_o^2) / (r_o^2 - r_i^2).
     let st = (pi * (a * a + b * b) - 2.0 * po * b * b) / d;
     let sr = -pi;
-    let mut s = [sr, st, sz];
+    let s = [sr, st, sz];
     let mut g = [[0.0_f64; 6]; 3];
     g[0][0] = -1.0;
     g[1][0] = (a * a + b * b) / d;
@@ -1096,8 +1096,6 @@ fn ev_bore(v: &[f64; 6], ends: EndCondition) -> Result<Ev<6, 6>, Error> {
             ev.g[4][i] = g[imax][i] - g[imin][i];
         }
     }
-    s = [s[0], s[1], s[2]];
-    let _ = s;
     if vm == 0.0 {
         ev.na[3] = Some("the von Mises stress is 0 and its square root has no derivative");
         ev.na[5] = Some("the safety factor is infinite where the von Mises stress is 0");
@@ -1257,7 +1255,7 @@ const COMPOUND_NAMES: [&str; 11] = [
     "delta", "p_i", "p_o", "r_i", "r_c", "r_o", "E_inner", "nu_inner", "E_outer", "nu_outer", "r",
 ];
 const COMPOUND_RANGES: [(f64, f64); 11] = [
-    POS_OR_ZERO, ANY, ANY, POS, POS, POS, POS, NU, POS, NU, POS,
+    POS, ANY, ANY, POS, POS, POS, POS, NU, POS, NU, POS,
 ];
 
 /// Radial and hoop stress in Pa at radius `r` of a shrink-fitted cylinder with open ends: the stress
