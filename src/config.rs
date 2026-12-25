@@ -298,7 +298,12 @@ impl<'a> YamlSource<'a> {
         }
         let end = v.find(" #").unwrap_or(v.len());
         let value = v[..end].trim_end();
-        if !value.bytes().all(is_word_byte) {
+        // A `/` marks a fraction (`spec/exact.md` section 4); the number reader refuses a bad one.
+        let fraction = value.contains('/');
+        if !value
+            .bytes()
+            .all(|b| is_word_byte(b) || b == b'/' || (fraction && b == b' '))
+        {
             return Err(fail(
                 ConfigErrorKind::BadSyntax,
                 line,
@@ -588,7 +593,34 @@ enum Op<'a> {
     Sd(&'static NumEntry, f64),
 }
 
+/// The fraction form `p/q` of a number: an optional sign, digits, `/`, digits (`spec/exact.md` section 4).
+fn parse_fraction(text: &str) -> Option<f64> {
+    let (p, q) = text.split_once('/')?;
+    let (negative, p) = match p.as_bytes().first() {
+        Some(b'-') => (true, &p[1..]),
+        Some(b'+') => (false, &p[1..]),
+        _ => (false, p),
+    };
+    let digits = |s: &str| -> Option<i64> {
+        if s.is_empty() || !s.bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        let mut n: i64 = 0;
+        for b in s.bytes() {
+            n = n.checked_mul(10)?.checked_add(i64::from(b - b'0'))?;
+        }
+        Some(n)
+    };
+    let num = digits(p)?;
+    crate::exact::fraction(if negative { -num } else { num }, digits(q)?)
+}
+
+/// The one reader of the number text, for a value and for a `_sd` line, in the `.yml` and the `.env` form.
+/// A text with a `/` is a fraction; each other text is a decimal number.
 fn parse_number(text: &str) -> Option<f64> {
+    if text.contains('/') {
+        return parse_fraction(text);
+    }
     text.parse::<f64>().ok().filter(|v| v.is_finite())
 }
 
@@ -809,6 +841,54 @@ impl Settings {
 
 struct YamlText<'a>(&'a Settings);
 
+/// A stack buffer for the shortest decimal text of a number.
+struct Digits {
+    buf: [u8; 40],
+    len: usize,
+}
+
+impl fmt::Write for Digits {
+    fn write_str(&mut self, s: &str) -> fmt::Result {
+        let end = self.len + s.len();
+        self.buf
+            .get_mut(self.len..end)
+            .ok_or(fmt::Error)?
+            .copy_from_slice(s.as_bytes());
+        self.len = end;
+        Ok(())
+    }
+}
+
+/// The fraction that `yaml()` writes for an exact value (`spec/exact.md` section 4 rule 5), or `None`.
+fn written_fraction(v: f64) -> Option<(i64, i64)> {
+    use fmt::Write;
+    if !v.is_finite() || v == libm::trunc(v) {
+        return None;
+    }
+    let mut text = Digits {
+        buf: [0; 40],
+        len: 0,
+    };
+    write!(text, "{v:e}").ok()?;
+    let mantissa = text.buf[..text.len].split(|&b| b == b'e').next()?;
+    if mantissa.iter().filter(|b| b.is_ascii_digit()).count() <= 15 {
+        return None;
+    }
+    for q in 2..=100_000_i64 {
+        #[allow(clippy::cast_precision_loss)] // q is at most 100000: the cast is exact
+        let scaled = libm::round(v * q as f64);
+        if scaled.abs() >= 9.0e15 {
+            return None;
+        }
+        #[allow(clippy::cast_possible_truncation)] // scaled is an integer below 2^53
+        let p = scaled as i64;
+        if crate::exact::fraction(p, q) == Some(v) {
+            return Some((p, q));
+        }
+    }
+    None
+}
+
 fn write_number(
     f: &mut fmt::Formatter<'_>,
     indent: &str,
@@ -816,7 +896,15 @@ fn write_number(
     m: Measured<f64>,
     cite: &str,
 ) -> fmt::Result {
-    writeln!(f, "{indent}{name}: {}  # {cite}", m.value())?;
+    write!(f, "{indent}{name}: ")?;
+    match (m.std_dev() == 0.0)
+        .then(|| written_fraction(m.value()))
+        .flatten()
+    {
+        Some((p, q)) => write!(f, "{p}/{q}")?,
+        None => write!(f, "{}", m.value())?,
+    }
+    writeln!(f, "  # {cite}")?;
     if m.std_dev() != 0.0 {
         writeln!(f, "{indent}{name}_sd: {}  # {cite}", m.std_dev())?;
     }

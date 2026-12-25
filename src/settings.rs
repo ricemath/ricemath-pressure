@@ -303,6 +303,24 @@ impl Settings {
         Ok(())
     }
 
+    /// Sets a number by key to the fraction `num/den`, with a standard deviation of 0.
+    ///
+    /// # Errors
+    /// `BadNumber` (line 0) for a fraction that [`crate::exact::fraction`] refuses; the errors of
+    /// [`Settings::set`] for the key and the range. The settings are not changed when it fails.
+    ///
+    /// ```
+    /// # use ricemath_pressure::settings::Settings;
+    /// let mut s = Settings::DEFAULT;
+    /// s.set_fraction("constants.gravitational_constant", 1, 4).unwrap();
+    /// assert_eq!(s.get("constants.gravitational_constant").unwrap().value(), 0.25);
+    /// assert!(s.set_fraction("constants.speed_of_light", 1, 0).is_err());
+    /// ```
+    pub fn set_fraction(&mut self, key: &str, num: i64, den: i64) -> Result<(), ConfigError> {
+        let v = crate::exact::fraction(num, den).ok_or_else(|| err(ConfigErrorKind::BadNumber))?;
+        self.set(key, Measured::exact(v))
+    }
+
     /// Selects a named set for a set field.
     ///
     /// # Errors
