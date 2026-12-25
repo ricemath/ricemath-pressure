@@ -25,3 +25,7 @@ Reading of Table XXXII on 2026-12-25: c, G, h, k and e agree with `spec/constant
 
 The records name their sources. A record is not a value of the library until a task reads its source again,
 see `spec/calibrations/README.md`.
+
+## Module `cylinder`
+
+No document was read. The formulas are derived from the equilibrium of a thick ring, the compatibility of the strains and Hooke's law (derivations in `docs/expansion/cylinders-under-pressure-rs.md`). No source code of another library was read.

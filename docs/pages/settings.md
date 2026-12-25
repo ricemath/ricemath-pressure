@@ -96,3 +96,7 @@ Each error has the line (first line 1; 0 for `set`) and the byte range of the ke
 | `DuplicateKey` | a key occurs two times |
 | `DuplicateSection` | the section `pressure` occurs two times |
 | `NotSupported` | correct YAML outside the accepted subset |
+
+## Module `cylinder`
+
+The functions of `cylinder` use no setting. No key was added.

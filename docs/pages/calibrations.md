@@ -5,3 +5,5 @@ where the paper fitted it. This version ships no calibration set: the list is em
 
 Rule: a set is shipped only when its source was read and the reading agrees with the record of the project. A user can
 make a set of their own with a struct expression or by changing a copy of a named set; it has the key that the user gives it.
+
+The module `cylinder` uses no calibration set.
