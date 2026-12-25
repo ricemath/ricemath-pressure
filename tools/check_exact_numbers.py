@@ -4,6 +4,8 @@ Usage: python3 -I tools/check_exact_numbers.py [--src DIR] | --self-test
 Python standard library only. It reads the code of each .rs file under src/ (no comments, no
 strings, no character literals, no lifetimes) up to a line that is `#[cfg(test)]`.
 """
+import math
+import math
 import re
 import sys
 from fractions import Fraction
@@ -24,42 +26,119 @@ def blank(piece: str) -> str:
     return "".join(c if c == "\n" else " " for c in piece)
 
 
+def _line_end(text: str, i: int) -> int:
+    end = text.find("\n", i)
+    return len(text) if end < 0 else end
+
+
+def _block_end(text: str, i: int) -> int:
+    depth, end = 1, i + 2
+    while depth and end < len(text):
+        if text.startswith("/*", end):
+            depth, end = depth + 1, end + 2
+        elif text.startswith("*/", end):
+            depth, end = depth - 1, end + 2
+        else:
+            end += 1
+    return end
+
+
+def _string_end(text: str, i: int) -> int:
+    end = i + 1
+    while end < len(text) and text[end] != '"':
+        end += 2 if text[end] == "\\" else 1
+    return min(end + 1, len(text))
+
+
+def _raw_end(text: str, i: int) -> int | None:
+    m = RAW.match(text, i)
+    if m is None or (i > 0 and is_ident(text[i - 1]) and text[i - 1] != "b"):
+        return None
+    close = '"' + m.group(1)
+    end = text.find(close, m.end())
+    return len(text) if end < 0 else end + len(close)
+
+
+def _quote_end(text: str, i: int) -> int:
+    m = CHAR.match(text, i) or LIFETIME.match(text, i)
+    return m.end() if m else i + 1
+
+
+def _mask_end(text: str, i: int) -> int | None:
+    """End of the comment, string, char or lifetime that starts at i, or None."""
+    if text.startswith("//", i):
+        return _line_end(text, i)
+    if text.startswith("/*", i):
+        return _block_end(text, i)
+    if text[i] == '"':
+        return _string_end(text, i)
+    if text[i] == "'":
+        return _quote_end(text, i)
+    return _raw_end(text, i)
+
+
+def _line_end(text: str, i: int) -> int:
+    end = text.find("\n", i)
+    return len(text) if end < 0 else end
+
+
+def _block_end(text: str, i: int) -> int:
+    depth, end = 1, i + 2
+    while depth and end < len(text):
+        if text.startswith("/*", end):
+            depth, end = depth + 1, end + 2
+        elif text.startswith("*/", end):
+            depth, end = depth - 1, end + 2
+        else:
+            end += 1
+    return end
+
+
+def _string_end(text: str, i: int) -> int:
+    end = i + 1
+    while end < len(text) and text[end] != '"':
+        end += 2 if text[end] == "\\" else 1
+    return min(end + 1, len(text))
+
+
+def _raw_end(text: str, i: int) -> int | None:
+    m = RAW.match(text, i)
+    if m is None or (i > 0 and is_ident(text[i - 1]) and text[i - 1] != "b"):
+        return None
+    close = '"' + m.group(1)
+    end = text.find(close, m.end())
+    return len(text) if end < 0 else end + len(close)
+
+
+def _quote_end(text: str, i: int) -> int:
+    m = CHAR.match(text, i) or LIFETIME.match(text, i)
+    return m.end() if m else i + 1
+
+
+def _mask_end(text: str, i: int) -> int | None:
+    """End of the comment, string, char or lifetime that starts at i, or None."""
+    if text.startswith("//", i):
+        return _line_end(text, i)
+    if text.startswith("/*", i):
+        return _block_end(text, i)
+    if text[i] == '"':
+        return _string_end(text, i)
+    if text[i] == "'":
+        return _quote_end(text, i)
+    return _raw_end(text, i)
+
+
 def code_only(text: str) -> str:
     """Rust source with comments, strings, character literals and lifetimes masked."""
-    out, i, n = [], 0, len(text)
-    while i < n:
-        c = text[i]
-        if text.startswith("//", i):
-            end = text.find("\n", i)
-            end = n if end < 0 else end
-        elif text.startswith("/*", i):
-            depth, end = 1, i + 2
-            while depth and end < n:
-                if text.startswith("/*", end):
-                    depth, end = depth + 1, end + 2
-                elif text.startswith("*/", end):
-                    depth, end = depth - 1, end + 2
-                else:
-                    end += 1
-        elif c == '"' or (m := RAW.match(text, i)) and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] == "_") or text[i - 1] == "b"):
-            if c == '"':
-                end = i + 1
-                while end < n and text[end] != '"':
-                    end += 2 if text[end] == "\\" else 1
-                end = min(end + 1, n)
-            else:
-                close = '"' + m.group(1)
-                end = text.find(close, m.end())
-                end = n if end < 0 else end + len(close)
-        elif c == "'":
-            m = CHAR.match(text, i) or LIFETIME.match(text, i)
-            end = m.end() if m else i + 1
-        else:
-            out.append(c)
+    out, i = [], 0
+    while i < len(text):
+        end = _mask_end(text, i)
+        if end is None:
+            out.append(text[i])
             i += 1
-            continue
-        out.append(blank(text[i:end]))
-        i = end
+        else:
+            out.append(blank(text[i:end]))
+            i = end
     return "".join(out)
 
 
@@ -67,54 +146,81 @@ def is_ident(c: str) -> bool:
     return c.isalnum() or c == "_"
 
 
+def _ident_end(code: str, i: int) -> int:
+    while i < len(code) and is_ident(code[i]):
+        i += 1
+    return i
+
+
+def _digits(code: str, i: int) -> int:
+    while i < len(code) and (code[i].isdigit() or code[i] == "_"):
+        i += 1
+    return i
+
+
+def _is_point(code: str, i: int) -> bool:
+    if i >= len(code) or code[i] != ".":
+        return False
+    nxt = code[i + 1] if i + 1 < len(code) else ""
+    return not (nxt == "." or nxt.isalpha() or nxt == "_")
+
+
+def _exp_start(code: str, i: int) -> int:
+    """Index of the first exponent digit, or 0 when there is no exponent."""
+    if i >= len(code) or code[i] not in "eE":
+        return 0
+    j = i + 1
+    if j < len(code) and code[j] in "+-":
+        j += 1
+    return j if j < len(code) and code[j].isdigit() else 0
+
+
+def _number(code: str, start: int):
+    """Return (end, body end, is decimal) of the number token at start."""
+    i = _digits(code, start)
+    decimal = _is_point(code, i)
+    if decimal:
+        i = _digits(code, i + 1)
+    j = _exp_start(code, i)
+    if j:
+        decimal, i = True, _digits(code, j)
+    body_end = i
+    if i < len(code) and (code[i].isalpha() or code[i] == "_"):
+        end = _ident_end(code, i)
+        decimal = decimal or code[i:end].lstrip("_") in ("f32", "f64")
+        i = end
+    return i, body_end, decimal
+
+
+def _skip_special(code: str, i: int) -> int | None:
+    """End of a tuple index or a hex, octal or binary literal at i, or None."""
+    if i > 0 and code[i - 1] == ".":
+        while i < len(code) and code[i].isdigit():
+            i += 1
+        return i
+    if code[i] == "0" and i + 1 < len(code) and code[i + 1] in "xob":
+        return _ident_end(code, i + 2)
+    return None
+
+
 def literals(code: str):
-    """Yield (offset, literal text) for each decimal literal of masked code."""
+    """Yield (offset, body, literal text) for each decimal literal of masked code."""
     i, n = 0, len(code)
     while i < n:
         c = code[i]
         if is_ident(c) and not c.isdigit():
-            while i < n and is_ident(code[i]):
-                i += 1
-            continue
-        if not c.isdigit():
+            i = _ident_end(code, i)
+        elif not c.isdigit():
             i += 1
-            continue
-        start = i
-        if i > 0 and code[i - 1] == ".":  # tuple index: digits only
-            while i < n and code[i].isdigit():
-                i += 1
-            continue
-        if code[i] == "0" and i + 1 < n and code[i + 1] in "xob":
-            i += 2
-            while i < n and is_ident(code[i]):
-                i += 1
-            continue
-        decimal = False
-        while i < n and (code[i].isdigit() or code[i] == "_"):
-            i += 1
-        if i < n and code[i] == "." and not (i + 1 < n and (code[i + 1] == "." or code[i + 1].isalpha() or code[i + 1] == "_")):
-            decimal = True
-            i += 1
-            while i < n and (code[i].isdigit() or code[i] == "_"):
-                i += 1
-        if i < n and code[i] in "eE":
-            j = i + 1
-            if j < n and code[j] in "+-":
-                j += 1
-            if j < n and code[j].isdigit():
-                decimal = True
-                i = j
-                while i < n and (code[i].isdigit() or code[i] == "_"):
-                    i += 1
-        body_end = i
-        if i < n and (code[i].isalpha() or code[i] == "_"):
-            s = i
-            while i < n and is_ident(code[i]):
-                i += 1
-            if code[s:i].lstrip("_") in ("f32", "f64"):
-                decimal = True
-        if decimal:
-            yield start, code[start:body_end], code[start:i]
+        else:
+            skip = _skip_special(code, i)
+            if skip is not None:
+                i = skip
+                continue
+            end, body_end, decimal = _number(code, i)
+            if decimal:
+                yield i, code[i:body_end], code[i:end]
+            i = end
 
 
 def value_of(body: str):
@@ -149,24 +255,13 @@ def cell_values(root: Path):
                         v = float(cell)
                 except (ValueError, ZeroDivisionError, OverflowError):
                     continue
-                if v == v and abs(v) != float("inf"):
+                if math.isfinite(v):
                     values.add(v)
     return values
 
 
-def check_text(text: str, sources: set):
-    """Return a list of (line, literal) for each refused decimal literal."""
-    lines = text.split("\n")
-    stop = len(lines)
-    for k, line in enumerate(lines):
-        if line.strip() == "#[cfg(test)]":
-            stop = k
-            break
-    text = "\n".join(lines[:stop])
-    code = code_only(text)
-    raw = text.split("\n")
-    skip, bad = set(), []
-    inside = False
+def _skip_lines(raw: list) -> set:
+    skip, inside = set(), False
     for k, line in enumerate(raw):
         if BEGIN.match(line):
             inside = True
@@ -174,23 +269,71 @@ def check_text(text: str, sources: set):
             inside = False
         elif inside:
             skip.add(k)
+    return skip
+
+
+def _marked(line: str) -> bool:
+    line = line.rstrip()
+    return bool(MARK.search(line[-400:])) and line.split("//")[-1].lstrip().startswith("exact-ok:")
+
+
+def _refused(body: str, sources: set) -> bool:
+    try:
+        v = value_of(body)
+    except ValueError:
+        return True
+    if exact_in_binary(v) or is_power_of_ten(body):
+        return False
+    try:
+        return float(v) not in sources
+    except OverflowError:
+        return True
+
+
+def _skip_lines(raw: list) -> set:
+    skip, inside = set(), False
+    for k, line in enumerate(raw):
+        if BEGIN.match(line):
+            inside = True
+        elif END.match(line):
+            inside = False
+        elif inside:
+            skip.add(k)
+    return skip
+
+
+def _marked(line: str) -> bool:
+    line = line.rstrip()
+    return bool(MARK.search(line[-400:])) and line.split("//")[-1].lstrip().startswith("exact-ok:")
+
+
+def _refused(body: str, sources: set) -> bool:
+    try:
+        v = value_of(body)
+    except ValueError:
+        return True
+    if exact_in_binary(v) or is_power_of_ten(body):
+        return False
+    try:
+        return float(v) not in sources
+    except OverflowError:
+        return True
+
+
+def check_text(text: str, sources: set):
+    """Return a list of (line, literal) for each refused decimal literal."""
+    lines = text.split("\n")
+    stop = next((k for k, x in enumerate(lines) if x.strip() == "#[cfg(test)]"), len(lines))
+    raw = lines[:stop]
+    code = code_only("\n".join(raw))
+    skip = _skip_lines(raw)
+    bad = []
     for offset, body, literal in literals(code):
         k = code.count("\n", 0, offset)
-        if k in skip or MARK.search(raw[k].rstrip()[-400:]) and raw[k].rstrip().split("//")[-1].lstrip().startswith("exact-ok:"):
+        if k in skip or _marked(raw[k]):
             continue
-        try:
-            v = value_of(body)
-        except ValueError:
+        if _refused(body, sources):
             bad.append((k + 1, literal))
-            continue
-        if exact_in_binary(v) or is_power_of_ten(body):
-            continue
-        try:
-            if float(v) in sources:
-                continue
-        except OverflowError:
-            pass
-        bad.append((k + 1, literal))
     return bad
 
 

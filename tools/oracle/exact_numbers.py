@@ -37,7 +37,16 @@ def constants() -> dict:
 
 
 def main() -> None:
-    mpmath.mp.dps = 60
+    with mpmath.workdps(60):
+        _write()
+
+
+def _write() -> None:
+    with mpmath.workdps(60):
+        _write()
+
+
+def _write() -> None:
     rows = [(i, str(p), str(q), bits(float(Fraction(p, q)))) for i, p, q in FRACTIONS]
     c = constants()
     k, h, sc = c["boltzmann_constant"], c["planck_constant"], c["speed_of_light"]
