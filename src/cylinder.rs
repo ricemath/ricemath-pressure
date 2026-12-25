@@ -923,8 +923,8 @@ const MEMBRANE_RANGES: [(f64, f64); 3] = [ANY, POS, POS];
 ///
 /// How large is the error for a thick wall? With `r` the mean radius and `p` inside, the Lame hoop
 /// stress ([`lame_hoop_stress`]) at the mean radius is this value times `1 - e - e^2/2 + e^4/2`, where
-/// `e = t / (2 r)`. The thin value is too high by 0.05 percent for `t/r = 0.001`, by 5.1 percent for
-/// `t/r = 0.1` and by 10.5 percent for `t/r = 0.2`. The bore stress of the thick wall is higher
+/// `e = t / (2 r)`. The thin value is too high by 0.05 percent for `t/r = 0.001`, by 5.4 percent for
+/// `t/r = 0.1` and by 11.7 percent for `t/r = 0.2`. The bore stress of the thick wall is higher
 /// than `p r_i / t` by about `t / (2 r_i)`. Use [`lame_hoop_stress`] when `t/r` is above 0.1.
 /// The same formulas are in the library `ricemath-plates-shells`.
 ///
