@@ -1,7 +1,11 @@
 //! Tests of the modules `external` and `limit`: fixtures of tools/oracle/external.py, the checks of the
 //! task text, the uncertainty rules and a fixed-seed Monte Carlo test for each module.
 
-#![allow(clippy::unreadable_literal, clippy::many_single_char_names, clippy::too_many_lines)]
+#![allow(
+    clippy::unreadable_literal,
+    clippy::many_single_char_names,
+    clippy::too_many_lines
+)]
 
 use ricemath_pressure::external::*;
 use ricemath_pressure::limit::*;
@@ -9,7 +13,11 @@ use ricemath_pressure::{Error, Measured, UncertainError, WarningKind};
 use std::fs;
 
 fn crit(s: &str) -> Criterion {
-    if s == "tresca" { Criterion::Tresca } else { Criterion::VonMisesClosedEnds }
+    if s == "tresca" {
+        Criterion::Tresca
+    } else {
+        Criterion::VonMisesClosedEnds
+    }
 }
 
 /// Plain values, and (value, gradient) rows of the `_propagate` form, for one fixture group.
@@ -24,7 +32,10 @@ fn run(function: &str, opt: &str, x: &[f64]) -> (Vec<f64>, Vec<(f64, Vec<f64>)>)
     macro_rules! single {
         ($plain:expr, $prop:expr) => {{
             let p = $prop.unwrap();
-            (vec![$plain.unwrap()], vec![(p.output.value, p.gradient.to_vec())])
+            (
+                vec![$plain.unwrap()],
+                vec![(p.output.value, p.gradient.to_vec())],
+            )
         }};
     }
     match function {
@@ -49,8 +60,10 @@ fn run(function: &str, opt: &str, x: &[f64]) -> (Vec<f64>, Vec<(f64, Vec<f64>)>)
             full_yield_pressure_propagate(&arr!(3), &[0.0; 3], None, crit(opt))
         ),
         "autofrettage_residual_stresses" => {
-            let q = autofrettage_residual_stresses(x[0], x[1], x[2], x[3], crit(opt), x[4]).unwrap();
-            let p = autofrettage_residual_stresses_propagate(&arr!(5), &[0.0; 5], None, crit(opt)).unwrap();
+            let q =
+                autofrettage_residual_stresses(x[0], x[1], x[2], x[3], crit(opt), x[4]).unwrap();
+            let p = autofrettage_residual_stresses_propagate(&arr!(5), &[0.0; 5], None, crit(opt))
+                .unwrap();
             (
                 vec![q.radial, q.hoop],
                 vec![
@@ -60,7 +73,8 @@ fn run(function: &str, opt: &str, x: &[f64]) -> (Vec<f64>, Vec<(f64, Vec<f64>)>)
             )
         }
         "thick_cylinder_thermal_stress" => {
-            let q = thick_cylinder_thermal_stress(x[0], x[1], x[2], x[3], x[4], x[5], x[6]).unwrap();
+            let q =
+                thick_cylinder_thermal_stress(x[0], x[1], x[2], x[3], x[4], x[5], x[6]).unwrap();
             let p = thick_cylinder_thermal_stress_propagate(&arr!(7), &[0.0; 7], None).unwrap();
             (
                 vec![q.radial, q.hoop, q.axial],
@@ -76,19 +90,33 @@ fn run(function: &str, opt: &str, x: &[f64]) -> (Vec<f64>, Vec<(f64, Vec<f64>)>)
 }
 
 fn close(a: f64, b: f64, floor: f64, what: &str) {
-    assert!((a - b).abs() <= 1e-9 * b.abs() + floor, "{what}: got {a:e}, reference {b:e}");
+    assert!(
+        (a - b).abs() <= 1e-9 * b.abs() + floor,
+        "{what}: got {a:e}, reference {b:e}"
+    );
 }
 
 #[test]
 fn fixtures_values_and_gradients() {
-    let text = fs::read_to_string(format!("{}/tests/data/external.tsv", env!("CARGO_MANIFEST_DIR"))).unwrap();
-    let rows: Vec<Vec<&str>> = text.lines().skip(1).map(|l| l.split('\t').collect()).collect();
+    let text = fs::read_to_string(format!(
+        "{}/tests/data/external.tsv",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap();
+    let rows: Vec<Vec<&str>> = text
+        .lines()
+        .skip(1)
+        .map(|l| l.split('\t').collect())
+        .collect();
     assert!(rows.len() >= 40);
     let names = ["radial", "hoop", "axial"];
     let mut i = 0;
     while i < rows.len() {
         let r = &rows[i];
-        let n = rows[i..].iter().take_while(|q| q[0] == r[0] && q[1] == r[1] && q[2] == r[2]).count();
+        let n = rows[i..]
+            .iter()
+            .take_while(|q| q[0] == r[0] && q[1] == r[1] && q[2] == r[2])
+            .count();
         let x: Vec<f64> = r[3].split(';').map(|v| v.parse().unwrap()).collect();
         let (plain, grads) = run(r[0], r[2], &x);
         assert_eq!(plain.len(), n, "{} {}", r[0], r[1]);
@@ -98,7 +126,11 @@ fn fixtures_values_and_gradients() {
             let reference: f64 = row[5].parse().unwrap();
             let scale = reference.abs();
             close(plain[k], reference, 1e-12 * scale, &what);
-            assert_eq!(plain[k].to_bits(), grads[k].0.to_bits(), "{what}: same bits as the plain call");
+            assert_eq!(
+                plain[k].to_bits(),
+                grads[k].0.to_bits(),
+                "{what}: same bits as the plain call"
+            );
             let g: Vec<f64> = row[6].split(';').map(|v| v.parse().unwrap()).collect();
             let gmax = g.iter().fold(0.0_f64, |a, b| a.max(b.abs()));
             for (j, (got, want)) in grads[k].1.iter().zip(&g).enumerate() {
@@ -132,12 +164,16 @@ fn task_text_values() {
 fn inverse_length_round_trip_and_any_length() {
     let (e, nu, t, d) = (200e9, 0.3, 0.01, 1.0);
     let q = 1.5e6;
-    let LengthLimit::Length(l) = largest_unsupported_length(q / 2.0, e, nu, t, d, 2.0).unwrap() else {
+    let LengthLimit::Length(l) = largest_unsupported_length(q / 2.0, e, nu, t, d, 2.0).unwrap()
+    else {
         panic!("a length is expected")
     };
     let b = external_collapse_finite(e, nu, t, d, l).unwrap();
     assert!((b - q).abs() < 1e-6 * q);
-    assert_eq!(largest_unsupported_length(1e3, e, nu, t, d, 2.0).unwrap(), LengthLimit::AnyLength);
+    assert_eq!(
+        largest_unsupported_length(1e3, e, nu, t, d, 2.0).unwrap(),
+        LengthLimit::AnyLength
+    );
     assert_eq!(
         largest_unsupported_length(0.0, e, nu, t, d, 2.0),
         Err(Error::OutOfRange { argument: "p" })
@@ -182,8 +218,14 @@ fn thermal_identities() {
 
 #[test]
 fn errors_and_ranges() {
-    assert_eq!(external_collapse_long(0.0, 0.3, 0.01, 1.0), Err(Error::OutOfRange { argument: "e" }));
-    assert_eq!(external_collapse_long(1.0, 0.7, 0.01, 1.0), Err(Error::OutOfRange { argument: "nu" }));
+    assert_eq!(
+        external_collapse_long(0.0, 0.3, 0.01, 1.0),
+        Err(Error::OutOfRange { argument: "e" })
+    );
+    assert_eq!(
+        external_collapse_long(1.0, 0.7, 0.01, 1.0),
+        Err(Error::OutOfRange { argument: "nu" })
+    );
     assert_eq!(
         external_collapse_finite(200e9, 0.3, 0.01, 1.0, 0.001),
         Err(Error::OutOfRange { argument: "length" })
@@ -208,7 +250,8 @@ fn seam_gives_larger_deviation_and_warning() {
     let mut hi = 100.0;
     for _ in 0..200 {
         let mid = 0.5 * (lo + hi);
-        if external_collapse(200e9, nu, t, d, mid).unwrap().governing == CollapseMode::FiniteLength {
+        if external_collapse(200e9, nu, t, d, mid).unwrap().governing == CollapseMode::FiniteLength
+        {
             lo = mid;
         } else {
             hi = mid;
@@ -228,7 +271,10 @@ fn seam_gives_larger_deviation_and_warning() {
 struct Rng(u64);
 impl Rng {
     fn unit(&mut self) -> f64 {
-        self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        self.0 = self
+            .0
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
         ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
     }
     fn normal(&mut self) -> f64 {
@@ -251,8 +297,14 @@ fn monte_carlo_external() {
     }
     let mean = s / f64::from(n);
     let sd = (s2 / f64::from(n) - mean * mean).sqrt();
-    let u = external_collapse_long_propagate(&[200e9, 0.3, 0.01, 1.0], &[0.0, 0.0, sd_t, sd_d], None).unwrap();
-    assert!((sd - u.output.std_dev).abs() < 0.03 * u.output.std_dev, "{sd} {}", u.output.std_dev);
+    let u =
+        external_collapse_long_propagate(&[200e9, 0.3, 0.01, 1.0], &[0.0, 0.0, sd_t, sd_d], None)
+            .unwrap();
+    assert!(
+        (sd - u.output.std_dev).abs() < 0.03 * u.output.std_dev,
+        "{sd} {}",
+        u.output.std_dev
+    );
 }
 
 #[test]
@@ -265,13 +317,25 @@ fn monte_carlo_limit_with_correlation() {
     for _ in 0..n {
         let z1 = rng.normal();
         let z2 = rho * z1 + (1.0 - rho * rho).sqrt() * rng.normal();
-        let p = autofrettage_pressure(1.0, 2.0, 1.5 + sd_c * z1, 300e6 + sd_s * z2, Criterion::Tresca).unwrap();
+        let p = autofrettage_pressure(
+            1.0,
+            2.0,
+            1.5 + sd_c * z1,
+            300e6 + sd_s * z2,
+            Criterion::Tresca,
+        )
+        .unwrap();
         s += p;
         s2 += p * p;
     }
     let mean = s / f64::from(n);
     let sd = (s2 / f64::from(n) - mean * mean).sqrt();
-    let corr = [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, rho], [0.0, 0.0, rho, 1.0]];
+    let corr = [
+        [1.0, 0.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, rho],
+        [0.0, 0.0, rho, 1.0],
+    ];
     let u = autofrettage_pressure_propagate(
         &[1.0, 2.0, 1.5, 300e6],
         &[0.0, 0.0, sd_c, sd_s],
@@ -279,10 +343,24 @@ fn monte_carlo_limit_with_correlation() {
         Criterion::Tresca,
     )
     .unwrap();
-    assert!((sd - u.output.std_dev).abs() < 0.03 * u.output.std_dev, "{sd} {}", u.output.std_dev);
-    let bad = [[1.0, 0.5, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]];
+    assert!(
+        (sd - u.output.std_dev).abs() < 0.03 * u.output.std_dev,
+        "{sd} {}",
+        u.output.std_dev
+    );
+    let bad = [
+        [1.0, 0.5, 0.0, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0],
+    ];
     assert!(matches!(
-        autofrettage_pressure_propagate(&[1.0, 2.0, 1.5, 3e8], &[0.0; 4], Some(&bad), Criterion::Tresca),
+        autofrettage_pressure_propagate(
+            &[1.0, 2.0, 1.5, 3e8],
+            &[0.0; 4],
+            Some(&bad),
+            Criterion::Tresca
+        ),
         Err(UncertainError::BadCorrelation { .. })
     ));
 }

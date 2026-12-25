@@ -20,7 +20,7 @@
     clippy::type_complexity
 )]
 
-use crate::cylinder::{Ev, POS, ANY, PropagatedSet, finite_ev, need_pos, propagate, run_multi};
+use crate::cylinder::{ANY, Ev, POS, PropagatedSet, finite_ev, need_pos, propagate, run_multi};
 use crate::error::Error;
 use crate::exact;
 use crate::external::{Dual, ev1, finite_coefficient};
@@ -133,7 +133,12 @@ fn ev_autofrettage(v: &[f64; 4], crit: Criterion) -> Result<Ev<4, 1>, Error> {
     let [ri, ro, c, sy] = *v;
     check_radii(ri, ro, c)?;
     need_pos(sy, "sy")?;
-    let d = [Dual::<4>::var(ri, 0), Dual::var(ro, 1), Dual::var(c, 2), Dual::var(sy, 3)];
+    let d = [
+        Dual::<4>::var(ri, 0),
+        Dual::var(ro, 1),
+        Dual::var(c, 2),
+        Dual::var(sy, 3),
+    ];
     let [ri, ro, c, sy] = d;
     let p = kd(crit) * sy * (Dual::k(1.0) - (c * c) / (ro * ro) + Dual::k(2.0) * (c / ri).ln());
     ev1(p, "c")
@@ -153,7 +158,13 @@ fn ev_autofrettage(v: &[f64; 4], crit: Criterion) -> Result<Ev<4, 1>, Error> {
 /// let p = autofrettage_pressure(0.1, 0.2, 0.1, 1.0, Criterion::VonMisesClosedEnds).unwrap();
 /// assert!((p - 0.433_012_701_892).abs() < 1e-11);
 /// ```
-pub fn autofrettage_pressure(r_i: f64, r_o: f64, c: f64, sy: f64, criterion: Criterion) -> Result<f64, Error> {
+pub fn autofrettage_pressure(
+    r_i: f64,
+    r_o: f64,
+    c: f64,
+    sy: f64,
+    criterion: Criterion,
+) -> Result<f64, Error> {
     Ok(ev_autofrettage(&[r_i, r_o, c, sy], criterion)?.v[0])
 }
 
@@ -223,7 +234,12 @@ fn ev_full(v: &[f64; 3], crit: Criterion) -> Result<Ev<3, 1>, Error> {
 /// let p = full_yield_pressure(0.1, 0.2, 1.0, Criterion::Tresca).unwrap();
 /// assert!((p - core::f64::consts::LN_2).abs() < 1e-12);
 /// ```
-pub fn full_yield_pressure(r_i: f64, r_o: f64, sy: f64, criterion: Criterion) -> Result<f64, Error> {
+pub fn full_yield_pressure(
+    r_i: f64,
+    r_o: f64,
+    sy: f64,
+    criterion: Criterion,
+) -> Result<f64, Error> {
     Ok(ev_full(&[r_i, r_o, sy], criterion)?.v[0])
 }
 
@@ -322,7 +338,10 @@ fn residual_dual(v: &[Dual<5>; 5], crit: Criterion) -> [Dual<5>; 2] {
         (sr, sr + y)
     } else {
         let h = y / Dual::k(2.0);
-        (h * (c * c / (ro * ro) - c * c / (r * r)), h * (c * c / (ro * ro) + c * c / (r * r)))
+        (
+            h * (c * c / (ro * ro) - c * c / (r * r)),
+            h * (c * c / (ro * ro) + c * c / (r * r)),
+        )
     };
     let f = p * ri * ri / (ro * ro - ri * ri);
     let ur = f * (one - ro * ro / (r * r));
@@ -337,7 +356,13 @@ fn ev_residual(v: &[f64; 5], crit: Criterion) -> Result<Ev<5, 2>, Error> {
     if !(r.is_finite() && r >= ri && r <= ro) {
         return Err(Error::OutOfRange { argument: "r" });
     }
-    let d = [Dual::<5>::var(ri, 0), Dual::var(ro, 1), Dual::var(c, 2), Dual::var(sy, 3), Dual::var(r, 4)];
+    let d = [
+        Dual::<5>::var(ri, 0),
+        Dual::var(ro, 1),
+        Dual::var(c, 2),
+        Dual::var(sy, 3),
+        Dual::var(r, 4),
+    ];
     let out = residual_dual(&d, crit);
     let mut e = Ev::<5, 2>::new();
     for k in 0..2 {
@@ -376,7 +401,11 @@ pub fn autofrettage_residual_stresses(
     let e = ev_residual(&[r_i, r_o, c, sy, r], criterion)?;
     let p = autofrettage_pressure(r_i, r_o, c, sy, criterion)?;
     let limit = 2.0 * k_of(criterion) * sy * (1.0 - r_i * r_i / (r_o * r_o));
-    Ok(AutofrettageResidual { radial: e.v[0], hoop: e.v[1], bore_reyields: p > limit })
+    Ok(AutofrettageResidual {
+        radial: e.v[0],
+        hoop: e.v[1],
+        bore_reyields: p > limit,
+    })
 }
 
 /// The `_u` form of [`autofrettage_residual_stresses`]: radial and hoop stress with their standard deviations.
@@ -393,7 +422,13 @@ pub fn autofrettage_residual_stresses_u(
 ) -> Result<RadialHoop<Field<f64>>, UncertainError> {
     Ok(autofrettage_residual_stresses_propagate(
         &[r_i.value(), r_o.value(), c.value(), sy.value(), r.value()],
-        &[r_i.std_dev(), r_o.std_dev(), c.std_dev(), sy.std_dev(), r.std_dev()],
+        &[
+            r_i.std_dev(),
+            r_o.std_dev(),
+            c.std_dev(),
+            sy.std_dev(),
+            r.std_dev(),
+        ],
         None,
         criterion,
     )?
@@ -495,7 +530,11 @@ pub fn thick_cylinder_thermal_stress(
     r: f64,
 ) -> Result<ThermalStresses<f64>, Error> {
     let o = ev_thermal(&[e, alpha, nu, r_i, r_o, dt, r])?;
-    Ok(ThermalStresses { radial: o.v[0], hoop: o.v[1], axial: o.v[2] })
+    Ok(ThermalStresses {
+        radial: o.v[0],
+        hoop: o.v[1],
+        axial: o.v[2],
+    })
 }
 
 /// The `_u` form of [`thick_cylinder_thermal_stress`].

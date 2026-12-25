@@ -176,7 +176,12 @@ fn ev_finite(v: &[f64; 5]) -> Result<Ev<5, 1>, Error> {
     check_shell(e, nu, t, d)?;
     need_pos(length, "length")?;
     let x = Dual::<5>::var(t, 2) / Dual::var(d, 3);
-    let r = finite_dual(Dual::var(e, 0), Dual::var(nu, 1), x, Dual::var(length, 4) / Dual::var(d, 3))?;
+    let r = finite_dual(
+        Dual::var(e, 0),
+        Dual::var(nu, 1),
+        x,
+        Dual::var(length, 4) / Dual::var(d, 3),
+    )?;
     ev1(r, "length")
 }
 
@@ -265,7 +270,13 @@ fn one<const N: usize>(
 /// let p = external_collapse_finite(200e9, 0.3, 0.01, 1.0, 1.0).unwrap();
 /// assert!((p - 5_439_524.608).abs() < 1e-2);
 /// ```
-pub fn external_collapse_finite(e: f64, nu: f64, t: f64, d: f64, length: f64) -> Result<f64, Error> {
+pub fn external_collapse_finite(
+    e: f64,
+    nu: f64,
+    t: f64,
+    d: f64,
+    length: f64,
+) -> Result<f64, Error> {
     Ok(ev_finite(&[e, nu, t, d, length])?.v[0])
 }
 
@@ -282,7 +293,13 @@ pub fn external_collapse_finite_u(
 ) -> Result<Uncertain<f64>, UncertainError> {
     Ok(external_collapse_finite_propagate(
         &[e.value(), nu.value(), t.value(), d.value(), length.value()],
-        &[e.std_dev(), nu.std_dev(), t.std_dev(), d.std_dev(), length.std_dev()],
+        &[
+            e.std_dev(),
+            nu.std_dev(),
+            t.std_dev(),
+            d.std_dev(),
+            length.std_dev(),
+        ],
         None,
     )?
     .output)
@@ -297,7 +314,14 @@ pub fn external_collapse_finite_propagate(
     std_devs: &[f64; 5],
     correlation: Option<&[[f64; 5]; 5]>,
 ) -> Result<Propagated<f64, 5>, UncertainError> {
-    one(propagate::<5, 1>(&NAMES5, &RANGES5, values, std_devs, correlation, &ev_finite)?)
+    one(propagate::<5, 1>(
+        &NAMES5,
+        &RANGES5,
+        values,
+        std_devs,
+        correlation,
+        &ev_finite,
+    )?)
 }
 
 /// Which formula gave the larger collapse pressure.
@@ -334,14 +358,24 @@ pub struct ExternalCollapse {
 /// let c = external_collapse(200e9, 0.3, 0.01, 1.0, 1000.0).unwrap();
 /// assert_eq!(c.governing, CollapseMode::LongTube);
 /// ```
-pub fn external_collapse(e: f64, nu: f64, t: f64, d: f64, length: f64) -> Result<ExternalCollapse, Error> {
+pub fn external_collapse(
+    e: f64,
+    nu: f64,
+    t: f64,
+    d: f64,
+    length: f64,
+) -> Result<ExternalCollapse, Error> {
     let a = external_collapse_long(e, nu, t, d)?;
     need_pos(length, "length")?;
     match external_collapse_finite(e, nu, t, d, length) {
-        Ok(b) if b > a => Ok(ExternalCollapse { pressure: b, governing: CollapseMode::FiniteLength }),
-        Ok(_) | Err(Error::OutOfRange { argument: "length" }) => {
-            Ok(ExternalCollapse { pressure: a, governing: CollapseMode::LongTube })
-        }
+        Ok(b) if b > a => Ok(ExternalCollapse {
+            pressure: b,
+            governing: CollapseMode::FiniteLength,
+        }),
+        Ok(_) | Err(Error::OutOfRange { argument: "length" }) => Ok(ExternalCollapse {
+            pressure: a,
+            governing: CollapseMode::LongTube,
+        }),
         Err(other) => Err(other),
     }
 }
@@ -364,7 +398,10 @@ fn ev_strain(v: &[f64; 4], mode: Option<CollapseMode>) -> Result<Ev<4, 1>, Error
     };
     let p = pick_b.unwrap_or(a);
     // hoop strain at collapse: p D / (2 t E), E = 1 here because E cancels
-    ev1(p * Dual::var(d, 1) / (Dual::k(2.0) * Dual::var(t, 2)), "length")
+    ev1(
+        p * Dual::var(d, 1) / (Dual::k(2.0) * Dual::var(t, 2)),
+        "length",
+    )
 }
 
 /// The hoop strain `p_cr D / (2 t E)` at elastic collapse, with `p_cr` from [`external_collapse`] (no unit).
@@ -418,22 +455,36 @@ pub fn external_strain_factor_propagate(
     let names = ["nu", "d", "t", "length"];
     let ranges = [NU, POS, POS, POS];
     let run = |m| {
-        one(propagate::<4, 1>(&names, &ranges, values, std_devs, correlation, &move |v| {
-            ev_strain(v, m)
-        })?)
+        one(propagate::<4, 1>(
+            &names,
+            &ranges,
+            values,
+            std_devs,
+            correlation,
+            &move |v| ev_strain(v, m),
+        )?)
     };
     let main = run(None)?;
-    let (Ok(long), Ok(fin)) = (run(Some(CollapseMode::LongTube)), run(Some(CollapseMode::FiniteLength)))
-    else {
+    let (Ok(long), Ok(fin)) = (
+        run(Some(CollapseMode::LongTube)),
+        run(Some(CollapseMode::FiniteLength)),
+    ) else {
         return Ok(main);
     };
     let gap = (long.output.value - fin.output.value).abs();
     let reach = 2.0 * long.output.std_dev.max(fin.output.std_dev);
     if gap <= reach {
-        let mut pick = if fin.output.std_dev > long.output.std_dev { fin } else { long };
+        let mut pick = if fin.output.std_dev > long.output.std_dev {
+            fin
+        } else {
+            long
+        };
         pick.output.value = main.output.value;
         if pick.output.warning.is_none() {
-            pick.output.warning = Some(Warning { kind: WarningKind::NearLimit, input: "length" });
+            pick.output.warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: "length",
+            });
         }
         return Ok(pick);
     }
