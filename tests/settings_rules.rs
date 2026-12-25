@@ -9,7 +9,8 @@ use ricemath_pressure::uncertain::{
 };
 
 fn env_err(text: &str) -> ricemath_pressure::ConfigError {
-    Settings::DEFAULT.clone().apply_env_text(text).unwrap_err()
+    let mut settings = Settings::DEFAULT;
+    settings.apply_env_text(text).unwrap_err()
 }
 
 fn err_of(text: &str) -> ricemath_pressure::ConfigError {
@@ -88,13 +89,9 @@ fn env_errors_and_forms() {
         &t[e.start as usize..e.end as usize],
         "RICEMATH_PRESSURE_NOPE"
     );
-    let e = Settings::DEFAULT
-        .apply_env_text("RICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT\n")
-        .unwrap_err();
+    let e = env_err("RICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT\n");
     assert_eq!(e.kind, K::BadSyntax);
-    let e = Settings::DEFAULT
-        .apply_env_text("RICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT=\"3\n")
-        .unwrap_err();
+    let e = env_err("RICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT=\"3\n");
     assert_eq!(e.kind, K::BadSyntax);
     let mut s = Settings::DEFAULT;
     assert!(
@@ -119,10 +116,10 @@ fn env_errors_and_forms() {
 
 #[test]
 fn yaml_forms_accepted() {
-    let t = "---\n# top\nother:\n  - a\npressure:   # section\n  constants:\n    set: codata2022\n    speed_of_light: 3e8   # c\n    speed_of_light_sd: 2\n";
-    let s = Settings::from_yaml(t).unwrap();
-    let c = s.get("constants.speed_of_light").unwrap();
-    assert_eq!((c.value(), c.std_dev()), (3e8, 2.0));
+    let text = "---\n# top\nother:\n  - a\npressure:   # section\n  constants:\n    set: codata2022\n    speed_of_light: 3e8   # c\n    speed_of_light_sd: 2\n";
+    let settings = Settings::from_yaml(text).unwrap();
+    let speed = settings.get("constants.speed_of_light").unwrap();
+    assert_eq!((speed.value(), speed.std_dev()), (3e8, 2.0));
     // No section: nothing is set, and it is not an error.
     assert_eq!(
         Settings::from_yaml("other:\n  a: 1\n").unwrap(),
