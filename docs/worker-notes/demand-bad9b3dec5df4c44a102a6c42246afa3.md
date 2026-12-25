@@ -5,3 +5,4 @@ Start: no external/limit module exists. Plan: read patterns, build src/external.
 - wrote src/limit.rs; build next
 - wrote tools/oracle/external.py, tests/external.rs; running tests
 - docs, yaml, provenance, changelog, plan written; run gate next
+- gate green; final commit. Gaps: NASA knockdown form, burst formula (named in expansion note).
