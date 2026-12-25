@@ -1,0 +1,54 @@
+# Release: publish this crate to crates.io from a pushed tag v<version>.
+# The owner publishes the first version by hand. The workflow publishes nothing for a version
+# that is on crates.io already. Publishing uses trusted publishing (no stored token).
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
+        with:
+          toolchain: 1.100.1
+          components: clippy, rustfmt
+      - name: Gate
+        run: tools/gate.sh
+      - name: Tag matches the version of Cargo.toml
+        run: v="$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)"; test "${GITHUB_REF_NAME}" = "v${v}"
+      - name: Publish dry run
+        run: cargo publish --dry-run --locked
+  publish-crate:
+    needs: check
+    runs-on: ubuntu-latest
+    environment: crates-io
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
+        with:
+          toolchain: 1.100.1
+          components: clippy, rustfmt
+      - name: Version already on crates.io
+        id: exists
+        run: |
+          v="$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)"
+          if curl -sf https://index.crates.io/ri/ce/ricemath-pressure | grep -qF "\"vers\":\"${v}\""; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        id: auth
+        if: steps.exists.outputs.found == 'false'
+      - name: Publish
+        if: steps.exists.outputs.found == 'false'
+        run: cargo publish --locked
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

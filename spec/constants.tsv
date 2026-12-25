@@ -1,0 +1,7 @@
+set	field	value	sd	unit	source	locator	note
+codata2022	gravitational_constant	6.67430e-11	0.00015e-11	m^3 kg^-1 s^-2	CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787	Table XXXII	
+codata2022	speed_of_light	299792458	0	m s^-1	CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787	Table XXXII	exact
+codata2022	planck_constant	6.62607015e-34	0	J s	CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787	Table XXXII	exact
+codata2022	boltzmann_constant	1.380649e-23	0	J K^-1	CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787	Table XXXII	exact
+codata2022	elementary_charge	1.602176634e-19	0	C	CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787	Table XXXII	exact; the same number is one electron volt in joules
+codata2022	stefan_boltzmann_constant	5.6703744191844294e-08	0	W m^-2 K^-4	CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787	Table XXXII	exact; computed here from 2 pi^5 k^4 / (15 h^3 c^2); the table prints 5.670374419...e-8

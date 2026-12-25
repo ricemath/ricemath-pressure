@@ -1,0 +1,38 @@
+[package]
+name = "ricemath-pressure"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Formulas for pressure vessels, thick cylinders and process piping with stated limits and uncertainty."
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["pressure", "vessel", "piping", "lame", "cylinder"]
+categories = ["science", "mathematics", "no-std"]
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    # Tests of the repository (they read spec/ or tools/); not in the package.
+    "!/tests/settings_data.rs",
+]
+publish = false
+
+[lib]
+name = "ricemath_pressure"
+
+[features]
+default = ["std"]
+# `std` adds `std::error::Error` for the error types. The mathematics is the same without it.
+std = []
+# Opt-in SIMD kernels for the batch calls. The results have the same bits as the scalar functions.
+simd = []
+
+[dependencies]
+libm = { version = "0.2", default-features = false }
+
+[lints.rust]
+missing_docs = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
