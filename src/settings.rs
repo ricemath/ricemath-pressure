@@ -148,6 +148,8 @@ impl NumEntry {
 pub(crate) struct SetEntry {
     pub(crate) key: &'static str,
     pub(crate) select: fn(&mut Settings, &str) -> bool,
+    /// The key of the set that the settings hold now.
+    pub(crate) current: fn(&Settings) -> &'static str,
 }
 
 macro_rules! constant_entry {
@@ -183,6 +185,7 @@ pub(crate) static SET_TABLE: &[SetEntry] = &[SetEntry {
         }
         None => false,
     },
+    current: |s| s.constants.key,
 }];
 
 static INFO: &[SettingInfo] = &[SettingInfo {
