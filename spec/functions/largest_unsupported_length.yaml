@@ -1,0 +1,9 @@
+name: largest_unsupported_length
+signature: "fn largest_unsupported_length(p: f64, e: f64, nu: f64, t: f64, d: f64, design_factor: f64) -> Result<LengthLimit, Error>"
+formula: "L = D (2.42 E (t/D)^2.5 / ((1 - nu^2)^0.75 p f) + 0.45 sqrt(t/D)); AnyLength when the long-tube pressure is at least p f"
+units: "p, E Pa; lengths m; result m or AnyLength"
+range: "p>0, design_factor>0"
+errors: "OutOfRange{p|design_factor|e|nu|t|d}, NotFinite"
+settings: "none (no `_with` form)"
+derivatives: "none (the result is an outcome)"
+citation: "inverse of formula [9] of report 385 (derived); see docs/expansion/external-pressure-yield-and-burst-rs.md"

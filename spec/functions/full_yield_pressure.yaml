@@ -1,0 +1,9 @@
+name: full_yield_pressure
+signature: "fn full_yield_pressure(r_i: f64, r_o: f64, sy: f64, criterion: Criterion) -> Result<f64, Error>"
+formula: "p = 2 k Sy ln(r_o/r_i)"
+units: "radii m; Sy, p Pa"
+range: "0<r_i<r_o, sy>0"
+errors: "OutOfRange{r_i|r_o|sy}, NotFinite"
+settings: "none (no `_with` form)"
+derivatives: "exact partial derivatives for r_i, r_o, sy"
+citation: "derived from the Lame solution and a yield criterion; no source document was read; see docs/expansion/external-pressure-yield-and-burst-rs.md"

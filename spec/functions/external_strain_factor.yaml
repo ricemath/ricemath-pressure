@@ -1,0 +1,9 @@
+name: external_strain_factor
+signature: "fn external_strain_factor(nu: f64, d: f64, t: f64, length: f64) -> Result<f64, Error>"
+formula: "eps = p_cr D / (2 t E) from the larger of the two formulas (E cancels)"
+units: "lengths m; result has no unit"
+range: "0<t<d, length>0"
+errors: "OutOfRange{nu|d|t|length}"
+settings: "none (no `_with` form)"
+derivatives: "exact partial derivatives for nu, d, t, length; near the seam the larger standard deviation and near_limit: length"
+citation: "derived from the two formulas of report 385; not a value of a code chart; see docs/expansion/external-pressure-yield-and-burst-rs.md"

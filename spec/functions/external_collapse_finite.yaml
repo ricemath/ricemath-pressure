@@ -1,0 +1,9 @@
+name: external_collapse_finite
+signature: "fn external_collapse_finite(e: f64, nu: f64, t: f64, d: f64, length: f64) -> Result<f64, Error>"
+formula: "p = 2.42 E (t/D)^2.5 / ((1 - nu^2)^0.75 (L/D - 0.45 sqrt(t/D)))"
+units: "E Pa; t, D, L m; result Pa"
+range: "as the long-tube formula, L/D > 0.45 sqrt(t/D)"
+errors: "OutOfRange{e|nu|t|d|length}, NotFinite"
+settings: "none (no `_with` form)"
+derivatives: "exact partial derivatives for e, nu, t, d, length"
+citation: "long-tube formula [A] and finite-length formula [9] of report 385 of the U.S. Experimental Model Basin (1934), page 3 of the report, read on the page image; see docs/expansion/external-pressure-yield-and-burst-rs.md"

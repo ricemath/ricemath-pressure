@@ -1,0 +1,9 @@
+name: autofrettage_residual_stresses
+signature: "fn autofrettage_residual_stresses(r_i: f64, r_o: f64, c: f64, sy: f64, criterion: Criterion, r: f64) -> Result<AutofrettageResidual, Error>"
+formula: "residual = elastic-plastic stress at p minus the Lame unload at p; bore_reyields when p > 2 k Sy (1 - r_i^2/r_o^2)"
+units: "radii m; stresses Pa"
+range: "as autofrettage_pressure, r_i<=r<=r_o"
+errors: "OutOfRange{r_i|r_o|c|sy|r}, NotFinite"
+settings: "none (no `_with` form)"
+derivatives: "exact partial derivatives of the radial and hoop stress for r_i, r_o, c, sy, r (corner at r = c)"
+citation: "derived from the Lame solution and a yield criterion; no source document was read; see docs/expansion/external-pressure-yield-and-burst-rs.md"
