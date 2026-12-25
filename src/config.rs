@@ -939,3 +939,27 @@ impl fmt::Display for YamlText<'_> {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{parse_number, written_fraction};
+
+    #[test]
+    fn written_fraction_rules() {
+        assert_eq!(written_fraction(1.0 / 3.0), Some((1, 3)));
+        assert_eq!(written_fraction(743.0 / 336.0), Some((743, 336)));
+        assert_eq!(written_fraction(46.0 / 25515.0), Some((46, 25515)));
+        assert_eq!(written_fraction(-1.0 / 3.0), Some((-1, 3)));
+        assert_eq!(written_fraction(0.1), None);
+        assert_eq!(written_fraction(6.91), None);
+        assert_eq!(written_fraction(-0.2), None);
+        assert_eq!(written_fraction(3.0), None);
+        assert_eq!(written_fraction(f64::NAN), None);
+        assert_eq!(parse_number("-1/5"), Some(-0.2));
+        assert_eq!(parse_number("+1/5"), Some(0.2));
+        assert_eq!(parse_number("1/ 5"), None);
+        assert_eq!(parse_number("/5"), None);
+        assert_eq!(parse_number("1/"), None);
+        assert_eq!(parse_number("99999999999999999999/1"), None);
+    }
+}
