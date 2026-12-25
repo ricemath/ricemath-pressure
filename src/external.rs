@@ -57,9 +57,6 @@ impl<const N: usize> Dual<N> {
         }
         Self { v, d }
     }
-    pub(crate) fn sq(self) -> Self {
-        self * self
-    }
 }
 
 impl<const N: usize> Add for Dual<N> {
