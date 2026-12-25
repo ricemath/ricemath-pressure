@@ -5,7 +5,6 @@ Python standard library only. It reads the code of each .rs file under src/ (no 
 strings, no character literals, no lifetimes) up to a line that is `#[cfg(test)]`.
 """
 import math
-import math
 import re
 import sys
 from fractions import Fraction
@@ -24,57 +23,6 @@ END = re.compile(r"^\s*//\s*exact-ok-end\s*$")
 def blank(piece: str) -> str:
     """Spaces for a piece of text, with its line feeds kept (line numbers stay right)."""
     return "".join(c if c == "\n" else " " for c in piece)
-
-
-def _line_end(text: str, i: int) -> int:
-    end = text.find("\n", i)
-    return len(text) if end < 0 else end
-
-
-def _block_end(text: str, i: int) -> int:
-    depth, end = 1, i + 2
-    while depth and end < len(text):
-        if text.startswith("/*", end):
-            depth, end = depth + 1, end + 2
-        elif text.startswith("*/", end):
-            depth, end = depth - 1, end + 2
-        else:
-            end += 1
-    return end
-
-
-def _string_end(text: str, i: int) -> int:
-    end = i + 1
-    while end < len(text) and text[end] != '"':
-        end += 2 if text[end] == "\\" else 1
-    return min(end + 1, len(text))
-
-
-def _raw_end(text: str, i: int) -> int | None:
-    m = RAW.match(text, i)
-    if m is None or (i > 0 and is_ident(text[i - 1]) and text[i - 1] != "b"):
-        return None
-    close = '"' + m.group(1)
-    end = text.find(close, m.end())
-    return len(text) if end < 0 else end + len(close)
-
-
-def _quote_end(text: str, i: int) -> int:
-    m = CHAR.match(text, i) or LIFETIME.match(text, i)
-    return m.end() if m else i + 1
-
-
-def _mask_end(text: str, i: int) -> int | None:
-    """End of the comment, string, char or lifetime that starts at i, or None."""
-    if text.startswith("//", i):
-        return _line_end(text, i)
-    if text.startswith("/*", i):
-        return _block_end(text, i)
-    if text[i] == '"':
-        return _string_end(text, i)
-    if text[i] == "'":
-        return _quote_end(text, i)
-    return _raw_end(text, i)
 
 
 def _line_end(text: str, i: int) -> int:
@@ -258,36 +206,6 @@ def cell_values(root: Path):
                 if math.isfinite(v):
                     values.add(v)
     return values
-
-
-def _skip_lines(raw: list) -> set:
-    skip, inside = set(), False
-    for k, line in enumerate(raw):
-        if BEGIN.match(line):
-            inside = True
-        elif END.match(line):
-            inside = False
-        elif inside:
-            skip.add(k)
-    return skip
-
-
-def _marked(line: str) -> bool:
-    line = line.rstrip()
-    return bool(MARK.search(line[-400:])) and line.split("//")[-1].lstrip().startswith("exact-ok:")
-
-
-def _refused(body: str, sources: set) -> bool:
-    try:
-        v = value_of(body)
-    except ValueError:
-        return True
-    if exact_in_binary(v) or is_power_of_ten(body):
-        return False
-    try:
-        return float(v) not in sources
-    except OverflowError:
-        return True
 
 
 def _skip_lines(raw: list) -> set:
