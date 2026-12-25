@@ -1,0 +1,9 @@
+name: flange_bolt_loads
+signature: "fn flange_bolt_loads(g: f64, b: f64, p: f64, gasket_stress_operation: f64, gasket_stress_seating: f64, bolt_stress: f64) -> Result<FlangeBoltLoads<f64>, Error>"
+formula: "operating pi/4 G^2 P + pi b G s_op; seating pi b G s_seat; governing = max; bolt area = governing / bolt stress"
+units: "g, b m; stresses, p Pa; loads N; area m^2"
+range: "g, b, bolt_stress > 0, others >= 0"
+errors: "OutOfRange{g|b|p|gasket_stress_operation|gasket_stress_seating|bolt_stress}"
+settings: "none (no `_with` form)"
+derivatives: "exact; Unavailable where the two loads are equal"
+citation: "derived from mechanics (Lame solution, membrane theory, thin plate theory, balance of forces); no source document was read; see docs/expansion/vessel-code-thickness-formulas-rs.md"

@@ -21,6 +21,7 @@ pub mod cylinder;
 pub mod error;
 pub mod exact;
 pub mod settings;
+pub mod thickness;
 pub mod uncertain;
 
 pub use config::{ConfigError, ConfigErrorKind};
