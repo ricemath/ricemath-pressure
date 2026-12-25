@@ -31,3 +31,15 @@ see `spec/calibrations/README.md`.
 No document was read. The formulas are derived from the equilibrium of a thick ring, the compatibility of the strains and Hooke's law (derivations in `docs/expansion/cylinders-under-pressure-rs.md`). No source code of another library was read.
 | https://ntrs.nasa.gov/api/citations/19690013955/downloads/19690013955.pdf | 2026-12-25 | 6eb451ac9dadf2c0605d343398e6b92175c2d96fda5afaceee118583cc2a5e9c | docs/sources/ntrs-19690013955.pdf |
 | https://dome.mit.edu/server/api/core/bitstreams/f84324de-95aa-47ef-bac9-e661d6ec118b/content | 2026-12-25 | 9a864368f762042a51f59017bd7ff062725d6690efa8e343a708d9e300bdb8b6 | docs/sources/dtmb-1934-0385.pdf |
+
+### Rows for the two fetched documents
+
+| Title | Address | Date | sha256 | Terms | What is used |
+|---|---|---|---|---|---|
+| Buckling of Thin-Walled Circular Cylinders, NASA SP-8007 (rev. 1968) | https://ntrs.nasa.gov/api/citations/19690013955/downloads/19690013955.pdf | 2026-12-25 | 6eb451ac9dadf2c0605d343398e6b92175c2d96fda5afaceee118583cc2a5e9c | publication of the United States government (NASA); the owner named it a public document; the file has no other licence text | nothing in code: the form with a knockdown factor for lateral and hydrostatic pressure was not read with certainty and is a named gap |
+| Collapse by instability of thin cylindrical shells under external pressure, U.S. Experimental Model Basin report 385 (1934; Windenburg and Trilling) | https://dome.mit.edu/server/api/core/bitstreams/f84324de-95aa-47ef-bac9-e661d6ec118b/content | 2026-12-25 | 9a864368f762042a51f59017bd7ff062725d6690efa8e343a708d9e300bdb8b6 | report of a United States Navy laboratory; the owner named it a public document of the United States government; the file has no licence text | formula [9] (and the long-tube formula [A]) as printed on page 3 of the report, read on the page image; `D` is the diameter to the neutral axis |
+
+## Modules `external` and `limit`
+
+Formula [9] and [A] are from report 385 (set `windenburg_trilling_1934`). The autofrettage, full-yield and thermal formulas are derived (equilibrium, Lame solution, yield criterion); no source code of another library was read.
+

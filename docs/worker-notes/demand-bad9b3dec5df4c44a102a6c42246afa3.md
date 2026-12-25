@@ -4,3 +4,4 @@ Start: no external/limit module exists. Plan: read patterns, build src/external.
 - wrote src/external.rs (Dual autodiff, a, b, collapse, strain factor). next: src/limit.rs, lib.rs, build
 - wrote src/limit.rs; build next
 - wrote tools/oracle/external.py, tests/external.rs; running tests
+- docs, yaml, provenance, changelog, plan written; run gate next

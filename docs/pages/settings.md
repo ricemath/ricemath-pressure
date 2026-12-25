@@ -100,3 +100,5 @@ Each error has the line (first line 1; 0 for `set`) and the byte range of the ke
 ## Module `cylinder`
 
 The functions of `cylinder` use no setting. No key was added.
+
+The modules `external` and `limit` use no setting.
