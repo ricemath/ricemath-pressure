@@ -62,7 +62,7 @@ def ell_stress(p, a, b, t):
 
 
 def ell_t(p, a, b, s, e):
-    return max(abs(x) for x in ell_stress(p, a, b, mpf(1))) * p / (s * e)
+    return max(abs(x) for x in ell_stress(mpf(1), a, b, mpf(1))) * p / (s * e)
 
 
 def ell_p(t, a, b, s, e):
