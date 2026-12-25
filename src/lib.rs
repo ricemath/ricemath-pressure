@@ -16,5 +16,18 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
+pub mod config;
+pub mod error;
+pub mod settings;
+pub mod uncertain;
+
+pub use config::{ConfigError, ConfigErrorKind};
+pub use error::Error;
+pub use settings::{Constants, SettingInfo, Settings};
+pub use uncertain::{
+    Budget, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
+    WarningKind,
+};
+
 // All transcendental mathematics of this library goes through `libm`.
 use libm as _;

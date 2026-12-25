@@ -13,6 +13,14 @@ The planner of the ricemath libraries read these documents on 2026-12-24. The fi
 |---|---|---|
 | CODATA 2022 adjustment (Mohr, Newell, Taylor, Tiesinga 2024) | https://arxiv.org/abs/2409.03787 | G, c, h, k, e, Stefan-Boltzmann constant (Table XXXII) |
 
+## Fetched documents (`docs/sources/`, never in the package)
+
+| Title | Address | Date | sha256 | Terms | What is used |
+|---|---|---|---|---|---|
+| CODATA recommended values of the fundamental physical constants: 2022 (Mohr, Newell, Taylor, Tiesinga), arXiv:2409.03787v1 | https://arxiv.org/pdf/2409.03787 | 2026-12-25 | e28b75e78eb78978772f8bd7fb61735e62c9f7532e25d77afaf8183321c8d1a5 | arXiv e-print: arXiv non-exclusive licence or a more open one (stated in the task; the text of the PDF has no licence line). It may be read and cited; its text is not republished. | The six numbers of `spec/constants.tsv`, read directly in Table XXXII. No text or table is copied. |
+
+Reading of Table XXXII on 2026-12-25: c, G, h, k and e agree with `spec/constants.tsv`. The table prints the Stefan-Boltzmann constant as 5.670 374 419 ... x 10^-8 (exact); the file gives 5.6703744191844294e-08 computed from 2 pi^5 k^4 / (15 h^3 c^2). The two readings agree in the digits that the table prints; the code uses the value of the file.
+
 ## Planner records (`spec/calibrations/*.md`)
 
 The records name their sources. A record is not a value of the library until a task reads its source again,
