@@ -37,21 +37,13 @@ def constants() -> dict:
 
 
 def main() -> None:
-    with mpmath.workdps(60):
-        _write()
-
-
-def _write() -> None:
-    with mpmath.workdps(60):
-        _write()
-
-
-def _write() -> None:
     rows = [(i, str(p), str(q), bits(float(Fraction(p, q)))) for i, p, q in FRACTIONS]
-    c = constants()
-    k, h, sc = c["boltzmann_constant"], c["planck_constant"], c["speed_of_light"]
-    sb = 2 * mpmath.pi**5 * k**4 / (15 * h**3 * sc**2)
-    rows.append(("stefan_boltzmann_constant", "-", "-", bits(float(sb))))
+    with mpmath.workdps(60):
+        c = constants()
+        k, h, sc = c["boltzmann_constant"], c["planck_constant"], c["speed_of_light"]
+        sb = 2 * mpmath.pi**5 * k**4 / (15 * h**3 * sc**2)
+        sb_bits = bits(float(sb))
+    rows.append(("stefan_boltzmann_constant", "-", "-", sb_bits))
     path = ROOT / "tests/fixtures/exact_numbers.tsv"
     path.write_text("id\tnumerator\tdenominator\tbits\n" + "".join("\t".join(r) + "\n" for r in rows))
 
