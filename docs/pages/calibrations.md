@@ -1,0 +1,7 @@
+# Calibrations
+
+A calibration set holds the fitted coefficients of one relation from one paper, with its citation key and the range
+where the paper fitted it. This version ships no calibration set: the list is empty.
+
+Rule: a set is shipped only when its source was read and the reading agrees with the record of the project. A user can
+make a set of their own with a struct expression or by changing a copy of a named set; it has the key that the user gives it.
