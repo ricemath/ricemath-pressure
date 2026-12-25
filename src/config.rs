@@ -100,7 +100,10 @@ struct Key {
 
 impl Key {
     const fn new() -> Self {
-        Self { buf: [0; MAX_KEY], len: 0 }
+        Self {
+            buf: [0; MAX_KEY],
+            len: 0,
+        }
     }
     fn push(&mut self, byte: u8) -> bool {
         if self.len == MAX_KEY || !byte.is_ascii() {
@@ -144,11 +147,19 @@ fn offset(text: &str, part: &str) -> u32 {
 
 fn span_of(text: &str, part: &str) -> Span {
     let start = offset(text, part);
-    Span { start, end: start.saturating_add(u32::try_from(part.len()).unwrap_or(u32::MAX)) }
+    Span {
+        start,
+        end: start.saturating_add(u32::try_from(part.len()).unwrap_or(u32::MAX)),
+    }
 }
 
 fn fail(kind: ConfigErrorKind, line: u32, span: Span) -> ConfigError {
-    ConfigError { kind, line, start: span.start, end: span.end }
+    ConfigError {
+        kind,
+        line,
+        start: span.start,
+        end: span.end,
+    }
 }
 
 // ---------------------------------------------------------------- the `.yml` form
@@ -214,21 +225,48 @@ impl<'a> YamlSource<'a> {
     fn parse_kv(&self, content: &'a str) -> Result<Kv<'a>, ConfigError> {
         let line = self.line;
         let whole = span_of(self.text, content);
-        let colon = find_colon(content).ok_or_else(|| fail(ConfigErrorKind::BadSyntax, line, whole))?;
+        let colon =
+            find_colon(content).ok_or_else(|| fail(ConfigErrorKind::BadSyntax, line, whole))?;
         let key = &content[..colon];
-        let unsupported = |c: u8| matches!(c, b'"' | b'\'' | b'&' | b'*' | b'!' | b'?' | b'{' | b'[' | b'|' | b'>' | b'%' | b'@' | b'`');
+        let unsupported = |c: u8| {
+            matches!(
+                c,
+                b'"' | b'\''
+                    | b'&'
+                    | b'*'
+                    | b'!'
+                    | b'?'
+                    | b'{'
+                    | b'['
+                    | b'|'
+                    | b'>'
+                    | b'%'
+                    | b'@'
+                    | b'`'
+            )
+        };
         match key.as_bytes().first() {
             None => return Err(fail(ConfigErrorKind::BadSyntax, line, whole)),
-            Some(&c) if unsupported(c) => return Err(fail(ConfigErrorKind::NotSupported, line, whole)),
+            Some(&c) if unsupported(c) => {
+                return Err(fail(ConfigErrorKind::NotSupported, line, whole));
+            }
             Some(_) => {}
         }
         if !key.bytes().all(is_word_byte) {
-            return Err(fail(ConfigErrorKind::BadSyntax, line, span_of(self.text, key)));
+            return Err(fail(
+                ConfigErrorKind::BadSyntax,
+                line,
+                span_of(self.text, key),
+            ));
         }
         let after = &content[colon + 1..];
         let v = after.trim_start_matches(' ');
         if v.is_empty() || v.starts_with('#') {
-            return Ok(Kv { key, value: &v[..0], block: true });
+            return Ok(Kv {
+                key,
+                value: &v[..0],
+                block: true,
+            });
         }
         let first = v.as_bytes()[0];
         if first == b'"' || first == b'\'' {
@@ -239,19 +277,39 @@ impl<'a> YamlSource<'a> {
             let rest = &inner[close + 1..];
             let tail = rest.trim_start_matches(' ');
             if !(tail.is_empty() || (tail.len() < rest.len() && tail.starts_with('#'))) {
-                return Err(fail(ConfigErrorKind::BadSyntax, line, span_of(self.text, v)));
+                return Err(fail(
+                    ConfigErrorKind::BadSyntax,
+                    line,
+                    span_of(self.text, v),
+                ));
             }
-            return Ok(Kv { key, value: &inner[..close], block: false });
+            return Ok(Kv {
+                key,
+                value: &inner[..close],
+                block: false,
+            });
         }
         if unsupported(first) {
-            return Err(fail(ConfigErrorKind::NotSupported, line, span_of(self.text, v)));
+            return Err(fail(
+                ConfigErrorKind::NotSupported,
+                line,
+                span_of(self.text, v),
+            ));
         }
         let end = v.find(" #").unwrap_or(v.len());
         let value = v[..end].trim_end();
         if !value.bytes().all(is_word_byte) {
-            return Err(fail(ConfigErrorKind::BadSyntax, line, span_of(self.text, value)));
+            return Err(fail(
+                ConfigErrorKind::BadSyntax,
+                line,
+                span_of(self.text, value),
+            ));
         }
-        Ok(Kv { key, value, block: false })
+        Ok(Kv {
+            key,
+            value,
+            block: false,
+        })
     }
 
     fn item(&self, key: Key, kv: &Kv<'a>, key_part: &'a str) -> Item<'a> {
@@ -266,6 +324,7 @@ impl<'a> YamlSource<'a> {
 }
 
 impl<'a> Source<'a> for YamlSource<'a> {
+    #[allow(clippy::too_many_lines)] // one state machine: the line rules of spec/settings.md 3.1
     fn next_item(&mut self) -> Result<Option<Item<'a>>, ConfigError> {
         loop {
             if self.pos >= self.text.len() {
@@ -321,7 +380,11 @@ impl<'a> Source<'a> for YamlSource<'a> {
                     continue;
                 }
                 if self.seen_section {
-                    return Err(fail(ConfigErrorKind::DuplicateSection, self.line, span_of(self.text, &content[..colon])));
+                    return Err(fail(
+                        ConfigErrorKind::DuplicateSection,
+                        self.line,
+                        span_of(self.text, &content[..colon]),
+                    ));
                 }
                 let v = content[colon + 1..].trim_start();
                 if !(v.is_empty() || v.starts_with('#')) {
@@ -347,7 +410,11 @@ impl<'a> Source<'a> for YamlSource<'a> {
             }
             if let Some(p) = self.pending.take() {
                 if p.level2 {
-                    let kind = if indent > self.l2 { ConfigErrorKind::TooDeep } else { ConfigErrorKind::BadSyntax };
+                    let kind = if indent > self.l2 {
+                        ConfigErrorKind::TooDeep
+                    } else {
+                        ConfigErrorKind::BadSyntax
+                    };
                     return Err(if indent > self.l2 {
                         fail(kind, self.line, whole)
                     } else {
@@ -365,12 +432,20 @@ impl<'a> Source<'a> for YamlSource<'a> {
                 let kv = self.parse_kv(content)?;
                 let mut key = Key::new();
                 if !key.push_str(kv.key) {
-                    return Err(fail(ConfigErrorKind::UnknownKey, self.line, span_of(self.text, kv.key)));
+                    return Err(fail(
+                        ConfigErrorKind::UnknownKey,
+                        self.line,
+                        span_of(self.text, kv.key),
+                    ));
                 }
                 self.l2 = 0;
                 if kv.block {
                     self.parent = Some(key);
-                    self.pending = Some(Pending { line: self.line, span: span_of(self.text, kv.key), level2: false });
+                    self.pending = Some(Pending {
+                        line: self.line,
+                        span: span_of(self.text, kv.key),
+                        level2: false,
+                    });
                     continue;
                 }
                 self.parent = None;
@@ -393,10 +468,18 @@ impl<'a> Source<'a> for YamlSource<'a> {
             }
             let kv = self.parse_kv(content)?;
             if !(key.push(b'.') && key.push_str(kv.key)) {
-                return Err(fail(ConfigErrorKind::UnknownKey, self.line, span_of(self.text, kv.key)));
+                return Err(fail(
+                    ConfigErrorKind::UnknownKey,
+                    self.line,
+                    span_of(self.text, kv.key),
+                ));
             }
             if kv.block {
-                self.pending = Some(Pending { line: self.line, span: span_of(self.text, kv.key), level2: true });
+                self.pending = Some(Pending {
+                    line: self.line,
+                    span: span_of(self.text, kv.key),
+                    level2: true,
+                });
                 continue;
             }
             return Ok(Some(self.item(key, &kv, kv.key)));
@@ -461,21 +544,38 @@ impl<'a> Source<'a> for EnvSource<'a> {
                 Some(i) => (body[..i].trim_end(), &body[i + 1..], true),
                 None => (body, "", false),
             };
-            let Some(rest) = name.strip_prefix(ENV_PREFIX) else { continue };
+            let Some(rest) = name.strip_prefix(ENV_PREFIX) else {
+                continue;
+            };
             let key_span = span_of(self.text, name);
             if !has_eq {
                 return Err(fail(ConfigErrorKind::BadSyntax, self.line, key_span));
             }
-            let key = env_key(rest).ok_or_else(|| fail(ConfigErrorKind::UnknownKey, self.line, key_span))?;
+            let key = env_key(rest)
+                .ok_or_else(|| fail(ConfigErrorKind::UnknownKey, self.line, key_span))?;
             let mut value = val.trim();
-            if let Some(&q) = value.as_bytes().first().filter(|&&c| c == b'"' || c == b'\'') {
+            if let Some(&q) = value
+                .as_bytes()
+                .first()
+                .filter(|&&c| c == b'"' || c == b'\'')
+            {
                 let inner = &value[1..];
                 if inner.as_bytes().last() != Some(&q) || value.len() < 2 {
-                    return Err(fail(ConfigErrorKind::BadSyntax, self.line, span_of(self.text, value)));
+                    return Err(fail(
+                        ConfigErrorKind::BadSyntax,
+                        self.line,
+                        span_of(self.text, value),
+                    ));
                 }
                 value = &inner[..inner.len() - 1];
             }
-            return Ok(Some(Item { key, value, line: self.line, key_span, value_span: span_of(self.text, value) }));
+            return Ok(Some(Item {
+                key,
+                value,
+                line: self.line,
+                key_span,
+                value_span: span_of(self.text, value),
+            }));
         }
     }
 }
@@ -549,7 +649,11 @@ fn apply_text<'a, S: Source<'a>>(
             for _ in 0..count {
                 if let Some(p) = earlier.next_item()? {
                     if p.key.as_str() == item.key.as_str() {
-                        return Err(fail(ConfigErrorKind::DuplicateKey, item.line, item.key_span));
+                        return Err(fail(
+                            ConfigErrorKind::DuplicateKey,
+                            item.line,
+                            item.key_span,
+                        ));
                     }
                 }
             }
@@ -604,7 +708,15 @@ impl Settings {
     /// assert_eq!(n, 1);
     /// ```
     pub fn apply_env_text(&mut self, text: &str) -> Result<usize, ConfigError> {
-        apply_text(self, || EnvSource { text, pos: 0, line: 0 }, false)
+        apply_text(
+            self,
+            || EnvSource {
+                text,
+                pos: 0,
+                line: 0,
+            },
+            false,
+        )
     }
 
     /// Applies one environment variable; returns `false` when the name is not for this library.
@@ -619,10 +731,18 @@ impl Settings {
     /// assert!(!s.apply_env_var("HOME", "/root").unwrap());
     /// ```
     pub fn apply_env_var(&mut self, name: &str, value: &str) -> Result<bool, ConfigError> {
-        let Some(rest) = name.strip_prefix(ENV_PREFIX) else { return Ok(false) };
+        let Some(rest) = name.strip_prefix(ENV_PREFIX) else {
+            return Ok(false);
+        };
         let key_span = span_of(name, name);
         let key = env_key(rest).ok_or_else(|| fail(ConfigErrorKind::UnknownKey, 0, key_span))?;
-        let item = Item { key, value, line: 0, key_span, value_span: span_of(value, value) };
+        let item = Item {
+            key,
+            value,
+            line: 0,
+            key_span,
+            value_span: span_of(value, value),
+        };
         let op = classify(&item)?;
         apply_op(self, &op);
         Ok(true)
@@ -689,7 +809,13 @@ impl Settings {
 
 struct YamlText<'a>(&'a Settings);
 
-fn write_number(f: &mut fmt::Formatter<'_>, indent: &str, name: &str, m: Measured<f64>, cite: &str) -> fmt::Result {
+fn write_number(
+    f: &mut fmt::Formatter<'_>,
+    indent: &str,
+    name: &str,
+    m: Measured<f64>,
+    cite: &str,
+) -> fmt::Result {
     writeln!(f, "{indent}{name}: {}  # {cite}", m.value())?;
     if m.std_dev() != 0.0 {
         writeln!(f, "{indent}{name}_sd: {}  # {cite}", m.std_dev())?;
@@ -702,7 +828,10 @@ impl fmt::Display for YamlText<'_> {
         let s = self.0;
         writeln!(f, "{SECTION}:")?;
         for e in NUM_TABLE.iter().filter(|e| !e.key.contains('.')) {
-            let cite = Settings::info().iter().find(|i| i.key == e.key).map_or("", |i| i.citation);
+            let cite = Settings::info()
+                .iter()
+                .find(|i| i.key == e.key)
+                .map_or("", |i| i.citation);
             write_number(f, "  ", e.key, (e.get)(s), cite)?;
         }
         for set in SET_TABLE {
@@ -710,7 +839,11 @@ impl fmt::Display for YamlText<'_> {
             writeln!(f, "  {}:  # {cite}", set.key)?;
             writeln!(f, "    set: {cite}  # {cite}")?;
             for e in NUM_TABLE {
-                if let Some(name) = e.key.strip_prefix(set.key).and_then(|r| r.strip_prefix('.')) {
+                if let Some(name) = e
+                    .key
+                    .strip_prefix(set.key)
+                    .and_then(|r| r.strip_prefix('.'))
+                {
                     write_number(f, "    ", name, (e.get)(s), cite)?;
                 }
             }

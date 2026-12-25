@@ -5,7 +5,9 @@
 use ricemath_pressure::settings::Settings;
 
 fn main() {
-    let path = std::env::args().nth(1).unwrap_or_else(|| "ricemath.yml".to_string());
+    let path = std::env::args()
+        .nth(1)
+        .unwrap_or_else(|| "ricemath.yml".to_string());
     let mut settings = Settings::DEFAULT;
     match std::fs::read_to_string(&path) {
         Ok(text) => match settings.apply_yaml(&text) {

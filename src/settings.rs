@@ -45,9 +45,9 @@ impl Constants {
     pub const CODATA2022: Self = Self {
         gravitational_constant: Measured::from_parts(6.67430e-11, 0.00015e-11),
         speed_of_light: Measured::exact(299_792_458.0),
-        planck_constant: Measured::exact(6.62607015e-34),
-        boltzmann_constant: Measured::exact(1.380649e-23),
-        elementary_charge: Measured::exact(1.602176634e-19),
+        planck_constant: Measured::exact(6.626_070_15e-34),
+        boltzmann_constant: Measured::exact(1.380_649e-23),
+        elementary_charge: Measured::exact(1.602_176_634e-19),
         stefan_boltzmann_constant: Measured::exact(5.670_374_419_184_429_4e-8),
         key: "codata2022",
         citation: CODATA_CITATION,
@@ -69,7 +69,11 @@ impl Constants {
     /// ```
     #[must_use]
     pub fn by_key(key: &str) -> Option<Self> {
-        if key == "codata2022" { Some(Self::CODATA2022) } else { None }
+        if key == "codata2022" {
+            Some(Self::CODATA2022)
+        } else {
+            None
+        }
     }
 
     fn coefficient(&self, name: &str) -> Option<Measured<f64>> {
@@ -140,7 +144,13 @@ pub(crate) struct NumEntry {
 
 impl NumEntry {
     pub(crate) fn in_range(&self, v: f64) -> bool {
-        v.is_finite() && v <= self.max && if self.min_open { v > self.min } else { v >= self.min }
+        v.is_finite()
+            && v <= self.max
+            && if self.min_open {
+                v > self.min
+            } else {
+                v >= self.min
+            }
     }
 }
 
@@ -206,7 +216,12 @@ pub(crate) fn set_entry(key: &str) -> Option<&'static SetEntry> {
 }
 
 fn err(kind: ConfigErrorKind) -> ConfigError {
-    ConfigError { kind, line: 0, start: 0, end: 0 }
+    ConfigError {
+        kind,
+        line: 0,
+        start: 0,
+        end: 0,
+    }
 }
 
 impl Settings {
@@ -216,7 +231,9 @@ impl Settings {
     /// # use ricemath_pressure::settings::Settings;
     /// assert_eq!(Settings::DEFAULT.constants.key, "codata2022");
     /// ```
-    pub const DEFAULT: Self = Self { constants: Constants::CODATA2022 };
+    pub const DEFAULT: Self = Self {
+        constants: Constants::CODATA2022,
+    };
 
     /// One entry for each numeric field and each set field, in the order of `spec/settings.tsv`.
     ///
@@ -299,7 +316,11 @@ impl Settings {
     /// ```
     pub fn set_named(&mut self, key: &str, set_key: &str) -> Result<(), ConfigError> {
         let e = set_entry(key).ok_or_else(|| err(ConfigErrorKind::UnknownKey))?;
-        if (e.select)(self, set_key) { Ok(()) } else { Err(err(ConfigErrorKind::UnknownSet)) }
+        if (e.select)(self, set_key) {
+            Ok(())
+        } else {
+            Err(err(ConfigErrorKind::UnknownSet))
+        }
     }
 
     /// Checks that each value is finite and in its range (the ranges of `spec/settings.tsv`).
@@ -329,7 +350,7 @@ impl Settings {
 ///
 /// ```
 /// use ricemath_pressure::settings::named_set_value;
-/// assert_eq!(named_set_value("codata2022", "planck_constant").unwrap().value(), 6.62607015e-34);
+/// assert_eq!(named_set_value("codata2022", "planck_constant").unwrap().value(), 6.626_070_15e-34);
 /// assert!(named_set_value("codata2022", "nope").is_none());
 /// ```
 #[must_use]

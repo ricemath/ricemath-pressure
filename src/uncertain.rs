@@ -49,7 +49,10 @@ impl Measured<f64> {
     /// ```
     #[must_use]
     pub const fn exact(value: f64) -> Self {
-        Self { value, std_dev: 0.0 }
+        Self {
+            value,
+            std_dev: 0.0,
+        }
     }
 
     /// The value.
@@ -204,7 +207,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {
@@ -299,7 +302,9 @@ pub fn log10_from_linear(value: f64, std_dev: f64) -> Result<Measured<f64>, Erro
         return Err(Error::OutOfRange { argument: "value" });
     }
     if !(std_dev.is_finite() && std_dev >= 0.0) {
-        return Err(Error::OutOfRange { argument: "std_dev" });
+        return Err(Error::OutOfRange {
+            argument: "std_dev",
+        });
     }
     Ok(Measured::from_parts(
         libm::log10(value),
@@ -364,13 +369,17 @@ mod tests {
         let b = budget_from_parts(1.0, 3.0, 0.0, 4.0, None);
         assert_eq!(b.total, 5.0);
         assert_eq!(budget_from_parts(1.0, 0.0, 0.0, 0.0, None).total, 0.0);
-        assert!((root_sum_squares(&[1e200, 1e200]) - 1e200 * core::f64::consts::SQRT_2).abs() < 1e186);
+        assert!(
+            (root_sum_squares(&[1e200, 1e200]) - 1e200 * core::f64::consts::SQRT_2).abs() < 1e186
+        );
     }
 
     #[test]
     fn scatter_part_log_and_linear() {
         assert_eq!(scatter_part(5.0, 0.2, true), 0.2);
-        assert!((scatter_part(-5.0, 0.2, false) - 5.0 * 0.2 * core::f64::consts::LN_10).abs() < 1e-15);
+        assert!(
+            (scatter_part(-5.0, 0.2, false) - 5.0 * 0.2 * core::f64::consts::LN_10).abs() < 1e-15
+        );
         assert_eq!(scatter_part(5.0, 0.0, false), 0.0);
     }
 }

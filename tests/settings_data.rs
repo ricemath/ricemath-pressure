@@ -1,11 +1,12 @@
 //! Compares the code with the data files of `spec/` and runs the config cases.
 //! This is a test of the repository: it is not in the package.
 
-use ricemath_pressure::settings::{named_set_value, Settings};
+use ricemath_pressure::settings::{Settings, named_set_value};
 use std::fs;
 
 fn rows(path: &str) -> Vec<Vec<String>> {
-    let text = fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).expect("read data file");
+    let text = fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR")))
+        .expect("read data file");
     text.lines()
         .filter(|l| !l.is_empty() && !l.starts_with('#'))
         .skip(usize::from(!path.ends_with("config_cases.tsv")))
@@ -55,7 +56,9 @@ fn shipped_calibration_rows_equal_the_code() {
 }
 
 fn unescape(s: &str) -> String {
-    s.replace("\\n", "\n").replace("\\r", "\r").replace("\\t", "\t")
+    s.replace("\\n", "\n")
+        .replace("\\r", "\r")
+        .replace("\\t", "\t")
 }
 
 #[test]
@@ -66,7 +69,11 @@ fn config_cases_give_the_stated_result() {
         let (id, form, text, expect) = (&c[0], &c[1], unescape(&c[2]), &c[3]);
         let checks = c.get(4).map_or("", String::as_str);
         let mut s = Settings::DEFAULT;
-        let result = if form == "yaml" { s.apply_yaml(&text) } else { s.apply_env_text(&text) };
+        let result = if form == "yaml" {
+            s.apply_yaml(&text)
+        } else {
+            s.apply_env_text(&text)
+        };
         let words: Vec<&str> = expect.split(' ').collect();
         match (words[0], &result) {
             ("ok", Ok(n)) => assert_eq!(n.to_string(), words[1], "{id}"),
