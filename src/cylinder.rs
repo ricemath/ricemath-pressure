@@ -51,10 +51,10 @@ pub enum EndCondition {
 }
 
 const SPHERE_HOOP: f64 = exact::ratio(1, 2);
-const INF: f64 = f64::INFINITY;
+pub(crate) const INF: f64 = f64::INFINITY;
 const NINF: f64 = f64::NEG_INFINITY;
-const ANY: (f64, f64) = (NINF, INF);
-const POS: (f64, f64) = (0.0, INF);
+pub(crate) const ANY: (f64, f64) = (NINF, INF);
+pub(crate) const POS: (f64, f64) = (0.0, INF);
 const NU: (f64, f64) = (-1.0, 0.5);
 const CORR_TOL: f64 = 1e-9; // exact-ok: tolerance of the correlation check
 
@@ -62,13 +62,13 @@ const CORR_TOL: f64 = 1e-9; // exact-ok: tolerance of the correlation check
 
 /// Values, gradients and "not available" marks of an evaluation with `N` inputs and `M` outputs.
 pub(crate) struct Ev<const N: usize, const M: usize> {
-    v: [f64; M],
-    g: [[f64; N]; M],
-    na: [Option<&'static str>; M],
+    pub(crate) v: [f64; M],
+    pub(crate) g: [[f64; N]; M],
+    pub(crate) na: [Option<&'static str>; M],
 }
 
 impl<const N: usize, const M: usize> Ev<N, M> {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self {
             v: [0.0; M],
             g: [[0.0; N]; M],
@@ -231,7 +231,7 @@ macro_rules! single_forms {
 
 // ---------------------------------------------------------------- checks
 
-fn need_pos(x: f64, argument: &'static str) -> Result<(), Error> {
+pub(crate) fn need_pos(x: f64, argument: &'static str) -> Result<(), Error> {
     if x.is_finite() && x > 0.0 {
         Ok(())
     } else {
@@ -239,7 +239,7 @@ fn need_pos(x: f64, argument: &'static str) -> Result<(), Error> {
     }
 }
 
-fn need_fin(x: f64, argument: &'static str) -> Result<(), Error> {
+pub(crate) fn need_fin(x: f64, argument: &'static str) -> Result<(), Error> {
     if x.is_finite() {
         Ok(())
     } else {
@@ -265,7 +265,7 @@ fn need_radii(a: f64, b: f64) -> Result<(), Error> {
     }
 }
 
-fn finite_ev<const N: usize, const M: usize>(
+pub(crate) fn finite_ev<const N: usize, const M: usize>(
     ev: Ev<N, M>,
     argument: &'static str,
 ) -> Result<Ev<N, M>, Error> {
@@ -871,7 +871,7 @@ output_struct!(
     [radial, hoop]
 );
 
-fn run_multi<const N: usize, const M: usize, S>(
+pub(crate) fn run_multi<const N: usize, const M: usize, S>(
     names: &[&'static str; N],
     ranges: &[(f64, f64); N],
     values: &[f64; N],
