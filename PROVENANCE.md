@@ -17,3 +17,4 @@ The planner of the ricemath libraries read these documents on 2026-12-24. The fi
 
 The records name their sources. A record is not a value of the library until a task reads its source again,
 see `spec/calibrations/README.md`.
+| https://arxiv.org/pdf/2409.03787 | 2026-12-25 | e28b75e78eb78978772f8bd7fb61735e62c9f7532e25d77afaf8183321c8d1a5 | docs/sources/arxiv-2409.03787.pdf |
