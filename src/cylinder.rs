@@ -18,13 +18,16 @@
     clippy::needless_range_loop,
     clippy::type_complexity,
     clippy::missing_errors_doc,
+    clippy::float_cmp,
+    clippy::doc_markdown,
+    clippy::manual_memcpy,
     clippy::must_use_candidate
 )]
 
 use crate::error::Error;
 use crate::exact;
 use crate::uncertain::{
-    Field, Measured, Propagated, Uncertain, UncertainError, Unavailable, Warning, WarningKind,
+    Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
 };
 
 /// The shape of a vessel wall.
@@ -817,20 +820,28 @@ macro_rules! output_struct {
 
 output_struct!(
     /// The membrane stresses of a thin wall in Pa.
-    Membrane, 3, [hoop, axial, radial]
+    Membrane,
+    3,
+    [hoop, axial, radial]
 );
 output_struct!(
     /// The radial and hoop stress of a thick sphere in Pa.
-    ThickSphere, 2, [radial, hoop]
+    ThickSphere,
+    2,
+    [radial, hoop]
 );
 output_struct!(
     /// The state of stress at the bore: three stresses and von Mises and Tresca stress in Pa, and the
     /// safety factor `n = Sy / von Mises` (no unit).
-    BoreCheck, 6, [radial, hoop, axial, von_mises, tresca, safety_factor]
+    BoreCheck,
+    6,
+    [radial, hoop, axial, von_mises, tresca, safety_factor]
 );
 output_struct!(
     /// The radial and hoop stress of a compound cylinder in Pa.
-    CompoundStresses, 2, [radial, hoop]
+    CompoundStresses,
+    2,
+    [radial, hoop]
 );
 
 fn run_multi<const N: usize, const M: usize, S>(
@@ -905,7 +916,9 @@ pub fn thin_wall_membrane_stresses(
     shape: Shape,
     ends: EndCondition,
 ) -> Result<Membrane<f64>, Error> {
-    Ok(Membrane::from_array(ev_membrane(&[p, r, t], shape, ends)?.v))
+    Ok(Membrane::from_array(
+        ev_membrane(&[p, r, t], shape, ends)?.v,
+    ))
 }
 
 /// The `_u` form of [`thin_wall_membrane_stresses`]: each output with its standard deviation.
@@ -992,7 +1005,9 @@ pub fn thick_sphere_stresses(
     r_o: f64,
     r: f64,
 ) -> Result<ThickSphere<f64>, Error> {
-    Ok(ThickSphere::from_array(ev_sphere(&[p_i, p_o, r_i, r_o, r])?.v))
+    Ok(ThickSphere::from_array(
+        ev_sphere(&[p_i, p_o, r_i, r_o, r])?.v,
+    ))
 }
 
 /// The `_u` form of [`thick_sphere_stresses`].
@@ -1014,7 +1029,10 @@ pub fn thick_sphere_stresses_u(
     r: Measured<f64>,
 ) -> Result<ThickSphere<Field<f64>>, UncertainError> {
     let a = [p_i, p_o, r_i, r_o, r];
-    Ok(thick_sphere_stresses_propagate(&a.map(|x| x.value()), &a.map(|x| x.std_dev()), None)?.outputs)
+    Ok(
+        thick_sphere_stresses_propagate(&a.map(|x| x.value()), &a.map(|x| x.std_dev()), None)?
+            .outputs,
+    )
 }
 
 /// The `_propagate` form of [`thick_sphere_stresses`]: inputs `p_i, p_o, r_i, r_o, r`; gradient rows
@@ -1088,7 +1106,8 @@ fn ev_bore(v: &[f64; 6], ends: EndCondition) -> Result<Ev<6, 6>, Error> {
     let tmax = s[imax];
     let tmin = s[imin];
     ev.v[4] = tmax - tmin;
-    let ties = s.iter().filter(|x| **x == tmax).count() > 1 || s.iter().filter(|x| **x == tmin).count() > 1;
+    let ties = s.iter().filter(|x| **x == tmax).count() > 1
+        || s.iter().filter(|x| **x == tmin).count() > 1;
     if ties {
         ev.na[4] = Some("the Tresca stress has a corner where two principal stresses are equal");
     } else {
@@ -1101,7 +1120,9 @@ fn ev_bore(v: &[f64; 6], ends: EndCondition) -> Result<Ev<6, 6>, Error> {
         ev.na[5] = Some("the safety factor is infinite where the von Mises stress is 0");
         ev.v[5] = INF;
     } else {
-        let dq = |i: usize| d1 * (g[0][i] - g[1][i]) + d2 * (g[1][i] - g[2][i]) + d3 * (g[2][i] - g[0][i]);
+        let dq = |i: usize| {
+            d1 * (g[0][i] - g[1][i]) + d2 * (g[1][i] - g[2][i]) + d3 * (g[2][i] - g[0][i])
+        };
         for i in 0..6 {
             ev.g[3][i] = dq(i) / (2.0 * vm);
         }
@@ -1111,7 +1132,9 @@ fn ev_bore(v: &[f64; 6], ends: EndCondition) -> Result<Ev<6, 6>, Error> {
         }
         ev.g[5][5] = 1.0 / vm;
     }
-    if ev.v[..5].iter().all(|x| x.is_finite()) && ev.g.iter().all(|r| r.iter().all(|x| x.is_finite())) {
+    if ev.v[..5].iter().all(|x| x.is_finite())
+        && ev.g.iter().all(|r| r.iter().all(|x| x.is_finite()))
+    {
         Ok(ev)
     } else {
         Err(Error::NotFinite { argument: "p_i" })
@@ -1231,7 +1254,7 @@ fn ev_compound(v: &[f64; 11]) -> Result<Ev<11, 2>, Error> {
     } else {
         (lame_pair(2, &[pc, 0.0, rc, ro, r])?, 4usize, 5usize, false)
     };
-    let ipc = if pc_is_outer { 1 } else { 0 };
+    let ipc = usize::from(pc_is_outer);
     let mut ev = Ev::<11, 2>::new();
     for k in 0..2 {
         ev.v[k] = whole.v[k] + fit.v[k];
@@ -1254,9 +1277,7 @@ fn ev_compound(v: &[f64; 11]) -> Result<Ev<11, 2>, Error> {
 const COMPOUND_NAMES: [&str; 11] = [
     "delta", "p_i", "p_o", "r_i", "r_c", "r_o", "E_inner", "nu_inner", "E_outer", "nu_outer", "r",
 ];
-const COMPOUND_RANGES: [(f64, f64); 11] = [
-    POS, ANY, ANY, POS, POS, POS, POS, NU, POS, NU, POS,
-];
+const COMPOUND_RANGES: [(f64, f64); 11] = [POS, ANY, ANY, POS, POS, POS, POS, NU, POS, NU, POS];
 
 /// Radial and hoop stress in Pa at radius `r` of a shrink-fitted cylinder with open ends: the stress
 /// of the fit (the contact pressure of [`compound_cylinder_interface_pressure`] on the inner part
@@ -1327,7 +1348,10 @@ pub fn compound_cylinder_stresses_u(
     let a = [
         delta, p_i, p_o, r_i, r_c, r_o, e_inner, nu_inner, e_outer, nu_outer, r,
     ];
-    Ok(compound_cylinder_stresses_propagate(&a.map(|x| x.value()), &a.map(|x| x.std_dev()), None)?.outputs)
+    Ok(
+        compound_cylinder_stresses_propagate(&a.map(|x| x.value()), &a.map(|x| x.std_dev()), None)?
+            .outputs,
+    )
 }
 
 /// The `_propagate` form of [`compound_cylinder_stresses`]: inputs `delta, p_i, p_o, r_i, r_c, r_o,

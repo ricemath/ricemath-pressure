@@ -115,7 +115,7 @@ def rows():
     for tag, v in fits:
         add("compound_cylinder_interface_pressure", tag, "-", v, ["pc"], fit_pressure)
     delta, ri, rc, ro, e, nu = 5e-5, 0.02, 0.05, 0.1, 200e9, 0.3
-    for rr in (0.03, 0.05, 0.08):
+    for rr in (0.03, 0.0499, 0.0501, 0.08):
         add("compound_cylinder_stresses", f"loaded-{rr}", "-", (delta, 30e6, 2e6, ri, rc, ro, e, nu, e, nu, rr),
             ["radial", "hoop"], compound)
     add("compound_cylinder_stresses", "mixed-fit", "-", (8e-5, 0.0, 0.0, 0.03, 0.06, 0.12, 200e9, 0.29, 70e9, 0.33, 0.09),

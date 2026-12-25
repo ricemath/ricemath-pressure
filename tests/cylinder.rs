@@ -1,6 +1,17 @@
 //! Tests of the module `cylinder`: fixtures of tools/oracle/cylinder.py, the checks of the task text,
 //! the uncertainty rules and a fixed-seed Monte Carlo test.
 
+#![allow(
+    clippy::inconsistent_digit_grouping,
+    clippy::unreadable_literal,
+    clippy::many_single_char_names,
+    clippy::too_many_lines,
+    clippy::type_complexity,
+    clippy::cast_precision_loss,
+    clippy::similar_names,
+    clippy::float_cmp
+)]
+
 use ricemath_pressure::cylinder::*;
 use ricemath_pressure::{Error, Measured, UncertainError, WarningKind};
 
@@ -78,15 +89,29 @@ fn run(function: &str, opt: &str, x: &[f64]) -> (Vec<f64>, Vec<(f64, Vec<f64>)>)
         ),
         "thin_wall_membrane_stresses" => {
             let (sh, en) = opt.split_once(':').unwrap();
-            let shape = if sh == "sphere" { Shape::Sphere } else { Shape::Cylinder };
+            let shape = if sh == "sphere" {
+                Shape::Sphere
+            } else {
+                Shape::Cylinder
+            };
             multi!(
                 thin_wall_membrane_stresses(x[0], x[1], x[2], shape, ends_of(en)),
-                thin_wall_membrane_stresses_propagate(&arr!(3), &[0.0; 3], None, shape, ends_of(en)),
+                thin_wall_membrane_stresses_propagate(
+                    &arr!(3),
+                    &[0.0; 3],
+                    None,
+                    shape,
+                    ends_of(en)
+                ),
                 [hoop, axial, radial]
             )
         }
         "thin_wall_required_thickness" => {
-            let shape = if opt == "sphere" { Shape::Sphere } else { Shape::Cylinder };
+            let shape = if opt == "sphere" {
+                Shape::Sphere
+            } else {
+                Shape::Cylinder
+            };
             single!(
                 thin_wall_required_thickness(x[0], x[1], x[2], x[3], shape),
                 thin_wall_required_thickness_propagate(&arr!(4), &[0.0; 4], None, shape),
@@ -99,7 +124,9 @@ fn run(function: &str, opt: &str, x: &[f64]) -> (Vec<f64>, Vec<(f64, Vec<f64>)>)
             8
         ),
         "compound_cylinder_stresses" => multi!(
-            compound_cylinder_stresses(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10]),
+            compound_cylinder_stresses(
+                x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10]
+            ),
             compound_cylinder_stresses_propagate(&arr!(11), &[0.0; 11], None),
             [radial, hoop]
         ),
@@ -142,10 +169,19 @@ fn fixtures_values_and_derivatives_match_the_oracle() {
             let floor = if value.abs() < 1e-30 { 1e-6 } else { 0.0 };
             close(plain[k], *value, floor, &format!("{key} {name} plain"));
             // A derivative that is 0 in the equations can carry rounding noise of the other terms.
-            let scale = grad.iter().zip(&x).map(|(g, v)| (g * v).abs()).fold(0.0, f64::max);
+            let scale = grad
+                .iter()
+                .zip(&x)
+                .map(|(g, v)| (g * v).abs())
+                .fold(0.0, f64::max);
             assert_eq!(plain[k].to_bits(), got[k].0.to_bits(), "{key} {name} bits");
             for (i, g) in grad.iter().enumerate() {
-                close(got[k].1[i], *g, 1e-13 * scale / x[i].abs().max(1e-300), &format!("{key} {name} d/dx{i}"));
+                close(
+                    got[k].1[i],
+                    *g,
+                    1e-13 * scale / x[i].abs().max(1e-300),
+                    &format!("{key} {name} d/dx{i}"),
+                );
             }
         }
     }
@@ -153,7 +189,8 @@ fn fixtures_values_and_derivatives_match_the_oracle() {
 
 #[test]
 fn planner_numbers_at_the_bore() {
-    let c = thick_cylinder_bore_check(50e6, 0.0, 0.05, 0.1, 0.3, 400e6, EndCondition::Closed).unwrap();
+    let c =
+        thick_cylinder_bore_check(50e6, 0.0, 0.05, 0.1, 0.3, 400e6, EndCondition::Closed).unwrap();
     assert_eq!(c.radial, -50e6);
     assert!((c.hoop - 83_333_333.3333).abs() < 1e-3);
     assert!((c.axial - 16_666_666.6667).abs() < 1e-3);
@@ -174,7 +211,9 @@ fn radial_stress_is_minus_the_pressure_on_each_face() {
 #[test]
 fn zero_interference_is_one_thick_cylinder() {
     for r in [0.03, 0.05, 0.08, 0.1] {
-        let c = compound_cylinder_stresses(0.0, 40e6, 3e6, 0.02, 0.05, 0.1, 200e9, 0.3, 200e9, 0.3, r).unwrap();
+        let c =
+            compound_cylinder_stresses(0.0, 40e6, 3e6, 0.02, 0.05, 0.1, 200e9, 0.3, 200e9, 0.3, r)
+                .unwrap();
         let h = lame_hoop_stress(40e6, 3e6, 0.02, 0.1, r).unwrap();
         let s = lame_radial_stress(40e6, 3e6, 0.02, 0.1, r).unwrap();
         assert!((c.hoop - h).abs() <= 1e-9 * h.abs());
@@ -192,7 +231,8 @@ fn interface_pressure_closes_the_interference() {
     let u_out = lame_radial_displacement(p, 0.0, rc, ro, rc, e2, n2, open).unwrap();
     assert!(((u_out - u_in) - d).abs() <= 1e-9 * d);
     // The fit stresses of one material: radial stress at the interface is -p on both sides.
-    let one = |r: f64| compound_cylinder_stresses(d, 0.0, 0.0, ri, rc, ro, e1, n1, e1, n1, r).unwrap();
+    let one =
+        |r: f64| compound_cylinder_stresses(d, 0.0, 0.0, ri, rc, ro, e1, n1, e1, n1, r).unwrap();
     let pc = compound_cylinder_interface_pressure(d, ri, rc, ro, e1, n1, e1, n1).unwrap();
     assert!((one(rc).radial + pc).abs() <= 1e-9 * pc);
     assert!((one(rc * 1.0000001).radial + pc).abs() <= 1e-5 * pc);
@@ -201,7 +241,8 @@ fn interface_pressure_closes_the_interference() {
 #[test]
 fn thin_and_thick_agree_for_a_thin_wall() {
     let (p, rm, t) = (1e6, 0.5, 0.0005); // t/r = 0.001
-    let thin = thin_wall_membrane_stresses(p, rm, t, Shape::Cylinder, EndCondition::Closed).unwrap();
+    let thin =
+        thin_wall_membrane_stresses(p, rm, t, Shape::Cylinder, EndCondition::Closed).unwrap();
     let thick = lame_hoop_stress(p, 0.0, rm - t / 2.0, rm + t / 2.0, rm).unwrap();
     assert!(((thin.hoop - thick) / thick).abs() < 1e-3);
     // The error of the doc: thick / thin = 1 - e - e^2/2 + e^4/2 with e = t / (2 r).
@@ -214,7 +255,9 @@ fn thin_and_thick_agree_for_a_thin_wall() {
     assert_eq!(open.axial, 0.0);
     let sph = thin_wall_membrane_stresses(p, rm, t, Shape::Sphere, EndCondition::Open).unwrap();
     assert_eq!(sph.hoop, p * rm / (2.0 * t));
-    assert!(thin_wall_membrane_stresses(p, rm, t, Shape::Cylinder, EndCondition::PlaneStrain).is_err());
+    assert!(
+        thin_wall_membrane_stresses(p, rm, t, Shape::Cylinder, EndCondition::PlaneStrain).is_err()
+    );
 }
 
 #[test]
@@ -249,7 +292,9 @@ fn errors_name_the_argument() {
     assert!(thick_cylinder_axial_stress(1e6, 0.0, 0.05, 0.1, 0.6, EndCondition::Open).is_err());
     assert!(lame_hoop_stress(f64::NAN, 0.0, 0.05, 0.1, 0.06).is_err());
     // Two materials with a pressure are refused; the pure fit is allowed.
-    let two = |p: f64| compound_cylinder_stresses(5e-5, p, 0.0, 0.02, 0.05, 0.1, 200e9, 0.3, 70e9, 0.33, 0.07);
+    let two = |p: f64| {
+        compound_cylinder_stresses(5e-5, p, 0.0, 0.02, 0.05, 0.1, 200e9, 0.3, 70e9, 0.33, 0.07)
+    };
     assert!(two(1e6).is_err());
     assert!(two(0.0).is_ok());
 }
@@ -259,9 +304,13 @@ fn plane_strain_axial_stress() {
     let (pi, po, a, b, nu) = (50e6, 5e6, 0.05, 0.1, 0.3);
     let sz = thick_cylinder_axial_stress(pi, po, a, b, nu, EndCondition::PlaneStrain).unwrap();
     let r = 0.07;
-    let sum = lame_radial_stress(pi, po, a, b, r).unwrap() + lame_hoop_stress(pi, po, a, b, r).unwrap();
+    let sum =
+        lame_radial_stress(pi, po, a, b, r).unwrap() + lame_hoop_stress(pi, po, a, b, r).unwrap();
     assert!((sz - nu * sum).abs() <= 1e-9 * sz.abs());
-    assert_eq!(thick_cylinder_axial_stress(pi, po, a, b, nu, EndCondition::Open).unwrap(), 0.0);
+    assert_eq!(
+        thick_cylinder_axial_stress(pi, po, a, b, nu, EndCondition::Open).unwrap(),
+        0.0
+    );
 }
 
 #[test]
@@ -270,18 +319,32 @@ fn uncertain_forms_follow_the_rules() {
     let ex = |v: f64| Measured::exact(v);
     // The value has the bits of the plain call; exact inputs give 0.
     let u = lame_hoop_stress_u(ex(50e6), ex(0.0), ex(0.05), ex(0.1), ex(0.07)).unwrap();
-    assert_eq!(u.value.to_bits(), lame_hoop_stress(50e6, 0.0, 0.05, 0.1, 0.07).unwrap().to_bits());
+    assert_eq!(
+        u.value.to_bits(),
+        lame_hoop_stress(50e6, 0.0, 0.05, 0.1, 0.07)
+            .unwrap()
+            .to_bits()
+    );
     assert_eq!(u.std_dev, 0.0);
     assert!(u.warning.is_none());
     // One uncertain input: sd = |gradient| * sd.
-    let p = lame_hoop_stress_propagate(&[50e6, 0.0, 0.05, 0.1, 0.07], &[1e6, 0.0, 0.0, 0.0, 0.0], None).unwrap();
+    let p = lame_hoop_stress_propagate(
+        &[50e6, 0.0, 0.05, 0.1, 0.07],
+        &[1e6, 0.0, 0.0, 0.0, 0.0],
+        None,
+    )
+    .unwrap();
     assert!((p.output.std_dev - p.gradient[0] * 1e6).abs() <= 1e-12 * p.output.std_dev);
     // near_limit: radius within 2 sd of 0.
     let w = lame_hoop_stress_u(ex(50e6), ex(0.0), m(0.05, 0.03), ex(0.1), ex(0.07)).unwrap();
     assert_eq!(w.warning.unwrap().kind, WarningKind::NearLimit);
     assert_eq!(w.warning.unwrap().input, "r_i");
     // Bad standard deviation and bad correlation.
-    let bad = lame_hoop_stress_propagate(&[1e6, 0.0, 0.05, 0.1, 0.07], &[-1.0, 0.0, 0.0, 0.0, 0.0], None);
+    let bad = lame_hoop_stress_propagate(
+        &[1e6, 0.0, 0.05, 0.1, 0.07],
+        &[-1.0, 0.0, 0.0, 0.0, 0.0],
+        None,
+    );
     assert_eq!(bad, Err(UncertainError::BadStdDev { input: "p_i" }));
     let mut c = [[0.0; 5]; 5];
     for (i, row) in c.iter_mut().enumerate() {
@@ -290,17 +353,28 @@ fn uncertain_forms_follow_the_rules() {
     c[0][1] = 2.0;
     c[1][0] = 2.0;
     let r = lame_hoop_stress_propagate(&[1e6, 0.0, 0.05, 0.1, 0.07], &[1.0; 5], Some(&c));
-    assert!(matches!(r, Err(UncertainError::BadCorrelation { reason: "is not positive semidefinite" })));
+    assert!(matches!(
+        r,
+        Err(UncertainError::BadCorrelation {
+            reason: "is not positive semidefinite"
+        })
+    ));
     c[0][1] = 0.5;
     let r = lame_hoop_stress_propagate(&[1e6, 0.0, 0.05, 0.1, 0.07], &[1.0; 5], Some(&c));
-    assert!(matches!(r, Err(UncertainError::BadCorrelation { reason: "is not symmetric" })));
+    assert!(matches!(
+        r,
+        Err(UncertainError::BadCorrelation {
+            reason: "is not symmetric"
+        })
+    ));
 }
 
 #[test]
 fn unavailable_where_there_is_no_derivative() {
     // p_i = p_o and closed ends: all three stresses are -p, von Mises and Tresca are 0 (a corner).
     let v = [10e6, 10e6, 0.05, 0.1, 0.3, 400e6];
-    let plain = thick_cylinder_bore_check(v[0], v[1], v[2], v[3], v[4], v[5], EndCondition::Closed).unwrap();
+    let plain = thick_cylinder_bore_check(v[0], v[1], v[2], v[3], v[4], v[5], EndCondition::Closed)
+        .unwrap();
     assert!(plain.von_mises.abs() < 1e-6 && plain.safety_factor > 1e9);
     let sd = [1e3, 0.0, 0.0, 0.0, 0.0, 0.0];
     let r = thick_cylinder_bore_check_propagate(&v, &sd, None, EndCondition::Closed).unwrap();
@@ -313,7 +387,8 @@ fn unavailable_where_there_is_no_derivative() {
     assert!(r.outputs.tresca.is_err());
     assert!(r.outputs.radial.is_ok());
     // With exact inputs the outputs are given with a standard deviation of 0.
-    let r = thick_cylinder_bore_check_propagate(&v0, &[0.0; 6], None, EndCondition::Closed).unwrap();
+    let r =
+        thick_cylinder_bore_check_propagate(&v0, &[0.0; 6], None, EndCondition::Closed).unwrap();
     assert_eq!(r.outputs.von_mises.unwrap().std_dev, 0.0);
 }
 
@@ -370,7 +445,11 @@ fn monte_carlo_agrees_with_propagation() {
         )
         .unwrap()
     });
-    assert!((mc / p.output.std_dev - 1.0).abs() < 0.03, "{mc} {}", p.output.std_dev);
+    assert!(
+        (mc / p.output.std_dev - 1.0).abs() < 0.03,
+        "{mc} {}",
+        p.output.std_dev
+    );
     // 2. interface pressure.
     let v = [5e-5, 0.02, 0.05, 0.1, 200e9, 0.3, 200e9, 0.3];
     let sds = [5e-6, 1e-4, 1e-4, 1e-4, 4e9, 0.01, 4e9, 0.01];
@@ -380,9 +459,14 @@ fn monte_carlo_agrees_with_propagation() {
         for i in 0..8 {
             x[i] += sds[i] * g.normal();
         }
-        compound_cylinder_interface_pressure(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7]).unwrap()
+        compound_cylinder_interface_pressure(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7])
+            .unwrap()
     });
-    assert!((mc / p.output.std_dev - 1.0).abs() < 0.03, "{mc} {}", p.output.std_dev);
+    assert!(
+        (mc / p.output.std_dev - 1.0).abs() < 0.03,
+        "{mc} {}",
+        p.output.std_dev
+    );
     // 3. von Mises stress at the bore.
     let v = [50e6, 0.0, 0.05, 0.1, 0.3, 400e6];
     let sds = [2e6, 0.0, 1e-4, 1e-4, 0.01, 0.0];
