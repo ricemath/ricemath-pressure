@@ -3,3 +3,4 @@ Start: no external/limit module exists. Plan: read patterns, build src/external.
 - read page 7 of dtmb report: formula [9] matches task (D = diameter to neutral axis). Decided: no settings (formula constants inline as ratios); Dual autodiff for exact gradients; modules external + limit. NASA 2nd form = named gap.
 - wrote src/external.rs (Dual autodiff, a, b, collapse, strain factor). next: src/limit.rs, lib.rs, build
 - wrote src/limit.rs; build next
+- wrote tools/oracle/external.py, tests/external.rs; running tests
