@@ -862,7 +862,7 @@ impl fmt::Write for Digits {
 /// The fraction that `yaml()` writes for an exact value (`spec/exact.md` section 4 rule 5), or `None`.
 fn written_fraction(v: f64) -> Option<(i64, i64)> {
     use fmt::Write;
-    if !v.is_finite() || v == libm::trunc(v) {
+    if !v.is_finite() || libm::trunc(v).to_bits() == v.to_bits() {
         return None;
     }
     let mut text = Digits {

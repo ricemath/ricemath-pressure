@@ -38,13 +38,14 @@ pub(crate) const fn ratio(num: i64, den: i64) -> f64 {
 mod tests {
     use super::*;
 
+    const HALF: f64 = ratio(1, 2);
+
     #[test]
     fn limits() {
         assert_eq!(fraction(LIMIT, 1), Some(9_007_199_254_740_992.0));
         assert_eq!(fraction(LIMIT + 1, 1), None);
         assert_eq!(fraction(1, -1), None);
         assert_eq!(fraction(-LIMIT - 1, 1), None);
-        const HALF: f64 = ratio(1, 2);
         assert_eq!(HALF, 0.5);
     }
 }
