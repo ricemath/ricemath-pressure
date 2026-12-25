@@ -12,11 +12,10 @@ import sys
 from pathlib import Path
 
 import mpmath
-from mpmath import mp, mpf
+from mpmath import mpf
 
-mp.dps = 50
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import cylinder as _shared  # noqa: E402
+import cylinder as _shared  # sets the 50-digit precision
 
 _add = _shared._add
 TOL = mpf(10) ** -40
@@ -95,12 +94,11 @@ def check_data():
     for opt in ("tresca", "mises"):
         res = residual(opt)
         for c in (mpf("1.3"), mpf("1.7")):
-            force = mpmath.quad(lambda r: res(ri, ro, c, sy, r)[1], [ri, c, ro])
+            force = mpf(mpmath.quad(lambda r, res=res, c=c: res(ri, ro, c, sy, r)[1], [ri, c, ro]))
             assert abs(force) < mpf("1e-30"), force
             assert abs(res(ri, ro, c, sy, ri)[0]) < TOL and abs(res(ri, ro, c, sy, ro)[0]) < TOL
-    s = thermal(mpf(200e9), mpf("12e-6"), mpf("0.3"), mpf("0.1"), mpf("0.2"), mpf(50), mpf("0.15"))
-    force = mpmath.quad(lambda r: thermal(mpf(200e9), mpf("12e-6"), mpf("0.3"), mpf("0.1"), mpf("0.2"), mpf(50), r)[2] * r,
-                        [mpf("0.1"), mpf("0.2")])
+    force = mpf(mpmath.quad(lambda r: thermal(mpf(200e9), mpf("12e-6"), mpf("0.3"), mpf("0.1"), mpf("0.2"), mpf(50), r)[2] * r,
+                        [mpf("0.1"), mpf("0.2")]))
     assert abs(force) < mpf("1e-20") * 200e9, force
 
 
