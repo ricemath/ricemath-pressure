@@ -11,7 +11,7 @@ from pathlib import Path
 import mpmath
 from mpmath import mp, mpf
 
-mp.prec = 169
+setattr(mp, "prec", 169)
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 
@@ -71,6 +71,10 @@ def thickness(shape, p, r, s, eff):
     return p * r / (eff * s) if shape == "cylinder" else p * r / (2 * eff * s)
 
 
+def _num(v):
+    return str(mpmath.nstr(v, 40))
+
+
 def _as_list(v):
     return v if isinstance(v, list) else [v]
 
@@ -89,8 +93,8 @@ def _add(out, fn, case, opt, x, names, f):
     vals = _as_list(f(*xs))
     inputs = ";".join(repr(float(v)) for v in x)
     for k, name in enumerate(names):
-        g = ";".join(mpmath.nstr(v, 40) for v in _grad(f, xs, k))
-        out.append("\t".join([fn, case, opt, inputs, name, mpmath.nstr(vals[k], 40), g]))
+        g = ";".join(_num(v) for v in _grad(f, xs, k))
+        out.append("\t".join([fn, case, opt, inputs, name, _num(vals[k]), g]))
 
 
 def _rows_walls(out):
