@@ -1,0 +1,43 @@
+# Repository rules
+
+Read README.md and PLAN.md first. CLAUDE.md points here.
+Keep the crate `no_std`. Licence: MIT OR Apache-2.0.
+Copyright (c) 2026 Kevin J. Rice. Do not change the licence text.
+Read only sources recorded in PROVENANCE.md; record each new source before using it.
+Do not read, download, run or copy Numerical Recipes, GSL or other GPL/LGPL code.
+Write Rust code from the mathematics; never port upstream code.
+Never type fixture values: generate them with tools/oracle/ generators.
+A citation has a source, locator and read value (direct, via or none).
+Write `missing` for any locator that was not read.
+A row names its files and starts with a failing Rust test; keep changes scoped.
+New files belong in folders. Use Rust tests; this crate has no pytest tests.
+Generated reports go in docs/ (for example docs/validation-report.json), never the root.
+Code and comments contain no private paths, hosts, secrets or development branches.
+Do not publish or push. Keep tools/gate.sh green; its final line is GATE GREEN.
+Run builds with nice -n 10 and cargo -j 2, --offline and --locked.
+Run no other project's tests. Pin every CI action by its full commit hash.
+
+## Rules of this library
+
+These rules go before the rules above when the two differ.
+
+Read spec/settings.md and spec/uncertainty.md before the first change. Do not change these two files.
+`f64` only. All transcendental mathematics goes through `libm`. No other dependency.
+No memory allocation: the caller gives the work memory. No file, network, clock or environment access.
+The line `#![forbid(unsafe_code)]` of src/lib.rs stays; only a SIMD task changes it, as its text says.
+A function holds the form of a formula. A number that a paper measured, fitted or chose is never in the
+code of a function: it is a field of `Settings` or a coefficient of a calibration set, with its citation.
+Units: SI everywhere (m, kg, s, N, Pa, rad, K). Another unit is in the name of the argument. Angles are in radians.
+`log_` before a quantity in a name means log10 of it.
+Each function has the forms of spec/uncertainty.md section 2. A doc comment shows the plain call first.
+Calibration sets: follow spec/calibrations/README.md. Ship a set only when your reading of its source is
+equal to the planner record. Never write a constant of a paper from memory.
+Write neutral words about sources. Never write that a paper has an error; write the two readings.
+Each field of `Settings` has a line in spec/settings.tsv. Each coefficient of a shipped calibration set has
+a line in spec/calibrations/shipped.tsv. tests/settings_data.rs compares these files with the code.
+A function specification is spec/functions/<name>.yaml with the keys name, signature, formula, units, range,
+errors, settings, derivatives and citation. Other data files in spec/ end in .tsv or .md, never in .yaml.
+A fetched document goes to docs/sources/ and is never in the package. Copy no sentence and no whole table.
+User documentation: docs/pages/functions.md, docs/pages/settings.md and docs/pages/calibrations.md.
+A task writes docs/expansion/<topic>-rs.md: its new signatures, the measured accuracy, what it left out.
+README.md is for users of the library: plain words, examples that run, nothing about the development work.

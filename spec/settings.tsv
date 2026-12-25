@@ -1,0 +1,2 @@
+key	kind	default	sd	unit	min	max	citation	locator	text
+constants	set	codata2022	-	-	-	-	spec/constants.tsv	-	The physical constants. Each constant is finite and above 0.

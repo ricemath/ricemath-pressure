@@ -1,0 +1,35 @@
+# ricemath-pressure
+
+Formulas for pressure vessels, thick cylinders and process piping with stated limits and uncertainty.
+
+This library holds the short formulas for vessels and pipes under pressure: thin and thick cylinders, shrink fits, code-type thickness formulas, external pressure, autofrettage, burst, thermal stress, pipe stress and saddle supports.
+
+Status: in development. No version is published yet.
+
+## Why
+
+Reports and student projects write these formulas again, with the constants typed by hand. Then two results from
+"the same" relation can differ, and a reader cannot see why. This library does three things about that:
+
+1. **You can see and change each constant.** A function holds only the form of a formula. Each number that a
+   paper measured, fitted or chose is a setting with its citation. You change it as an attribute in your program,
+   in a section `pressure:` of a `.yml` file, or with a `RICEMATH_PRESSURE_*` line of a `.env` file.
+2. **Each result can have its uncertainty.** Each number is measured (a value and a standard deviation) or
+   exact. The simple call uses plain numbers. One more call gives the standard deviation of the result, and for an
+   estimate from a fitted relation you get the parts apart: from your inputs, from the coefficients of the
+   relation, and the intrinsic scatter.
+3. **It is small.** Rust, `no_std`, no memory allocation, one dependency (`libm`). Packages for Python and other
+   languages use the same core, so each language gives the same numbers.
+
+The library can write its full settings as text, with the citation of each value, and a short fingerprint of
+them. You can print the fingerprint in a paper or attach the text, so that a reader can repeat the calculation.
+
+## When not to use this library
+
+These are calculation aids. They do not show that a vessel or a pipe meets a code: the governing edition of the code and a
+licensed engineer decide. Do not use these results as the only basis for the safety of people.
+
+## Licence
+
+MIT OR Apache-2.0, at your option; see LICENSE-MIT and LICENSE-APACHE.
+Copyright (c) 2026 Kevin J. Rice.
