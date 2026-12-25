@@ -1,0 +1,9 @@
+name: conical_shell_pressure
+signature: "fn conical_shell_pressure(t: f64, r: f64, s: f64, e: f64, alpha: f64) -> Result<f64, Error>"
+formula: "P = S E t cos(alpha) / r"
+units: "t, r m; s, P Pa; alpha rad"
+range: "t >= 0, r, s > 0, 0 < e <= 1, 0 <= alpha < pi/2"
+errors: "OutOfRange{t|r|s|e|alpha}"
+settings: "none (no `_with` form)"
+derivatives: "exact derivatives"
+citation: "derived from mechanics (Lame solution, membrane theory, thin plate theory, balance of forces); no source document was read; see docs/expansion/vessel-code-thickness-formulas-rs.md"

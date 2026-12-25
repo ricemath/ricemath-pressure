@@ -1,0 +1,9 @@
+name: conical_shell_stresses
+signature: "fn conical_shell_stresses(p: f64, r: f64, t: f64, alpha: f64) -> Result<ConicalShellStresses<f64>, Error>"
+formula: "hoop P r / (t cos(alpha)); meridian half of it"
+units: "p Pa; r, t m; alpha rad"
+range: "p >= 0, r, t > 0, 0 <= alpha < pi/2"
+errors: "OutOfRange{p|r|t|alpha}"
+settings: "none (no `_with` form)"
+derivatives: "exact partial derivatives"
+citation: "derived from mechanics (Lame solution, membrane theory, thin plate theory, balance of forces); no source document was read; see docs/expansion/vessel-code-thickness-formulas-rs.md"

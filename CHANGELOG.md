@@ -6,3 +6,4 @@
 - The modules `error`, `uncertain`, `settings` and `config`: the types of the uncertainty rules, `Settings` with the CODATA 2022 constants, and the `.yml` and `.env` config text.
 - The module `exact` (`fraction`), fractions `p/q` in config text, `Settings::set_fraction`, and the gate check `tools/check_exact_numbers.py` (`spec/exact.md`).
 - The module `cylinder`: membrane stresses, Lame stresses of thick cylinders and spheres, axial stress, radial displacement, bore check (von Mises, Tresca), required thin-wall thickness and shrink-fitted cylinders, each with the plain, `_u` and `_propagate` forms.
+- The module `thickness`: thickness and pressure of cylinders, spheres, ellipsoidal heads, cones and flat covers, the area balance of an opening and flange bolt loads, each with the plain, `_u` and `_propagate` forms.

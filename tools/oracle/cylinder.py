@@ -11,7 +11,7 @@ from pathlib import Path
 import mpmath
 from mpmath import mp, mpf
 
-setattr(mp, "prec", 169)
+mp.dps = 50
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 
@@ -148,9 +148,15 @@ def rows():
     return out
 
 
+def write(name, table):
+    """Write tests/data/<name>.tsv from the rows."""
+    lines = ["function\tcase\toption\tinputs\toutput\tvalue\tgradient"] + table
+    (ROOT / f"tests/data/{name}.tsv").write_text("\n".join(lines) + "\n")
+
+
 def main():
-    lines = ["function\tcase\toption\tinputs\toutput\tvalue\tgradient"] + rows()
-    (ROOT / "tests/data/cylinder.tsv").write_text("\n".join(lines) + "\n")
+    write("cylinder", rows())
 
 
-main()
+if __name__ == "__main__":
+    main()

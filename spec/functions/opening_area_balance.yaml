@@ -1,0 +1,9 @@
+name: opening_area_balance
+signature: "fn opening_area_balance(d: f64, t_r: f64, t: f64, width: f64, t_n: f64, t_rn: f64, height: f64, extra: f64) -> Result<OpeningBalance<f64>, Error>"
+formula: "removed d t_r; shell (width - d) (t - t_r); nozzle 2 height (t_n - t_rn); a negative spare counts as 0; difference = spare - removed"
+units: "lengths m; areas m^2"
+range: "d, t > 0, width > d, other arguments >= 0"
+errors: "OutOfRange{d|t_r|t|width|t_n|t_rn|height|extra}"
+settings: "none (no `_with` form)"
+derivatives: "exact; Unavailable where a spare thickness is exactly 0"
+citation: "derived from mechanics (Lame solution, membrane theory, thin plate theory, balance of forces); no source document was read; see docs/expansion/vessel-code-thickness-formulas-rs.md"
