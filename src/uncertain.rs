@@ -354,3 +354,23 @@ pub(crate) fn budget_from_parts(
         warning,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn budget_total_is_root_sum_of_squares() {
+        let b = budget_from_parts(1.0, 3.0, 0.0, 4.0, None);
+        assert_eq!(b.total, 5.0);
+        assert_eq!(budget_from_parts(1.0, 0.0, 0.0, 0.0, None).total, 0.0);
+        assert!((root_sum_squares(&[1e200, 1e200]) - 1e200 * core::f64::consts::SQRT_2).abs() < 1e186);
+    }
+
+    #[test]
+    fn scatter_part_log_and_linear() {
+        assert_eq!(scatter_part(5.0, 0.2, true), 0.2);
+        assert!((scatter_part(-5.0, 0.2, false) - 5.0 * 0.2 * core::f64::consts::LN_10).abs() < 1e-15);
+        assert_eq!(scatter_part(5.0, 0.0, false), 0.0);
+    }
+}
