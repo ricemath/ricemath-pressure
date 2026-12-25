@@ -6,13 +6,17 @@ not from the Rust code: each thickness is solved from the stress equation `stres
 it. Columns: function, case id, option (cover edge or -), inputs (;), output name, value, gradient (;).
 The derivatives are numerical derivatives of the equations at 50 digits (mpmath.diff).
 """
+import importlib.util
 from pathlib import Path
 
 import mpmath
 from mpmath import mp, mpf
 
-setattr(mp, "prec", 169)
-ROOT = Path(__file__).resolve().parent.parent.parent
+mp.prec = 169
+_spec = importlib.util.spec_from_file_location("_shared", Path(__file__).with_name("cylinder.py"))
+_shared = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_shared)
+_add = _shared._add
 TOL = mpf(10) ** -40
 
 
@@ -109,30 +113,6 @@ def bolts(g, b, p, so, ss, sb):
     return [op, se, gov, gov / sb]
 
 
-def _num(v):
-    return str(mpmath.nstr(v, 40))
-
-
-def _as_list(v):
-    return v if isinstance(v, list) else [v]
-
-
-def _grad(f, xs, k):
-    def fk(*y):
-        return _as_list(f(*y))[k]
-
-    return [mpmath.diff(fk, tuple(xs), tuple(1 if j == i else 0 for j in range(len(xs)))) for i in range(len(xs))]
-
-
-def _add(out, fn, case, opt, x, names, f):
-    xs = [mpf(float(v)) for v in x]
-    vals = _as_list(f(*xs))
-    inputs = ";".join(repr(float(v)) for v in x)
-    for k, name in enumerate(names):
-        g = ";".join(_num(v) for v in _grad(f, xs, k))
-        out.append("\t".join([fn, case, opt, inputs, name, _num(vals[k]), g]))
-
-
 def _rows_shells(out):
     for tag, p in (("p2", 2e6), ("small", 1e3), ("high", 60e6)):
         x = (p, 0.5, 138e6, 0.85)
@@ -181,8 +161,7 @@ def rows():
 
 
 def main():
-    lines = ["function\tcase\toption\tinputs\toutput\tvalue\tgradient"] + rows()
-    (ROOT / "tests/data/thickness.tsv").write_text("\n".join(lines) + "\n")
+    _shared.write("thickness", rows())
 
 
 main()
