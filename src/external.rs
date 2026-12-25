@@ -416,7 +416,7 @@ fn ev_strain(v: &[f64; 4], mode: Option<CollapseMode>) -> Result<Ev<4, 1>, Error
 /// ```
 /// use ricemath_pressure::external::external_strain_factor;
 /// let f = external_strain_factor(0.3, 1.0, 0.01, 1000.0).unwrap();
-/// assert!((f - 5e-5 / 0.91 * 1.0).abs() < 1e-12);
+/// assert!((f - 1e-4 / 0.91).abs() < 1e-12);
 /// ```
 pub fn external_strain_factor(nu: f64, d: f64, t: f64, length: f64) -> Result<f64, Error> {
     Ok(ev_strain(&[nu, d, t, length], None)?.v[0])

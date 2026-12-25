@@ -4,7 +4,10 @@
 #![allow(
     clippy::unreadable_literal,
     clippy::many_single_char_names,
-    clippy::too_many_lines
+    clippy::too_many_lines,
+    clippy::cast_precision_loss,
+    clippy::inconsistent_digit_grouping,
+    clippy::manual_midpoint
 )]
 
 use ricemath_pressure::external::*;
