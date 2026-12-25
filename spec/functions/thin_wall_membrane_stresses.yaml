@@ -1,0 +1,9 @@
+name: thin_wall_membrane_stresses
+signature: "fn thin_wall_membrane_stresses(p: f64, r: f64, t: f64, shape: Shape, ends: EndCondition) -> Result<Membrane<f64>, Error>"
+formula: "cylinder hoop = p r / t; axial = p r / (2 t) (closed) or 0 (open); sphere hoop = axial = p r / (2 t); radial = -p / 2"
+units: "p Pa; r, t m; stresses Pa"
+range: "r > 0, t > 0; cylinder with plane strain is refused"
+errors: "OutOfRange{r|t|ends}"
+settings: "none (no `_with` form)"
+derivatives: "exact: d hoop/dp = c r/t, d/dr = c p/t, d/dt = -c p r/t^2 (c = 1, 1/2 or 0)"
+citation: "derived from the equilibrium and compatibility of a thick ring (Lame solution); no source document was read; see docs/expansion/cylinders-under-pressure-rs.md"

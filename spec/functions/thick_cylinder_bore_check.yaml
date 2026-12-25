@@ -1,0 +1,9 @@
+name: thick_cylinder_bore_check
+signature: "fn thick_cylinder_bore_check(p_i: f64, p_o: f64, r_i: f64, r_o: f64, nu: f64, sy: f64, ends: EndCondition) -> Result<BoreCheck<f64>, Error>"
+formula: "s_r = -p_i; s_t = (p_i (r_i^2 + r_o^2) - 2 p_o r_o^2) / (r_o^2 - r_i^2); s_z by end condition; von Mises = sqrt(((s_r-s_t)^2 + (s_t-s_z)^2 + (s_z-s_r)^2)/2); Tresca = max - min of the three; n = Sy / von Mises"
+units: "p, Sy Pa; radii m; stresses Pa; n no unit"
+range: "0 < r_i < r_o; nu in [-1, 1/2]; Sy > 0"
+errors: "OutOfRange{r_i|r_o|nu|Sy|p_i|p_o}"
+settings: "none (no `_with` form)"
+derivatives: "exact; von Mises, n and Tresca are Unavailable at a zero von Mises stress or a tie of principal stresses when an input has a standard deviation above 0"
+citation: "derived from the equilibrium and compatibility of a thick ring (Lame solution); no source document was read; see docs/expansion/cylinders-under-pressure-rs.md"

@@ -1,0 +1,9 @@
+name: thick_sphere_stresses
+signature: "fn thick_sphere_stresses(p_i: f64, p_o: f64, r_i: f64, r_o: f64, r: f64) -> Result<ThickSphere<f64>, Error>"
+formula: "s_r = (p_i r_i^3 - p_o r_o^3 - (p_i - p_o) r_i^3 r_o^3 / r^3) / (r_o^3 - r_i^3); s_t = (p_i r_i^3 - p_o r_o^3 + (p_i - p_o) r_i^3 r_o^3 / (2 r^3)) / (r_o^3 - r_i^3)"
+units: "p Pa; radii m; result Pa"
+range: "0 < r_i < r_o, r_i <= r <= r_o"
+errors: "OutOfRange{r_i|r_o|r|p_i|p_o}"
+settings: "none (no `_with` form)"
+derivatives: "exact partial derivatives of the quotients"
+citation: "derived from the equilibrium and compatibility of a thick ring (Lame solution); no source document was read; see docs/expansion/cylinders-under-pressure-rs.md"

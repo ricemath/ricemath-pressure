@@ -1,0 +1,9 @@
+name: compound_cylinder_interface_pressure
+signature: "fn compound_cylinder_interface_pressure(delta: f64, r_i: f64, r_c: f64, r_o: f64, e_inner: f64, nu_inner: f64, e_outer: f64, nu_outer: f64) -> Result<f64, Error>"
+formula: "delta = p r_c [ ((r_o^2 + r_c^2)/(r_o^2 - r_c^2) + nu_o)/E_o + ((r_c^2 + r_i^2)/(r_c^2 - r_i^2) - nu_i)/E_i ] (open ends)"
+units: "delta, radii m; E, p Pa"
+range: "delta >= 0, 0 < r_i < r_c < r_o, E > 0, nu in [-1, 1/2]"
+errors: "OutOfRange{delta|r_i|r_c|r_o|E_inner|E_outer|nu}"
+settings: "none (no `_with` form)"
+derivatives: "exact: dp/dx = -(p/F) dF/dx with F = r_c (G_o + G_i); dp/ddelta = 1/F"
+citation: "derived from the equilibrium and compatibility of a thick ring (Lame solution); no source document was read; see docs/expansion/cylinders-under-pressure-rs.md"

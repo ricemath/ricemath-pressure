@@ -204,13 +204,9 @@ pub(crate) fn propagate<const N: usize, const M: usize>(
 }
 
 macro_rules! single_forms {
-    ($plain:ident, $u:ident, $prop:ident, $n:literal, [$($a:ident),+], [$($e:ident: $et:ty),*],
+    ($u:ident, $prop:ident, $n:literal, [$($a:ident),+], [$($e:ident: $et:ty),*],
      $eval:ident, $names:expr, $ranges:expr,
-     plain[$(#[$pm:meta])*] u[$(#[$um:meta])*] prop[$(#[$qm:meta])*]) => {
-        $(#[$pm])*
-        pub fn $plain($($a: f64,)+ $($e: $et),*) -> Result<f64, Error> {
-            Ok($eval(&[$($a),+], $($e),*)?.v[0])
-        }
+     u[$(#[$um:meta])*] prop[$(#[$qm:meta])*]) => {
         $(#[$um])*
         pub fn $u($($a: Measured<f64>,)+ $($e: $et),*) -> Result<Uncertain<f64>, UncertainError> {
             Ok($prop(&[$($a.value()),+], &[$($a.std_dev()),+], None, $($e),*)?.output)
@@ -376,26 +372,27 @@ fn ev_hoop(v: &[f64; 5]) -> Result<Ev<5, 1>, Error> {
     Ok(e)
 }
 
+/// Radial stress `s_r` in Pa at radius `r` of a thick cylinder (Lame):
+/// `(p_i r_i^2 - p_o r_o^2 - (p_i - p_o) r_i^2 r_o^2 / r^2) / (r_o^2 - r_i^2)`.
+///
+/// `p_i`, `p_o` in Pa (any sign, tension positive), `r_i`, `r_o`, `r` in m with
+/// `0 < r_i < r_o` and `r_i <= r <= r_o`. `r_o^2 - r_i^2` is written as `(r_o - r_i)(r_o + r_i)`,
+/// so a thin wall keeps its digits.
+///
+/// # Errors
+/// `OutOfRange` for a radius that is not in the wall or not positive; `NotFinite` on overflow.
+///
+/// ```
+/// use ricemath_pressure::cylinder::lame_radial_stress;
+/// let s = lame_radial_stress(50e6, 0.0, 0.05, 0.1, 0.05).unwrap();
+/// assert!((s + 50e6).abs() < 1e-3);
+/// ```
+pub fn lame_radial_stress(p_i: f64, p_o: f64, r_i: f64, r_o: f64, r: f64) -> Result<f64, Error> {
+    Ok(ev_radial(&[p_i, p_o, r_i, r_o, r])?.v[0])
+}
+
 single_forms!(
-    lame_radial_stress, lame_radial_stress_u, lame_radial_stress_propagate, 5,
-    [p_i, p_o, r_i, r_o, r], [], ev_radial, LAME_NAMES, LAME_RANGES,
-    plain[
-        /// Radial stress `s_r` in Pa at radius `r` of a thick cylinder (Lame):
-        /// `(p_i r_i^2 - p_o r_o^2 - (p_i - p_o) r_i^2 r_o^2 / r^2) / (r_o^2 - r_i^2)`.
-        ///
-        /// `p_i`, `p_o` in Pa (any sign, tension positive), `r_i`, `r_o`, `r` in m with
-        /// `0 < r_i < r_o` and `r_i <= r <= r_o`. `r_o^2 - r_i^2` is written as `(r_o - r_i)(r_o + r_i)`,
-        /// so a thin wall keeps its digits.
-        ///
-        /// # Errors
-        /// `OutOfRange` for a radius that is not in the wall or not positive; `NotFinite` on overflow.
-        ///
-        /// ```
-        /// use ricemath_pressure::cylinder::lame_radial_stress;
-        /// let s = lame_radial_stress(50e6, 0.0, 0.05, 0.1, 0.05).unwrap();
-        /// assert!((s + 50e6).abs() < 1e-3);
-        /// ```
-    ]
+lame_radial_stress_u, lame_radial_stress_propagate, 5, [p_i, p_o, r_i, r_o, r], [], ev_radial, LAME_NAMES, LAME_RANGES,
     u[
         /// The `_u` form of [`lame_radial_stress`]: the result in Pa with its standard deviation.
         ///
@@ -424,25 +421,26 @@ single_forms!(
     ]
 );
 
+/// Hoop stress `s_t` in Pa at radius `r` of a thick cylinder (Lame):
+/// `(p_i r_i^2 - p_o r_o^2 + (p_i - p_o) r_i^2 r_o^2 / r^2) / (r_o^2 - r_i^2)`.
+///
+/// Units and range as [`lame_radial_stress`]. For `t/r = 0.001` it agrees with the thin-wall
+/// value of [`thin_wall_membrane_stresses`] to about 0.1 percent.
+///
+/// # Errors
+/// `OutOfRange` for a radius that is not in the wall or not positive; `NotFinite` on overflow.
+///
+/// ```
+/// use ricemath_pressure::cylinder::lame_hoop_stress;
+/// let s = lame_hoop_stress(50e6, 0.0, 0.05, 0.1, 0.05).unwrap();
+/// assert!((s - 250e6 / 3.0).abs() < 1e-3);
+/// ```
+pub fn lame_hoop_stress(p_i: f64, p_o: f64, r_i: f64, r_o: f64, r: f64) -> Result<f64, Error> {
+    Ok(ev_hoop(&[p_i, p_o, r_i, r_o, r])?.v[0])
+}
+
 single_forms!(
-    lame_hoop_stress, lame_hoop_stress_u, lame_hoop_stress_propagate, 5,
-    [p_i, p_o, r_i, r_o, r], [], ev_hoop, LAME_NAMES, LAME_RANGES,
-    plain[
-        /// Hoop stress `s_t` in Pa at radius `r` of a thick cylinder (Lame):
-        /// `(p_i r_i^2 - p_o r_o^2 + (p_i - p_o) r_i^2 r_o^2 / r^2) / (r_o^2 - r_i^2)`.
-        ///
-        /// Units and range as [`lame_radial_stress`]. For `t/r = 0.001` it agrees with the thin-wall
-        /// value of [`thin_wall_membrane_stresses`] to about 0.1 percent.
-        ///
-        /// # Errors
-        /// `OutOfRange` for a radius that is not in the wall or not positive; `NotFinite` on overflow.
-        ///
-        /// ```
-        /// use ricemath_pressure::cylinder::lame_hoop_stress;
-        /// let s = lame_hoop_stress(50e6, 0.0, 0.05, 0.1, 0.05).unwrap();
-        /// assert!((s - 250e6 / 3.0).abs() < 1e-3);
-        /// ```
-    ]
+lame_hoop_stress_u, lame_hoop_stress_propagate, 5, [p_i, p_o, r_i, r_o, r], [], ev_hoop, LAME_NAMES, LAME_RANGES,
     u[
         /// The `_u` form of [`lame_hoop_stress`]: the result in Pa with its standard deviation.
         ///
@@ -481,27 +479,34 @@ fn ev_axial(v: &[f64; 5], ends: EndCondition) -> Result<Ev<5, 1>, Error> {
     finite_ev(e, "p_i")
 }
 
+/// Axial stress `s_z` in Pa of a thick cylinder, the same at every radius.
+/// Closed ends: `(p_i r_i^2 - p_o r_o^2) / (r_o^2 - r_i^2)`. Open ends: 0.
+/// Plane strain: `nu (s_r + s_t)`.
+///
+/// Pressures in Pa, radii in m with `0 < r_i < r_o`, `nu` in `[-1, 0.5]` (checked for every end
+/// condition; it is used for plane strain only).
+///
+/// # Errors
+/// `OutOfRange` for a radius, `nu` or a pressure that is not valid.
+///
+/// ```
+/// use ricemath_pressure::cylinder::{thick_cylinder_axial_stress, EndCondition};
+/// let s = thick_cylinder_axial_stress(50e6, 0.0, 0.05, 0.1, 0.3, EndCondition::Closed).unwrap();
+/// assert!((s - 50e6 / 3.0).abs() < 1e-3);
+/// ```
+pub fn thick_cylinder_axial_stress(
+    p_i: f64,
+    p_o: f64,
+    r_i: f64,
+    r_o: f64,
+    nu: f64,
+    ends: EndCondition,
+) -> Result<f64, Error> {
+    Ok(ev_axial(&[p_i, p_o, r_i, r_o, nu], ends)?.v[0])
+}
+
 single_forms!(
-    thick_cylinder_axial_stress, thick_cylinder_axial_stress_u, thick_cylinder_axial_stress_propagate, 5,
-    [p_i, p_o, r_i, r_o, nu], [ends: EndCondition], ev_axial,
-    ["p_i", "p_o", "r_i", "r_o", "nu"], [ANY, ANY, POS, POS, NU],
-    plain[
-        /// Axial stress `s_z` in Pa of a thick cylinder, the same at every radius.
-        /// Closed ends: `(p_i r_i^2 - p_o r_o^2) / (r_o^2 - r_i^2)`. Open ends: 0.
-        /// Plane strain: `nu (s_r + s_t)`.
-        ///
-        /// Pressures in Pa, radii in m with `0 < r_i < r_o`, `nu` in `[-1, 0.5]` (checked for every end
-        /// condition; it is used for plane strain only).
-        ///
-        /// # Errors
-        /// `OutOfRange` for a radius, `nu` or a pressure that is not valid.
-        ///
-        /// ```
-        /// use ricemath_pressure::cylinder::{thick_cylinder_axial_stress, EndCondition};
-        /// let s = thick_cylinder_axial_stress(50e6, 0.0, 0.05, 0.1, 0.3, EndCondition::Closed).unwrap();
-        /// assert!((s - 50e6 / 3.0).abs() < 1e-3);
-        /// ```
-    ]
+thick_cylinder_axial_stress_u, thick_cylinder_axial_stress_propagate, 5, [p_i, p_o, r_i, r_o, nu], [ends: EndCondition], ev_axial, ["p_i", "p_o", "r_i", "r_o", "nu"], [ANY, ANY, POS, POS, NU],
     u[
         /// The `_u` form of [`thick_cylinder_axial_stress`].
         ///
@@ -552,26 +557,35 @@ fn ev_disp(v: &[f64; 7], ends: EndCondition) -> Result<Ev<7, 1>, Error> {
     finite_ev(ev, "r")
 }
 
+/// Radial displacement `u` in m at radius `r`: `u = r (s_t - nu (s_r + s_z)) / E`, with `s_z` of
+/// the end condition (open: 0, closed: [`thick_cylinder_axial_stress`], plane strain:
+/// `nu (s_r + s_t)`).
+///
+/// Pressures in Pa, radii in m, `e_modulus` (E) in Pa, `nu` in `[-1, 0.5]`.
+///
+/// # Errors
+/// `OutOfRange` for an argument outside its range (`r` must be in the wall).
+///
+/// ```
+/// use ricemath_pressure::cylinder::{lame_radial_displacement, EndCondition};
+/// let u = lame_radial_displacement(50e6, 0.0, 0.05, 0.1, 0.05, 200e9, 0.3, EndCondition::Open).unwrap();
+/// assert!(u > 0.0 && u < 1e-3);
+/// ```
+pub fn lame_radial_displacement(
+    p_i: f64,
+    p_o: f64,
+    r_i: f64,
+    r_o: f64,
+    r: f64,
+    e_modulus: f64,
+    nu: f64,
+    ends: EndCondition,
+) -> Result<f64, Error> {
+    Ok(ev_disp(&[p_i, p_o, r_i, r_o, r, e_modulus, nu], ends)?.v[0])
+}
+
 single_forms!(
-    lame_radial_displacement, lame_radial_displacement_u, lame_radial_displacement_propagate, 7,
-    [p_i, p_o, r_i, r_o, r, e_modulus, nu], [ends: EndCondition], ev_disp,
-    ["p_i", "p_o", "r_i", "r_o", "r", "E", "nu"], [ANY, ANY, POS, POS, POS, POS, NU],
-    plain[
-        /// Radial displacement `u` in m at radius `r`: `u = r (s_t - nu (s_r + s_z)) / E`, with `s_z` of
-        /// the end condition (open: 0, closed: [`thick_cylinder_axial_stress`], plane strain:
-        /// `nu (s_r + s_t)`).
-        ///
-        /// Pressures in Pa, radii in m, `e_modulus` (E) in Pa, `nu` in `[-1, 0.5]`.
-        ///
-        /// # Errors
-        /// `OutOfRange` for an argument outside its range (`r` must be in the wall).
-        ///
-        /// ```
-        /// use ricemath_pressure::cylinder::{lame_radial_displacement, EndCondition};
-        /// let u = lame_radial_displacement(50e6, 0.0, 0.05, 0.1, 0.05, 200e9, 0.3, EndCondition::Open).unwrap();
-        /// assert!(u > 0.0 && u < 1e-3);
-        /// ```
-    ]
+lame_radial_displacement_u, lame_radial_displacement_propagate, 7, [p_i, p_o, r_i, r_o, r, e_modulus, nu], [ends: EndCondition], ev_disp, ["p_i", "p_o", "r_i", "r_o", "r", "E", "nu"], [ANY, ANY, POS, POS, POS, POS, NU],
     u[
         /// The `_u` form of [`lame_radial_displacement`].
         ///
@@ -624,26 +638,32 @@ fn ev_thickness(v: &[f64; 4], shape: Shape) -> Result<Ev<4, 1>, Error> {
     finite_ev(e, "p")
 }
 
+/// Required wall thickness in m of a thin wall: cylinder `p r / (eff s)`, sphere
+/// `p r / (2 eff s)`.
+///
+/// `p` in Pa (0 or more), `r` in m, `sigma_allow` (s) in Pa, `joint_efficiency` (eff) in `(0, 1]`.
+/// This is the membrane formula only; a thick wall needs [`lame_hoop_stress`].
+///
+/// # Errors
+/// `OutOfRange` for an argument outside its range.
+///
+/// ```
+/// use ricemath_pressure::cylinder::{thin_wall_required_thickness, Shape};
+/// let t = thin_wall_required_thickness(1e6, 0.5, 100e6, 1.0, Shape::Cylinder).unwrap();
+/// assert!((t - 0.005).abs() < 1e-15);
+/// ```
+pub fn thin_wall_required_thickness(
+    p: f64,
+    r: f64,
+    sigma_allow: f64,
+    joint_efficiency: f64,
+    shape: Shape,
+) -> Result<f64, Error> {
+    Ok(ev_thickness(&[p, r, sigma_allow, joint_efficiency], shape)?.v[0])
+}
+
 single_forms!(
-    thin_wall_required_thickness, thin_wall_required_thickness_u, thin_wall_required_thickness_propagate, 4,
-    [p, r, sigma_allow, joint_efficiency], [shape: Shape], ev_thickness,
-    ["p", "r", "sigma_allow", "joint_efficiency"], [POS, POS, POS, (0.0, 1.0)],
-    plain[
-        /// Required wall thickness in m of a thin wall: cylinder `p r / (eff s)`, sphere
-        /// `p r / (2 eff s)`.
-        ///
-        /// `p` in Pa (0 or more), `r` in m, `sigma_allow` (s) in Pa, `joint_efficiency` (eff) in `(0, 1]`.
-        /// This is the membrane formula only; a thick wall needs [`lame_hoop_stress`].
-        ///
-        /// # Errors
-        /// `OutOfRange` for an argument outside its range.
-        ///
-        /// ```
-        /// use ricemath_pressure::cylinder::{thin_wall_required_thickness, Shape};
-        /// let t = thin_wall_required_thickness(1e6, 0.5, 100e6, 1.0, Shape::Cylinder).unwrap();
-        /// assert!((t - 0.005).abs() < 1e-15);
-        /// ```
-    ]
+thin_wall_required_thickness_u, thin_wall_required_thickness_propagate, 4, [p, r, sigma_allow, joint_efficiency], [shape: Shape], ev_thickness, ["p", "r", "sigma_allow", "joint_efficiency"], [POS, POS, POS, (0.0, 1.0)],
     u[
         /// The `_u` form of [`thin_wall_required_thickness`].
         ///
@@ -733,32 +753,39 @@ fn ev_fit(v: &[f64; 8]) -> Result<Ev<8, 1>, Error> {
     Ok(e)
 }
 
+/// Contact pressure in Pa of a shrink fit of two cylinders with open ends. The inner cylinder
+/// (`r_i` to `r_c`) and the outer cylinder (`r_c` to `r_o`) differ in the radius at `r_c` by
+/// the interference `delta` (m, 0 or more, outer bore smaller). From the displacements of
+/// [`lame_radial_displacement`] with open ends:
+/// `delta = p r_c [ ((r_o^2 + r_c^2)/(r_o^2 - r_c^2) + nu_o)/E_o + ((r_c^2 + r_i^2)/(r_c^2 - r_i^2) - nu_i)/E_i ]`.
+///
+/// Radii in m with `r_i < r_c < r_o`, moduli in Pa, Poisson's ratios in `[-1, 0.5]`.
+///
+/// # Errors
+/// `OutOfRange` for an argument outside its range.
+///
+/// ```
+/// use ricemath_pressure::cylinder::compound_cylinder_interface_pressure;
+/// let p = compound_cylinder_interface_pressure(5e-5, 0.0, 0.05, 0.1, 200e9, 0.3, 200e9, 0.3);
+/// assert!(p.is_err()); // r_i must be above 0
+/// let p = compound_cylinder_interface_pressure(5e-5, 0.02, 0.05, 0.1, 200e9, 0.3, 200e9, 0.3).unwrap();
+/// assert!(p > 0.0);
+/// ```
+pub fn compound_cylinder_interface_pressure(
+    delta: f64,
+    r_i: f64,
+    r_c: f64,
+    r_o: f64,
+    e_inner: f64,
+    nu_inner: f64,
+    e_outer: f64,
+    nu_outer: f64,
+) -> Result<f64, Error> {
+    Ok(ev_fit(&[delta, r_i, r_c, r_o, e_inner, nu_inner, e_outer, nu_outer])?.v[0])
+}
+
 single_forms!(
-    compound_cylinder_interface_pressure, compound_cylinder_interface_pressure_u,
-    compound_cylinder_interface_pressure_propagate, 8,
-    [delta, r_i, r_c, r_o, e_inner, nu_inner, e_outer, nu_outer], [], ev_fit,
-    ["delta", "r_i", "r_c", "r_o", "E_inner", "nu_inner", "E_outer", "nu_outer"],
-    [POS, POS, POS, POS, POS, NU, POS, NU],
-    plain[
-        /// Contact pressure in Pa of a shrink fit of two cylinders with open ends. The inner cylinder
-        /// (`r_i` to `r_c`) and the outer cylinder (`r_c` to `r_o`) differ in the radius at `r_c` by
-        /// the interference `delta` (m, 0 or more, outer bore smaller). From the displacements of
-        /// [`lame_radial_displacement`] with open ends:
-        /// `delta = p r_c [ ((r_o^2 + r_c^2)/(r_o^2 - r_c^2) + nu_o)/E_o + ((r_c^2 + r_i^2)/(r_c^2 - r_i^2) - nu_i)/E_i ]`.
-        ///
-        /// Radii in m with `r_i < r_c < r_o`, moduli in Pa, Poisson's ratios in `[-1, 0.5]`.
-        ///
-        /// # Errors
-        /// `OutOfRange` for an argument outside its range.
-        ///
-        /// ```
-        /// use ricemath_pressure::cylinder::compound_cylinder_interface_pressure;
-        /// let p = compound_cylinder_interface_pressure(5e-5, 0.0, 0.05, 0.1, 200e9, 0.3, 200e9, 0.3);
-        /// assert!(p.is_err()); // r_i must be above 0
-        /// let p = compound_cylinder_interface_pressure(5e-5, 0.02, 0.05, 0.1, 200e9, 0.3, 200e9, 0.3).unwrap();
-        /// assert!(p > 0.0);
-        /// ```
-    ]
+compound_cylinder_interface_pressure_u, compound_cylinder_interface_pressure_propagate, 8, [delta, r_i, r_c, r_o, e_inner, nu_inner, e_outer, nu_outer], [], ev_fit, ["delta", "r_i", "r_c", "r_o", "E_inner", "nu_inner", "E_outer", "nu_outer"], [POS, POS, POS, POS, POS, NU, POS, NU],
     u[
         /// The `_u` form of [`compound_cylinder_interface_pressure`].
         ///
