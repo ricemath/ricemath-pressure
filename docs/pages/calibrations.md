@@ -9,3 +9,5 @@ make a set of their own with a struct expression or by changing a copy of a name
 The module `cylinder` uses no calibration set.
 
 The modules `external` and `limit` use no calibration set. The coefficients 2.42 and 0.45 are part of the printed form of formula [9] and are named in its documentation.
+
+The module `piping` uses no calibration set and no setting.
