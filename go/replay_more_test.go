@@ -121,6 +121,9 @@ func call(fn, opt string, x []float64) (named, error) {
 				return pressure.CompoundCylinderStressesPropagate(x, sd, nil)
 			})
 	}
+	if r, err := callLimitPiping(fn, opt, x); err == nil || err.Error() != "not a function of this replay" {
+		return r, err
+	}
 	return callThickness(fn, opt, x)
 }
 

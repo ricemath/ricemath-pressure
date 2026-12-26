@@ -60,7 +60,7 @@ The folder `excel-xll/` builds an Excel add-in (`.xll`, 64-bit Windows): `sh exc
 
 ## Go
 
-The folder `go/` holds a pure Go version of the library (module `github.com/ricemath/ricemath-pressure/go`). It has all functions of the modules `cylinder`, `external` and `thickness`; the modules for piping and limits are open. See `go/README.md`.
+The folder `go/` holds a pure Go version of the library (module `github.com/ricemath/ricemath-pressure/go`). It has all functions of the modules `cylinder`, `external`, `limit`, `piping` and `thickness`. See `go/README.md`.
 
 ## When not to use this library
 

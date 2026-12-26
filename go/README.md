@@ -3,7 +3,7 @@
 
 This library calculates stresses in pressure vessels. It is a Go port of the Rust crate `ricemath-pressure`. It uses only the Go standard library.
 
-This version has all functions of the modules `cylinder`, `external` and `thickness`. The functions of the modules for piping and limits are not yet in the Go library.
+This version has all functions of the modules `cylinder`, `external`, `limit`, `piping` and `thickness`.
 
 ## Install
 
@@ -55,7 +55,7 @@ The functions in this version use no constant of a paper, so they take no settin
 
 ## Functions
 
-All values are in SI units: pressure in Pa, length in m. Each function has the plain call, the `U` form and the `Propagate` form, except `ExternalCollapse` (plain call only). The array calls (`_batch`) are not in Go: use a loop. `EndCondition` is `EndOpen`, `EndClosed` or `EndPlaneStrain`. `Shape` is `ShapeCylinder` or `ShapeSphere`. A function with several outputs gives a struct (for example `BoreCheck`); its `U` form gives a struct of `Field` values (a value with a standard deviation, or `Err` where there is no standard deviation), and its `Propagate` form gives `PropagatedSet` with one gradient row for each output, in the order of the fields.
+All values are in SI units: pressure in Pa, length in m. Each function has the plain call, the `U` form and the `Propagate` form, except `ExternalCollapse` and `LargestUnsupportedLength` (plain call only). `Criterion` is `Tresca` or `VonMisesClosedEnds`. The array calls (`_batch`) are not in Go: use a loop. `EndCondition` is `EndOpen`, `EndClosed` or `EndPlaneStrain`. `Shape` is `ShapeCylinder` or `ShapeSphere`. A function with several outputs gives a struct (for example `BoreCheck`); its `U` form gives a struct of `Field` values (a value with a standard deviation, or `Err` where there is no standard deviation), and its `Propagate` form gives `PropagatedSet` with one gradient row for each output, in the order of the fields.
 
 Thin walls and thick cylinders (`cylinder`):
 
@@ -76,6 +76,30 @@ External pressure (`external`):
 - `ExternalCollapseFinite(e, nu, t, d, length)`: collapse pressure in Pa of a tube of finite `length` (m), formula [9] of report 385.
 - `ExternalCollapse(e, nu, t, d, length)`: the larger of the two, with `Governing` (`LongTube` or `FiniteLength`).
 - `ExternalStrainFactor(nu, d, t, length)`: `p_cr D/(2 t E)`, derived; it is not a value of a code chart.
+
+Limits (`limit`):
+
+- `LargestUnsupportedLength(p, e, nu, t, d, designFactor)`: `LengthLimit` with `AnyLength` or the largest unsupported `Length` in m for the pressure `p` (Pa) times `designFactor`. `e` in Pa, `t` and `d` in m.
+- `AutofrettagePressure(rI, rO, c, sy, criterion)`: pressure in Pa that brings the plastic zone to radius `c` (m). Radii in m, `sy` in Pa.
+- `FullYieldPressure(rI, rO, sy, criterion)`: `2 k Sy ln(rO/rI)` in Pa; it is not a burst pressure.
+- `AutofrettageResidualStresses(rI, rO, c, sy, criterion, r)`: residual radial and hoop stress in Pa at radius `r` (m), and the flag `BoreReyields`. The `U` form gives `RadialHoopU`.
+- `ThickCylinderThermalStress(e, alpha, nu, rI, rO, dt, r)`: radial, hoop and axial thermal stress in Pa (`ThermalStresses`). `e` in Pa, `alpha` in 1/K, `dt` in K, radii in m.
+
+Piping (`piping`):
+
+- `PipePressureThickness(p, dO, s)`: wall thickness in m from the Lame hoop stress at the bore. `p` and `s` in Pa, `dO` in m.
+- `PipePressureThicknessSimple(p, dO, s)`: `p dO / (2 s)` in m.
+- `PipePressureFromThickness(t, dO, s)`: pressure in Pa of a wall of thickness `t` (m).
+- `PipeThicknessWithAllowances(t, c)`: `t + c` in m.
+- `PipeOrderThickness(tM, tol)`: `tM / (1 - tol)` in m; `tol` is in [0, 1).
+- `PipeBendingStress(mIn, mOut, iIn, iOut, z)`: combined bending stress in Pa. Moments in N m, `z` (section modulus) in m^3.
+- `PipeTorsionStress(mT, z)`: `mT / (2 z)` in Pa.
+- `PipeDisplacementStress(sA, sB, sT)`: `sqrt((abs(sA) + sB)^2 + 4 sT^2)` in Pa.
+- `PipeSustainedStress(p, d, t, fAxial, mIn, mOut, mT, iIn, iOut, area, z)`: sustained stress in Pa (axial stress with the pressure force, then the same combination).
+- `PipeSustainedCheck(sL, sH)`: `SustainedCheck` with `Ratio` (`sL/sH`) and `Margin` (`sH - sL`, Pa).
+- `SaddleBendingMoments(q, l, r, h, a)`: `SaddleMoments` with `Midspan` and `Saddle` in N m.
+- `SaddleLongitudinalStress(m, r, t, k1)`: `m / (k1 pi r^2 t)` in Pa; `k1` is an argument.
+- `SaddleShearStress(v, r, t)`: `v / (pi r t)` in Pa.
 
 Wall thickness, heads, covers, openings and bolts (`thickness`). `s` is the largest permitted stress in Pa and `e` a weld efficiency above 0 and at most 1. The corrosion allowance is not added. `CoverEdge` is `CoverClamped` or `CoverFreeTurning`. These functions use no setting, so they have no `With` forms. Results with several outputs are the structs `EllipsoidalHeadResult`, `ConicalShellResult`, `OpeningBalance` and `FlangeBoltResult`.
 
@@ -100,4 +124,4 @@ Not in Go: use a loop. All `_batch` calls.
 
 ## Release notes
 
-- The modules `cylinder`, `external` and `thickness` are complete.
+- The modules `cylinder`, `external`, `limit`, `piping` and `thickness` are complete.
