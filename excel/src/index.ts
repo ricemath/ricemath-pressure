@@ -4,6 +4,8 @@ import { ExcelError, makeFunction } from "./runtime.ts";
 import type { Arg } from "./runtime.ts";
 import * as S from "./settings.ts";
 
+export { init } from "../../wasm/js/index.js";
+
 type Impl = (...args: Arg[]) => unknown;
 
 /** All functions by id (the ids of generated/functions.json). */
