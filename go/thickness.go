@@ -18,7 +18,10 @@ const (
 	tieTol        = 1e-12     // relative tolerance for equal candidates
 )
 
-var rAngle = rng{0, math.Pi / 2}
+var (
+	rAngle = rng{0, math.Pi / 2}
+	rNn    = rPos
+)
 
 func needNonneg(x float64, arg string) error {
 	if math.IsNaN(x) || math.IsInf(x, 0) || x < 0 {
