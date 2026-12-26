@@ -1,0 +1,16 @@
+with "../ricemath_pressure.gpr";
+
+project Examples is
+
+   for Languages use ("Ada");
+   for Source_Dirs use (".");
+   for Object_Dir use "obj";
+   for Exec_Dir use "obj";
+   for Main use ("readme_example.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwJ", "-gnatwe", "-gnato", "-O1", "-g");
+   end Compiler;
+
+end Examples;

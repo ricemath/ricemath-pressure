@@ -199,5 +199,14 @@ if [ -n "$(gofmt -l go)" ]; then
     exit 1
 fi
 (cd go && go vet ./... && golangci-lint run --config .golangci.yml ./... && go test -race -count=1 ./...)
+echo "== Ada library: build (warnings are errors), AUnit tests (replay, invalid input, uncertain numbers, coverage of the C header)"
+for tool in gprbuild gnatmake; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+grep -q '<!-- user-page -->' ada/README.md
+sh ada/gate.sh
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'
