@@ -2,13 +2,55 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-pressure/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-pressure/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-pressure/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-pressure/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-pressure/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-pressure/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-pressure/blob/main/perl/README.md) | [Java](https://github.com/ricemath/ricemath-pressure/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-pressure/blob/main/ada/README.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-pressure/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-pressure/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-pressure/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-pressure/blob/main/matlab/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-pressure/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-pressure/blob/main/excel/README.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-pressure/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-pressure/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-pressure/blob/main/docs/pages/under-construction.md#vb)
 
+
 Formulas for pressure vessels, thick cylinders and process piping with stated limits and uncertainty.
 
 This library holds the short formulas for vessels and pipes under pressure: thin and thick cylinders, shrink fits, code-type thickness formulas, external pressure, autofrettage, burst, thermal stress, pipe stress and saddle supports.
 
-Status: in development. No version is published yet.
-
 C users: see [docs/c-api.md](docs/c-api.md) (build, settings block, status codes, batch calls, a checked example).
+
+## Install
+
+```
+cargo add ricemath-pressure
+```
+
+There is no release yet: the crate is not on crates.io. Until then, use the source of this repository as a path or git dependency.
+
+## Quick start
+
+This program finds the wall thickness of a cylinder under 2 MPa, with the uncertainty of the result.
+
+```rust
+use ricemath_pressure::Measured;
+use ricemath_pressure::thickness::cylinder_thickness_hoop_u;
+
+fn main() {
+    let pressure = Measured::new(2e6, 1e5).unwrap(); // 2 MPa +/- 0.1 MPa
+    let radius = Measured::new(0.5, 1e-3).unwrap(); // 500 mm +/- 1 mm
+    let stress = Measured::exact(138e6);
+    let efficiency = Measured::exact(0.85);
+    let wall = cylinder_thickness_hoop_u(pressure, radius, stress, efficiency).unwrap();
+    println!("t = {:.3} mm +/- {:.3} mm", wall.value * 1e3, wall.std_dev * 1e3);
+}
+```
+
+It prints:
+
+```
+t = 8.599 mm +/- 0.434 mm
+```
+
+## Functions
+
+See [docs/pages/functions.md](docs/pages/functions.md) for the types and each function, with units and range.
+The settings are in [docs/pages/settings.md](docs/pages/settings.md).
+
+## Release notes
+
+- Unreleased: formulas for thin and thick cylinders, heads, external pressure, autofrettage, pipe stress and saddle supports, with settings that carry a citation and results with an uncertainty.
+- Packages for Python, JavaScript, C, R, Perl, Java, Ada, Fortran, COBOL, MATLAB, C# and Excel, and a Go version, over the same core.
+- The full list is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Why
 

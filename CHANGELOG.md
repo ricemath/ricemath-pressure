@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- User pages: a language line and a footer with the user-page mark on README.md, the pages of `docs/pages/` and each language page, `docs/pages/under-construction.md`, a new README (Install, Quick start, Functions, Release notes), `tools/gen_pages.py`, `tools/check_pages.py` and a gate step. No result changes.
 - Lint standard v1: workspace lint tables, `tools/lint/` (clippy and ruff settings, `check_lints.py`, exception baseline), a gate step, and `expect` with a reason in place of `allow`. No result changes.
 - Platform tests (`platform-tests.yml`): the Alpine job finds the one `.crate` file with globbing on (`set +f` before the search, `set -f` only around the split of `EXTRA_ARGS`) and prints the reason before each failure; the emulated job checks that the QEMU handlers of `tonistiigi/binfmt` are version 8 or later for s390x and powerpc64le before the tests. The test `tests/platform_workflow.rs` runs the Alpine search with 0, 1 and 2 `.crate` files and checks the step order.
 - Ada library: all functions of the module `thickness` (package `Ricemath_Pressure.Thickness`, plain, `_U` and `_Propagate` forms), replay tests of `tests/data/thickness.tsv`, one invalid input for each function, and a coverage test that compares the full function names of the C header (only `_batch` is left out).

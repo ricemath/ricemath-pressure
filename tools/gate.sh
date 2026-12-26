@@ -19,6 +19,8 @@ python3 -I tools/gen_python_describe.py --check
 python3 -I tools/gen_excel.py --check
 python3 -I tools/gen_perl.py --check
 python3 -I tools/gen_r_functions.py --check
+python3 -I tools/gen_pages.py --check
+python3 -I tools/check_pages.py
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
