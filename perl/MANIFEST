@@ -1,0 +1,15 @@
+lib/Math/RiceMath/Pressure/Error.pm
+lib/Math/RiceMath/Pressure/Functions.pm
+lib/Math/RiceMath/Pressure.pm
+lib/Math/RiceMath/Pressure/Settings.pm
+Makefile.PL
+MANIFEST
+.perlcriticrc
+README.md
+t/00-coverage.t
+t/10-replay.t
+t/20-invalid.t
+t/30-settings.t
+t/40-uncertain.t
+t/50-readme.t
+t/lib/PressureTest.pm
