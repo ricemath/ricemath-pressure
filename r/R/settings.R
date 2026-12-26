@@ -87,7 +87,7 @@ settings_get <- function(s, key) {
 }
 
 # value: a number, or a name (a set), or numerator/denominator through `fraction = c(num, den)`.
-settings_set <- function(s, key, value, std_dev = NULL, fraction = NULL) {
+settings_set <- function(s, key, value = NULL, std_dev = NULL, fraction = NULL) {
   .rm_check(s)
   block <- s$block
   if (!is.null(fraction)) {

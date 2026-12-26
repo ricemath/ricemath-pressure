@@ -37,7 +37,9 @@ row_args <- function(fname, row) {
 
 test_that("every function replays its reference rows; vector calls give the bits of the scalar calls", {
   rows <- read_rows()
-  expect_true(all(ricemathpressure:::rm_function_names %in% rows$function.))
+  # these two have no row in tests/data; the next tests call them
+  expect_setequal(setdiff(ricemathpressure:::rm_function_names, rows$function.),
+                  c("external_collapse", "largest_unsupported_length"))
   for (i in seq_len(nrow(rows))) {
     row <- rows[i, ]
     fn <- get(row$function., envir = asNamespace("ricemathpressure"))
@@ -59,11 +61,14 @@ test_that("every function replays its reference rows; vector calls give the bits
 test_that("each function gives a condition of class ricemath_pressure_error for an invalid input", {
   rows <- read_rows()
   for (fname in ricemathpressure:::rm_function_names) {
-    row <- rows[rows$function. == fname, ][1L, ]
     fn <- get(fname, envir = asNamespace("ricemathpressure"))
-    args <- row_args(fname, row)
-    first <- names(args)[vapply(args, is.numeric, NA)][[1L]]
-    args[[first]] <- NaN
+    if (fname %in% rows$function.) {
+      args <- row_args(fname, rows[rows$function. == fname, ][1L, ])
+      args[[names(args)[vapply(args, is.numeric, NA)][[1L]]]] <- NaN
+    } else { # no reference row: each number is NaN
+      formal <- setdiff(names(formals(fn)), c("std_dev", "correlation", "settings"))
+      args <- stats::setNames(rep(list(NaN), length(formal)), formal)
+    }
     err <- tryCatch(do.call(fn, args), ricemath_pressure_error = function(e) e)
     expect_s3_class(err, "ricemath_pressure_error")
     expect_true(nzchar(err$kind) && is.character(err$argument) && is.character(err$reason), info = fname)
@@ -85,8 +90,8 @@ test_that("std_dev gives an uncertain result, and a wrong one gives an error", {
   expect_identical(err$kind, "BadStdDev")
   err <- tryCatch(cylinder_thickness_hoop(2e6, 0.5, 138e6, 0.85, std_dev = c(x = 1)), ricemath_pressure_error = function(e) e)
   expect_identical(err$kind, "BadStdDev")
-  err <- tryCatch(pipe_torsion_stress(1, 1, std_dev = c(m_t = 1)), ricemath_pressure_error = function(e) e)
-  expect_s3_class(err, "ricemath_pressure_error")
+  err <- tryCatch(external_collapse(2e11, 0.3, 0.01, 1, 1, std_dev = c(t = 1e-4)), ricemath_pressure_error = function(e) e)
+  expect_identical(err$kind, "Unavailable")
 })
 
 test_that("an argument of the wrong length or the wrong option gives an error", {
