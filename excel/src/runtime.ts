@@ -36,6 +36,7 @@ const isMatrix = (a: Arg): a is Cell[][] => Array.isArray(a);
 
 function number(name: string, v: Cell): number {
   if (typeof v !== "number") throw new ExcelError("#VALUE!", name, "a number is needed");
+  if (!Number.isFinite(v)) throw new ExcelError("#NUM!", name, "the number is not finite");
   return v;
 }
 
