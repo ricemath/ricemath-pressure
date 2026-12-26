@@ -121,7 +121,7 @@ func call(fn, opt string, x []float64) (named, error) {
 				return pressure.CompoundCylinderStressesPropagate(x, sd, nil)
 			})
 	}
-	return named{}, errors.New("not a function of this replay")
+	return callLimitPiping(fn, opt, x)
 }
 
 func indexOf(names []string, n string) int {
