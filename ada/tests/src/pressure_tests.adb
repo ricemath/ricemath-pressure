@@ -10,6 +10,8 @@ with AUnit.Assertions;
 with Ricemath_Pressure.Catalog;
 with Ricemath_Pressure.Cylinder;
 with Ricemath_Pressure.External;
+with Ricemath_Pressure.Limit;
+with Ricemath_Pressure.Piping;
 with Ricemath_Pressure.Settings;
 
 package body Pressure_Tests is
@@ -140,6 +142,93 @@ package body Pressure_Tests is
                            Got_G (I) := P.Gradient (K, I);
                         end loop;
                      end;
+                  elsif Fn = "pipe_pressure_thickness" then
+                     Take_One
+                       (Piping.Pipe_Pressure_Thickness_Propagate (X, Zeros),
+                        Piping.Pipe_Pressure_Thickness (X (1), X (2), X (3)));
+                  elsif Fn = "pipe_pressure_thickness_simple" then
+                     Take_One
+                       (Piping.Pipe_Pressure_Thickness_Simple_Propagate (X, Zeros),
+                        Piping.Pipe_Pressure_Thickness_Simple (X (1), X (2), X (3)));
+                  elsif Fn = "pipe_pressure_from_thickness" then
+                     Take_One
+                       (Piping.Pipe_Pressure_From_Thickness_Propagate (X, Zeros),
+                        Piping.Pipe_Pressure_From_Thickness (X (1), X (2), X (3)));
+                  elsif Fn = "pipe_thickness_with_allowances" then
+                     Take_One
+                       (Piping.Pipe_Thickness_With_Allowances_Propagate (X, Zeros),
+                        Piping.Pipe_Thickness_With_Allowances (X (1), X (2)));
+                  elsif Fn = "pipe_order_thickness" then
+                     Take_One
+                       (Piping.Pipe_Order_Thickness_Propagate (X, Zeros),
+                        Piping.Pipe_Order_Thickness (X (1), X (2)));
+                  elsif Fn = "pipe_bending_stress" then
+                     Take_One
+                       (Piping.Pipe_Bending_Stress_Propagate (X, Zeros),
+                        Piping.Pipe_Bending_Stress (X (1), X (2), X (3), X (4), X (5)));
+                  elsif Fn = "pipe_torsion_stress" then
+                     Take_One
+                       (Piping.Pipe_Torsion_Stress_Propagate (X, Zeros),
+                        Piping.Pipe_Torsion_Stress (X (1), X (2)));
+                  elsif Fn = "pipe_displacement_stress" then
+                     Take_One
+                       (Piping.Pipe_Displacement_Stress_Propagate (X, Zeros),
+                        Piping.Pipe_Displacement_Stress (X (1), X (2), X (3)));
+                  elsif Fn = "pipe_sustained_stress" then
+                     Take_One
+                       (Piping.Pipe_Sustained_Stress_Propagate (X, Zeros),
+                        Piping.Pipe_Sustained_Stress (X (1), X (2), X (3), X (4), X (5), X (6), X (7), X (8), X (9), X (10), X (11)));
+                  elsif Fn = "saddle_longitudinal_stress" then
+                     Take_One
+                       (Piping.Saddle_Longitudinal_Stress_Propagate (X, Zeros),
+                        Piping.Saddle_Longitudinal_Stress (X (1), X (2), X (3), X (4)));
+                  elsif Fn = "saddle_shear_stress" then
+                     Take_One
+                       (Piping.Saddle_Shear_Stress_Propagate (X, Zeros),
+                        Piping.Saddle_Shear_Stress (X (1), X (2), X (3)));
+                  elsif Fn = "pipe_sustained_check" then
+                     declare
+                        R : constant Piping.Check_Result := Piping.Pipe_Sustained_Check (X (1), X (2));
+                     begin
+                        Take_Set (Piping.Pipe_Sustained_Check_Propagate (X, Zeros),
+                                  (if K = 1 then R.Ratio else R.Margin), R.Status);
+                     end;
+                  elsif Fn = "saddle_bending_moments" then
+                     declare
+                        R : constant Piping.Moments_Result :=
+                          Piping.Saddle_Bending_Moments (X (1), X (2), X (3), X (4), X (5));
+                     begin
+                        Take_Set (Piping.Saddle_Bending_Moments_Propagate (X, Zeros),
+                                  (if K = 1 then R.Midspan else R.Saddle), R.Status);
+                     end;
+                  elsif Fn = "autofrettage_pressure" then
+                     Take_One
+                       (Limit.Autofrettage_Pressure_Propagate (X, Zeros, Criterion_Of (Opt)),
+                        Limit.Autofrettage_Pressure (X (1), X (2), X (3), X (4), Criterion_Of (Opt)));
+                  elsif Fn = "full_yield_pressure" then
+                     Take_One
+                       (Limit.Full_Yield_Pressure_Propagate (X, Zeros, Criterion_Of (Opt)),
+                        Limit.Full_Yield_Pressure (X (1), X (2), X (3), Criterion_Of (Opt)));
+                  elsif Fn = "autofrettage_residual_stresses" then
+                     declare
+                        R : constant Limit.Residual_Result :=
+                          Limit.Autofrettage_Residual_Stresses
+                            (X (1), X (2), X (3), X (4), Criterion_Of (Opt), X (5));
+                     begin
+                        Take_Set (Limit.Autofrettage_Residual_Stresses_Propagate
+                                    (X, Zeros, Criterion_Of (Opt)),
+                                  (if K = 1 then R.Radial else R.Hoop), R.Status);
+                     end;
+                  elsif Fn = "thick_cylinder_thermal_stress" then
+                     declare
+                        R : constant Limit.Thermal_Result :=
+                          Limit.Thick_Cylinder_Thermal_Stress
+                            (X (1), X (2), X (3), X (4), X (5), X (6), X (7));
+                     begin
+                        Take_Set (Limit.Thick_Cylinder_Thermal_Stress_Propagate (X, Zeros),
+                                  (case K is when 1 => R.Radial, when 2 => R.Hoop, when others => R.Axial),
+                                  R.Status);
+                     end;
                   else
                      Known := False;
                   end if;
@@ -175,6 +264,9 @@ package body Pressure_Tests is
       elsif Text = "closed" then Cylinder.Closed
       else Cylinder.Plane_Strain);
 
+   function Criterion_Of (Text : String) return Limit.Criterion is
+     (if Text = "mises" then Limit.Von_Mises_Closed_Ends else Limit.Tresca);
+
    procedure Replay_File (File_Name : String; Count : in out Natural) is
       File  : Ada.Text_IO.File_Type;
       First : Boolean := True;
@@ -206,7 +298,8 @@ package body Pressure_Tests is
                   K      : constant Positive :=
                     (if Fn = "thin_wall_membrane_stresses" then
                        (if Output = "hoop" then 1 elsif Output = "axial" then 2 else 3)
-                     elsif Output = "radial" then 1
+                     elsif Output = "radial" or else Output = "midspan" or else Output = "ratio" then 1
+                     elsif Output = "saddle" or else Output = "margin" then 2
                      elsif Output = "hoop" then 2
                      elsif Output = "axial" then 3
                      elsif Output = "von_mises" then 4
@@ -337,6 +430,7 @@ package body Pressure_Tests is
    begin
       Replay_File (Data_File, Count);
       Replay_File ("../tests/data/external.tsv", Count);
+      Replay_File ("../tests/data/piping.tsv", Count);
       Assert (Count >= 100, "too few rows replayed:" & Count'Image);
    end Replay_Rest;
 
@@ -668,27 +762,19 @@ package body Pressure_Tests is
                         Base : constant String := Line (Start + Prefix'Length .. Last);
                         Len  : Natural := Base'Length;
                      begin
-                        for K in 1 .. 3 loop
-                           declare
-                              Suffix : constant String :=
-                                (case K is
-                                   when 1 => "_propagate",
-                                   when 2 => "_batch",
-                                   when others => "_u");
-                           begin
-                              if Len > Suffix'Length
-                                and then Base (Base'First + Len - Suffix'Length .. Base'First + Len - 1)
-                                         = Suffix
-                              then
-                                 Len := Len - Suffix'Length;
-                                 exit;
-                              end if;
-                           end;
-                        end loop;
+                        --  Only the _batch forms are left out. The _u and _propagate
+                        --  forms are counted by their full name.
+                        if Len > 6 and then Base (Base'First + Len - 6 .. Base'First + Len - 1) = "_batch"
+                        then
+                           Len := 0;
+                        end if;
                         declare
                            Stem : constant String := Base (Base'First .. Base'First + Len - 1);
                         begin
-                        if Stem'Length < 9 or else Stem (Stem'First .. Stem'First + 8) /= "settings_" then
+                        if Len > 0
+                          and then (Stem'Length < 9
+                                    or else Stem (Stem'First .. Stem'First + 8) /= "settings_")
+                        then
                            Result.Include (Stem);
                         end if;
                      end;
@@ -707,10 +793,18 @@ package body Pressure_Tests is
 
    --  The modules of src/ that the port has not reached yet (one list; remove a module here
    --  when its last function is ported).
-   Open_Modules : constant String := " limit piping thickness ";
+   Open_Modules : constant String := " thickness ";
 
    --  The module of a function: the file of src/ that has "pub fn <name>(".
-   function Module_Of (Name : String) return String is
+   function Module_Of (Full_Name : String) return String is
+      --  The macros of src/ write the _u and _propagate forms, so look for the plain name.
+      Name : constant String :=
+        (if Full_Name'Length > 10
+           and then Full_Name (Full_Name'Last - 9 .. Full_Name'Last) = "_propagate"
+         then Full_Name (Full_Name'First .. Full_Name'Last - 10)
+         elsif Full_Name'Length > 2 and then Full_Name (Full_Name'Last - 1 .. Full_Name'Last) = "_u"
+         then Full_Name (Full_Name'First .. Full_Name'Last - 2)
+         else Full_Name);
       Search : Ada.Directories.Search_Type;
       Dir    : Ada.Directories.Directory_Entry_Type;
       Found  : Ada.Strings.Unbounded.Unbounded_String;
