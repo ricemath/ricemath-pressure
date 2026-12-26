@@ -169,6 +169,14 @@ result of the bad element is NaN: yes
 NULL input status: 100 (null pointer is 100)
 ```
 
+## Prebuilt archives
+
+A tag `v*` starts `.github/workflows/c-release.yml`, which builds one archive for each platform. Unpack it,
+for example `tar -xzf ricemath-pressure-capi-<version>-x86_64-unknown-linux-gnu.tar.gz`. It holds `include/`
+(with `ricemath_pressure.h`) and `lib/`. Compile with `-I <dir>/include` and link with
+`<dir>/lib/libricemath_pressure_capi.a -lm -ldl -lpthread` (Linux; macOS needs `-lm` only). On Windows link
+`ricemath_pressure_capi.dll.lib` and keep the DLL next to the program.
+
 ## Threads
 
 The test `four_threads_with_own_settings_get_the_single_thread_result` (`capi/tests/batch.rs`) runs 4 threads;

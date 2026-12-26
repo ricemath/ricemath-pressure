@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Workflow files for tests on more platforms, Python wheels and C archives (`platform-tests.yml`, `platform-wheels.yml`, `c-release.yml`, with the callers `release-ci.yml` and `wheels.yml`); the test `tests/ci_workflows.rs`.
+
 - Python package: `Settings.describe()` (value, standard deviation, unit, citation and source of each key), the eight `_batch` calls on lists, `array.array` and buffers, the wheel contract test, and the user page `python/README.md` with checked examples.
 - Python package: a wrapper for each public function (`_functions.py`, written by `tools/gen_python_functions.py`), one name for the plain and the uncertain call, enums, `correlation=`, `settings=` and `calibrations()`; see `docs/python.md`.
 
