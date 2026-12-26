@@ -11,3 +11,7 @@ The module `cylinder` uses no calibration set.
 The modules `external` and `limit` use no calibration set. The coefficients 2.42 and 0.45 are part of the printed form of formula [9] and are named in its documentation.
 
 The module `piping` uses no calibration set and no setting.
+
+## Perl
+
+The Perl package lists no calibration set: none is shipped yet (`spec/calibrations/shipped.tsv`).

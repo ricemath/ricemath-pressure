@@ -226,3 +226,7 @@ let bad = saddle_shear_stress_batch(&v, &r, &t, &mut out).unwrap().unwrap();
 assert_eq!(bad.index, 2);          // the third wall is invalid
 assert!(out[2].is_nan() && out[0].is_finite());
 ```
+
+## Perl
+
+The Perl package (`perl/`) has each function of this page under the same name. A call returns a number, or a hash for several results; the option `std_dev` gives an uncertain result. Inputs, units and results are in `perl/README.md`.

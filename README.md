@@ -41,3 +41,7 @@ licensed engineer decide. Do not use these results as the only basis for the saf
 
 MIT OR Apache-2.0, at your option; see LICENSE-MIT and LICENSE-APACHE.
 Copyright (c) 2026 Kevin J. Rice.
+
+## Perl
+
+The folder `perl/` is the Perl package `Math::RiceMath::Pressure` (FFI::Platypus over the C library). See `perl/README.md`.
