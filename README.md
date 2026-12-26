@@ -50,6 +50,10 @@ The folder `excel-xll/` builds an Excel add-in (`.xll`, 64-bit Windows): `sh exc
 
 The folder `go/` holds a pure Go version of the library (module `github.com/ricemath/ricemath-pressure/go`). It has the thick-wall Lame functions so far; see `go/README.md`.
 
+## Ada
+
+The folder `ada/` holds a pure Ada 2022 version of the library (Alire crate `ricemath_pressure`, written in Ada, not a binding). It has the thick-wall Lame functions so far; see `ada/README.md`.
+
 ## When not to use this library
 
 These are calculation aids. They do not show that a vessel or a pipe meets a code: the governing edition of the code and a

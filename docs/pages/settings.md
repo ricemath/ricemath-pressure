@@ -132,3 +132,7 @@ The package `Math::RiceMath::Pressure` in `perl/` has the same three ways: `Sett
 Excel keeps one set of default settings. `SETTINGS_RESET`, `SETTINGS_FROM_YAML(text)`, `SETTINGS_FROM_ENV(text)`, `SETTINGS_SET(key, value, std_dev)`, `SETTINGS_GET(key)`, `SETTINGS_YAML()` and `SETTINGS_DESCRIBE()` use the config parser of the C library. Excel cannot read a file, so the text of the file is given in a cell. See `excel/README.md`.
 
 The Excel add-in `excel-xll/` gives the settings calls `PRESSURE_SETTINGS_*` (default, set, get, YAML text, file, variables `RICEMATH_PRESSURE_*`, describe); see `excel-xll/README.md`.
+
+## Ada
+
+The Ada library (`ada/`) takes no settings in this version, because its three functions use no constant of a paper. The settings functions are open. See `ada/README.md`.

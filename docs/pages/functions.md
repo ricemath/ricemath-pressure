@@ -239,3 +239,7 @@ The Perl package (`perl/`) has each function of this page under the same name. A
 Each function of this page is an Excel function `RICEMATH.PRESSURE.<NAME>` with the name in capitals, for example `RICEMATH.PRESSURE.LAME_HOOP_STRESS`. A range for an input gives an array. A function with a `_u` or `_propagate` form also has `<NAME>_U` (inputs, one standard deviation for each number, optional correlation matrix; the result is value, std_dev and note). An error gives `#VALUE!` or `#NUM!` with the argument name. See `excel/README.md`.
 
 In Excel each function above is `PRESSURE_<NAME>` and the `_u` form is `PRESSURE_<NAME>_U`, with a standard deviation after each number. See `excel-xll/README.md`.
+
+## Ada
+
+The Ada library (`ada/`) has `Lame_Radial_Stress`, `Lame_Hoop_Stress` and `Thick_Sphere_Stresses` of the cylinder module, with the `_U` and `_Propagate` forms. The words for these three functions are the same as in the table of the cylinder module above. The other functions are open. See `ada/README.md`.

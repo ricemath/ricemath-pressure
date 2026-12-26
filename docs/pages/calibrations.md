@@ -23,3 +23,5 @@ The COBOL package (`cobol/README.md`) ships no calibration set.
 The Perl package lists no calibration set: none is shipped yet (`spec/calibrations/shipped.tsv`).
 
 The Excel add-in `excel-xll/` has no calibration call yet; see `excel-xll/README.md`.
+
+The Ada library (`ada/`) has no calibration set in this version.

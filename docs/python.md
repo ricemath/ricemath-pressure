@@ -91,3 +91,7 @@ The Perl package in `perl/` has the same function names, settings calls and erro
 ## Excel add-in
 
 The Python functions are also in Excel as the add-in `excel-xll/` (names `PRESSURE_<FUNCTION>`, with the ending `_U` for an uncertain number); see `excel-xll/README.md`.
+
+## Ada
+
+The Ada library in `ada/` has the same function names (in Ada style, for example `Lame_Hoop_Stress`), the same errors as a `Status` field and the same uncertainty rules. It holds the thick-wall Lame functions so far; see `ada/README.md`.

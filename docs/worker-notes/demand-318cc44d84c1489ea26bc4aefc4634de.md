@@ -6,3 +6,4 @@
 - 2026-12-26T03:52:35Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-318cc44d84c1489ea26bc4aefc4634de.md.
 - 2026-12-26T03:53:36Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-318cc44d84c1489ea26bc4aefc4634de.md.
 - Wrote ada/ foundation + cylinder Lame trio; builds clean with gprbuild. Next: AUnit tests, gate.sh, README, docs.
+- Tests, gate.sh, README, docs lines, CHANGELOG written; running root gate next

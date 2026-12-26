@@ -199,3 +199,7 @@ The folder `perl/` binds this header with FFI::Platypus. `tools/gen_perl.py` rea
 ## Excel add-in
 
 The folder `excel-xll/` uses this header. `tools/gen_excel_xll.py` reads `capi/include/ricemath_pressure.h` and writes the list of functions (`excel-xll/src/udf_list.h`, `udf_u_list.h`) and the call code (`excel-xll/generated/`). The plain call and the `_u` call of each function are in the add-in; the `settings_` calls are used by the `PRESSURE_SETTINGS_*` functions; the `_propagate` and `_batch` calls are not yet.
+
+## Ada
+
+The Ada library in `ada/` is written in Ada from the Rust functions; it is not a binding of this C interface. The test `ada/tests/src/coverage_tests.adb` reads the function names from `ricemath_pressure.h` and tells which of them the Ada library has. It has the thick-wall Lame functions so far.

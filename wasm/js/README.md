@@ -88,3 +88,7 @@ The same library is also available for Python (`python/README.md`), for COBOL (`
 ## Excel add-in
 
 The same functions are in Excel as the add-in `excel-xll/` (names `PRESSURE_<FUNCTION>`, with the ending `_U` for an uncertain number); see `excel-xll/README.md`.
+
+## Ada
+
+The folder `ada/` holds a pure Ada 2022 library with the same function names, errors and uncertainty rules (the thick-wall Lame functions so far). See `ada/README.md`.

@@ -184,3 +184,7 @@ The same library is also available for COBOL (`cobol/README.md`), JavaScript (`w
 ## Excel add-in
 
 The same functions are in Excel as the add-in `excel-xll/` (names `PRESSURE_<FUNCTION>`, with the ending `_U` for an uncertain number); see `excel-xll/README.md`.
+
+## Other languages
+
+The same functions, settings and errors are in the Ada library of the folder `ada/` (the thick-wall Lame functions so far). See `ada/README.md`.
