@@ -96,7 +96,6 @@ def _make(name: str, args: tuple[str, ...], units: str) -> Callable[..., array.a
         return out
 
     batch.__name__ = f"{name}_batch"
-    batch.__qualname__ = batch.__name__
     batch.__doc__ = f"Batch of `{name}` ({units}). Lists, array.array or buffers in; array.array out."
     return batch
 
@@ -111,12 +110,12 @@ cylinder_thickness_hoop_batch = _make("cylinder_thickness_hoop", *_TABLE["cylind
 cylinder_pressure_hoop_batch = _make("cylinder_pressure_hoop", *_TABLE["cylinder_pressure_hoop"])
 
 __all__ = [
-    "pipe_pressure_thickness_batch",
-    "pipe_pressure_thickness_simple_batch",
+    "cylinder_pressure_hoop_batch",
+    "cylinder_thickness_hoop_batch",
     "pipe_bending_stress_batch",
     "pipe_displacement_stress_batch",
-    "saddle_shear_stress_batch",
+    "pipe_pressure_thickness_batch",
+    "pipe_pressure_thickness_simple_batch",
     "saddle_longitudinal_stress_batch",
-    "cylinder_thickness_hoop_batch",
-    "cylinder_pressure_hoop_batch",
+    "saddle_shear_stress_batch",
 ]
