@@ -94,7 +94,7 @@ def read_fn(text, i):
 
 
 def build(text):
-    out = list(PREFIX)
+    out = PREFIX.copy()
     docs = []
     i = 0
     while i < len(text):
