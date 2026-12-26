@@ -392,8 +392,6 @@ func evMembrane(v []float64, shape Shape, ends EndCondition) (eval, error) {
 	return finiteEval(e, "p")
 }
 
-func evSphere(v []float64) (eval, error) { return lamePair(3, v) }
-
 func evBore(v []float64, ends EndCondition) (eval, error) {
 	pi, po, a, b, nu, sy := v[0], v[1], v[2], v[3], v[4], v[5]
 	if err := needPos(sy, "Sy"); err != nil {

@@ -109,14 +109,6 @@ func (a dual) sqrt() dual {
 	return a.chain(s, 0.5/s)
 }
 
-func (a dual) add(b dual) dual {
-	d := make([]float64, len(a.d))
-	for i := range d {
-		d[i] = a.d[i] + b.d[i]
-	}
-	return dual{a.v + b.v, d}
-}
-
 func (a dual) sub(b dual) dual {
 	d := make([]float64, len(a.d))
 	for i := range d {
