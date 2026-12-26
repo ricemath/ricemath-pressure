@@ -8,7 +8,7 @@ use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
-use Scalar::Util qw(blessed looks_like_number);
+use Scalar::Util          qw(blessed looks_like_number);
 
 use Math::RiceMath::Pressure::Error;
 use Math::RiceMath::Pressure::Functions;
@@ -17,7 +17,7 @@ use Math::RiceMath::Pressure::Settings;
 our $VERSION = '0.1.0';
 
 my @NAMES = @Math::RiceMath::Pressure::Functions::NAMES;
-our @EXPORT_OK = ( @NAMES, qw(default_settings set_default_settings) );
+our @EXPORT_OK   = ( @NAMES, qw(default_settings set_default_settings) );
 our %EXPORT_TAGS = ( all => [@EXPORT_OK] );
 
 my $FFI;
@@ -25,9 +25,10 @@ my %FN;
 my $DEFAULT;
 
 sub _library_path {
-    my $name = $^O eq 'MSWin32' ? 'ricemath_pressure_capi.dll'
-             : $^O eq 'darwin'  ? 'libricemath_pressure_capi.dylib'
-             :                    'libricemath_pressure_capi.so';
+    my $name =
+          $^O eq 'MSWin32' ? 'ricemath_pressure_capi.dll'
+        : $^O eq 'darwin'  ? 'libricemath_pressure_capi.dylib'
+        :                    'libricemath_pressure_capi.so';
     my @folders;
     push @folders, $ENV{RICEMATH_PRESSURE_LIB_DIR} if defined $ENV{RICEMATH_PRESSURE_LIB_DIR};
     my $here = File::Spec->rel2abs( dirname(__FILE__) );
@@ -35,6 +36,7 @@ sub _library_path {
     push @folders, File::Spec->catdir( $root, 'blib', 'arch' );
     my $repo = File::Spec->catdir( $root, File::Spec->updir );
     push @folders, File::Spec->catdir( $repo, 'target', 'release' ), File::Spec->catdir( $repo, 'target', 'debug' );
+
     for my $folder (@folders) {
         my $path = File::Spec->catfile( $folder, $name );
         return $path if -f $path;
@@ -54,10 +56,10 @@ sub _ffi {
 # Returns the status and the detail as a hash.
 sub _status {
     my ( $name, $types, @arg ) = @_;
-    my $fn = $FN{"$name/@$types"} //= _ffi()->function( "rm_pressure_$name" => [ @{$types}, 'opaque' ] => 'sint32' );
+    my $fn     = $FN{"$name/@$types"} //= _ffi()->function( "rm_pressure_$name" => [ @{$types}, 'opaque' ] => 'sint32' );
     my $detail = "\0" x 128;
-    my ( $dptr ) = scalar_to_buffer($detail);
-    my $code = $fn->( @arg, $dptr );
+    my ($dptr) = scalar_to_buffer($detail);
+    my $code   = $fn->( @arg, $dptr );
     my ( undef, $argument, $reason, $line ) = unpack 'l Z48 Z64 L', $detail;
     return ( $code, { argument => $argument, reason => $reason, line => $line } );
 }
@@ -71,7 +73,10 @@ sub _number {
     my ( $value, $argument ) = @_;
     if ( !defined $value || ref $value || !looks_like_number($value) ) {
         Math::RiceMath::Pressure::Error->throw(
-            kind => 'NotFinite', argument => $argument, reason => 'not a number' );
+            kind     => 'NotFinite',
+            argument => $argument,
+            reason   => 'not a number'
+        );
     }
     return $value + 0;
 }
@@ -85,7 +90,11 @@ sub _enum {
         return $members->{$key} if exists $members->{$key};
     }
     Math::RiceMath::Pressure::Error->throw(
-        kind => 'OutOfRange', argument => $argument, reason => "not a member of $class" );
+        kind     => 'OutOfRange',
+        argument => $argument,
+        reason   => "not a member of $class"
+    );
+    return;
 }
 
 my %WARNING = ( 1 => 'near_limit', 2 => 'outside_calibration' );
@@ -111,13 +120,17 @@ sub _check_settings {
     return if !defined $settings;
     return if blessed($settings) && $settings->isa('Math::RiceMath::Pressure::Settings');
     Math::RiceMath::Pressure::Error->throw(
-        kind => 'BadSetting', argument => 'settings', reason => 'not a Settings object' );
+        kind     => 'BadSetting',
+        argument => 'settings',
+        reason   => 'not a Settings object'
+    );
+    return;
 }
 
 sub call_function {
     my ( $name, @arg ) = @_;
     my $spec = $Math::RiceMath::Pressure::Functions::FUNCTIONS{$name} or Carp::croak("no function $name");
-    my $opt = @arg && ref $arg[-1] eq 'HASH' ? pop @arg : {};
+    my $opt  = @arg && ref $arg[-1] eq 'HASH' ? pop @arg : {};
     for my $key ( keys %{$opt} ) {
         next if $key =~ /\A(?:std_dev|correlation|settings)\z/;
         Math::RiceMath::Pressure::Error->throw( kind => 'BadArgument', argument => $key, reason => 'unknown option' );
@@ -125,8 +138,10 @@ sub call_function {
     my @def = @{ $spec->{args} };
     if ( @arg != @def ) {
         Math::RiceMath::Pressure::Error->throw(
-            kind => 'BadArgument', argument => $name,
-            reason => sprintf( 'need %d arguments, got %d', scalar @def, scalar @arg ) );
+            kind     => 'BadArgument',
+            argument => $name,
+            reason   => sprintf( 'need %d arguments, got %d', scalar @def, scalar @arg )
+        );
     }
     _check_settings( $opt->{settings} );
     my ( @numbers, @enums, @all );
@@ -153,11 +168,14 @@ sub _call_plain {
     my ( $name, $spec, $struct, $def, $all, $opt ) = @_;
     if ( defined $opt->{correlation} ) {
         Math::RiceMath::Pressure::Error->throw(
-            kind => 'BadCorrelation', argument => 'correlation', reason => 'no std_dev given' );
+            kind     => 'BadCorrelation',
+            argument => 'correlation',
+            reason   => 'no std_dev given'
+        );
     }
-    my $out = "\0" x ( $struct ? $struct->{size} : 8 );
+    my $out    = "\0" x ( $struct ? $struct->{size} : 8 );
     my ($optr) = scalar_to_buffer($out);
-    my @types = ( ( map { $_->[1] eq 'd' ? 'double' : 'sint32' } @{$def} ), 'opaque' );
+    my @types  = ( ( map { $_->[1] eq 'd' ? 'double' : 'sint32' } @{$def} ), 'opaque' );
     my ( $code, $detail ) = _status( $name, \@types, @{$all}, $optr );
     die _fail( $code, $detail ) if $code != 0;
     return $struct ? _decode_fields( $out, $struct ) : unpack( 'd', $out );
@@ -173,7 +191,10 @@ sub _call_uncertain {
     my $sd = $opt->{std_dev};
     if ( ref $sd ne 'ARRAY' || @{$sd} != $n ) {
         Math::RiceMath::Pressure::Error->throw(
-            kind => 'BadStdDev', argument => 'std_dev', reason => "need an array of $n numbers" );
+            kind     => 'BadStdDev',
+            argument => 'std_dev',
+            reason   => "need an array of $n numbers"
+        );
     }
     my @sd = map { _number( $_, 'std_dev' ) } @{$sd};
     my $correlation;
@@ -181,26 +202,30 @@ sub _call_uncertain {
         my @flat = map { ref $_ eq 'ARRAY' ? @{$_} : $_ } @{ $opt->{correlation} };
         if ( @flat != $n * $n ) {
             Math::RiceMath::Pressure::Error->throw(
-                kind => 'BadCorrelation', argument => 'correlation', reason => "need $n x $n values" );
+                kind     => 'BadCorrelation',
+                argument => 'correlation',
+                reason   => "need $n x $n values"
+            );
         }
         $correlation = pack 'd*', map { _number( $_, 'correlation' ) } @flat;
     }
     my $values = pack 'd*', @{$numbers};
     my $sds    = pack 'd*', @sd;
-    my $count  = $struct ? @{$rows} : 1;
+    my $count  = $struct ? @{$rows}    : 1;
     my $size   = $struct ? 80 * $count : 72;
     my $out    = "\0" x $size;
     my $grad   = "\0" x ( 8 * $n * $count );
-    my ($vp) = scalar_to_buffer($values);
-    my ($sp) = scalar_to_buffer($sds);
-    my ($cp) = defined $correlation ? scalar_to_buffer($correlation) : (undef);
-    my ($op) = scalar_to_buffer($out);
-    my ($gp) = scalar_to_buffer($grad);
-    my @types = ( 'opaque', 'opaque', 'opaque', ( map { 'sint32' } @{$enums} ), 'opaque', 'opaque' );
+    my ($vp)   = scalar_to_buffer($values);
+    my ($sp)   = scalar_to_buffer($sds);
+    my ($cp)   = defined $correlation ? scalar_to_buffer($correlation) : (undef);
+    my ($op)   = scalar_to_buffer($out);
+    my ($gp)   = scalar_to_buffer($grad);
+    my @types  = ( 'opaque', 'opaque', 'opaque', ( map { 'sint32' } @{$enums} ), 'opaque', 'opaque' );
     my ( $code, $detail ) = _status( "$name\_propagate", \@types, $vp, $sp, $cp, @{$enums}, $op, $gp );
-    die _fail( $code, $detail ) if $code != 0;
+    die _fail( $code, $detail )                      if $code != 0;
     return _uncertain( unpack( 'd d l Z48', $out ) ) if !$struct;
     my %result;
+
     for my $i ( 0 .. $count - 1 ) {
         my ( $status, @f ) = unpack( '@' . ( 80 * $i ) . ' l x4 d d l Z48', $out );
         die _fail( $status, { argument => $name, reason => 'an output failed', line => 0 } ) if $status != 0;

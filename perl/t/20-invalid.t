@@ -21,11 +21,12 @@ sub failure {
 }
 
 for my $name ( sort keys %{ header_functions() } ) {
-    my $f    = Math::RiceMath::Pressure->can($name);
+    my $f = Math::RiceMath::Pressure->can($name);
+
     # A function without a reference row gets 1 for each number and the member 0 for each enum.
-    my $good = $first{$name} // [ map { $_->[1] eq 'd' ? 1 : 0 } @{ $Math::RiceMath::Pressure::Functions::FUNCTIONS{$name}{args} } ];
+    my $good  = $first{$name} // [ map { $_->[1] eq 'd' ? 1 : 0 } @{ $Math::RiceMath::Pressure::Functions::FUNCTIONS{$name}{args} } ];
     my ($pos) = grep { $Math::RiceMath::Pressure::Functions::FUNCTIONS{$name}{args}[$_][1] eq 'd' } 0 .. $#{$good};
-    my @bad = @{$good};
+    my @bad   = @{$good};
     $bad[$pos] = 'nan';
     my $err = failure( sub { $f->(@bad) } );
     isa_ok( $err, [$E], "$name: a NaN is an error object" ) or next;

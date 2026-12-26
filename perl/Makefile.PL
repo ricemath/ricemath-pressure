@@ -9,6 +9,6 @@ WriteMakefile(
     LICENSE          => 'open_source',
     MIN_PERL_VERSION => '5.016',
     PREREQ_PM        => { 'FFI::Platypus' => '2.00', 'Exporter' => 0, 'Scalar::Util' => 0 },
-    TEST_REQUIRES    => { 'Test2::V0' => 0, 'File::Temp' => 0 },
-    test             => { TESTS => 't/*.t' },
+    TEST_REQUIRES    => { 'Test2::V0'     => 0, 'File::Temp' => 0 },
+    test             => { TESTS           => 't/*.t' },
 );

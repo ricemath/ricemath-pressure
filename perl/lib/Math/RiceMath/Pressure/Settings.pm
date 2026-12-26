@@ -2,10 +2,10 @@ package Math::RiceMath::Pressure::Settings;
 use strict;
 use warnings;
 
-use Carp ();
+use Carp                  ();
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use FFI::Platypus::Memory qw(memcpy);
-use Scalar::Util qw(looks_like_number);
+use Scalar::Util          qw(looks_like_number);
 
 use Math::RiceMath::Pressure::Error;
 
@@ -19,8 +19,8 @@ sub _call {
 }
 
 sub _size_align {
-    my $buffer = "\0" x 16;
-    my ($ptr) = scalar_to_buffer($buffer);
+    my $buffer   = "\0" x 16;
+    my ($ptr)    = scalar_to_buffer($buffer);
     my $fn_size  = Math::RiceMath::Pressure::_ffi()->function( 'rm_pressure_settings_size'  => ['opaque'] => 'sint32' );
     my $fn_align = Math::RiceMath::Pressure::_ffi()->function( 'rm_pressure_settings_align' => ['opaque'] => 'sint32' );
     $fn_size->($ptr);
@@ -38,7 +38,7 @@ sub _bytes {
 sub new {
     my ($class) = @_;
     my ( $size, $align ) = _size_align();
-    my $self = bless { size => $size, raw => "\0" x ( $size + $align ), origin => {} }, $class;
+    my $self  = bless { size => $size, raw => "\0" x ( $size + $align ), origin => {} }, $class;
     my ($ptr) = scalar_to_buffer( $self->{raw} );
     $self->{block} = $ptr + ( -$ptr % $align );
     $self->_check( _call( 'settings_default', [ 'opaque', 'size_t' ], $self->{block}, $size ) );
@@ -59,8 +59,8 @@ sub _text_field {
     while (1) {
         my $buf    = "\0" x $cap;
         my $needed = "\0" x 8;
-        my ($bp) = scalar_to_buffer($buf);
-        my ($np) = scalar_to_buffer($needed);
+        my ($bp)   = scalar_to_buffer($buf);
+        my ($np)   = scalar_to_buffer($needed);
         my ( $code, $detail ) = _call( $name, $types, @arg, $bp, $cap, $np );
         if ( $code == 0 ) {
             my $text = unpack 'Z*', $buf;
@@ -70,15 +70,16 @@ sub _text_field {
         $self->_check( $code, $detail ) if $code != 102;
         $cap = ( unpack 'Q', $needed ) + 1;
     }
+    return;
 }
 
 sub _apply_text {
     my ( $self, $fn, $text, $path ) = @_;
-    my $bytes = _bytes($text);
-    my $padded = $bytes . "\0";
-    my ($tp) = scalar_to_buffer($padded);
+    my $bytes   = _bytes($text);
+    my $padded  = $bytes . "\0";
+    my ($tp)    = scalar_to_buffer($padded);
     my $applied = "\0" x 8;
-    my ($ap) = scalar_to_buffer($applied);
+    my ($ap)    = scalar_to_buffer($applied);
     my ( $code, $detail ) = _call( $fn, [ 'opaque', 'opaque', 'size_t', 'opaque' ], $self->{block}, $tp, length $bytes, $ap );
     $self->_check( $code, $detail, path => $path );
     return unpack 'Q', $applied;
@@ -131,14 +132,13 @@ sub apply_env {
     $env //= \%ENV;
     my $count = 0;
     for my $name ( sort grep { index( $_, $PREFIX ) == 0 } keys %{$env} ) {
-        my $nb = _bytes($name);
-        my $vb = _bytes( $env->{$name} );
+        my $nb   = _bytes($name);
+        my $vb   = _bytes( $env->{$name} );
         my ($np) = scalar_to_buffer($nb);
         my ($vp) = scalar_to_buffer($vb);
         my $flag = "\0" x 4;
         my ($fp) = scalar_to_buffer($flag);
-        my ( $code, $detail ) = _call(
-            'settings_apply_env_var', [ 'opaque', 'opaque', 'size_t', 'opaque', 'size_t', 'opaque' ],
+        my ( $code, $detail ) = _call( 'settings_apply_env_var', [ 'opaque', 'opaque', 'size_t', 'opaque', 'size_t', 'opaque' ],
             $self->{block}, $np, length $nb, $vp, length $vb, $fp );
         $self->_check( $code, $detail, argument => $name );
         $count++ if unpack 'l', $flag;
@@ -162,9 +162,9 @@ sub from_env {
 
 sub get {
     my ( $self, $key ) = @_;
-    my $kb = _bytes($key);
+    my $kb   = _bytes($key);
     my ($kp) = scalar_to_buffer($kb);
-    my $out = "\0" x 16;
+    my $out  = "\0" x 16;
     my ($op) = scalar_to_buffer($out);
     my ( $code, $detail ) = _call( 'settings_get', [ 'opaque', 'opaque', 'size_t', 'opaque' ], $self->{block}, $kp, length $kb, $op );
     $self->_check( $code, $detail, argument => $key );
@@ -190,8 +190,11 @@ sub set {
     }
     else {
         my ( $v, $sd ) = ref $value eq 'ARRAY' ? @{$value} : ( $value, 0 );
-        ( $code, $detail ) = _call( 'settings_set', [ 'opaque', 'opaque', 'size_t', 'double', 'double' ],
-            $self->{block}, $kp, length $kb, $v // 'nan', $sd // 0 );
+        ( $code, $detail ) = _call(
+            'settings_set', [ 'opaque', 'opaque', 'size_t', 'double', 'double' ],
+            $self->{block}, $kp, length $kb, $v // 'nan',
+            $sd // 0
+        );
     }
     $self->_check( $code, $detail, argument => $key );
     $self->{origin}{$key} = 'program';
@@ -205,8 +208,8 @@ sub yaml {
 
 sub fingerprint {
     my ($self) = @_;
-    my $out = "\0" x 8;
-    my ($op) = scalar_to_buffer($out);
+    my $out    = "\0" x 8;
+    my ($op)   = scalar_to_buffer($out);
     my ( $code, $detail ) = _call( 'settings_fingerprint', [ 'opaque', 'opaque' ], $self->{block}, $op );
     $self->_check( $code, $detail );
     return unpack 'Q', $out;

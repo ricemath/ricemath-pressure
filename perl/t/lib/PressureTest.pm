@@ -9,7 +9,7 @@ our @EXPORT_OK = qw(repo_file read_lines reference_rows header_functions enum_op
 
 sub repo_file {
     my (@part) = @_;
-    my $here = File::Spec->rel2abs( dirname(__FILE__) );    # perl/t/lib
+    my $here = File::Spec->rel2abs( dirname(__FILE__) );      # perl/t/lib
     return File::Spec->catfile( $here, ( File::Spec->updir ) x 3, @part );
 }
 
@@ -30,8 +30,16 @@ sub reference_rows {
         for my $line (@line) {
             my @c = split /\t/, $line, -1;
             next if @c < 7;
-            push @rows, { function => $c[0], case => $c[1], option => $c[2], inputs => [ split /;/, $c[3] ],
-                          output => $c[4], value => $c[5], gradient => [ split /;/, $c[6] ] };
+            push @rows,
+                {
+                function => $c[0],
+                case     => $c[1],
+                option   => $c[2],
+                inputs   => [ split /;/, $c[3] ],
+                output   => $c[4],
+                value    => $c[5],
+                gradient => [ split /;/, $c[6] ]
+                };
         }
     }
     return @rows;
@@ -44,8 +52,8 @@ sub header_functions {
         next if $line !~ /\Aint32_t rm_pressure_(\w+)\(/;
         my $name = $1;
         next if $name =~ /\Asettings_/ || $name =~ /_(?:u|batch)\z/;
-        if   ( $name =~ s/_propagate\z// ) { $function{$name}{propagate} = 1 }
-        else                               { $function{$name}{propagate} //= 0 }
+        if ( $name =~ s/_propagate\z// ) { $function{$name}{propagate} = 1 }
+        else                             { $function{$name}{propagate} //= 0 }
     }
     return \%function;
 }

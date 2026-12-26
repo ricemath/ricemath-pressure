@@ -7,13 +7,26 @@ our $VERSION = '0.1.0';
 
 # Status codes of the C library (capi/include/ricemath_pressure.h).
 my %KIND_BY_CODE = (
-    1   => 'OutOfRange',      2   => 'NotFinite',        3   => 'BadSetting',
-    10  => 'BadStdDev',       11  => 'BadCorrelation',   12  => 'Unavailable',
-    13  => 'LengthMismatch',  20  => 'UnknownKey',       21  => 'UnknownSet',
-    22  => 'BadNumber',       23  => 'OutOfRange',       24  => 'NegativeStdDev',
-    25  => 'BadSyntax',       26  => 'TooDeep',          27  => 'DuplicateKey',
-    28  => 'DuplicateSection', 29 => 'NotSupported',     100 => 'NullPointer',
-    101 => 'Internal',        102 => 'BufferTooSmall',
+    1   => 'OutOfRange',
+    2   => 'NotFinite',
+    3   => 'BadSetting',
+    10  => 'BadStdDev',
+    11  => 'BadCorrelation',
+    12  => 'Unavailable',
+    13  => 'LengthMismatch',
+    20  => 'UnknownKey',
+    21  => 'UnknownSet',
+    22  => 'BadNumber',
+    23  => 'OutOfRange',
+    24  => 'NegativeStdDev',
+    25  => 'BadSyntax',
+    26  => 'TooDeep',
+    27  => 'DuplicateKey',
+    28  => 'DuplicateSection',
+    29  => 'NotSupported',
+    100 => 'NullPointer',
+    101 => 'Internal',
+    102 => 'BufferTooSmall',
 );
 
 sub new {
@@ -48,7 +61,7 @@ sub path     { return $_[0]{path} }
 sub message {
     my ($self) = @_;
     my $text = q{};
-    $text .= "$self->{path}: " if defined $self->{path};
+    $text .= "$self->{path}: "      if defined $self->{path};
     $text .= "line $self->{line}: " if $self->{line};
     $text .= $self->{kind};
     $text .= " ($self->{argument})" if length $self->{argument};
