@@ -967,9 +967,13 @@ package body Pressure_Tests is
    procedure Zero_Roots (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       P : constant Propagated_Result :=
+        Piping.Pipe_Bending_Stress_Propagate ((0.0, 0.0, 1.0, 1.0, 1.0e-4), (10.0, 0.0, 0.0, 0.0, 0.0));
+      Zero_Sd : constant Propagated_Result :=
         Piping.Pipe_Bending_Stress_Propagate ((0.0, 0.0, 1.0, 1.0, 1.0e-4), (0.0, 0.0, 0.0, 0.0, 0.0));
    begin
       Assert (P.Status.Status = Unavailable, "want Unavailable at a zero root, got " & Image (P.Status));
+      Assert (Zero_Sd.Status.Status = Ok and then Zero_Sd.Output.Std_Dev = 0.0,
+              "exact inputs at a zero root give 0");
       Assert (Piping.Pipe_Bending_Stress (0.0, 0.0, 1.0, 1.0, 1.0e-4).Value = 0.0, "plain value 0");
    end Zero_Roots;
 
