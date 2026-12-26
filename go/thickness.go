@@ -23,13 +23,6 @@ var (
 	rNn    = rPos
 )
 
-func needNonneg(x float64, arg string) error {
-	if math.IsNaN(x) || math.IsInf(x, 0) || x < 0 {
-		return outOfRange(arg)
-	}
-	return nil
-}
-
 func needEff(e float64) error {
 	if math.IsNaN(e) || e <= 0 || e > 1 {
 		return outOfRange("e")

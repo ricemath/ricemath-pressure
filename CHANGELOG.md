@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Go library (`go/`): all functions of the modules `limit` and `piping` with `U` and `Propagate` forms, replay tests of `tests/data/external.tsv` and `tests/data/piping.tsv`, and an updated user page.
 - Go library (`go/`): all functions of the module `thickness` with `U` and `Propagate` forms (`go/thickness.go`, forms from `tools/gen_go_forms.py`), replay tests of `tests/data/thickness.tsv`, and the module is off the open list of `TestCoverage`.
 - Go library (`go/`): all functions of the modules `cylinder` and `external` with `U` and `Propagate` forms (written by `tools/gen_go_forms.py`), replay tests, and a coverage test that fails for a missing function of a module that is not on its open list.
 - Ada library `ada/` (Alire crate `ricemath_pressure`, not published): result records with a status, uncertain numbers, the Lame functions of `cylinder` with plain, `_U` and `_Propagate` forms, AUnit tests (replay, invalid input, uncertain numbers, coverage of the C header), `ada/gate.sh`, a gate step and a user page `ada/README.md`; the other modules and the settings calls are open.
