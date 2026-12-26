@@ -14,9 +14,13 @@ public final class PressureException extends IllegalArgumentException {
         Map.entry(28, "DuplicateSection"), Map.entry(29, "NotSupported"), Map.entry(100, "NullPointer"),
         Map.entry(101, "Internal"), Map.entry(102, "BufferTooSmall"));
 
+    /** The kind. */
     private final String kind;
+    /** The argument. */
     private final String argument;
+    /** The reason. */
     private final String reason;
+    /** The line. */
     private final int line;
 
     /**
