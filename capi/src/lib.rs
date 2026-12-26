@@ -23,6 +23,7 @@ use std::panic::catch_unwind;
 
 pub mod calls;
 pub mod calls_other;
+pub mod calls_u;
 
 /// Success.
 pub const RM_PRESSURE_OK: i32 = 0;

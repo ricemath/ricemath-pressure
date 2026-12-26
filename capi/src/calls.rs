@@ -149,7 +149,7 @@ fn bad(argument: &str) -> Fail {
     )
 }
 
-fn to_shape(v: i32) -> Result<Shape, Fail> {
+pub(crate) fn to_shape(v: i32) -> Result<Shape, Fail> {
     match v {
         RM_PRESSURE_SHAPE_CYLINDER => Ok(Shape::Cylinder),
         RM_PRESSURE_SHAPE_SPHERE => Ok(Shape::Sphere),
@@ -157,7 +157,7 @@ fn to_shape(v: i32) -> Result<Shape, Fail> {
     }
 }
 
-fn to_ends(v: i32) -> Result<EndCondition, Fail> {
+pub(crate) fn to_ends(v: i32) -> Result<EndCondition, Fail> {
     match v {
         RM_PRESSURE_ENDS_OPEN => Ok(EndCondition::Open),
         RM_PRESSURE_ENDS_CLOSED => Ok(EndCondition::Closed),
@@ -166,7 +166,7 @@ fn to_ends(v: i32) -> Result<EndCondition, Fail> {
     }
 }
 
-fn to_edge(v: i32) -> Result<CoverEdge, Fail> {
+pub(crate) fn to_edge(v: i32) -> Result<CoverEdge, Fail> {
     match v {
         RM_PRESSURE_COVER_EDGE_CLAMPED => Ok(CoverEdge::Clamped),
         RM_PRESSURE_COVER_EDGE_FREE_TURNING => Ok(CoverEdge::FreeTurning),
@@ -175,7 +175,7 @@ fn to_edge(v: i32) -> Result<CoverEdge, Fail> {
 }
 
 /// Runs `f` and writes its result to `out` when it succeeds.
-unsafe fn put<T>(
+pub(crate) unsafe fn put<T>(
     detail: *mut rm_pressure_detail,
     dst: *mut T,
     f: impl FnOnce() -> Result<T, Fail>,

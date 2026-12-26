@@ -98,7 +98,7 @@ pub struct rm_pressure_saddle_moments {
     pub saddle: f64,
 }
 
-fn crit(v: i32) -> Result<Criterion, Fail> {
+pub(crate) fn to_criterion(v: i32) -> Result<Criterion, Fail> {
     match v {
         RM_PRESSURE_CRITERION_TRESCA => Ok(Criterion::Tresca),
         RM_PRESSURE_CRITERION_VON_MISES_CLOSED_ENDS => Ok(Criterion::VonMisesClosedEnds),
@@ -274,7 +274,7 @@ pub unsafe extern "C" fn rm_pressure_autofrettage_pressure(
     // SAFETY: the caller keeps the promises of this function.
     unsafe {
         put(detail, out, || {
-            let criterion_ = crit(criterion)?;
+            let criterion_ = to_criterion(criterion)?;
             limit::autofrettage_pressure(r_i, r_o, c, sy, criterion_).map_err(|e| from_error(&e))
         })
     }
@@ -298,7 +298,7 @@ pub unsafe extern "C" fn rm_pressure_autofrettage_residual_stresses(
     // SAFETY: the caller keeps the promises of this function.
     unsafe {
         put(detail, out, || {
-            let criterion_ = crit(criterion)?;
+            let criterion_ = to_criterion(criterion)?;
             limit::autofrettage_residual_stresses(r_i, r_o, c, sy, criterion_, r)
                 .map(|s| rm_pressure_autofrettage_residual {
                     radial: s.radial,
@@ -326,7 +326,7 @@ pub unsafe extern "C" fn rm_pressure_full_yield_pressure(
     // SAFETY: the caller keeps the promises of this function.
     unsafe {
         put(detail, out, || {
-            let criterion_ = crit(criterion)?;
+            let criterion_ = to_criterion(criterion)?;
             limit::full_yield_pressure(r_i, r_o, sy, criterion_).map_err(|e| from_error(&e))
         })
     }

@@ -361,6 +361,20 @@ int main(void) {
         CHECK(rm_pressure_largest_unsupported_length(1.0, 200e9, 0.3, 0.01, 1.0, 2.0, &r, &d) == 0 && r.kind == RM_PRESSURE_LENGTH_ANY);
         CHECK(rm_pressure_full_yield_pressure(0.1, 0.25, 250e6, 9, &f, &d) == RM_PRESSURE_ERR_OUT_OF_RANGE);
     }
+    {
+        rm_pressure_measured p = {5e6, 1e4}, dd = {0.2191, 1e-4}, sg = {138e6, 1e6};
+        rm_pressure_uncertain u;
+        double v[3] = {5e6, 0.2191, 138e6}, sd[3] = {1e4, 1e-4, 1e6}, g[3];
+        CHECK(rm_pressure_pipe_pressure_thickness_u(p, dd, sg, &u, &d) == 0 && u.std_dev > 0.0);
+        CHECK(rm_pressure_pipe_pressure_thickness_propagate(v, sd, NULL, &u, g, &d) == 0 && g[0] > 0.0);
+        CHECK(rm_pressure_pipe_pressure_thickness_propagate(v, sd, NULL, NULL, g, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+        {
+            double bv[6] = {0.0, 0.0, 0.05, 0.1, 0.3, 400e6}, bs[6] = {0, 0, 0, 0, 0, 1e6}, bg[36];
+            rm_pressure_field f[6];
+            CHECK(rm_pressure_thick_cylinder_bore_check_propagate(bv, bs, NULL, RM_PRESSURE_ENDS_CLOSED, f, bg, &d) == 0);
+            CHECK(d.kind == RM_PRESSURE_ERR_UNAVAILABLE);
+        }
+    }
 
     free(s);
     printf("capi smoke: ok (%llu %llu)\n", (unsigned long long)f1, (unsigned long long)f2);
