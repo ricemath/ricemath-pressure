@@ -104,6 +104,15 @@ cmp LICENSE-APACHE wasm/js/LICENSE-APACHE
 tsc -p wasm/js
 node --test wasm/js/test/package.test.mjs
 node wasm/js/test/readme.mjs
+echo "== C#: generated files, format, build (warnings are errors), tests"
+if ! command -v dotnet >/dev/null 2>&1; then
+    echo "gate: missing tool: dotnet" >&2
+    exit 1
+fi
+python3 -I tools/gen_csharp.py --check
+dotnet format csharp/tests/Ricemath.Pressure.Tests.csproj --verify-no-changes --exclude csharp/generated
+dotnet build csharp/tests/Ricemath.Pressure.Tests.csproj -warnaserror --nologo -v q
+RICEMATH_PRESSURE_LIB="$PWD/target/debug/libricemath_pressure_capi.so" dotnet run --no-build --project csharp/tests
 echo "== MATLAB package: generated files, MEX build, Octave tests, user page"
 for tool in octave mkoctfile; do
     if ! command -v "$tool" >/dev/null 2>&1; then

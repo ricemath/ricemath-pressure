@@ -80,6 +80,12 @@ standard deviation, and one invalid input for each function.
 
 The Java package `com.ricemath.pressure` (folder `java/`) has the same function names (in camel case), the same settings and the same errors; see `java/README.md`.
 
+## C#
+
+C# has the same functions, settings and errors as this package: see `csharp/README.md`.
+
+## MATLAB and GNU Octave
+
 The MATLAB and GNU Octave package `matlab/` has the same function names, settings and errors; see `matlab/README.md`.
 
 The same calls exist in Excel as `RICEMATH.PRESSURE.<NAME>` (see `excel/README.md`): the Excel names are the Python names in capitals, the uncertain form has the ending `_U`, and the settings calls are `SETTINGS_RESET`, `SETTINGS_FROM_YAML`, `SETTINGS_FROM_ENV`, `SETTINGS_SET`, `SETTINGS_GET`, `SETTINGS_YAML` and `SETTINGS_DESCRIBE`.
