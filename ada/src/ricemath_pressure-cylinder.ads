@@ -37,7 +37,7 @@ package Ricemath_Pressure.Cylinder is
       return Propagated_Set;
 
    type End_Condition is (Open, Closed, Plane_Strain);
-   type Shape is (Cylinder, Sphere);
+   type Shape is (Tube, Sphere);
 
    type Membrane_Result is record
       Status : Outcome;

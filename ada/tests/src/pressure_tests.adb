@@ -241,7 +241,7 @@ package body Pressure_Tests is
                   elsif Fn = "thin_wall_required_thickness" then
                      declare
                         W : constant Cylinder.Shape :=
-                          (if Opt = "sphere" then Cylinder.Sphere else Cylinder.Cylinder);
+                          (if Opt = "sphere" then Cylinder.Sphere else Cylinder.Tube);
                      begin
                         Take_One
                           (Cylinder.Thin_Wall_Required_Thickness_Propagate (X, Zeros, W),
@@ -257,7 +257,7 @@ package body Pressure_Tests is
                         Colon : constant Natural := Ada.Strings.Fixed.Index (Opt, ":");
                         W : constant Cylinder.Shape :=
                           (if Opt (Opt'First .. Colon - 1) = "sphere" then Cylinder.Sphere
-                           else Cylinder.Cylinder);
+                           else Cylinder.Tube);
                         En : constant Cylinder.End_Condition := Ends_Of (Opt (Colon + 1 .. Opt'Last));
                         R : constant Cylinder.Membrane_Result :=
                           Cylinder.Thin_Wall_Membrane_Stresses (X (1), X (2), X (3), W, En);
@@ -377,11 +377,11 @@ package body Pressure_Tests is
       begin
          Named (Thick_Cylinder_Axial_Stress (1.0, 0.0, 0.1, 0.05, 0.3, Closed).Status, "r_o", "axial");
          Named (Lame_Radial_Displacement (1.0, 0.0, 0.05, 0.1, 0.07, 0.0, 0.3, Open).Status, "E", "displacement");
-         Named (Thin_Wall_Required_Thickness (1.0, 0.5, 100.0, 1.5, Cylinder.Cylinder).Status,
+         Named (Thin_Wall_Required_Thickness (1.0, 0.5, 100.0, 1.5, Cylinder.Tube).Status,
                 "joint_efficiency", "thickness");
          Named (Compound_Cylinder_Interface_Pressure (1.0e-5, 0.0, 0.05, 0.1, 2.0e11, 0.3, 2.0e11, 0.3).Status,
                 "r_i", "interface pressure");
-         Named (Thin_Wall_Membrane_Stresses (1.0, 0.5, 0.0, Cylinder.Cylinder, Closed).Status, "t", "membrane");
+         Named (Thin_Wall_Membrane_Stresses (1.0, 0.5, 0.0, Cylinder.Tube, Closed).Status, "t", "membrane");
          Named (Thick_Cylinder_Bore_Check (1.0, 0.0, 0.05, 0.1, 0.3, 0.0, Closed).Status, "Sy", "bore");
          Named (Compound_Cylinder_Stresses (0.0, 1.0, 0.0, 0.05, 0.075, 0.1, 2.0e11, 0.3, 2.0e11, 0.3, 0.2).Status,
                 "r", "compound");

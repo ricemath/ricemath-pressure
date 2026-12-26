@@ -475,7 +475,7 @@ package body Ricemath_Pressure.Cylinder is
          R   : constant Real := V (V'First + 1);
          S   : constant Real := V (V'First + 2);
          Eff : constant Real := V (V'First + 3);
-         C   : constant Real := (if Wall = Cylinder then 1.0 else 1.0 / 2.0);
+         C   : constant Real := (if Wall = Tube then 1.0 else 1.0 / 2.0);
          T   : Real;
          Check : Outcome;
       begin
@@ -506,11 +506,11 @@ package body Ricemath_Pressure.Cylinder is
       return Finite_Or_Error (E, "p");
    end Ev_Thickness;
 
-   function Ev_Thick_Cyl (V : Real_Array) return Evaluation is (Ev_Thickness (V, Cylinder));
+   function Ev_Thick_Cyl (V : Real_Array) return Evaluation is (Ev_Thickness (V, Tube));
    function Ev_Thick_Sph (V : Real_Array) return Evaluation is (Ev_Thickness (V, Sphere));
 
    function Thick_Eval (Wall : Shape) return Evaluator is
-     (if Wall = Cylinder then Ev_Thick_Cyl'Access else Ev_Thick_Sph'Access);
+     (if Wall = Tube then Ev_Thick_Cyl'Access else Ev_Thick_Sph'Access);
 
    Thick_Names : constant Name_Array (1 .. 4) :=
      (Name ("p"), Name ("r"), Name ("sigma_allow"), Name ("joint_efficiency"));
@@ -682,7 +682,7 @@ package body Ricemath_Pressure.Cylinder is
          if Check.Status = Ok then
             Check := Need_Positive (T, "t");
          end if;
-         if Check.Status = Ok and then Wall = Cylinder and then Ends = Plane_Strain then
+         if Check.Status = Ok and then Wall = Tube and then Ends = Plane_Strain then
             Check := Failure (Out_Of_Range, "ends");
          end if;
          if Check.Status /= Ok then
@@ -717,11 +717,11 @@ package body Ricemath_Pressure.Cylinder is
    end Ev_Membrane;
 
    function Ev_Mem_Cyl_Open (V : Real_Array) return Evaluation is
-     (Ev_Membrane (V, Cylinder, Open));
+     (Ev_Membrane (V, Tube, Open));
    function Ev_Mem_Cyl_Closed (V : Real_Array) return Evaluation is
-     (Ev_Membrane (V, Cylinder, Closed));
+     (Ev_Membrane (V, Tube, Closed));
    function Ev_Mem_Cyl_Plane (V : Real_Array) return Evaluation is
-     (Ev_Membrane (V, Cylinder, Plane_Strain));
+     (Ev_Membrane (V, Tube, Plane_Strain));
    function Ev_Mem_Sphere (V : Real_Array) return Evaluation is
      (Ev_Membrane (V, Sphere, Closed));
 
