@@ -32,6 +32,10 @@ them. You can print the fingerprint in a paper or attach the text, so that a rea
 
 The folder `wasm/` builds the library for web pages: `sh wasm/build.sh` writes `wasm/ricemath_pressure.wasm` with the calls as named exports. See `docs/wasm.md`.
 
+## COBOL
+
+The folder `cobol/` has copybooks and tests for GnuCOBOL: a program calls the C functions with `CALL "rm_pressure_..."`. See `cobol/README.md`.
+
 ## Excel
 
 The folder `excel-xll/` builds an Excel add-in (`.xll`, 64-bit Windows): `sh excel-xll/build.sh`. Each function is `PRESSURE_<FUNCTION>`; see `excel-xll/README.md`.
