@@ -6,7 +6,6 @@ with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Ada.Text_IO.Unbounded_IO;
 with AUnit.Assertions;
-with AUnit.Test_Cases;
 with Ricemath_Pressure.Catalog;
 with Ricemath_Pressure.Cylinder;
 
@@ -22,8 +21,10 @@ package body Pressure_Tests is
    package String_Vectors is new Ada.Containers.Indefinite_Vectors (Positive, String);
    package String_Sets is new Ada.Containers.Indefinite_Ordered_Sets (String);
 
+   --  A variable that the compiler cannot fold, so that Zero / Zero is a run-time NaN.
    Zero : Real := 0.0;
    pragma Volatile (Zero);
+   pragma Warnings (Off, Zero);
 
    function Not_A_Number return Real is (Zero / Zero);
 
@@ -53,6 +54,9 @@ package body Pressure_Tests is
 
    function Close (A, B : Real) return Boolean is
      (A = B or else abs (A - B) <= 1.0e-9 * Real'Max (abs A, abs B) + 1.0e-12);
+
+   --  The model epsilon is above 0 and 1 + epsilon is above 1.
+   function Epsilon_Works (E : Real) return Boolean is (E > 0.0 and then 1.0 + E > 1.0);
 
    type Matrices is array (1 .. 3) of Matrix (1 .. 5, 1 .. 5);
 
@@ -84,7 +88,7 @@ package body Pressure_Tests is
          begin
             if First then
                First := False;
-            elsif Fields.Length >= 7 then
+            elsif Natural (Fields.Length) >= 7 then
                declare
                   Fn       : constant String := Fields (1);
                   Output   : constant String := Fields (5);
@@ -303,7 +307,7 @@ package body Pressure_Tests is
                   end loop;
                   if Last < Line'Last and then Line (Last + 1) = '(' then
                      declare
-                        Base : String := Line (Start + Prefix'Length .. Last);
+                        Base : constant String := Line (Start + Prefix'Length .. Last);
                         Len  : Natural := Base'Length;
                      begin
                         for K in 1 .. 3 loop
