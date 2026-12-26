@@ -12,8 +12,6 @@ The modules `external` and `limit` use no calibration set. The coefficients 2.42
 
 The module `piping` uses no calibration set and no setting.
 
-<<<<<<< HEAD
 Excel: the calibration sets are not used by an Excel function in this version. See `excel/README.md`.
-=======
+
 The Excel add-in `excel-xll/` has no calibration call yet; see `excel-xll/README.md`.
->>>>>>> origin/dev-001

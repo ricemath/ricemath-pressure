@@ -122,8 +122,6 @@ print(s.describe())                                 # or s.describe(as_dict=True
 
 ## Excel
 
-<<<<<<< HEAD
 Excel keeps one set of default settings. `SETTINGS_RESET`, `SETTINGS_FROM_YAML(text)`, `SETTINGS_FROM_ENV(text)`, `SETTINGS_SET(key, value, std_dev)`, `SETTINGS_GET(key)`, `SETTINGS_YAML()` and `SETTINGS_DESCRIBE()` use the config parser of the C library. Excel cannot read a file, so the text of the file is given in a cell. See `excel/README.md`.
-=======
+
 The Excel add-in `excel-xll/` gives the settings calls `PRESSURE_SETTINGS_*` (default, set, get, YAML text, file, variables `RICEMATH_PRESSURE_*`, describe); see `excel-xll/README.md`.
->>>>>>> origin/dev-001
