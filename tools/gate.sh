@@ -81,5 +81,16 @@ fi
 sh wasm/build.sh
 nice -n 10 cargo test --offline --locked -j 2 -p ricemath-pressure-wasm
 node wasm/node/replay.mjs
+echo "== JavaScript package: generated files, types (tsc strict), Node tests, README example"
+if ! command -v tsc >/dev/null 2>&1; then
+    echo "gate: missing tool: tsc" >&2
+    exit 1
+fi
+python3 -I tools/gen_js.py --check
+cmp LICENSE-MIT wasm/js/LICENSE-MIT
+cmp LICENSE-APACHE wasm/js/LICENSE-APACHE
+tsc -p wasm/js
+node --test wasm/js/test/package.test.mjs
+node wasm/js/test/readme.mjs
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'

@@ -80,7 +80,7 @@ test("an error has kind, argument and reason, and the memory goes back", () => {
   assert.equal(e.kind, "OutOfRange");
   assert.equal(e.argument, "r_o");
   assert.ok(e.reason.length > 0);
-  assert.throws(() => P.lameHoopStress({ p_i: NaN, p_o: 0, r_i: 0.05, r_o: 0.1, r: 0.05 }), { kind: "NotFinite" });
+  assert.throws(() => P.lameHoopStress({ p_i: NaN, p_o: 0, r_i: 0.05, r_o: 0.1, r: 0.05 }), { kind: "OutOfRange", argument: "p_i" });
   assert.throws(() => P.lameHoopStress({ p_i: 1 }), { kind: "OutOfRange", argument: "p_o" });
   assert.throws(() => P.thickCylinderBoreCheck({ p_i: 1, p_o: 0, r_i: 1, r_o: 2, nu: 0.3, sy: 5, ends: "nonsense" }), PressureError);
   assert.equal(live(), 0);
@@ -97,8 +97,8 @@ test("Settings: get, set, setNamed, yaml, fingerprint", () => {
   assert.equal(new P.Settings().fingerprint(), fp);
   assert.ok(s.yaml().startsWith("pressure:"));
   assert.throws(() => s.get("nope"), { kind: "UnknownKey" });
-  assert.throws(() => s.setNamed("constants.set", "nope"), { kind: "UnknownSet" });
-  s.setNamed("constants.set", "codata2022");
+  assert.throws(() => s.setNamed("constants", "nope"), { kind: "UnknownSet" });
+  s.setNamed("constants", "codata2022");
   s.validate();
   assert.ok(P.settingsInfo().length > 0);
   assert.equal(live(), 0);

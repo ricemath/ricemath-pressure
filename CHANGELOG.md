@@ -18,3 +18,4 @@
 - The WebAssembly build `wasm/` (crate `ricemath-pressure-wasm`, `wasm/build.sh`, `docs/wasm.md`): the exports of the C library by name, the calls `rm_pressure_wasm_alloc` and `rm_pressure_wasm_free` for the memory of the caller, host tests and a Node replay of the reference rows and the config cases.
 - The module `batch`: eight batch calls (slices in, a slice out, typed length errors) for pipe, saddle and cylinder-thickness functions, with scalar kernels that give the bits of the plain functions.
 - The gate builds the library for a microcontroller (Rust target `thumbv7em-none-eabihf`, without the standard library, with and without the `simd` feature).
+- The JavaScript package `wasm/js/` (`@ricemath/pressure`, not published): camelCase functions with plain or uncertain arguments, the class `Settings`, the error class `PressureError`, TypeScript types, a user page `wasm/js/README.md`, and the generator `tools/gen_js.py`.
