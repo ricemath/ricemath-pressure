@@ -135,8 +135,60 @@ def generate():
     return "\n".join(o)
 
 
+README = os.path.join(ROOT, "perl", "README.md")
+BEGIN, END = "<!-- functions:begin -->", "<!-- functions:end -->"
+
+
+def read_spec(name):
+    spec = {}
+    path = os.path.join(ROOT, "spec", "functions", name + ".yaml")
+    for line in Path(path).read_text(encoding="utf-8").split("\n"):
+        m = re.match(r'(\w+): "(.*)"$', line.rstrip())
+        if m:
+            spec[m.group(1)] = m.group(2)
+    return spec
+
+
+def readme_functions():
+    text = Path(HEADER).read_text(encoding="utf-8")
+    enums = read_enums(text)
+    funcs, props = read_funcs(text)
+    out = []
+    for name, (args, ret, doc) in funcs.items():
+        spec = read_spec(name)
+        words = []
+        for n, k in args:
+            words.append(n if k == "d" else "%s (%s)" % (n, "/".join(m.lower() for m, _ in enums[ARG_ENUM[n]])))
+        out.append("### `%s`" % name)
+        out.append("")
+        out.append(doc)
+        out.append("")
+        out.append("- Inputs: %s." % ", ".join(words))
+        out.append("- Units: %s." % spec.get("units", ""))
+        out.append("- Valid range: %s." % spec.get("range", ""))
+        out.append("- Result: %s." % ("one number" if ret == "double" else "a hash with the keys " + ", ".join(f for f, _, _ in read_structs(text)[ret][0])))
+        out.append("- With `std_dev`: %s." % ("yes" if name in props else "no"))
+        out.append("")
+    return "\n".join(out)
+
+
+def readme_text():
+    with open(README, encoding="utf-8") as f:
+        old = f.read()
+    a, b = old.index(BEGIN) + len(BEGIN), old.index(END)
+    return old[:a] + "\n\n" + readme_functions() + old[b:]
+
+
 def main():
     text = generate()
+    if "--check" in sys.argv:
+        try:
+            with open(README, encoding="utf-8") as f:
+                same = f.read() == readme_text()
+        except (OSError, ValueError):
+            same = False
+        if not same:
+            sys.exit("gen_perl: the function list of perl/README.md differs; run tools/gen_perl.py")
     if "--check" in sys.argv:
         try:
             with open(OUT, encoding="utf-8") as f:
@@ -149,6 +201,9 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(text)
+    if os.path.exists(README):
+        with open(README, "w", encoding="utf-8") as f:
+            f.write(readme_text())
 
 
 main()
