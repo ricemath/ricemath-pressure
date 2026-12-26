@@ -6,15 +6,15 @@ bending and torsion stress, statics of a beam), not from the Rust code. Each pip
 from the stress equation and checked against it. Columns: function, case id, option (-), inputs (;),
 output name, value, gradient (;). The derivatives are numerical derivatives at 50 digits (mpmath.diff).
 """
+import operator
 import sys
 from pathlib import Path
 
 import mpmath
-from mpmath import mp, mpf
+from mpmath import mpf
 
-mp.dps = 50
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import cylinder as _shared  # noqa: E402
+import cylinder as _shared  # sets mp.dps = 50
 
 _add = _shared._add
 TOL = mpf(10) ** -40
@@ -71,7 +71,7 @@ def rows():
         _add(out, "pipe_pressure_thickness_simple", tag, "-", x, ["t"], lambda p, d, s: p * d / (2 * s))
     for tag, t in (("t8", 8e-3), ("thin", 1e-5), ("thick", 0.09)):
         _add(out, "pipe_pressure_from_thickness", tag, "-", (t, 0.2191, 138e6), ["p"], pressure)
-    _add(out, "pipe_thickness_with_allowances", "a", "-", (3.9e-3, 1.5e-3), ["t"], lambda t, c: t + c)
+    _add(out, "pipe_thickness_with_allowances", "a", "-", (3.9e-3, 1.5e-3), ["t"], operator.add)
     _add(out, "pipe_order_thickness", "a", "-", (5e-3, 0.125), ["t"], lambda t, k: t / (1 - k))
     for tag, x in (("a", (3000.0, 4000.0, 1.0, 1.0, 1e-4)), ("b", (-2500.0, 1800.0, 1.9, 1.3, 2.2e-4))):
         _add(out, "pipe_bending_stress", tag, "-", x, ["s"], bend)
