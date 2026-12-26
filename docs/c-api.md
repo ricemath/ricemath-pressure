@@ -172,6 +172,15 @@ NULL input status: 100 (null pointer is 100)
 ## MATLAB and GNU Octave
 
 The folder `matlab/` calls this API from one MEX file (`matlab/src/ricemath_pressure_mex.c`). `tools/gen_matlab.py` reads the header and writes the table of calls and one `.m` file for each function; the settings calls use the same C parser as the other languages. See `matlab/README.md`.
+
+## Prebuilt archives
+
+A tag `v*` starts `.github/workflows/c-release.yml`, which builds one archive for each platform. Unpack it,
+for example `tar -xzf ricemath-pressure-capi-<version>-x86_64-unknown-linux-gnu.tar.gz`. It holds `include/`
+(with `ricemath_pressure.h`) and `lib/`. Compile with `-I <dir>/include` and link with
+`<dir>/lib/libricemath_pressure_capi.a -lm -ldl -lpthread` (Linux; macOS needs `-lm` only). On Windows link
+`ricemath_pressure_capi.dll.lib` and keep the DLL next to the program.
+
 ## Threads
 
 The test `four_threads_with_own_settings_get_the_single_thread_result` (`capi/tests/batch.rs`) runs 4 threads;
