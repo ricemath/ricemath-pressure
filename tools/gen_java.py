@@ -180,7 +180,7 @@ def gen_function(name, entry, props, recs):
 def generate():
     text = Path(HEADER).read_text(encoding="utf-8")
     enums, structs, (funcs, props) = read_enums(text), read_structs(text), read_funcs(text)
-    o = list(HEAD)
+    o = HEAD.copy()
     for cls, members in enums.items():
         o += gen_enum(cls, members)
     rec_lines, recs = gen_records(structs, funcs, props)
