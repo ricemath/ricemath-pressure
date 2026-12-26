@@ -26,7 +26,9 @@
     clippy::must_use_candidate
 )]
 
-use crate::cylinder::{ANY, Ev, INF, POS, PropagatedSet, finite_ev, need_fin, need_pos, propagate, run_multi};
+use crate::cylinder::{
+    ANY, Ev, INF, POS, PropagatedSet, finite_ev, need_fin, need_pos, propagate, run_multi,
+};
 use crate::error::Error;
 use crate::uncertain::{Field, Measured, Propagated, Uncertain, UncertainError};
 use core::f64::consts::PI;
@@ -391,7 +393,13 @@ fn ev_bend(v: &[f64; 5]) -> Result<Ev<5, 1>, Error> {
 /// let s = pipe_bending_stress(3000.0, 4000.0, 1.0, 1.0, 1e-4).unwrap();
 /// assert!((s - 5e7).abs() < 1e-6);
 /// ```
-pub fn pipe_bending_stress(m_in: f64, m_out: f64, i_in: f64, i_out: f64, z: f64) -> Result<f64, Error> {
+pub fn pipe_bending_stress(
+    m_in: f64,
+    m_out: f64,
+    i_in: f64,
+    i_out: f64,
+    z: f64,
+) -> Result<f64, Error> {
     Ok(ev_bend(&[m_in, m_out, i_in, i_out, z])?.v[0])
 }
 single_forms!(
@@ -447,11 +455,7 @@ fn comb_parts(s_a: f64, s_b: f64, s_t: f64) -> (f64, [f64; 3], bool) {
         return (0.0, [0.0; 3], true);
     }
     let sign = if s_a < 0.0 { -1.0 } else { 1.0 };
-    (
-        rad,
-        [sign * u / rad, u / rad, 4.0 * s_t / rad],
-        s_a == 0.0,
-    )
+    (rad, [sign * u / rad, u / rad, 4.0 * s_t / rad], s_a == 0.0)
 }
 
 fn ev_disp(v: &[f64; 3]) -> Result<Ev<3, 1>, Error> {
@@ -504,10 +508,7 @@ fn ev_sustained(v: &[f64; 11]) -> Result<Ev<11, 1>, Error> {
     need_pos(d, "d")?;
     need_pos(t, "t")?;
     need_fin(fa, "f_axial")?;
-    check_bend(&[mi, mo, ii, io, z]).map_err(|e| match e {
-        Error::OutOfRange { argument } => Error::OutOfRange { argument },
-        other => other,
-    })?;
+    check_bend(&[mi, mo, ii, io, z])?;
     need_fin(mt, "m_t")?;
     need_pos(area, "area")?;
     if 2.0 * t >= d {
@@ -522,7 +523,7 @@ fn ev_sustained(v: &[f64; 11]) -> Result<Ev<11, 1>, Error> {
     o.v[0] = s;
     let dsa = [
         PI * di * di / (4.0 * area),
-        p * PI * di / (2.0 * area) - 0.0,
+        p * PI * di / (2.0 * area),
         -p * PI * di / area,
         1.0 / area,
     ];
@@ -582,8 +583,12 @@ single_forms!(
     11,
     [p, d, t, f_axial, m_in, m_out, m_t, i_in, i_out, area, z],
     ev_sustained,
-    ["p", "d", "t", "f_axial", "m_in", "m_out", "m_t", "i_in", "i_out", "area", "z"],
-    [NONNEG, POS, POS, ANY, ANY, ANY, ANY, NONNEG, NONNEG, POS, POS]
+    [
+        "p", "d", "t", "f_axial", "m_in", "m_out", "m_t", "i_in", "i_out", "area", "z"
+    ],
+    [
+        NONNEG, POS, POS, ANY, ANY, ANY, ANY, NONNEG, NONNEG, POS, POS
+    ]
 );
 
 fn ev_check(v: &[f64; 2]) -> Result<Ev<2, 2>, Error> {
@@ -680,7 +685,13 @@ fn ev_moments(v: &[f64; 5]) -> Result<Ev<5, 2>, Error> {
 /// let m = saddle_bending_moments(100e3, 10.0, 1.0, 0.5, 1.0).unwrap();
 /// assert!((m.midspan - 137890.625).abs() < 1e-6 && (m.saddle + 12109.375).abs() < 1e-6);
 /// ```
-pub fn saddle_bending_moments(q: f64, l: f64, r: f64, h: f64, a: f64) -> Result<SaddleMoments<f64>, Error> {
+pub fn saddle_bending_moments(
+    q: f64,
+    l: f64,
+    r: f64,
+    h: f64,
+    a: f64,
+) -> Result<SaddleMoments<f64>, Error> {
     let o = ev_moments(&[q, l, r, h, a])?;
     Ok(SaddleMoments::from_array(o.v))
 }
