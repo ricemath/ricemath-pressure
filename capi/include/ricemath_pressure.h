@@ -354,10 +354,10 @@ int32_t rm_pressure_flange_bolt_loads(double g, double b, double p, double gaske
 #define RM_PRESSURE_LENGTH_LIMITED 1
 
 /* Collapse pressure in Pa and the governing formula (`RM_PRESSURE_COLLAPSE_*`). */
-typedef struct rm_pressure_external_collapse {
+typedef struct rm_pressure_collapse_result {
     double pressure;
     int32_t governing;
-} rm_pressure_external_collapse;
+} rm_pressure_collapse_result;
 
 /* Answer of the length limit: a `RM_PRESSURE_LENGTH_*` kind and the length in m (0 for any length). */
 typedef struct rm_pressure_length_limit {
@@ -398,7 +398,7 @@ int32_t rm_pressure_external_collapse_long(double e, double nu, double t, double
 int32_t rm_pressure_external_collapse_finite(double e, double nu, double t, double d, double length, double *out, rm_pressure_detail *detail);
 
 /* The larger of the two collapse pressures in Pa, and the formula that governs. */
-int32_t rm_pressure_external_collapse(double e, double nu, double t, double d, double length, rm_pressure_external_collapse *out, rm_pressure_detail *detail);
+int32_t rm_pressure_external_collapse(double e, double nu, double t, double d, double length, rm_pressure_collapse_result *out, rm_pressure_detail *detail);
 
 /* Hoop strain at elastic collapse (no unit): `d`, `t` and `length` in m. */
 int32_t rm_pressure_external_strain_factor(double nu, double d, double t, double length, double *out, rm_pressure_detail *detail);

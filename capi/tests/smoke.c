@@ -320,7 +320,7 @@ int main(void) {
         CHECK(rm_pressure_saddle_shear_stress(1e5, 1.0, 0.01, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
     }
     {
-        rm_pressure_external_collapse r;
+        rm_pressure_collapse_result r;
         CHECK(rm_pressure_external_collapse(200e9, 0.3, 0.01, 1.0, 1.0, &r, &d) == 0);
         CHECK(rm_pressure_external_collapse(NAN, 0.3, 0.01, 1.0, 1.0, &r, &d) != 0 && d.kind != 0);
         CHECK(rm_pressure_external_collapse(200e9, 0.3, 0.01, 1.0, 1.0, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);

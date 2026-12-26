@@ -321,7 +321,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             )
         }
         "external_collapse" => {
-            let mut o = rm_pressure_external_collapse {
+            let mut o = rm_pressure_collapse_result {
                 pressure: 0.0,
                 governing: -1,
             };

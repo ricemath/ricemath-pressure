@@ -32,7 +32,7 @@ pub const RM_PRESSURE_LENGTH_LIMITED: i32 = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 #[allow(non_camel_case_types)]
-pub struct rm_pressure_external_collapse {
+pub struct rm_pressure_collapse_result {
     /// The pressure.
     pub pressure: f64,
     /// The governing.
@@ -183,14 +183,14 @@ pub unsafe extern "C" fn rm_pressure_external_collapse(
     t: f64,
     d: f64,
     length: f64,
-    out: *mut rm_pressure_external_collapse,
+    out: *mut rm_pressure_collapse_result,
     detail: *mut rm_pressure_detail,
 ) -> i32 {
     // SAFETY: the caller keeps the promises of this function.
     unsafe {
         put(detail, out, || {
             external::external_collapse(e, nu, t, d, length)
-                .map(|s| rm_pressure_external_collapse {
+                .map(|s| rm_pressure_collapse_result {
                     pressure: s.pressure,
                     governing: match s.governing {
                         CollapseMode::LongTube => RM_PRESSURE_COLLAPSE_LONG_TUBE,
