@@ -94,5 +94,19 @@ cmp LICENSE-APACHE wasm/js/LICENSE-APACHE
 tsc -p wasm/js
 node --test wasm/js/test/package.test.mjs
 node wasm/js/test/readme.mjs
+echo "== COBOL: generated files, GnuCOBOL tests (replay, settings, uncertain, invalid input, coverage)"
+if ! command -v cobc >/dev/null 2>&1; then
+    echo "gate: missing tool: cobc" >&2
+    exit 1
+fi
+python3 -I tools/gen_cobol.py --check
+python3 -I tools/check_cobol_readme.py
+COBOL_OUT=$(mktemp -d)
+for t in replay settings uncertain invalid coverage; do
+    cobc -x -Wall -Werror -fstatic-call -I cobol/copy -I cobol/generated -Icapi/include \
+        -o "$COBOL_OUT/test_$t" "cobol/tests/test_$t.cob" cobol/generated/rm_cobol_u.c \
+        target/debug/libricemath_pressure_capi.a -lpthread -ldl -lm
+    "$COBOL_OUT/test_$t"
+done
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'
