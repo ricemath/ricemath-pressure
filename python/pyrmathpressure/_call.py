@@ -171,5 +171,9 @@ def record(
         )
     if correlation is not None:
         raise call_error(11, "correlation", "no uncertain argument")
-    out = _plain(name, args, _struct(rec)()).__class__ and None  # placeholder replaced below
-    return out
+    out = _plain(name, args, _struct(rec)())
+    values = []
+    for field, kind, enum_cls in rec.fields:
+        v = getattr(out, field)
+        values.append(float(v) if kind == "d" else (enum_cls(v) if enum_cls else bool(v)))
+    return rec.cls(*values)
