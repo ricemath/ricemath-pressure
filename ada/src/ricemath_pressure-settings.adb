@@ -474,6 +474,13 @@ package body Ricemath_Pressure.Settings is
    ---------------------------------------------------------------------------
    --  The .yml form
 
+   --  An empty key of the second level must be followed by a deeper line.
+   type Result_Pending is record
+      Line  : Natural;
+      Start : Natural;
+      Stop  : Natural;
+   end record;
+
    procedure Apply_Yaml (Item : in out Settings; Text : String; Result : out Apply_Result) is
       Entries      : Entry_Vectors.Vector;
       Seen_Keys    : Unbounded_String;      --  keys, each one with a LF after it
@@ -488,6 +495,7 @@ package body Ricemath_Pressure.Settings is
       Level2       : Natural := 0;
       Parent       : Unbounded_String;
       Has_Parent   : Boolean := False;
+      Pend         : Result_Pending := (others => 0);
 
       procedure Stop (Kind : Config_Kind; Start, Stop : Natural) is
       begin
@@ -521,6 +529,9 @@ package body Ricemath_Pressure.Settings is
             begin
                if Body_Text = "" then
                   null;
+               elsif Pend.Line > 0 and then (Indent <= Level2 or else Indent = 0) then
+                  Result := Fail (Bad_Syntax, "", Pend.Line, Pend.Start, Pend.Stop);
+                  return;
                elsif Body_Text = "---" and then not Started then
                   Started := True;
                elsif Indent = 0 then
@@ -638,8 +649,7 @@ package body Ricemath_Pressure.Settings is
                            Has_Parent := True;
                            Level2 := 0;
                         elsif Is_Block then
-                           Stop (Bad_Syntax, Indent + Colon, Indent + Colon);
-                           return;
+                           Pend := (Line_No, Line.First + Indent, Line.First + Indent + Name'Length);
                         else
                            Append (Seen_Keys, ASCII.LF & To_String (Full) & (if Nested and then Name = "set" then ":set" else "") & ASCII.LF);
                            if not Nested then
@@ -662,6 +672,10 @@ package body Ricemath_Pressure.Settings is
             end;
          end;
       end loop;
+      if Pend.Line > 0 then
+         Result := Fail (Bad_Syntax, "", Pend.Line, Pend.Start, Pend.Stop);
+         return;
+      end if;
       Result := Apply_Entries (Item, Entries);
    end Apply_Yaml;
 
@@ -814,12 +828,12 @@ package body Ricemath_Pressure.Settings is
       Buffer : String (1 .. 40);
    begin
       for Digits_Count in 1 .. 17 loop
-         Ada.Long_Float_Text_IO.Put (Buffer, V, Aft => Digits_Count - 1, Exp => 0);
+         Ada.Long_Float_Text_IO.Put (Buffer, V, Aft => Digits_Count - 1, Exp => 1);
          if Real'Value (Trim (Buffer)) = V then
             return Trim (Buffer);
          end if;
       end loop;
-      Ada.Long_Float_Text_IO.Put (Buffer, V, Aft => 16, Exp => 0);
+      Ada.Long_Float_Text_IO.Put (Buffer, V, Aft => 16, Exp => 1);
       return Trim (Buffer);
    end Shortest;
 
