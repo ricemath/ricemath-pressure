@@ -14,6 +14,7 @@ HEADER = os.path.join(ROOT, "capi", "include", "ricemath_pressure.h")
 OUT = os.path.join(ROOT, "perl", "lib", "Math", "RiceMath", "Pressure", "Functions.pm")
 P = "rm_pressure_"
 _spec = importlib.util.spec_from_file_location("gen_python_functions", os.path.join(ROOT, "tools", "gen_python_functions.py"))
+assert _spec is not None and _spec.loader is not None
 _py = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_py)
 read_spec = _py.read_spec
