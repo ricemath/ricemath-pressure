@@ -57,7 +57,10 @@ fn push_starts_gate(text: &str, git_ref: &str) -> bool {
 fn push_of_a_task_branch_starts_no_gate() {
     let text = ci();
     assert!(!push_starts_gate(&text, "refs/heads/task/x"));
-    assert!(!push_starts_gate(&text, "refs/heads/task/press-x-20261226-x"));
+    assert!(!push_starts_gate(
+        &text,
+        "refs/heads/task/press-x-20261226-x"
+    ));
     assert!(!push_starts_gate(&text, "refs/heads/feature/y"));
 }
 

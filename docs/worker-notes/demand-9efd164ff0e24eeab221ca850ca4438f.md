@@ -1,2 +1,3 @@
 - Plan: change on: in .github/workflows/ci.yml to filtered push/pull_request, add top-level concurrency, filter other push workflows, add a test under tests/ reading workflow files, run tools/gate.sh.
 - 03:32 ci.yml trigger+concurrency edited; tests/ci_gate_triggers.rs written; next CHANGELOG, run cargo test ci_gate and gate.
+- 03:32 focused tests green; running tools/gate.sh
