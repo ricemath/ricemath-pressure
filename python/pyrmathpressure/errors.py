@@ -26,8 +26,14 @@ _KIND_BY_CODE = {
 class RicemathError(ValueError):
     """Base class. Fields: kind, line, key, reason (and path when a file was read)."""
 
-    def __init__(self, kind: str, line: int = 0, key: str = "", reason: str = "",
-                 path: str | None = None) -> None:
+    def __init__(
+        self,
+        kind: str,
+        line: int = 0,
+        key: str = "",
+        reason: str = "",
+        path: str | None = None,
+    ) -> None:
         self.kind = kind
         self.line = line
         self.key = key
@@ -53,19 +59,38 @@ class SettingsError(RicemathError):
 
 
 def _make(name: str) -> type:
-    return type(name + "Error", (ConfigError,), {"__doc__": f"Config error kind {name}."})
+    return type(
+        name + "Error", (ConfigError,), {"__doc__": f"Config error kind {name}."}
+    )
 
 
 CONFIG_ERRORS = {
     name: _make(name)
-    for name in ("UnknownKey", "UnknownSet", "BadNumber", "OutOfRange", "NegativeStdDev",
-                 "BadSyntax", "TooDeep", "DuplicateKey", "DuplicateSection", "NotSupported")
+    for name in (
+        "UnknownKey",
+        "UnknownSet",
+        "BadNumber",
+        "OutOfRange",
+        "NegativeStdDev",
+        "BadSyntax",
+        "TooDeep",
+        "DuplicateKey",
+        "DuplicateSection",
+        "NotSupported",
+    )
 }
 globals().update({cls.__name__: cls for cls in CONFIG_ERRORS.values()})
 
 
-def from_status(code: int, line: int, key: str, reason: str, *, config: bool,
-                path: str | None = None) -> RicemathError:
+def from_status(
+    code: int,
+    line: int,
+    key: str,
+    reason: str,
+    *,
+    config: bool,
+    path: str | None = None,
+) -> RicemathError:
     """Build the error for a non-zero status of the C library."""
     kind = _KIND_BY_CODE.get(code, f"Status{code}")
     if 20 <= code <= 29 or (config and kind in CONFIG_ERRORS):

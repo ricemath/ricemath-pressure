@@ -10,9 +10,14 @@ _HERE = Path(__file__).resolve().parent
 
 
 class Detail(ctypes.Structure):
-    _fields_ = [("kind", ctypes.c_int32), ("argument", ctypes.c_char * 48),
-                ("reason", ctypes.c_char * 64), ("line", ctypes.c_uint32),
-                ("start", ctypes.c_uint32), ("end", ctypes.c_uint32)]
+    _fields_ = [
+        ("kind", ctypes.c_int32),
+        ("argument", ctypes.c_char * 48),
+        ("reason", ctypes.c_char * 64),
+        ("line", ctypes.c_uint32),
+        ("start", ctypes.c_uint32),
+        ("end", ctypes.c_uint32),
+    ]
 
 
 class Measured(ctypes.Structure):
@@ -39,7 +44,9 @@ def _load() -> ctypes.CDLL:
         if path.is_file():
             return ctypes.CDLL(str(path))
         tried.append(str(path))
-    raise ImportError("C library of ricemath-pressure not found; tried: " + ", ".join(tried))
+    raise ImportError(
+        "C library of ricemath-pressure not found; tried: " + ", ".join(tried)
+    )
 
 
 lib = _load()
@@ -71,5 +78,7 @@ _sig("settings_fingerprint", _P, ctypes.POINTER(ctypes.c_uint64), _D)
 _sig("settings_validate", _P, _D)
 _sig("settings_info_count", ctypes.POINTER(_S))
 _sig("settings_info", _S, ctypes.c_int32, ctypes.c_char_p, _S, ctypes.POINTER(_S), _D)
-lib.rm_pressure_settings_yaml.argtypes[1] = ctypes.c_void_p
-lib.rm_pressure_settings_info.argtypes[2] = ctypes.c_void_p
+for _name, _index in ("settings_yaml", 1), ("settings_info", 2):
+    _argtypes = list(getattr(lib, "rm_pressure_" + _name).argtypes or [])
+    _argtypes[_index] = ctypes.c_void_p
+    getattr(lib, "rm_pressure_" + _name).argtypes = _argtypes

@@ -7,7 +7,8 @@ import ctypes
 import os
 from collections.abc import Mapping
 from fractions import Fraction
-from typing import NamedTuple, Union
+from pathlib import Path
+from typing import NamedTuple
 
 from . import _ffi
 from .errors import RicemathError, from_status
@@ -23,7 +24,7 @@ class Measured(NamedTuple):
     std_dev: float
 
 
-Value = Union[float, int, Fraction, str, Measured, tuple]
+Value = float | int | Fraction | str | Measured | tuple
 
 
 def _size_align() -> tuple[int, int]:
@@ -46,7 +47,7 @@ class Settings:
     `Measured` when the standard deviation is not 0). The key `k` is also set with `s.set("k", v)`;
     `k_sd` sets the standard deviation. A `str` selects a named set; a `Fraction` stays exact."""
 
-    __slots__ = ("_raw", "_block")
+    __slots__ = ("_block", "_raw")
 
     def __init__(self) -> None:
         self._raw = ctypes.create_string_buffer(_SIZE + _ALIGN)
@@ -55,13 +56,27 @@ class Settings:
         self._call("settings_default", _SIZE)
 
     # -- internals ---------------------------------------------------------------------------
-    def _call(self, name: str, *args: object, config: bool = False, path: str | None = None,
-              key: str = "") -> None:
+    def _call(
+        self,
+        name: str,
+        *args: object,
+        config: bool = False,
+        path: str | None = None,
+        key: str = "",
+    ) -> None:
         detail = _ffi.Detail()
-        code = getattr(_ffi.lib, "rm_pressure_" + name)(self._block, *args, ctypes.byref(detail))
+        code = getattr(_ffi.lib, "rm_pressure_" + name)(
+            self._block, *args, ctypes.byref(detail)
+        )
         if code != 0:
-            raise from_status(code, detail.line, detail.argument.decode("utf-8", "replace") or key,
-                              detail.reason.decode("utf-8", "replace"), config=config, path=path)
+            raise from_status(
+                code,
+                detail.line,
+                detail.argument.decode("utf-8", "replace") or key,
+                detail.reason.decode("utf-8", "replace"),
+                config=config,
+                path=path,
+            )
 
     def _apply_text(self, fn: str, text: bytes, path: str | None) -> int:
         applied = ctypes.c_size_t()
@@ -85,8 +100,7 @@ class Settings:
 
     def apply_file(self, path: str | os.PathLike[str]) -> int:
         """Apply a `.yml` file. The settings stay unchanged on an error."""
-        with open(path, "rb") as handle:
-            text = handle.read()
+        text = Path(path).read_bytes()
         return self._apply_text("settings_apply_yaml", text, os.fspath(path))
 
     def apply_yaml(self, text: str | bytes) -> int:
@@ -106,8 +120,16 @@ class Settings:
         for name in sorted(n for n in env if n.startswith(ENV_PREFIX)):
             raw, value = name.encode(), env[name].encode()
             flag = ctypes.c_int32()
-            self._call("settings_apply_env_var", raw, len(raw), value, len(value),
-                       ctypes.byref(flag), config=True, key=name)
+            self._call(
+                "settings_apply_env_var",
+                raw,
+                len(raw),
+                value,
+                len(value),
+                ctypes.byref(flag),
+                config=True,
+                key=name,
+            )
             count += 1 if flag.value else 0
         return count
 
@@ -130,13 +152,22 @@ class Settings:
             value, std_dev = value
         if isinstance(value, Fraction):
             if not (-_INT64 <= value.numerator < _INT64 and value.denominator < _INT64):
-                raise RicemathError("OutOfRange", key=key,
-                                    reason="fraction does not fit in 64 bits")
-            self._call("settings_set_fraction", raw, len(raw), value.numerator, value.denominator,
-                       key=key)
+                raise RicemathError(
+                    "OutOfRange", key=key, reason="fraction does not fit in 64 bits"
+                )
+            self._call(
+                "settings_set_fraction",
+                raw,
+                len(raw),
+                value.numerator,
+                value.denominator,
+                key=key,
+            )
             if std_dev:
                 sd = (key + "_sd").encode()
-                self._call("settings_set", sd, len(sd), float(std_dev), 0.0, key=key + "_sd")
+                self._call(
+                    "settings_set", sd, len(sd), float(std_dev), 0.0, key=key + "_sd"
+                )
             return
         self._call("settings_set", raw, len(raw), float(value), float(std_dev), key=key)
 
@@ -147,8 +178,9 @@ class Settings:
             buf = ctypes.create_string_buffer(cap)
             needed = ctypes.c_size_t()
             detail = _ffi.Detail()
-            code = _ffi.lib.rm_pressure_settings_yaml(self._block, buf, cap, ctypes.byref(needed),
-                                                      ctypes.byref(detail))
+            code = _ffi.lib.rm_pressure_settings_yaml(
+                self._block, buf, cap, ctypes.byref(needed), ctypes.byref(detail)
+            )
             if code == 0:
                 return buf.value.decode("utf-8")
             if code != 102:
@@ -160,10 +192,6 @@ class Settings:
         out = ctypes.c_uint64()
         self._call("settings_fingerprint", ctypes.byref(out))
         return out.value
-
-    def validate(self) -> None:
-        """Raise when a value is not in its range."""
-        self._call("settings_validate")
 
     def copy(self) -> Settings:
         """An independent copy."""
@@ -197,8 +225,7 @@ class Settings:
 
 def load_env_file(path: str | os.PathLike[str]) -> Settings:
     """The defaults, then a `.env` file. It does not change `os.environ`."""
-    with open(path, "rb") as handle:
-        text = handle.read()
+    text = Path(path).read_bytes()
     s = Settings()
     s._apply_text("settings_apply_env_text", text, os.fspath(path))
     return s

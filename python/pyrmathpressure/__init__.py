@@ -9,8 +9,7 @@ from __future__ import annotations
 
 import os
 
-from .errors import (ConfigError, RicemathError, SettingsError)
-from .errors import *  # noqa: F401,F403  (the error classes of each kind)
+from .errors import ConfigError, RicemathError, SettingsError
 from .settings import Measured, Settings, load_env_file
 
 __version__ = "0.1.0"
@@ -33,5 +32,13 @@ def effective(settings: Settings | None = None) -> Settings:
     return globals()["settings"] if settings is None else settings
 
 
-__all__ = ["ConfigError", "Measured", "RicemathError", "Settings", "SettingsError", "effective",
-           "load_env_file", "settings"]
+__all__ = [
+    "ConfigError",
+    "Measured",
+    "RicemathError",
+    "Settings",
+    "SettingsError",
+    "effective",
+    "load_env_file",
+    "settings",
+]
