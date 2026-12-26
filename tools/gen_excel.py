@@ -22,6 +22,7 @@ FIRST = "Written by tools/gen_excel.py from capi/include/ricemath_pressure.h. Do
 START, END = "<!-- functions:start -->", "<!-- functions:end -->"
 
 _spec = importlib.util.spec_from_file_location("gen_js", os.path.join(HERE, "gen_js.py"))
+assert _spec is not None and _spec.loader is not None
 gen_js = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(gen_js)
 
@@ -114,7 +115,7 @@ def make_json(items):
          "parameters": [param("text", "text of a .env file or of lines NAME=value")], "result": {"dimensionality": "scalar"}},
         {"id": "SETTINGS_SET", "name": "SETTINGS_SET", "description": "set one setting of the default",
          "parameters": [param("key", "key of the setting"), param("value", "number"),
-                        dict(param("std_dev", "standard deviation"), optional=True)],
+                        param("std_dev", "standard deviation") | {"optional": True}],
          "result": {"dimensionality": "scalar"}},
         {"id": "SETTINGS_GET", "name": "SETTINGS_GET", "description": "value and standard deviation of one setting",
          "parameters": [param("key", "key of the setting")], "result": {"dimensionality": "matrix"}},
@@ -198,7 +199,7 @@ def outputs():
         os.path.join(GEN, "functions.json"): make_json(items),
         os.path.join(GEN, "manifest.xml"): make_manifest(),
     }
-    if os.path.exists(README):
+    if Path(README).exists():
         files[README] = splice(Path(README).read_text(encoding="utf-8"), make_readme_list(items))
     return files
 
