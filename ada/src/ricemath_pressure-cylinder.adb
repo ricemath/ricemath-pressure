@@ -144,7 +144,7 @@ package body Ricemath_Pressure.Cylinder is
          Result.Gradient (I) := Set.Gradient (1, I);
       end loop;
       return Result;
-   end Propagate_Single;
+   end Propagate_Named;
 
    function Propagate_Single
      (Eval : Evaluator; Values, Std_Devs : Real_Array; Correlation : Matrix)
