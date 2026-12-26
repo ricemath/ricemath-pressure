@@ -114,7 +114,22 @@ When it is not `Ok`, the value is 0 and you must not use it. Call `Image (Status
 
 ## Settings
 
-The functions of this version use no constant of a paper. They take no settings argument.
+The functions of `cylinder` and `external` use no constant of a paper, so they take no settings argument. The package
+`Ricemath_Pressure.Settings` holds the settings for the other functions. `Settings` has the field `Constants` (the
+physical constants of CODATA 2022, each with a standard deviation). `Defaults` gives the built-in values.
+
+| Call | Does |
+|---|---|
+| `Get (Item, "constants.speed_of_light")` | reads a number; `"..._sd"` reads its standard deviation |
+| `Set (Item, Key, Value, Result)` | sets a number; a value outside its range gives `Out_Of_Range` |
+| `Set_Named (Item, "constants", "codata2022", Result)` | selects a named set |
+| `Apply_Yaml`, `From_Yaml`, `From_File` | read a `.yml` text or file (section `pressure`) |
+| `Apply_Env_Text`, `Apply_Env_Var`, `Apply_Environment` | read `.env` text or the variables `RICEMATH_PRESSURE_*` |
+| `Set_Default`, `Default` | the settings that the program uses by default |
+| `Yaml (Item)`, `Describe (Item)` | write the settings as a text, and describe each setting |
+
+An `Apply` call changes nothing when it gives an error. The result holds the kind, the line and the byte range of the
+error. A value can be a decimal number, a number in scientific notation or a fraction such as `1/3`.
 
 ## Functions
 
