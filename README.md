@@ -36,7 +36,17 @@ The folder `wasm/` builds the library for web pages: `sh wasm/build.sh` writes `
 
 The folder `java/` is the Java package `com.ricemath.pressure` (Java 22 or later, no dependency). It calls the C library with the Foreign Function and Memory API. See `java/README.md`.
 
+## MATLAB and GNU Octave
+
+The folder `matlab/` has the package `ricemath.pressure`: one function for each function of the C library, over one MEX file. It works with arrays, numbers with an uncertainty and the settings. See `matlab/README.md`.
+
+## COBOL
+
+The folder `cobol/` has copybooks and tests for GnuCOBOL: a program calls the C functions with `CALL "rm_pressure_..."`. See `cobol/README.md`.
+
 ## Excel
+
+The folder `excel/` gives the functions to Excel (Office.js custom functions, namespace `RICEMATH.PRESSURE`) over the package of `wasm/js/`. A function with the ending `_U` takes standard deviations. See `excel/README.md`.
 
 The folder `excel-xll/` builds an Excel add-in (`.xll`, 64-bit Windows): `sh excel-xll/build.sh`. Each function is `PRESSURE_<FUNCTION>`; see `excel-xll/README.md`.
 

@@ -4,6 +4,9 @@
 
 - Java package `java/` (`com.ricemath.pressure`, not published): the Foreign Function and Memory API over the C library, `tools/gen_java.py`, `Settings`, uncertain forms, replay, coverage, error and thread tests, the user page `java/README.md`, and the gate steps.
 
+- MATLAB and GNU Octave package `matlab/` (`ricemath.pressure`, not published): one `.m` file for each function over one MEX gateway, written by `tools/gen_matlab.py`; arrays, uncertain numbers, settings, Octave tests and the user page `matlab/README.md`.
+- Excel package `excel/` (Office.js custom functions `RICEMATH.PRESSURE.*` over `wasm/js/`): `_U` forms, settings functions, `tools/gen_excel.py`, Node tests and the user page `excel/README.md`.
+- COBOL package `cobol/` (not published): copybooks, GnuCOBOL tests that replay the reference data and `spec/config_cases.tsv`, the generator `tools/gen_cobol.py`, gate steps and a user page `cobol/README.md`.
 - Perl package `Math::RiceMath::Pressure` (`perl/`): FFI::Platypus over the C library, settings, uncertain forms, replay tests, `tools/gen_perl.py` and gate steps (perlcritic, perltidy, prove); see `perl/README.md`.
 - R package `ricemathpressure` (`r/`): the functions over the C library with vectors, `std_dev=` for uncertain results, `settings()` and the settings calls, errors of class `ricemath_pressure_error`, and the user page `r/README.md`; the gate installs it into a temporary library and runs testthat (`tools/check_r_package.sh`).
 - Workflow files for tests on more platforms, Python wheels and C archives (`platform-tests.yml`, `platform-wheels.yml`, `c-release.yml`, with the callers `release-ci.yml` and `wheels.yml`); the test `tests/ci_workflows.rs`.
