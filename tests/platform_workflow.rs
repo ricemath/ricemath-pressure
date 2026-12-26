@@ -1,5 +1,5 @@
 //! The Alpine job and the emulated job of platform-tests.yml: the .crate search runs with
-//! globbing on (the script turns it off only around the split of EXTRA_ARGS), and the QEMU
+//! globbing on (the script turns it off only around the split of `EXTRA_ARGS`), and the QEMU
 //! handler step comes before the test step. This is a test of the repository: it reads .github/.
 #![cfg(test)]
 
@@ -30,7 +30,9 @@ fn job(text: &str, name: &str) -> String {
 /// the `pkg_root=` line, up to (not including) the unpacking line.
 fn alpine_find_snippet(text: &str) -> String {
     let body = job(text, "musl");
-    let pkg = body.find("pkg_root=").expect("pkg_root line in the Alpine job");
+    let pkg = body
+        .find("pkg_root=")
+        .expect("pkg_root line in the Alpine job");
     let before = &body[..pkg];
     let set_on = before
         .rfind("set +f")
@@ -43,7 +45,7 @@ fn alpine_find_snippet(text: &str) -> String {
     let snippet = &body[from..pkg + end];
     snippet
         .lines()
-        .map(|l| l.trim_start())
+        .map(str::trim_start)
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -100,13 +102,21 @@ fn alpine_fails_with_two_crate_files() {
 fn alpine_split_of_extra_args_is_the_only_place_with_globbing_off() {
     let body = job(&workflow(), "musl");
     let off = body.matches("set -f").count();
-    assert_eq!(off, 2, "set -f must be used only for the two splits of EXTRA_ARGS");
-    for line in body.lines().filter(|l| l.trim_start().starts_with("set -f")) {
+    assert_eq!(
+        off, 2,
+        "set -f must be used only for the two splits of EXTRA_ARGS"
+    );
+    for line in body
+        .lines()
+        .filter(|l| l.trim_start().starts_with("set -f"))
+    {
         let next = body
             .split_once(line)
-            .map(|(_, rest)| rest.trim_start_matches('\n').trim_start())
-            .unwrap_or("");
-        assert!(next.starts_with("set -- $EXTRA_ARGS"), "{line} is not followed by the split");
+            .map_or("", |(_, rest)| rest.trim_start_matches('\n').trim_start());
+        assert!(
+            next.starts_with("set -- $EXTRA_ARGS"),
+            "{line} is not followed by the split"
+        );
     }
 }
 
@@ -120,7 +130,16 @@ fn emulator_step_comes_before_the_version_check_and_the_test_step() {
         .find("tonistiigi/binfmt --version")
         .expect("emulator version step");
     let test = body.find("cross test").expect("cross test step");
-    assert!(install < version, "install must come before the version check");
-    assert!(version < test, "version check must come before the test step");
-    assert!(body.contains("-lt 8"), "the version check must fail below major 8");
+    assert!(
+        install < version,
+        "install must come before the version check"
+    );
+    assert!(
+        version < test,
+        "version check must come before the test step"
+    );
+    assert!(
+        body.contains("-lt 8"),
+        "the version check must fail below major 8"
+    );
 }
