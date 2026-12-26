@@ -50,8 +50,8 @@ class Criterion(enum.IntEnum):
     TRESCA = 0
     VON_MISES_CLOSED_ENDS = 1
 
-class LengthLimit(enum.IntEnum):
-    """Enum of the C library: LengthLimit."""
+class LengthLimitKind(enum.IntEnum):
+    """Enum of the C library: LengthLimitKind."""
 
     ANY = 0
     LIMITED = 1
@@ -236,7 +236,7 @@ _REC_COLLAPSE_RESULT = Record(CollapseResult, CollapseResultUncertain, (("pressu
 class LengthLimit(NamedTuple):
     """Result with several outputs: length_limit."""
 
-    kind: LengthLimit
+    kind: LengthLimitKind
     length: float
 
 
@@ -246,7 +246,7 @@ class LengthLimitUncertain(NamedTuple):
     length: Uncertain
 
 
-_REC_LENGTH_LIMIT = Record(LengthLimit, LengthLimitUncertain, (("kind", "i", LengthLimit), ("length", "d", None),), ('length',))
+_REC_LENGTH_LIMIT = Record(LengthLimit, LengthLimitUncertain, (("kind", "i", LengthLimitKind), ("length", "d", None),), ('length',))
 
 
 class AutofrettageResidual(NamedTuple):
@@ -1469,4 +1469,4 @@ def calibrations() -> dict[str, str]:
     return {}
 
 
-__all__ = ['AutofrettageResidual', 'AutofrettageResidualUncertain', 'BoltLoads', 'BoltLoadsUncertain', 'BoreCheck', 'BoreCheckUncertain', 'CollapseFormula', 'CollapseResult', 'CollapseResultUncertain', 'CompoundStresses', 'CompoundStressesUncertain', 'ConeStresses', 'ConeStressesUncertain', 'CoverEdge', 'Criterion', 'Ends', 'HeadStresses', 'HeadStressesUncertain', 'LengthLimit', 'LengthLimit', 'LengthLimitUncertain', 'Membrane', 'MembraneUncertain', 'OpeningBalance', 'OpeningBalanceUncertain', 'SaddleMoments', 'SaddleMomentsUncertain', 'Shape', 'SustainedCheck', 'SustainedCheckUncertain', 'ThermalStresses', 'ThermalStressesUncertain', 'ThickSphere', 'ThickSphereUncertain', 'WarningKind', 'autofrettage_pressure', 'autofrettage_residual_stresses', 'calibrations', 'compound_cylinder_interface_pressure', 'compound_cylinder_stresses', 'conical_shell_pressure', 'conical_shell_stresses', 'conical_shell_thickness', 'cylinder_pressure_axial', 'cylinder_pressure_hoop', 'cylinder_thickness_axial', 'cylinder_thickness_hoop', 'ellipsoidal_head_pressure', 'ellipsoidal_head_stresses', 'ellipsoidal_head_thickness', 'external_collapse', 'external_collapse_finite', 'external_collapse_long', 'external_strain_factor', 'flange_bolt_loads', 'flat_circular_cover_pressure', 'flat_circular_cover_thickness', 'full_yield_pressure', 'lame_hoop_stress', 'lame_radial_displacement', 'lame_radial_stress', 'largest_unsupported_length', 'opening_area_balance', 'pipe_bending_stress', 'pipe_displacement_stress', 'pipe_order_thickness', 'pipe_pressure_from_thickness', 'pipe_pressure_thickness', 'pipe_pressure_thickness_simple', 'pipe_sustained_check', 'pipe_sustained_stress', 'pipe_thickness_with_allowances', 'pipe_torsion_stress', 'saddle_bending_moments', 'saddle_longitudinal_stress', 'saddle_shear_stress', 'sphere_pressure', 'sphere_thickness', 'thick_cylinder_axial_stress', 'thick_cylinder_bore_check', 'thick_cylinder_thermal_stress', 'thick_sphere_stresses', 'thin_wall_membrane_stresses', 'thin_wall_required_thickness']
+__all__ = ['AutofrettageResidual', 'AutofrettageResidualUncertain', 'BoltLoads', 'BoltLoadsUncertain', 'BoreCheck', 'BoreCheckUncertain', 'CollapseFormula', 'CollapseResult', 'CollapseResultUncertain', 'CompoundStresses', 'CompoundStressesUncertain', 'ConeStresses', 'ConeStressesUncertain', 'CoverEdge', 'Criterion', 'Ends', 'HeadStresses', 'HeadStressesUncertain', 'LengthLimit', 'LengthLimitKind', 'LengthLimitUncertain', 'Membrane', 'MembraneUncertain', 'OpeningBalance', 'OpeningBalanceUncertain', 'SaddleMoments', 'SaddleMomentsUncertain', 'Shape', 'SustainedCheck', 'SustainedCheckUncertain', 'ThermalStresses', 'ThermalStressesUncertain', 'ThickSphere', 'ThickSphereUncertain', 'WarningKind', 'autofrettage_pressure', 'autofrettage_residual_stresses', 'calibrations', 'compound_cylinder_interface_pressure', 'compound_cylinder_stresses', 'conical_shell_pressure', 'conical_shell_stresses', 'conical_shell_thickness', 'cylinder_pressure_axial', 'cylinder_pressure_hoop', 'cylinder_thickness_axial', 'cylinder_thickness_hoop', 'ellipsoidal_head_pressure', 'ellipsoidal_head_stresses', 'ellipsoidal_head_thickness', 'external_collapse', 'external_collapse_finite', 'external_collapse_long', 'external_strain_factor', 'flange_bolt_loads', 'flat_circular_cover_pressure', 'flat_circular_cover_thickness', 'full_yield_pressure', 'lame_hoop_stress', 'lame_radial_displacement', 'lame_radial_stress', 'largest_unsupported_length', 'opening_area_balance', 'pipe_bending_stress', 'pipe_displacement_stress', 'pipe_order_thickness', 'pipe_pressure_from_thickness', 'pipe_pressure_thickness', 'pipe_pressure_thickness_simple', 'pipe_sustained_check', 'pipe_sustained_stress', 'pipe_thickness_with_allowances', 'pipe_torsion_stress', 'saddle_bending_moments', 'saddle_longitudinal_stress', 'saddle_shear_stress', 'sphere_pressure', 'sphere_thickness', 'thick_cylinder_axial_stress', 'thick_cylinder_bore_check', 'thick_cylinder_thermal_stress', 'thick_sphere_stresses', 'thin_wall_membrane_stresses', 'thin_wall_required_thickness']

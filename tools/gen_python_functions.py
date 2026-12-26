@@ -15,10 +15,10 @@ P = "rm_pressure_"
 # C define group -> Python enum name.
 GROUPS = {
     "SHAPE": "Shape", "ENDS": "Ends", "COVER_EDGE": "CoverEdge", "COLLAPSE": "CollapseFormula",
-    "CRITERION": "Criterion", "LENGTH": "LengthLimit", "WARN": "WarningKind",
+    "CRITERION": "Criterion", "LENGTH": "LengthLimitKind", "WARN": "WarningKind",
 }
 ARG_ENUM = {"shape": "Shape", "ends": "Ends", "edge": "CoverEdge", "criterion": "Criterion"}
-FIELD_ENUM = {("collapse_result", "governing"): "CollapseFormula", ("length_limit", "kind"): "LengthLimit"}
+FIELD_ENUM = {("collapse_result", "governing"): "CollapseFormula", ("length_limit", "kind"): "LengthLimitKind"}
 SKIP = ("settings_", "detail", "measured", "uncertain", "budget", "field")
 
 
@@ -27,7 +27,8 @@ def camel(s):
 
 
 def read_header():
-    text = open(HEADER, encoding="utf-8").read()
+    with open(HEADER, encoding="utf-8") as f:
+        text = f.read()
     enums = {}
     for m in re.finditer(r"#define RM_PRESSURE_([A-Z_]+?) (\d+)", text):
         for group, cls in GROUPS.items():
@@ -35,7 +36,7 @@ def read_header():
                 enums.setdefault(cls, []).append((m.group(1)[len(group) + 1:], int(m.group(2))))
                 break
     structs = {}
-    for m in re.finditer(r"typedef struct rm_pressure_(\w+) \{(.*?)\} rm_pressure_\1;", text, re.S):
+    for m in re.finditer(r"typedef struct rm_pressure_(\w+) \{(.*?)\} rm_pressure_\1;", text, re.DOTALL):
         if m.group(1) in ("detail", "measured", "uncertain", "budget", "field"):
             continue
         fields = re.findall(r"(double|int32_t) (\w+);", m.group(2))
@@ -72,17 +73,20 @@ def read_header():
 def read_spec(name):
     spec = {}
     path = os.path.join(ROOT, "spec", "functions", name + ".yaml")
-    for line in open(path, encoding="utf-8"):
-        m = re.match(r'(\w+): "(.*)"$', line.rstrip())
-        if m:
-            spec[m.group(1)] = m.group(2)
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            m = re.match(r'(\w+): "(.*)"$', line.rstrip())
+            if m:
+                spec[m.group(1)] = m.group(2)
     return spec
 
 
 def read_rows():
     rows = {}
     for path in sorted(glob.glob(os.path.join(ROOT, "tests", "data", "*.tsv"))):
-        for line in open(path, encoding="utf-8").read().split("\n")[1:]:
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        for line in text.split("\n")[1:]:
             c = line.split("\t")
             if len(c) >= 6:
                 rows.setdefault(c[0], c)
@@ -118,7 +122,7 @@ def example(name, args, out, row, enums):
             items.append(f"{enum_name}.{member_for(options[oi], enums[enum_name])}")
             oi += 1
     call = f"{name}({', '.join(items)})"
-    if out is not None and out in ("float",):
+    if out == "float":
         return f'>>> f"{{{call}:.12g}}"\n\'{float(row[5]):.12g}\''
     return f'>>> f"{{{call}.{row[4]}:.12g}}"\n\'{float(row[5]):.12g}\''
 
@@ -190,7 +194,8 @@ def main():
     text = generate()
     if "--check" in sys.argv:
         try:
-            same = open(OUT, encoding="utf-8").read() == text
+            with open(OUT, encoding="utf-8") as f:
+                same = f.read() == text
         except OSError:
             same = False
         if not same:

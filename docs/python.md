@@ -58,7 +58,7 @@ rm.sphere_thickness(rm.Measured(1e6, 1e4), rm.Measured(1.0, 0.01), 1.4e8, 1.0)
   argument is a `Measured` (value and standard deviation) or an `Uncertain`, the same name gives an `Uncertain`
   (or a named tuple of `Uncertain`). `correlation=` takes the matrix, one row for each uncertain-capable number
   in the order of the arguments (enum arguments are not in it).
-- Enums are `IntEnum` (`Shape`, `Ends`, `CoverEdge`, `Criterion`, `CollapseFormula`, `LengthLimit`,
+- Enums are `IntEnum` (`Shape`, `Ends`, `CoverEdge`, `Criterion`, `CollapseFormula`, `LengthLimitKind`,
   `WarningKind`); a call also accepts the lower-case member name as a `str`.
 - A wrong input raises `CallError` (a `ValueError`) with `kind` (`OutOfRange`, `NotFinite`, `BadStdDev`,
   `BadCorrelation`, `Unavailable`) and the argument in `key`.

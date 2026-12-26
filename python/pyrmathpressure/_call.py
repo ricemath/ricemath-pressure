@@ -4,16 +4,18 @@ from __future__ import annotations
 
 import ctypes
 import enum
-from typing import Any, NamedTuple, Sequence
+from collections.abc import Sequence
+from contextlib import suppress
+from typing import Any, NamedTuple
 
 from . import _ffi
 from .errors import call_error
-from .settings import Measured, Settings
+from .settings import Settings
 
 _WARN_KINDS = {0: None, 1: "near_limit", 2: "outside_calibration"}
 
 
-class Warning(NamedTuple):  # noqa: A001 - the name of the C library
+class Warning(NamedTuple):
     """A warning of an uncertain result: its kind and the input that caused it."""
 
     kind: str
@@ -74,10 +76,8 @@ def enum_value(kind: type[enum.IntEnum], value: Any) -> enum.IntEnum:
     if isinstance(value, kind):
         return value
     if isinstance(value, str):
-        try:
+        with suppress(KeyError):
             return kind[value.upper()]
-        except KeyError:
-            pass
     raise ValueError(f"{value!r} is not a {kind.__name__}")
 
 
