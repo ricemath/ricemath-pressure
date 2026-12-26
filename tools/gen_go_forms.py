@@ -1,7 +1,7 @@
 """Write go/forms_gen.go: the plain, U and Propagate forms of the Go functions of the later modules.
 
 Usage: python3 tools/gen_go_forms.py [--check]
-The signatures come from the table below, which follows src/cylinder.rs and src/external.rs.
+The signatures come from the table below, which follows src/cylinder.rs, src/external.rs, src/limit.rs and src/piping.rs.
 """
 import pathlib
 import subprocess
@@ -11,7 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "go" / "forms_gen.go"
 
 # name, Go name, inputs (Go name, name in errors, range), extra params, eval call, outputs (None = one value)
-EXT = {"ends": "EndCondition", "shape": "Shape"}
+EXT = {"ends": "EndCondition", "shape": "Shape", "criterion": "Criterion"}
 SINGLE = [
     ("ThickCylinderAxialStress", [("pI", "p_i", "rAny"), ("pO", "p_o", "rAny"), ("rI", "r_i", "rPos"), ("rO", "r_o", "rPos"), ("nu", "nu", "rNu")], ["ends"], "evAxial", "v, ends"),
     ("LameRadialDisplacement", [("pI", "p_i", "rAny"), ("pO", "p_o", "rAny"), ("rI", "r_i", "rPos"), ("rO", "r_o", "rPos"), ("r", "r", "rPos"), ("eModulus", "E", "rPos"), ("nu", "nu", "rNu")], ["ends"], "evDisp", "v, ends"),
@@ -20,11 +20,29 @@ SINGLE = [
     ("ExternalCollapseLong", [("e", "e", "rPos"), ("nu", "nu", "rNu"), ("t", "t", "rPos"), ("d", "d", "rPos")], [], "evLong", "v"),
     ("ExternalCollapseFinite", [("e", "e", "rPos"), ("nu", "nu", "rNu"), ("t", "t", "rPos"), ("d", "d", "rPos"), ("length", "length", "rPos")], [], "evFinite", "v"),
     ("ExternalStrainFactor", [("nu", "nu", "rNu"), ("d", "d", "rPos"), ("t", "t", "rPos"), ("length", "length", "rPos")], [], "evStrain", "v, -1", "noprop"),
+    ("AutofrettagePressure", [("rI", "r_i", "rPos"), ("rO", "r_o", "rPos"), ("c", "c", "rPos"), ("sy", "sy", "rPos")], ["criterion"], "evAutofrettage", "v, criterion"),
+    ("FullYieldPressure", [("rI", "r_i", "rPos"), ("rO", "r_o", "rPos"), ("sy", "sy", "rPos")], ["criterion"], "evFull", "v, criterion"),
+    ("PipePressureThickness", [("p", "p", "rPos"), ("dO", "d_o", "rPos"), ("s", "s", "rPos")], [], "evPipeThickness", "v"),
+    ("PipePressureThicknessSimple", [("p", "p", "rPos"), ("dO", "d_o", "rPos"), ("s", "s", "rPos")], [], "evPipeSimple", "v"),
+    ("PipePressureFromThickness", [("t", "t", "rPos"), ("dO", "d_o", "rPos"), ("s", "s", "rPos")], [], "evPipePressure", "v"),
+    ("PipeThicknessWithAllowances", [("t", "t", "rPos"), ("c", "c", "rPos")], [], "evPipeAllow", "v"),
+    ("PipeOrderThickness", [("tM", "t_m", "rPos"), ("tol", "tol", "rEff")], [], "evPipeOrder", "v"),
+    ("PipeBendingStress", [("mIn", "m_in", "rAny"), ("mOut", "m_out", "rAny"), ("iIn", "i_in", "rPos"), ("iOut", "i_out", "rPos"), ("z", "z", "rPos")], [], "evPipeBend", "v"),
+    ("PipeTorsionStress", [("mT", "m_t", "rAny"), ("z", "z", "rPos")], [], "evPipeTorsion", "v"),
+    ("PipeDisplacementStress", [("sA", "s_a", "rAny"), ("sB", "s_b", "rPos"), ("sT", "s_t", "rAny")], [], "evPipeDisp", "v"),
+    ("PipeSustainedStress", [("p", "p", "rPos"), ("d", "d", "rPos"), ("t", "t", "rPos"), ("fAxial", "f_axial", "rAny"), ("mIn", "m_in", "rAny"), ("mOut", "m_out", "rAny"), ("mT", "m_t", "rAny"), ("iIn", "i_in", "rPos"), ("iOut", "i_out", "rPos"), ("area", "area", "rPos"), ("z", "z", "rPos")], [], "evPipeSustained", "v"),
+    ("SaddleLongitudinalStress", [("m", "m", "rAny"), ("r", "r", "rPos"), ("t", "t", "rPos"), ("k1", "k1", "rPos")], [], "evSaddleLong", "v"),
+    ("SaddleShearStress", [("shear", "v", "rAny"), ("r", "r", "rPos"), ("t", "t", "rPos")], [], "evSaddleShear", "v"),
 ]
 MULTI = [
     ("ThinWallMembraneStresses", "Membrane", ["Hoop", "Axial", "Radial"], [("p", "p", "rAny"), ("r", "r", "rPos"), ("t", "t", "rPos")], ["shape", "ends"], "evMembrane", "v, shape, ends"),
     ("ThickCylinderBoreCheck", "BoreCheck", ["Radial", "Hoop", "Axial", "VonMises", "Tresca", "SafetyFactor"], [("pI", "p_i", "rAny"), ("pO", "p_o", "rAny"), ("rI", "r_i", "rPos"), ("rO", "r_o", "rPos"), ("nu", "nu", "rNu"), ("sy", "Sy", "rPos")], ["ends"], "evBore", "v, ends"),
     ("CompoundCylinderStresses", "CompoundStresses", ["Radial", "Hoop"], [("delta", "delta", "rPos"), ("pI", "p_i", "rAny"), ("pO", "p_o", "rAny"), ("rI", "r_i", "rPos"), ("rC", "r_c", "rPos"), ("rO", "r_o", "rPos"), ("eInner", "E_inner", "rPos"), ("nuInner", "nu_inner", "rNu"), ("eOuter", "E_outer", "rPos"), ("nuOuter", "nu_outer", "rNu"), ("r", "r", "rPos")], [], "evCompound", "v"),
+    ("ThickCylinderThermalStress", "ThermalStresses", ["Radial", "Hoop", "Axial"], [("e", "e", "rPos"), ("alpha", "alpha", "rPos"), ("nu", "nu", "rNu"), ("rI", "r_i", "rPos"), ("rO", "r_o", "rPos"), ("dt", "dt", "rAny"), ("r", "r", "rPos")], [], "evThermal", "v"),
+    ("PipeSustainedCheck", "SustainedCheck", ["Ratio", "Margin"], [("sL", "s_l", "rPos"), ("sH", "s_h", "rPos")], [], "evPipeCheck", "v"),
+    ("SaddleBendingMoments", "SaddleMoments", ["Midspan", "Saddle"], [("q", "q", "rPos"), ("l", "l", "rPos"), ("r", "r", "rPos"), ("h", "h", "rPos"), ("a", "a", "rPos")], [], "evSaddleMoments", "v"),
+    # The plain and U calls of the residual stresses are written by hand in go/limit.go (the criterion goes before r).
+    ("AutofrettageResidualStresses", "RadialHoop", ["Radial", "Hoop"], [("rI", "r_i", "rPos"), ("rO", "r_o", "rPos"), ("c", "c", "rPos"), ("sy", "sy", "rPos"), ("r", "r", "rPos")], ["criterion"], "evResidual", "v, criterion", "propagate-only"),
 ]
 
 
@@ -80,25 +98,15 @@ func {go}Propagate(values, stdDevs []float64, correlation [][]float64{ex}) (Prop
 
 
 def multi(m):
-    go, typ, fields, ins, extras, ev, call = m
+    go, typ, fields, ins, extras, ev, call = m[:7]
+    prop_only = len(m) > 7
     ex, exargs, names, ranges = common(ins, extras)
     arglist = lst(i[0] for i in ins)
     fl = "\n".join(f"\t{f} float64" for f in fields)
     fu = "\n".join(f"\t{f} Field" for f in fields)
     assign = ", ".join(f"{f}: out.v[{k}]" for k, f in enumerate(fields))
     assignu = ", ".join(f"{f}: res.Outputs[{k}]" for k, f in enumerate(fields))
-    return f"""
-// {typ} is the result of {go} in Pa (or the unit of the field).
-type {typ} struct {{
-{fl}
-}}
-
-// {typ}U is the result of {go}U: each field has a standard deviation, or an unavailable error.
-type {typ}U struct {{
-{fu}
-}}
-
-// {go} is the plain call. Inputs in the order of the argument list, SI units.
+    head = "" if prop_only else f"""// {go} is the plain call. Inputs in the order of the argument list, SI units.
 func {go}({arglist} float64{ex}) ({typ}, error) {{
 	v := []float64{{{arglist}}}
 	out, rerr := {ev}({call})
@@ -118,7 +126,19 @@ func {go}U({arglist} Measured{ex}) ({typ}U, error) {{
 	return {typ}U{{{assignu}}}, nil
 }}
 
-// {go}Propagate takes values, standard deviations and an optional correlation matrix (nil for none).
+"""
+    return f"""
+// {typ} is the result of {go} in Pa (or the unit of the field).
+type {typ} struct {{
+{fl}
+}}
+
+// {typ}U is the result of {go}U: each field has a standard deviation, or an unavailable error.
+type {typ}U struct {{
+{fu}
+}}
+
+{head}// {go}Propagate takes values, standard deviations and an optional correlation matrix (nil for none).
 // The outputs are in the order of the fields of {typ}; the gradient has one row for each output.
 func {go}Propagate(values, stdDevs []float64, correlation [][]float64{ex}) (PropagatedSet, error) {{
 	return propagateSet([]string{names}, []rng{ranges},
