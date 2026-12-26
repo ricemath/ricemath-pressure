@@ -73,5 +73,13 @@ if ! rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
 fi
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-pressure --no-default-features --target thumbv7em-none-eabihf
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-pressure --no-default-features --features simd --target thumbv7em-none-eabihf
+echo "== WebAssembly: build, host tests, Node replay of the reference rows and config cases"
+if ! command -v node >/dev/null 2>&1; then
+    echo "gate: missing tool: node" >&2
+    exit 1
+fi
+sh wasm/build.sh
+nice -n 10 cargo test --offline --locked -j 2 -p ricemath-pressure-wasm
+node wasm/node/replay.mjs
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'
