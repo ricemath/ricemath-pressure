@@ -187,6 +187,370 @@ func ExternalStrainFactorU(nu, d, t, length Measured) (Uncertain, error) {
 	return res.Output, rerr
 }
 
+// AutofrettagePressure is the plain call. Inputs in the order of the argument list, SI units.
+func AutofrettagePressure(rI, rO, c, sy float64, criterion Criterion) (float64, error) {
+	v := []float64{rI, rO, c, sy}
+	out, rerr := evAutofrettage(v, criterion)
+	if rerr != nil {
+		return 0, rerr
+	}
+	return out.v[0], nil
+}
+
+// AutofrettagePressureU is AutofrettagePressure with measured inputs.
+func AutofrettagePressureU(rI, rO, c, sy Measured, criterion Criterion) (Uncertain, error) {
+	values, sd := measuredParts([]Measured{rI, rO, c, sy})
+	res, rerr := AutofrettagePressurePropagate(values, sd, nil, criterion)
+	return res.Output, rerr
+}
+
+// AutofrettagePressurePropagate takes values, standard deviations and an optional correlation matrix (nil for none)
+// and gives the output with its gradient.
+func AutofrettagePressurePropagate(values, stdDevs []float64, correlation [][]float64, criterion Criterion) (Propagated, error) {
+	set, rerr := propagateSet([]string{"r_i", "r_o", "c", "sy"}, []rng{rPos, rPos, rPos, rPos},
+		func(v []float64) (eval, error) { return evAutofrettage(v, criterion) }, values, stdDevs, correlation)
+	if rerr != nil {
+		return Propagated{}, rerr
+	}
+	return set.first()
+}
+
+// FullYieldPressure is the plain call. Inputs in the order of the argument list, SI units.
+func FullYieldPressure(rI, rO, sy float64, criterion Criterion) (float64, error) {
+	v := []float64{rI, rO, sy}
+	out, rerr := evFull(v, criterion)
+	if rerr != nil {
+		return 0, rerr
+	}
+	return out.v[0], nil
+}
+
+// FullYieldPressureU is FullYieldPressure with measured inputs.
+func FullYieldPressureU(rI, rO, sy Measured, criterion Criterion) (Uncertain, error) {
+	values, sd := measuredParts([]Measured{rI, rO, sy})
+	res, rerr := FullYieldPressurePropagate(values, sd, nil, criterion)
+	return res.Output, rerr
+}
+
+// FullYieldPressurePropagate takes values, standard deviations and an optional correlation matrix (nil for none)
+// and gives the output with its gradient.
+func FullYieldPressurePropagate(values, stdDevs []float64, correlation [][]float64, criterion Criterion) (Propagated, error) {
+	set, rerr := propagateSet([]string{"r_i", "r_o", "sy"}, []rng{rPos, rPos, rPos},
+		func(v []float64) (eval, error) { return evFull(v, criterion) }, values, stdDevs, correlation)
+	if rerr != nil {
+		return Propagated{}, rerr
+	}
+	return set.first()
+}
+
+// PipePressureThickness is the plain call. Inputs in the order of the argument list, SI units.
+func PipePressureThickness(p, dO, s float64) (float64, error) {
+	v := []float64{p, dO, s}
+	out, rerr := evPipeThickness(v)
+	if rerr != nil {
+		return 0, rerr
+	}
+	return out.v[0], nil
+}
+
+// PipePressureThicknessU is PipePressureThickness with measured inputs.
+func PipePressureThicknessU(p, dO, s Measured) (Uncertain, error) {
+	values, sd := measuredParts([]Measured{p, dO, s})
+	res, rerr := PipePressureThicknessPropagate(values, sd, nil)
+	return res.Output, rerr
+}
+
+// PipePressureThicknessPropagate takes values, standard deviations and an optional correlation matrix (nil for none)
+// and gives the output with its gradient.
+func PipePressureThicknessPropagate(values, stdDevs []float64, correlation [][]float64) (Propagated, error) {
+	set, rerr := propagateSet([]string{"p", "d_o", "s"}, []rng{rPos, rPos, rPos},
+		func(v []float64) (eval, error) { return evPipeThickness(v) }, values, stdDevs, correlation)
+	if rerr != nil {
+		return Propagated{}, rerr
+	}
+	return set.first()
+}
+
+// PipePressureThicknessSimple is the plain call. Inputs in the order of the argument list, SI units.
+func PipePressureThicknessSimple(p, dO, s float64) (float64, error) {
+	v := []float64{p, dO, s}
+	out, rerr := evPipeSimple(v)
+	if rerr != nil {
+		return 0, rerr
+	}
+	return out.v[0], nil
+}
+
+// PipePressureThicknessSimpleU is PipePressureThicknessSimple with measured inputs.
+func PipePressureThicknessSimpleU(p, dO, s Measured) (Uncertain, error) {
+	values, sd := measuredParts([]Measured{p, dO, s})
+	res, rerr := PipePressureThicknessSimplePropagate(values, sd, nil)
+	return res.Output, rerr
+}
+
+// PipePressureThicknessSimplePropagate takes values, standard deviations and an optional correlation matrix (nil for none)
+// and gives the output with its gradient.
+func PipePressureThicknessSimplePropagate(values, stdDevs []float64, correlation [][]float64) (Propagated, error) {
+	set, rerr := propagateSet([]string{"p", "d_o", "s"}, []rng{rPos, rPos, rPos},
+		func(v []float64) (eval, error) { return evPipeSimple(v) }, values, stdDevs, correlation)
+	if rerr != nil {
+		return Propagated{}, rerr
+	}
+	return set.first()
+}
+
+// PipePressureFromThickness is the plain call. Inputs in the order of the argument list, SI units.
+func PipePressureFromThickness(t, dO, s float64) (float64, error) {
+	v := []float64{t, dO, s}
+	out, rerr := evPipePressure(v)
+	if rerr != nil {
+		return 0, rerr
+	}
+	return out.v[0], nil
+}
+
+// PipePressureFromThicknessU is PipePressureFromThickness with measured inputs.
+func PipePressureFromThicknessU(t, dO, s Measured) (Uncertain, error) {
+	values, sd := measuredParts([]Measured{t, dO, s})
+	res, rerr := PipePressureFromThicknessPropagate(values, sd, nil)
+	return res.Output, rerr
+}
+
+// PipePressureFromThicknessPropagate takes values, standard deviations and an optional correlation matrix (nil for none)
+// and gives the output with its gradient.
+func PipePressureFromThicknessPropagate(values, stdDevs []float64, correlation [][]float64) (Propagated, error) {
+	set, rerr := propagateSet([]string{"t", "d_o", "s"}, []rng{rPos, rPos, rPos},
+		func(v []float64) (eval, error) { return evPipePressure(v) }, values, stdDevs, correlation)
+	if rerr != nil {
+		return Propagated{}, rerr
+	}
+	return set.first()
+}
+
+// PipeThicknessWithAllowances is the plain call. Inputs in the order of the argument list, SI units.
+func PipeThicknessWithAllowances(t, c float64) (float64, error) {
+	v := []float64{t, c}
+	out, rerr := evPipeAllow(v)
+	if rerr != nil {
+		return 0, rerr
+	}
+	return out.v[0], nil
+}
+
+// PipeThicknessWithAllowancesU is PipeThicknessWithAllowances with measured inputs.
+func PipeThicknessWithAllowancesU(t, c Measured) (Uncertain, error) {
+	values, sd := measuredParts([]Measured{t, c})
+	res, rerr := PipeThicknessWithAllowancesPropagate(values, sd, nil)
+	return res.Output, rerr
+}
+
+// PipeThicknessWithAllowancesPropagate takes values, standard deviations and an optional correlation matrix (nil for none)
+// and gives the output with its gradient.
+func PipeThicknessWithAllowancesPropagate(values, stdDevs []float64, correlation [][]float64) (Propagated, error) {
+	set, rerr := propagateSet([]string{"t", "c"}, []rng{rPos, rPos},
+		func(v []float64) (eval, error) { return evPipeAllow(v) }, values, stdDevs, correlation)
+	if rerr != nil {
+		return Propagated{}, rerr
+	}
+	return set.first()
+}
+
+// PipeOrderThickness is the plain call. Inputs in the order of the argument list, SI units.
+func PipeOrderThickness(tM, tol float64) (float64, error) {
+	v := []float64{tM, tol}
+	out, rerr := evPipeOrder(v)
+	if rerr != nil {
+		return 0, rerr
+	}
+	return out.v[0], nil
+}
+
+// PipeOrderThicknessU is PipeOrderThickness with measured inputs.
+func PipeOrderThicknessU(tM, tol Measured) (Uncertain, error) {
+	values, sd := measuredParts([]Measured{tM, tol})
+	res, rerr := PipeOrderThicknessPropagate(values, sd, nil)
+	return res.Output, rerr
+}
+
+// PipeOrderThicknessPropagate takes values, standard deviations and an optional correlation matrix (nil for none)
+// and gives the output with its gradient.
+func PipeOrderThicknessPropagate(values, stdDevs []float64, correlation [][]float64) (Propagated, error) {
+	set, rerr := propagateSet([]string{"t_m", "tol"}, []rng{rPos, rEff},
+		func(v []float64) (eval, error) { return evPipeOrder(v) }, values, stdDevs, correlation)
+	if rerr != nil {
+		return Propagated{}, rerr
+	}
+	return set.first()
+}
+
+// PipeBendingStress is the plain call. Inputs in the order of the argument list, SI units.
+func PipeBendingStress(mIn, mOut, iIn, iOut, z float64) (float64, error) {
+	v := []float64{mIn, mOut, iIn, iOut, z}
+	out, rerr := evPipeBend(v)
+	if rerr != nil {
+		return 0, rerr
+	}
+	return out.v[0], nil
+}
+
+// PipeBendingStressU is PipeBendingStress with measured inputs.
+func PipeBendingStressU(mIn, mOut, iIn, iOut, z Measured) (Uncertain, error) {
+	values, sd := measuredParts([]Measured{mIn, mOut, iIn, iOut, z})
+	res, rerr := PipeBendingStressPropagate(values, sd, nil)
+	return res.Output, rerr
+}
+
+// PipeBendingStressPropagate takes values, standard deviations and an optional correlation matrix (nil for none)
+// and gives the output with its gradient.
+func PipeBendingStressPropagate(values, stdDevs []float64, correlation [][]float64) (Propagated, error) {
+	set, rerr := propagateSet([]string{"m_in", "m_out", "i_in", "i_out", "z"}, []rng{rAny, rAny, rPos, rPos, rPos},
+		func(v []float64) (eval, error) { return evPipeBend(v) }, values, stdDevs, correlation)
+	if rerr != nil {
+		return Propagated{}, rerr
+	}
+	return set.first()
+}
+
+// PipeTorsionStress is the plain call. Inputs in the order of the argument list, SI units.
+func PipeTorsionStress(mT, z float64) (float64, error) {
+	v := []float64{mT, z}
+	out, rerr := evPipeTorsion(v)
+	if rerr != nil {
+		return 0, rerr
+	}
+	return out.v[0], nil
+}
+
+// PipeTorsionStressU is PipeTorsionStress with measured inputs.
+func PipeTorsionStressU(mT, z Measured) (Uncertain, error) {
+	values, sd := measuredParts([]Measured{mT, z})
+	res, rerr := PipeTorsionStressPropagate(values, sd, nil)
+	return res.Output, rerr
+}
+
+// PipeTorsionStressPropagate takes values, standard deviations and an optional correlation matrix (nil for none)
+// and gives the output with its gradient.
+func PipeTorsionStressPropagate(values, stdDevs []float64, correlation [][]float64) (Propagated, error) {
+	set, rerr := propagateSet([]string{"m_t", "z"}, []rng{rAny, rPos},
+		func(v []float64) (eval, error) { return evPipeTorsion(v) }, values, stdDevs, correlation)
+	if rerr != nil {
+		return Propagated{}, rerr
+	}
+	return set.first()
+}
+
+// PipeDisplacementStress is the plain call. Inputs in the order of the argument list, SI units.
+func PipeDisplacementStress(sA, sB, sT float64) (float64, error) {
+	v := []float64{sA, sB, sT}
+	out, rerr := evPipeDisp(v)
+	if rerr != nil {
+		return 0, rerr
+	}
+	return out.v[0], nil
+}
+
+// PipeDisplacementStressU is PipeDisplacementStress with measured inputs.
+func PipeDisplacementStressU(sA, sB, sT Measured) (Uncertain, error) {
+	values, sd := measuredParts([]Measured{sA, sB, sT})
+	res, rerr := PipeDisplacementStressPropagate(values, sd, nil)
+	return res.Output, rerr
+}
+
+// PipeDisplacementStressPropagate takes values, standard deviations and an optional correlation matrix (nil for none)
+// and gives the output with its gradient.
+func PipeDisplacementStressPropagate(values, stdDevs []float64, correlation [][]float64) (Propagated, error) {
+	set, rerr := propagateSet([]string{"s_a", "s_b", "s_t"}, []rng{rAny, rPos, rAny},
+		func(v []float64) (eval, error) { return evPipeDisp(v) }, values, stdDevs, correlation)
+	if rerr != nil {
+		return Propagated{}, rerr
+	}
+	return set.first()
+}
+
+// PipeSustainedStress is the plain call. Inputs in the order of the argument list, SI units.
+func PipeSustainedStress(p, d, t, fAxial, mIn, mOut, mT, iIn, iOut, area, z float64) (float64, error) {
+	v := []float64{p, d, t, fAxial, mIn, mOut, mT, iIn, iOut, area, z}
+	out, rerr := evPipeSustained(v)
+	if rerr != nil {
+		return 0, rerr
+	}
+	return out.v[0], nil
+}
+
+// PipeSustainedStressU is PipeSustainedStress with measured inputs.
+func PipeSustainedStressU(p, d, t, fAxial, mIn, mOut, mT, iIn, iOut, area, z Measured) (Uncertain, error) {
+	values, sd := measuredParts([]Measured{p, d, t, fAxial, mIn, mOut, mT, iIn, iOut, area, z})
+	res, rerr := PipeSustainedStressPropagate(values, sd, nil)
+	return res.Output, rerr
+}
+
+// PipeSustainedStressPropagate takes values, standard deviations and an optional correlation matrix (nil for none)
+// and gives the output with its gradient.
+func PipeSustainedStressPropagate(values, stdDevs []float64, correlation [][]float64) (Propagated, error) {
+	set, rerr := propagateSet([]string{"p", "d", "t", "f_axial", "m_in", "m_out", "m_t", "i_in", "i_out", "area", "z"}, []rng{rPos, rPos, rPos, rAny, rAny, rAny, rAny, rPos, rPos, rPos, rPos},
+		func(v []float64) (eval, error) { return evPipeSustained(v) }, values, stdDevs, correlation)
+	if rerr != nil {
+		return Propagated{}, rerr
+	}
+	return set.first()
+}
+
+// SaddleLongitudinalStress is the plain call. Inputs in the order of the argument list, SI units.
+func SaddleLongitudinalStress(m, r, t, k1 float64) (float64, error) {
+	v := []float64{m, r, t, k1}
+	out, rerr := evSaddleLong(v)
+	if rerr != nil {
+		return 0, rerr
+	}
+	return out.v[0], nil
+}
+
+// SaddleLongitudinalStressU is SaddleLongitudinalStress with measured inputs.
+func SaddleLongitudinalStressU(m, r, t, k1 Measured) (Uncertain, error) {
+	values, sd := measuredParts([]Measured{m, r, t, k1})
+	res, rerr := SaddleLongitudinalStressPropagate(values, sd, nil)
+	return res.Output, rerr
+}
+
+// SaddleLongitudinalStressPropagate takes values, standard deviations and an optional correlation matrix (nil for none)
+// and gives the output with its gradient.
+func SaddleLongitudinalStressPropagate(values, stdDevs []float64, correlation [][]float64) (Propagated, error) {
+	set, rerr := propagateSet([]string{"m", "r", "t", "k1"}, []rng{rAny, rPos, rPos, rPos},
+		func(v []float64) (eval, error) { return evSaddleLong(v) }, values, stdDevs, correlation)
+	if rerr != nil {
+		return Propagated{}, rerr
+	}
+	return set.first()
+}
+
+// SaddleShearStress is the plain call. Inputs in the order of the argument list, SI units.
+func SaddleShearStress(shear, r, t float64) (float64, error) {
+	v := []float64{shear, r, t}
+	out, rerr := evSaddleShear(v)
+	if rerr != nil {
+		return 0, rerr
+	}
+	return out.v[0], nil
+}
+
+// SaddleShearStressU is SaddleShearStress with measured inputs.
+func SaddleShearStressU(shear, r, t Measured) (Uncertain, error) {
+	values, sd := measuredParts([]Measured{shear, r, t})
+	res, rerr := SaddleShearStressPropagate(values, sd, nil)
+	return res.Output, rerr
+}
+
+// SaddleShearStressPropagate takes values, standard deviations and an optional correlation matrix (nil for none)
+// and gives the output with its gradient.
+func SaddleShearStressPropagate(values, stdDevs []float64, correlation [][]float64) (Propagated, error) {
+	set, rerr := propagateSet([]string{"v", "r", "t"}, []rng{rAny, rPos, rPos},
+		func(v []float64) (eval, error) { return evSaddleShear(v) }, values, stdDevs, correlation)
+	if rerr != nil {
+		return Propagated{}, rerr
+	}
+	return set.first()
+}
+
 // Membrane is the result of ThinWallMembraneStresses in Pa (or the unit of the field).
 type Membrane struct {
 	Hoop   float64
@@ -312,4 +676,142 @@ func CompoundCylinderStressesU(delta, pI, pO, rI, rC, rO, eInner, nuInner, eOute
 func CompoundCylinderStressesPropagate(values, stdDevs []float64, correlation [][]float64) (PropagatedSet, error) {
 	return propagateSet([]string{"delta", "p_i", "p_o", "r_i", "r_c", "r_o", "E_inner", "nu_inner", "E_outer", "nu_outer", "r"}, []rng{rPos, rAny, rAny, rPos, rPos, rPos, rPos, rNu, rPos, rNu, rPos},
 		func(v []float64) (eval, error) { return evCompound(v) }, values, stdDevs, correlation)
+}
+
+// ThermalStresses is the result of ThickCylinderThermalStress in Pa (or the unit of the field).
+type ThermalStresses struct {
+	Radial float64
+	Hoop   float64
+	Axial  float64
+}
+
+// ThermalStressesU is the result of ThickCylinderThermalStressU: each field has a standard deviation, or an unavailable error.
+type ThermalStressesU struct {
+	Radial Field
+	Hoop   Field
+	Axial  Field
+}
+
+// ThickCylinderThermalStress is the plain call. Inputs in the order of the argument list, SI units.
+func ThickCylinderThermalStress(e, alpha, nu, rI, rO, dt, r float64) (ThermalStresses, error) {
+	v := []float64{e, alpha, nu, rI, rO, dt, r}
+	out, rerr := evThermal(v)
+	if rerr != nil {
+		return ThermalStresses{}, rerr
+	}
+	return ThermalStresses{Radial: out.v[0], Hoop: out.v[1], Axial: out.v[2]}, nil
+}
+
+// ThickCylinderThermalStressU is ThickCylinderThermalStress with measured inputs.
+func ThickCylinderThermalStressU(e, alpha, nu, rI, rO, dt, r Measured) (ThermalStressesU, error) {
+	values, sd := measuredParts([]Measured{e, alpha, nu, rI, rO, dt, r})
+	res, rerr := ThickCylinderThermalStressPropagate(values, sd, nil)
+	if rerr != nil {
+		return ThermalStressesU{}, rerr
+	}
+	return ThermalStressesU{Radial: res.Outputs[0], Hoop: res.Outputs[1], Axial: res.Outputs[2]}, nil
+}
+
+// ThickCylinderThermalStressPropagate takes values, standard deviations and an optional correlation matrix (nil for none).
+// The outputs are in the order of the fields of ThermalStresses; the gradient has one row for each output.
+func ThickCylinderThermalStressPropagate(values, stdDevs []float64, correlation [][]float64) (PropagatedSet, error) {
+	return propagateSet([]string{"e", "alpha", "nu", "r_i", "r_o", "dt", "r"}, []rng{rPos, rPos, rNu, rPos, rPos, rAny, rPos},
+		func(v []float64) (eval, error) { return evThermal(v) }, values, stdDevs, correlation)
+}
+
+// SustainedCheck is the result of PipeSustainedCheck in Pa (or the unit of the field).
+type SustainedCheck struct {
+	Ratio  float64
+	Margin float64
+}
+
+// SustainedCheckU is the result of PipeSustainedCheckU: each field has a standard deviation, or an unavailable error.
+type SustainedCheckU struct {
+	Ratio  Field
+	Margin Field
+}
+
+// PipeSustainedCheck is the plain call. Inputs in the order of the argument list, SI units.
+func PipeSustainedCheck(sL, sH float64) (SustainedCheck, error) {
+	v := []float64{sL, sH}
+	out, rerr := evPipeCheck(v)
+	if rerr != nil {
+		return SustainedCheck{}, rerr
+	}
+	return SustainedCheck{Ratio: out.v[0], Margin: out.v[1]}, nil
+}
+
+// PipeSustainedCheckU is PipeSustainedCheck with measured inputs.
+func PipeSustainedCheckU(sL, sH Measured) (SustainedCheckU, error) {
+	values, sd := measuredParts([]Measured{sL, sH})
+	res, rerr := PipeSustainedCheckPropagate(values, sd, nil)
+	if rerr != nil {
+		return SustainedCheckU{}, rerr
+	}
+	return SustainedCheckU{Ratio: res.Outputs[0], Margin: res.Outputs[1]}, nil
+}
+
+// PipeSustainedCheckPropagate takes values, standard deviations and an optional correlation matrix (nil for none).
+// The outputs are in the order of the fields of SustainedCheck; the gradient has one row for each output.
+func PipeSustainedCheckPropagate(values, stdDevs []float64, correlation [][]float64) (PropagatedSet, error) {
+	return propagateSet([]string{"s_l", "s_h"}, []rng{rPos, rPos},
+		func(v []float64) (eval, error) { return evPipeCheck(v) }, values, stdDevs, correlation)
+}
+
+// SaddleMoments is the result of SaddleBendingMoments in Pa (or the unit of the field).
+type SaddleMoments struct {
+	Midspan float64
+	Saddle  float64
+}
+
+// SaddleMomentsU is the result of SaddleBendingMomentsU: each field has a standard deviation, or an unavailable error.
+type SaddleMomentsU struct {
+	Midspan Field
+	Saddle  Field
+}
+
+// SaddleBendingMoments is the plain call. Inputs in the order of the argument list, SI units.
+func SaddleBendingMoments(q, l, r, h, a float64) (SaddleMoments, error) {
+	v := []float64{q, l, r, h, a}
+	out, rerr := evSaddleMoments(v)
+	if rerr != nil {
+		return SaddleMoments{}, rerr
+	}
+	return SaddleMoments{Midspan: out.v[0], Saddle: out.v[1]}, nil
+}
+
+// SaddleBendingMomentsU is SaddleBendingMoments with measured inputs.
+func SaddleBendingMomentsU(q, l, r, h, a Measured) (SaddleMomentsU, error) {
+	values, sd := measuredParts([]Measured{q, l, r, h, a})
+	res, rerr := SaddleBendingMomentsPropagate(values, sd, nil)
+	if rerr != nil {
+		return SaddleMomentsU{}, rerr
+	}
+	return SaddleMomentsU{Midspan: res.Outputs[0], Saddle: res.Outputs[1]}, nil
+}
+
+// SaddleBendingMomentsPropagate takes values, standard deviations and an optional correlation matrix (nil for none).
+// The outputs are in the order of the fields of SaddleMoments; the gradient has one row for each output.
+func SaddleBendingMomentsPropagate(values, stdDevs []float64, correlation [][]float64) (PropagatedSet, error) {
+	return propagateSet([]string{"q", "l", "r", "h", "a"}, []rng{rPos, rPos, rPos, rPos, rPos},
+		func(v []float64) (eval, error) { return evSaddleMoments(v) }, values, stdDevs, correlation)
+}
+
+// RadialHoop is the result of AutofrettageResidualStresses in Pa (or the unit of the field).
+type RadialHoop struct {
+	Radial float64
+	Hoop   float64
+}
+
+// RadialHoopU is the result of AutofrettageResidualStressesU: each field has a standard deviation, or an unavailable error.
+type RadialHoopU struct {
+	Radial Field
+	Hoop   Field
+}
+
+// AutofrettageResidualStressesPropagate takes values, standard deviations and an optional correlation matrix (nil for none).
+// The outputs are in the order of the fields of RadialHoop; the gradient has one row for each output.
+func AutofrettageResidualStressesPropagate(values, stdDevs []float64, correlation [][]float64, criterion Criterion) (PropagatedSet, error) {
+	return propagateSet([]string{"r_i", "r_o", "c", "sy", "r"}, []rng{rPos, rPos, rPos, rPos, rPos},
+		func(v []float64) (eval, error) { return evResidual(v, criterion) }, values, stdDevs, correlation)
 }
