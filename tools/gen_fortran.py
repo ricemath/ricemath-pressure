@@ -8,6 +8,7 @@ Run: python3 -I tools/gen_fortran.py          (write)
 import os
 import re
 import sys
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HEADER = os.path.join(ROOT, "capi", "include", "ricemath_pressure.h")
@@ -24,7 +25,7 @@ ENUM_GROUP = {"shape": "SHAPE", "ends": "ENDS", "edge": "COVER_EDGE", "criterion
 
 
 def ftype_name(c):
-    return STRUCT_NAMES.get(c, c + "_t")
+    return str(STRUCT_NAMES.get(c, c + "_t"))
 
 
 def wrap(head, items, tail="", indent=4, width=96):
@@ -43,14 +44,12 @@ def wrap(head, items, tail="", indent=4, width=96):
 
 
 def read_header():
-    with open(HEADER, encoding="utf-8") as fh:
-        text = fh.read()
+    text = Path(HEADER).read_text(encoding="utf-8")
     defines = [(m.group(1), int(m.group(2))) for m in re.finditer(r"#define RM_PRESSURE_(\w+) (\d+)", text)]
     structs = {}
     for m in re.finditer(r"typedef struct rm_pressure_(\w+) \{(.*?)\} rm_pressure_\1;", text, re.DOTALL):
-        fields = []
-        for t, n, size in re.findall(r"(double|int32_t|uint32_t|char) (\w+)(?:\[(\d+)\])?;", m.group(2)):
-            fields.append((t, n, int(size) if size else 0))
+        found = re.findall(r"(double|int32_t|uint32_t|char) (\w+)(?:\[(\d+)\])?;", m.group(2))
+        fields = [(t, n, int(size) if size else 0) for t, n, size in found]
         structs[m.group(1)] = fields
     funcs = {}
     lines = text.split("\n")
@@ -189,7 +188,7 @@ def gen_u(name, v):
     dummies, decls = [], []
     for t, n in args:
         dummies.append(n)
-        if t == "rm_pressure_measured" or t == "int32_t":
+        if t in ("rm_pressure_measured", "int32_t"):
             decls.append(type_decl(t, "in", n))
         elif n == "out":
             decls.append("type(uncertain), intent(out) :: out")
@@ -445,7 +444,7 @@ def arg_seq(params):
 
 def plain_case(o, name, params, structs):
     enums = [n for t, n in params if t == "int32_t"]
-    outt = [t for t, n in params if n != "detail" and t not in ("double", "int32_t")][0]
+    outt = next(t for t, n in params if n != "detail" and t not in ("double", "int32_t"))
     o.append(f"    case ('{name}')")
     enum_lookup(o, enums)
     seq = arg_seq(params)
@@ -1421,13 +1420,13 @@ SETTINGS_CODE = r'''  ! ---- Settings. The block is owned by the Fortran value; 
       call settings_default(s, stat, errmsg)
     end if
   end subroutine get_default_settings
-'''.splitlines()
+'''.splitlines() + [""]
 
 
 def gen_readme(funcs):
     plain, u, prop, batch = classify(funcs)
     rows = []
-    for name, (params, comments, doc) in plain.items():
+    for name, (params, _comments, doc) in plain.items():
         args = [n for t, n in params if n != "detail" and n != "out"]
         forms = "plain" + (", measured" if name in u else "") + (", propagate" if name in prop else "")
         rows.append(f"| `{name}` | `{', '.join(args)}` | {doc} | {forms} |")
@@ -1442,10 +1441,8 @@ def outputs():
 
 
 def _same(path, text):
-    if not os.path.exists(path):
-        return False
-    with open(path, encoding="utf-8") as fh:
-        return fh.read() == text
+    f = Path(path)
+    return f.exists() and f.read_text(encoding="utf-8") == text
 
 
 def main():
@@ -1456,9 +1453,8 @@ def main():
             sys.exit("gen_fortran: file differs from the generator output: " + ", ".join(bad))
         return
     for p, t in outs.items():
-        os.makedirs(os.path.dirname(p), exist_ok=True)
-        with open(p, "w", encoding="utf-8") as f:
-            f.write(t)
+        Path(p).parent.mkdir(parents=True, exist_ok=True)
+        Path(p).write_text(t, encoding="utf-8")
 
 
 if __name__ == "__main__":
