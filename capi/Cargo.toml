@@ -7,6 +7,10 @@ description = "C library for ricemath-pressure: error codes and the settings rec
 license = "MIT OR Apache-2.0"
 publish = false
 
+[features]
+# Switches on the `simd` feature of the root crate. The results have the same bits.
+simd = ["ricemath-pressure/simd"]
+
 [lib]
 name = "ricemath_pressure_capi"
 crate-type = ["staticlib", "cdylib", "rlib"]
