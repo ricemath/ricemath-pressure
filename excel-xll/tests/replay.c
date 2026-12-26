@@ -1,6 +1,7 @@
 /* Host test of the Excel add-in core. Usage: replay <repository root> [--registration]
    It replays the TSV files of tests/data through rmx_invoke (the code of the add-in), checks the uncertain forms against
    the reference gradients, calls each function with a bad input, and reads the C header for the coverage. */
+#define _POSIX_C_SOURCE 200809L
 #include <ctype.h>
 #include <math.h>
 #include <stdio.h>
@@ -10,8 +11,13 @@
 #include "rmx.h"
 
 static int failures = 0;
+static void checks_add(void);
 static int checks = 0;
 static char root[512];
+static void checks_add(void)
+{
+    checks++;
+}
 
 static void fail(const char *fmt, const char *a, const char *b)
 {
@@ -285,6 +291,46 @@ static void replay_file(const char *file)
     free(text);
 }
 
+static XCHAR *xs(const char *s)
+{
+    size_t n = strlen(s);
+    XCHAR *x = malloc((n + 1) * sizeof *x);
+    x[0] = (XCHAR)n;
+    for (size_t i = 0; i < n; i++) {
+        x[i + 1] = (unsigned char)s[i];
+    }
+    return x;
+}
+
+static LPXLOPER12 call_text(const char *fn, const char *text)
+{
+    static XLOPER12 arg;
+    arg.xltype = xltypeStr;
+    arg.val.str = xs(text);
+    LPXLOPER12 a[1] = {&arg};
+    LPXLOPER12 r = rmx_invoke(find_id(fn), a, text ? 1 : 0);
+    return r;
+}
+
+static LPXLOPER12 call_none(const char *fn)
+{
+    return rmx_invoke(find_id(fn), ptrs, 0);
+}
+
+static void unescape(char *s)
+{
+    char *w = s;
+    for (; *s; s++) {
+        if (*s == '\\' && (s[1] == 'n' || s[1] == 'r' || s[1] == 't')) {
+            *w++ = s[1] == 'n' ? '\n' : s[1] == 'r' ? '\r' : '\t';
+            s++;
+        } else {
+            *w++ = *s;
+        }
+    }
+    *w = 0;
+}
+
 static int is_error(LPXLOPER12 r, int code)
 {
     return r->xltype == xltypeErr && r->val.err == code;
@@ -292,7 +338,7 @@ static int is_error(LPXLOPER12 r, int code)
 
 static void bad_inputs(void)
 {
-    for (int id = 0; id < RMX_COUNT; id++) {
+    for (int id = 0; id < RMX_NUM_COUNT; id++) {
         double a[RMX_MAX_ARGS];
         int n = rmx_table[id].nargs;
         for (int i = 0; i < n; i++) {
@@ -319,6 +365,143 @@ static void bad_inputs(void)
         if (!is_error(rmx_invoke(id, ptrs, n + 1), xlerrValue)) {
             fail("%s: a wrong argument count is not #VALUE!", rmx_table[id].c_name, "");
         }
+    }
+}
+
+/* Replays spec/config_cases.tsv through the settings functions of the add-in. */
+static void settings_cases(void)
+{
+    static const struct {
+        const char *name;
+        int32_t kind;
+    } kinds[] = {{"UnknownKey", 20}, {"UnknownSet", 21}, {"BadNumber", 22}, {"OutOfRange", 23},
+                 {"NegativeStdDev", 24}, {"BadSyntax", 25}, {"TooDeep", 26}, {"DuplicateKey", 27},
+                 {"DuplicateSection", 28}, {"NotSupported", 29}};
+    char *text = slurp("spec/config_cases.tsv");
+    char *save;
+    int cases = 0;
+    for (char *line = strtok_r(text, "\n", &save); line; line = strtok_r(NULL, "\n", &save)) {
+        if (!*line || *line == '#') {
+            continue;
+        }
+        char *c[6];
+        int nc = split(line, '\t', c, 5);
+        if (nc < 4) {
+            continue;
+        }
+        char *checks = nc > 4 ? c[4] : (char *)"";
+        unescape(c[2]);
+        call_none("settings_default");
+        LPXLOPER12 r = call_text(strcmp(c[1], "yaml") == 0 ? "settings_apply_yaml" : "settings_apply_env_text", c[2]);
+        char *w[3];
+        char expect[160];
+        snprintf(expect, sizeof expect, "%s", c[3]);
+        int nw = split(expect, ' ', w, 3);
+        int32_t kind;
+        uint32_t ln;
+        rmx_settings_last_error(&kind, &ln);
+        checks_add();
+        if (strcmp(w[0], "ok") == 0) {
+            if (r->xltype != xltypeNum || r->val.num != atof(w[1])) {
+                fail("config case %s: expected %s", c[0], c[3]);
+            }
+        } else {
+            int32_t want = -1;
+            for (size_t k = 0; k < sizeof kinds / sizeof *kinds; k++) {
+                if (nw > 1 && strcmp(kinds[k].name, w[1]) == 0) {
+                    want = kinds[k].kind;
+                }
+            }
+            if (r->xltype != xltypeErr || r->val.err != xlerrValue || kind != want || nw < 3 ||
+                (int)ln != atoi(w[2])) {
+                fail("config case %s: expected %s", c[0], c[3]);
+            }
+        }
+        char chk[1024];
+        snprintf(chk, sizeof chk, "%s", checks);
+        char *cs;
+        for (char *one = strtok_r(chk, ";", &cs); one; one = strtok_r(NULL, ";", &cs)) {
+            char *eq = strchr(one, '=');
+            char *sp = eq ? strchr(eq, ' ') : NULL;
+            if (!eq || !sp) {
+                continue;
+            }
+            *eq = 0;
+            *sp = 0;
+            LPXLOPER12 g = call_text("settings_get", one);
+            checks_add();
+            if (g->xltype != xltypeMulti || g->val.array.lparray[0].val.num != atof(eq + 1) ||
+                g->val.array.lparray[1].val.num != atof(sp + 1)) {
+                fail("config case %s: value of %s", c[0], one);
+            }
+        }
+        cases++;
+    }
+    free(text);
+    checks_add();
+    if (cases < 41) {
+        fail("config cases: only %s found%s", "few", "");
+    }
+    printf("settings: %d config cases\n", cases);
+}
+
+/* The calls of the settings page: set, get, yaml text, environment variables, a file, describe. */
+static void settings_calls(void)
+{
+    call_none("settings_default");
+    XLOPER12 k, v, sd;
+    k.xltype = xltypeStr;
+    k.val.str = xs("constants.speed_of_light");
+    v.xltype = xltypeNum;
+    v.val.num = 3e8;
+    sd.xltype = xltypeMissing;
+    LPXLOPER12 a[3] = {&k, &v, &sd};
+    checks_add();
+    if (rmx_invoke(find_id("settings_set"), a, 3)->xltype != xltypeNum) {
+        fail("settings_set%s%s", "", "");
+    }
+    LPXLOPER12 g = call_text("settings_get", "constants.speed_of_light");
+    checks_add();
+    if (g->xltype != xltypeMulti || g->val.array.lparray[0].val.num != 3e8) {
+        fail("settings_get after set%s%s", "", "");
+    }
+    LPXLOPER12 y = call_none("settings_yaml");
+    checks_add();
+    if (y->xltype != xltypeStr || y->val.str[0] < 10) {
+        fail("settings_yaml gives no text%s%s", "", "");
+    }
+    char path[] = "/tmp/rmx_settings_test.yml";
+    FILE *f = fopen(path, "wb");
+    if (f) {
+        fputs("pressure:\n  constants.speed_of_light: 2.9e8\n", f);
+        fclose(f);
+        LPXLOPER12 r = call_text("settings_from_file", path);
+        checks_add();
+        if (r->xltype != xltypeNum || r->val.num != 1 ||
+            call_text("settings_get", "constants.speed_of_light")->val.array.lparray[0].val.num != 2.9e8) {
+            fail("settings_from_file%s%s", "", "");
+        }
+        remove(path);
+    }
+    checks_add();
+    if (!is_error(call_text("settings_from_file", "/nonexistent/none.yml"), xlerrValue)) {
+        fail("a missing file is not #VALUE!%s%s", "", "");
+    }
+    setenv("RICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT", "2.8e8", 1);
+    LPXLOPER12 e = call_none("settings_from_env");
+    checks_add();
+    if (e->xltype != xltypeNum || e->val.num < 1) {
+        fail("settings_from_env%s%s", "", "");
+    }
+    LPXLOPER12 d = call_none("settings_describe");
+    checks_add();
+    if (d->xltype != xltypeMulti || d->val.array.rows < 1 || d->val.array.columns != 7) {
+        fail("settings_describe%s%s", "", "");
+    }
+    checks_add();
+    if (!is_error(call_text("settings_get", "no.such.key"), xlerrValue) ||
+        !is_error(rmx_invoke(find_id("settings_get"), ptrs, 1), xlerrValue)) {
+        fail("an invalid settings call is not #VALUE!%s%s", "", "");
     }
 }
 
@@ -391,6 +574,8 @@ int main(int argc, char **argv)
         replay_file(files[i]);
     }
     bad_inputs();
+    settings_cases();
+    settings_calls();
     coverage();
     printf("excel-xll host test: %d checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;

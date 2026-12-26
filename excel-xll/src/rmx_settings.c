@@ -196,7 +196,8 @@ static char *text_of(int32_t (*fn)(const void *, char *, size_t, size_t *, rm_pr
     size_t need = 0;
     rm_pressure_detail d;
     memset(&d, 0, sizeof d);
-    if (fn(rmx_block, NULL, 0, &need, &d) != 0 || need == 0) {
+    int32_t sized = fn(rmx_block, NULL, 0, &need, &d); /* the size query answers "buffer too small" */
+    if ((sized != 0 && sized != RM_PRESSURE_ERR_BUFFER_TOO_SMALL) || need == 0) {
         return NULL;
     }
     char *buf = malloc(need);
@@ -213,7 +214,7 @@ static int32_t info_text(size_t index, int32_t field, char **out)
     rm_pressure_detail d;
     memset(&d, 0, sizeof d);
     int32_t st = rm_pressure_settings_info(index, field, NULL, 0, &need, &d);
-    if (st != 0) {
+    if (st != 0 && st != RM_PRESSURE_ERR_BUFFER_TOO_SMALL) {
         return st;
     }
     *out = malloc(need + 1);
