@@ -34,13 +34,8 @@ public final class Settings {
             ALIGN = out.get(ValueLayout.JAVA_LONG, 0);
         }
         List<String> keys = new ArrayList<>();
-        try (Arena arena = Arena.ofConfined()) {
-            MemorySegment out = arena.allocate(8, 8);
-            Native.call("settings_info_count", out);
-            long count = out.get(ValueLayout.JAVA_LONG, 0);
-            for (long i = 0; i < count; i++) {
-                keys.add(info(i, 0));
-            }
+        for (String[] row : SettingsData.ROWS) {
+            keys.add(row[0]);
         }
         KEYS = List.copyOf(keys);
     }
@@ -295,25 +290,6 @@ public final class Settings {
         track(before, "program");
     }
 
-    private static String info(long index, int field) {
-        long cap = 512;
-        while (true) {
-            try (Arena arena = Arena.ofConfined()) {
-                MemorySegment buf = arena.allocate(cap, 1);
-                MemorySegment needed = arena.allocate(8, 8);
-                MemorySegment detail = arena.allocate(Native.DETAIL, 8);
-                int status = Native.call("settings_info", index, field, buf, cap, needed, detail);
-                if (status == 0) {
-                    return Native.text(buf, 0, (int) cap);
-                }
-                if (status != 102) {
-                    Native.fail(status, detail, "settings_info");
-                }
-                cap = needed.get(ValueLayout.JAVA_LONG, 0) + 1;
-            }
-        }
-    }
-
     /**
      * The settings as config text.
      *
@@ -392,9 +368,11 @@ public final class Settings {
         for (int i = 0; i < KEYS.size(); i++) {
             String key = KEYS.get(i);
             Measured m = get(key);
+            String[] row = SettingsData.ROWS[i];
             sb.append(key).append(" = ").append(m.value()).append(" (standard deviation ").append(m.stdDev())
-                .append(") ").append(info(i, 1)).append('\n');
-            sb.append("  citation: ").append(info(i, 2)).append('\n');
+                .append(") ").append(row[1]).append('\n');
+            sb.append("  citation: ").append(origin.get(key).equals("default") ? row[2]
+                : "none: the value was set directly").append('\n');
             sb.append("  from: ").append(origin.get(key)).append('\n');
         }
         return sb.toString();
