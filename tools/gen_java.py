@@ -229,8 +229,30 @@ def generate_data():
             "    private SettingsData() {\n    }\n}\n")
 
 
+def readme_functions():
+    """The section of java/README.md between the marks: each function with inputs, units and result."""
+    text = Path(HEADER).read_text(encoding="utf-8")
+    funcs, props = read_funcs(text)
+    o = []
+    for name, (args, out, doc) in funcs.items():
+        spec = read_spec(name)
+        sig = ", ".join(("double " if k == "float" else ARG_ENUM[n] + " ") + arg_name(n) for n, k in args)
+        ret = "double" if out == "double" else camel(out)
+        o.append(f"- `{ret} {lower_camel(name)}({sig})`: {doc.rstrip('.')}. Units: {spec.get('units', '')}. "
+                 f"Range: {spec.get('range', '')}." + (" Has an uncertain form." if name in props else ""))
+    return "\n".join(o)
+
+
+def readme_text(current):
+    a, b = "<!-- functions:start -->", "<!-- functions:end -->"
+    i, j = current.index(a) + len(a), current.index(b)
+    return current[:i] + "\n" + readme_functions() + "\n" + current[j:]
+
+
 def main():
-    files = {OUT: generate(), os.path.join(os.path.dirname(OUT), "SettingsData.java"): generate_data()}
+    readme = os.path.join(ROOT, "java", "README.md")
+    files = {readme: readme_text(Path(readme).read_text(encoding="utf-8")),
+             OUT: generate(), os.path.join(os.path.dirname(OUT), "SettingsData.java"): generate_data()}
     for path, text in files.items():
         if "--check" in sys.argv:
             try:

@@ -94,5 +94,21 @@ cmp LICENSE-APACHE wasm/js/LICENSE-APACHE
 tsc -p wasm/js
 node --test wasm/js/test/package.test.mjs
 node wasm/js/test/readme.mjs
+echo "== Java package: generated files, javac -Werror, javadoc doclint, replay, coverage, errors, threads, example"
+for tool in java javac javadoc; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+python3 -I tools/gen_java.py --check
+JAVA_OUT=$(mktemp -d)
+JAVA_SOURCES=$(find java/src java/generated java/test java/examples -name '*.java')
+# shellcheck disable=SC2086
+javac --release 22 -Xlint:all -Werror -d "$JAVA_OUT" $JAVA_SOURCES
+javadoc --release 22 -Xdoclint:all -Werror -quiet -d "$JAVA_OUT/doc" -sourcepath java/src:java/generated -subpackages com.ricemath.pressure
+for t in Replay Coverage Errors Settings Threads Example; do
+    java --enable-native-access=ALL-UNNAMED -cp "$JAVA_OUT" "com.ricemath.pressure.${t}Test"
+done
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'
