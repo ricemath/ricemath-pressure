@@ -1,5 +1,0 @@
-- Plan: change on: in .github/workflows/ci.yml to filtered push/pull_request, add top-level concurrency, filter other push workflows, add a test under tests/ reading workflow files, run tools/gate.sh.
-- 03:32 ci.yml trigger+concurrency edited; tests/ci_gate_triggers.rs written; next CHANGELOG, run cargo test ci_gate and gate.
-- 03:32 focused tests green; running tools/gate.sh
-- 2026-12-26T03:33:43Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: .github/workflows/ci.yml, CHANGELOG.md, docs/worker-notes/demand-9efd164ff0e24eeab221ca850ca4438f.md, tests/ci_gate_triggers.rs.
-- 03:34 gate GREEN after rustfmt; committing. Last line.
