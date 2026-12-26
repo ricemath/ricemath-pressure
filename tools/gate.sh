@@ -94,5 +94,13 @@ cmp LICENSE-APACHE wasm/js/LICENSE-APACHE
 tsc -p wasm/js
 node --test wasm/js/test/package.test.mjs
 node wasm/js/test/readme.mjs
+echo "== Ada: build with warnings as errors, AUnit tests (replay, invalid input, header coverage)"
+for tool in gprbuild gnatmake; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+sh ada/gate.sh
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'
