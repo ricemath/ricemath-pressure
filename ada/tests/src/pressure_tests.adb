@@ -485,6 +485,8 @@ package body Pressure_Tests is
    --  Settings: the cases of spec/config_cases.tsv, the defaults of spec/constants.tsv
 
    package RS renames Ricemath_Pressure.Settings;
+   use type RS.Settings;
+   use type RS.Config_Kind;
 
    function Unescape (Text : String) return String is
       Result : Ada.Strings.Unbounded.Unbounded_String;
@@ -555,7 +557,7 @@ package body Pressure_Tests is
                              Id & ": line" & Natural'Image (Result.Error.Line));
                      Assert (Result.Status.Status = Bad_Setting, Id & ": status");
                   end if;
-                  if Natural (F.Length) >= 5 and then F (5)'Length > 0 then
+                  if Natural (F.Length) >= 5 and then F (5) /= "" then
                      for Part of Split (F (5), ';') loop
                         declare
                            Pair  : constant String_Vectors.Vector := Split (Part, '=');
@@ -619,7 +621,7 @@ package body Pressure_Tests is
          Assert (Again = Changed and then Again /= Item, "yaml round trip of a changed value");
          RS.Set (Changed, "constants.speed_of_light", Exact (-1.0), Result);
          Assert (Result.Status.Status = Bad_Setting and then Result.Error.Kind = RS.Out_Of_Range, "set out of range");
-         Assert (RS.Describe (Item)'Length > 0, "describe");
+         Assert (RS.Describe (Item) /= "", "describe");
       end;
       declare
          Env : RS.Settings := Item;
