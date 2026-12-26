@@ -80,7 +80,8 @@ def read_funcs(text):
 
 
 def ml(items):
-    return "{" + ", ".join("'%s'" % x for x in items) + "}"
+    """A cell array held in a struct field: the double braces keep it one value."""
+    return "{{" + ", ".join("'%s'" % x for x in items) + "}}"
 
 
 def build():
@@ -143,7 +144,7 @@ def build():
             lines.append("%   An argument of a kind (shape, ends, edge, criterion) is a name (char) or a number.")
         lines.append("%   An error has the identifier ricemath:pressure:<kind> and names the argument.")
         lines.append(f"spec = struct('name', '{name}', 'args', {ml(names)}, 'groups', {ml(group)}, ...")
-        lines.append(f"    'fields', {ml(fields) if fields else 'cell(1, 0)'}, 'ufields', {ml(ufields) if ufields else 'cell(1, 0)'}, ...")
+        lines.append(f"    'fields', {ml(fields) if fields else '{{}}'}, 'ufields', {ml(ufields) if ufields else '{{}}'}, ...")
         lines.append(f"    'has_u', {'true' if has_u else 'false'});")
         lines.append("[varargout{1:max(nargout, 1)}] = ricemath.pressure.internal.dispatch(spec, nargout, varargin);")
         lines.append("end")

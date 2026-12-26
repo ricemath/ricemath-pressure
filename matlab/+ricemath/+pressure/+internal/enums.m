@@ -2,8 +2,8 @@
 function t = enums()
 % ENUMS  names and numbers of the arguments of a kind.
 t = struct();
-t.shape = struct('names', {'cylinder', 'sphere'}, 'values', [0, 1]);
-t.ends = struct('names', {'open', 'closed', 'plane_strain'}, 'values', [0, 1, 2]);
-t.edge = struct('names', {'clamped', 'free_turning'}, 'values', [0, 1]);
-t.criterion = struct('names', {'tresca', 'von_mises_closed_ends'}, 'values', [0, 1]);
+t.shape = struct('names', {{'cylinder', 'sphere'}}, 'values', [0, 1]);
+t.ends = struct('names', {{'open', 'closed', 'plane_strain'}}, 'values', [0, 1, 2]);
+t.edge = struct('names', {{'clamped', 'free_turning'}}, 'values', [0, 1]);
+t.criterion = struct('names', {{'tresca', 'von_mises_closed_ends'}}, 'values', [0, 1]);
 end
