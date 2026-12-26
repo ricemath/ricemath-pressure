@@ -94,14 +94,13 @@ cmp LICENSE-APACHE wasm/js/LICENSE-APACHE
 tsc -p wasm/js
 node --test wasm/js/test/package.test.mjs
 node wasm/js/test/readme.mjs
-echo "== Java package: generated files, javac -Werror, javadoc doclint, replay, coverage, errors, threads, example"
-echo "== Go library: gofmt, go vet, golangci-lint, go test -race"
-for tool in java javac javadoc go golangci-lint; do
+for tool in java javac javadoc x86_64-w64-mingw32-gcc x86_64-w64-mingw32-objdump go golangci-lint; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "gate: missing tool: $tool" >&2
         exit 1
     fi
 done
+echo "== Java package: generated files, javac -Werror, javadoc doclint, replay, coverage, errors, threads, example"
 python3 -I tools/gen_java.py --check
 JAVA_OUT=$(mktemp -d)
 JAVA_SOURCES=$(find java/src java/generated java/test java/examples -name '*.java')
@@ -111,6 +110,12 @@ javadoc --release 22 -Xdoclint:all -Werror -quiet -d "$JAVA_OUT/doc" -sourcepath
 for t in Replay Coverage Errors Settings Threads Example; do
     java --enable-native-access=ALL-UNNAMED -cp "$JAVA_OUT" "com.ricemath.pressure.${t}Test"
 done
+echo "== Excel XLL: generated files, Windows build (mingw), exports, registration text, host replay of the reference data"
+python3 -I tools/gen_excel_xll.py --check
+sh excel-xll/build.sh
+target/excel-xll/replay .
+python3 -I tools/check_excel_xll_readme.py
+echo "== Go library: gofmt, go vet, golangci-lint, go test -race"
 if [ -n "$(gofmt -l go)" ]; then
     echo "gate: gofmt differs in go/" >&2
     exit 1

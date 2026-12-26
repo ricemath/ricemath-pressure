@@ -123,3 +123,7 @@ print(s.describe())                                 # or s.describe(as_dict=True
 ## Java
 
 The class `com.ricemath.pressure.Settings` has the same three ways: `Settings.fromFile(path)`, `Settings.fromEnv()` and `Settings.setDefault(settings)`. It also has `yaml()` and `describe()`. Java reads the file and the environment; the C library parses the text. See `java/README.md`.
+
+## Excel
+
+The Excel add-in `excel-xll/` gives the settings calls `PRESSURE_SETTINGS_*` (default, set, get, YAML text, file, variables `RICEMATH_PRESSURE_*`, describe); see `excel-xll/README.md`.

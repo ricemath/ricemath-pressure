@@ -185,3 +185,7 @@ each has its own settings block and gets the result of the single thread.
 ## Java
 
 The folder `java/` binds this C library with the Foreign Function and Memory API of Java 22 or later. `tools/gen_java.py` reads `capi/include/ricemath_pressure.h` and writes `java/generated/`; the gate fails when a committed file differs. `java/test/` has a coverage test that reads the same header.
+
+## Excel add-in
+
+The folder `excel-xll/` uses this header. `tools/gen_excel_xll.py` reads `capi/include/ricemath_pressure.h` and writes the list of functions (`excel-xll/src/udf_list.h`, `udf_u_list.h`) and the call code (`excel-xll/generated/`). The plain call and the `_u` call of each function are in the add-in; the `settings_` calls are used by the `PRESSURE_SETTINGS_*` functions; the `_propagate` and `_batch` calls are not yet.
