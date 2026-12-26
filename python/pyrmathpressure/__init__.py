@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import os
 
-from .errors import ConfigError, RicemathError, SettingsError
+from ._call import Uncertain, Warning
+from .errors import CallError, ConfigError, RicemathError, SettingsError
 from .settings import Measured, Settings, load_env_file
 
 __version__ = "0.1.0"
@@ -32,7 +33,14 @@ def effective(settings: Settings | None = None) -> Settings:
     return globals()["settings"] if settings is None else settings
 
 
+from . import _functions  # noqa: E402
+from ._functions import *  # noqa: E402,F403
+
 __all__ = [
+    *_functions.__all__,
+    "CallError",
+    "Uncertain",
+    "Warning",
     "ConfigError",
     "Measured",
     "RicemathError",
