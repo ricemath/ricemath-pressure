@@ -222,6 +222,146 @@ int main(void) {
         CHECK(rm_pressure_flange_bolt_loads(0.5, 0.01, 2000000.0, 20000000.0, 5000000.0, 150000000.0, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
     }
 
+    /* external, limit, piping: a valid call, an invalid call, a NULL out. */
+    {
+        double r;
+        CHECK(rm_pressure_external_collapse_long(200e9, 0.3, 0.01, 1.0, &r, &d) == 0);
+        CHECK(rm_pressure_external_collapse_long(NAN, 0.3, 0.01, 1.0, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_external_collapse_long(200e9, 0.3, 0.01, 1.0, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_external_collapse_finite(200e9, 0.3, 0.01, 1.0, 1.0, &r, &d) == 0);
+        CHECK(rm_pressure_external_collapse_finite(NAN, 0.3, 0.01, 1.0, 1.0, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_external_collapse_finite(200e9, 0.3, 0.01, 1.0, 1.0, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_external_strain_factor(0.3, 1.0, 0.01, 1000.0, &r, &d) == 0);
+        CHECK(rm_pressure_external_strain_factor(NAN, 1.0, 0.01, 1000.0, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_external_strain_factor(0.3, 1.0, 0.01, 1000.0, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_autofrettage_pressure(1.0, 2.0, 1.0, 300e6, RM_PRESSURE_CRITERION_TRESCA, &r, &d) == 0);
+        CHECK(rm_pressure_autofrettage_pressure(NAN, 2.0, 1.0, 300e6, RM_PRESSURE_CRITERION_TRESCA, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_autofrettage_pressure(1.0, 2.0, 1.0, 300e6, RM_PRESSURE_CRITERION_TRESCA, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_full_yield_pressure(0.1, 0.25, 250e6, RM_PRESSURE_CRITERION_TRESCA, &r, &d) == 0);
+        CHECK(rm_pressure_full_yield_pressure(NAN, 0.25, 250e6, RM_PRESSURE_CRITERION_TRESCA, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_full_yield_pressure(0.1, 0.25, 250e6, RM_PRESSURE_CRITERION_TRESCA, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_pipe_pressure_thickness(5e6, 0.2191, 138e6, &r, &d) == 0);
+        CHECK(rm_pressure_pipe_pressure_thickness(NAN, 0.2191, 138e6, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_pipe_pressure_thickness(5e6, 0.2191, 138e6, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_pipe_pressure_thickness_simple(5e6, 0.2191, 138e6, &r, &d) == 0);
+        CHECK(rm_pressure_pipe_pressure_thickness_simple(NAN, 0.2191, 138e6, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_pipe_pressure_thickness_simple(5e6, 0.2191, 138e6, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_pipe_pressure_from_thickness(0.0039, 0.2191, 138e6, &r, &d) == 0);
+        CHECK(rm_pressure_pipe_pressure_from_thickness(NAN, 0.2191, 138e6, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_pipe_pressure_from_thickness(0.0039, 0.2191, 138e6, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_pipe_thickness_with_allowances(0.0039, 0.001, &r, &d) == 0);
+        CHECK(rm_pressure_pipe_thickness_with_allowances(NAN, 0.001, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_pipe_thickness_with_allowances(0.0039, 0.001, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_pipe_order_thickness(0.004, 0.125, &r, &d) == 0);
+        CHECK(rm_pressure_pipe_order_thickness(NAN, 0.125, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_pipe_order_thickness(0.004, 0.125, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_pipe_bending_stress(1000.0, 500.0, 1.0, 1.0, 1e-4, &r, &d) == 0);
+        CHECK(rm_pressure_pipe_bending_stress(NAN, 500.0, 1.0, 1.0, 1e-4, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_pipe_bending_stress(1000.0, 500.0, 1.0, 1.0, 1e-4, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_pipe_torsion_stress(1000.0, 1e-4, &r, &d) == 0);
+        CHECK(rm_pressure_pipe_torsion_stress(NAN, 1e-4, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_pipe_torsion_stress(1000.0, 1e-4, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_pipe_displacement_stress(10e6, 20e6, 5e6, &r, &d) == 0);
+        CHECK(rm_pressure_pipe_displacement_stress(NAN, 20e6, 5e6, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_pipe_displacement_stress(10e6, 20e6, 5e6, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_pipe_sustained_stress(5e6, 0.2191, 0.004, 1000.0, 1000.0, 500.0, 100.0, 1.0, 1.0, 2e-3, 1e-4, &r, &d) == 0);
+        CHECK(rm_pressure_pipe_sustained_stress(NAN, 0.2191, 0.004, 1000.0, 1000.0, 500.0, 100.0, 1.0, 1.0, 2e-3, 1e-4, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_pipe_sustained_stress(5e6, 0.2191, 0.004, 1000.0, 1000.0, 500.0, 100.0, 1.0, 1.0, 2e-3, 1e-4, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_saddle_longitudinal_stress(1e5, 1.0, 0.01, 0.1, &r, &d) == 0);
+        CHECK(rm_pressure_saddle_longitudinal_stress(NAN, 1.0, 0.01, 0.1, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_saddle_longitudinal_stress(1e5, 1.0, 0.01, 0.1, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_saddle_shear_stress(1e5, 1.0, 0.01, &r, &d) == 0);
+        CHECK(rm_pressure_saddle_shear_stress(NAN, 1.0, 0.01, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_saddle_shear_stress(1e5, 1.0, 0.01, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        rm_pressure_external_collapse r;
+        CHECK(rm_pressure_external_collapse(200e9, 0.3, 0.01, 1.0, 1.0, &r, &d) == 0);
+        CHECK(rm_pressure_external_collapse(NAN, 0.3, 0.01, 1.0, 1.0, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_external_collapse(200e9, 0.3, 0.01, 1.0, 1.0, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        rm_pressure_length_limit r;
+        CHECK(rm_pressure_largest_unsupported_length(1e6, 200e9, 0.3, 0.01, 1.0, 2.0, &r, &d) == 0);
+        CHECK(rm_pressure_largest_unsupported_length(NAN, 200e9, 0.3, 0.01, 1.0, 2.0, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_largest_unsupported_length(1e6, 200e9, 0.3, 0.01, 1.0, 2.0, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        rm_pressure_autofrettage_residual r;
+        CHECK(rm_pressure_autofrettage_residual_stresses(1.0, 2.0, 1.5, 300e6, RM_PRESSURE_CRITERION_TRESCA, 1.0, &r, &d) == 0);
+        CHECK(rm_pressure_autofrettage_residual_stresses(NAN, 2.0, 1.5, 300e6, RM_PRESSURE_CRITERION_TRESCA, 1.0, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_autofrettage_residual_stresses(1.0, 2.0, 1.5, 300e6, RM_PRESSURE_CRITERION_TRESCA, 1.0, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        rm_pressure_sustained_check r;
+        CHECK(rm_pressure_pipe_sustained_check(90e6, 120e6, &r, &d) == 0);
+        CHECK(rm_pressure_pipe_sustained_check(NAN, 120e6, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_pipe_sustained_check(90e6, 120e6, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        rm_pressure_saddle_moments r;
+        CHECK(rm_pressure_saddle_bending_moments(100e3, 10.0, 1.0, 0.5, 1.0, &r, &d) == 0);
+        CHECK(rm_pressure_saddle_bending_moments(NAN, 10.0, 1.0, 0.5, 1.0, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_saddle_bending_moments(100e3, 10.0, 1.0, 0.5, 1.0, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        rm_pressure_thermal_stresses r;
+        CHECK(rm_pressure_thick_cylinder_thermal_stress(200e9, 1.2e-5, 0.3, 0.1, 0.2, 50.0, 0.1, &r, &d) == 0);
+        CHECK(rm_pressure_thick_cylinder_thermal_stress(NAN, 1.2e-5, 0.3, 0.1, 0.2, 50.0, 0.1, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_thick_cylinder_thermal_stress(200e9, 1.2e-5, 0.3, 0.1, 0.2, 50.0, 0.1, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        rm_pressure_length_limit r;
+        double f;
+        CHECK(rm_pressure_largest_unsupported_length(1.0, 200e9, 0.3, 0.01, 1.0, 2.0, &r, &d) == 0 && r.kind == RM_PRESSURE_LENGTH_ANY);
+        CHECK(rm_pressure_full_yield_pressure(0.1, 0.25, 250e6, 9, &f, &d) == RM_PRESSURE_ERR_OUT_OF_RANGE);
+    }
+
     free(s);
     printf("capi smoke: ok (%llu %llu)\n", (unsigned long long)f1, (unsigned long long)f2);
     return 0;

@@ -4,7 +4,11 @@
 //! error `out` is unchanged. An enum is an `int32_t`; a value that is not named gives
 //! `RM_PRESSURE_ERR_OUT_OF_RANGE`.
 
-#![allow(clippy::too_many_arguments)]
+#![allow(
+    clippy::many_single_char_names,
+    clippy::similar_names,
+    clippy::too_many_arguments
+)]
 
 use super::{Fail, RM_PRESSURE_ERR_OUT_OF_RANGE, fail, from_error, out, rm_pressure_detail, run};
 use ricemath_pressure::external::{self, CollapseMode};

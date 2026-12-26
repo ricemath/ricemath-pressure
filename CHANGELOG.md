@@ -12,3 +12,4 @@
 - The C library `capi/` (crate `ricemath-pressure-capi`, header `capi/include/ricemath_pressure.h`): status codes for each error kind, and the settings record with its get, set, config text, fingerprint, validate and info calls.
 
 - C library: plain calls of the modules `cylinder` and `thickness` (`rm_pressure_<function>`), with enums as `int32_t` constants and result structs. These modules use no settings, so there are no `_with` calls.
+- The C library calls of the modules `external`, `limit` and `piping`: the plain call of each public function (these modules use no setting, so there are no `_with` calls), with `RM_PRESSURE_CRITERION_*`, `RM_PRESSURE_COLLAPSE_*` and `RM_PRESSURE_LENGTH_*` constants.
