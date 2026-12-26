@@ -54,6 +54,8 @@ package body Pressure_Tests is
    function Close (A, B : Real) return Boolean is
      (A = B or else abs (A - B) <= 1.0e-9 * Real'Max (abs A, abs B) + 1.0e-12);
 
+   type Matrices is array (1 .. 3) of Matrix (1 .. 5, 1 .. 5);
+
    function Identity return Matrix is
       Result : Matrix (1 .. 5, 1 .. 5) := (others => (others => 0.0));
    begin
@@ -235,7 +237,7 @@ package body Pressure_Tests is
          Asym (2, 1) := 0.4;
          Semi (1, 2) := 2.0;
          Semi (2, 1) := 2.0;
-         for C of [Diag, Asym, Semi] loop
+         for C of Matrices'(Diag, Asym, Semi) loop
             Assert (Cylinder.Lame_Hoop_Stress_Propagate (X, S, C).Status.Status = Bad_Correlation,
                     "correlation matrix is refused");
          end loop;
@@ -270,8 +272,7 @@ package body Pressure_Tests is
       end;
 
       --  The machine epsilon is the model epsilon.
-      Assert (Machine_Epsilon = Long_Float'Model_Epsilon and then Machine_Epsilon > 0.0,
-              "machine epsilon");
+      Assert (Epsilon_Works (Machine_Epsilon), "machine epsilon");
    end Uncertain_Rules;
 
    ---------------------------------------------------------------------------
@@ -305,19 +306,30 @@ package body Pressure_Tests is
                         Base : String := Line (Start + Prefix'Length .. Last);
                         Len  : Natural := Base'Length;
                      begin
-                        for Suffix of [String'("_propagate"), "_batch", "_u"] loop
-                           if Len > Suffix'Length
-                             and then Base (Base'First + Len - Suffix'Length .. Base'First + Len - 1) = Suffix
-                           then
-                              Len := Len - Suffix'Length;
-                              exit;
-                           end if;
+                        for K in 1 .. 3 loop
+                           declare
+                              Suffix : constant String :=
+                                (case K is
+                                   when 1 => "_propagate",
+                                   when 2 => "_batch",
+                                   when others => "_u");
+                           begin
+                              if Len > Suffix'Length
+                                and then Base (Base'First + Len - Suffix'Length .. Base'First + Len - 1)
+                                         = Suffix
+                              then
+                                 Len := Len - Suffix'Length;
+                                 exit;
+                              end if;
+                           end;
                         end loop;
-                        if Base (Base'First .. Base'First + Len - 1)'Length < 9
-                          or else Base (Base'First .. Base'First + 8) /= "settings_"
-                        then
-                           Result.Include (Base (Base'First .. Base'First + Len - 1));
+                        declare
+                           Stem : constant String := Base (Base'First .. Base'First + Len - 1);
+                        begin
+                        if Stem'Length < 9 or else Stem (Stem'First .. Stem'First + 8) /= "settings_" then
+                           Result.Include (Stem);
                         end if;
+                     end;
                      end;
                   end if;
                   From := Last + 1;
