@@ -22,6 +22,7 @@ pub mod error;
 pub mod exact;
 pub mod external;
 pub mod limit;
+pub mod piping;
 pub mod settings;
 pub mod thickness;
 pub mod uncertain;
