@@ -1,0 +1,4 @@
+# The gate sets RM_R_CAPI_INCLUDE (folder of ricemath_pressure.h) and
+# RM_R_CAPI_LIB (the static library of capi/). Nothing is searched.
+PKG_CPPFLAGS = -I$(RM_R_CAPI_INCLUDE)
+PKG_LIBS = $(RM_R_CAPI_LIB) -lpthread -ldl -lm
