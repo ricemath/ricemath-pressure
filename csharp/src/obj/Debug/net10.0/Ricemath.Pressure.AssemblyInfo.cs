@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyDescriptionAttribute("Pressure vessel and piping formulas over the ricemath-pressure C library.")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("0.1.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.1.0+7224b73a526efc0af74a4fb6af37a9daad2ebd33")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.1.0+9305701284d2ed9d44470edeb38dbe1b95ba6b68")]
 [assembly: System.Reflection.AssemblyProductAttribute("Ricemath.Pressure")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Ricemath.Pressure")]
 [assembly: System.Reflection.AssemblyVersionAttribute("0.1.0.0")]

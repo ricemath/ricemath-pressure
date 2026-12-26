@@ -230,7 +230,7 @@ public sealed unsafe class Settings
         return other;
     }
 
-    /// <summary>For each key: the value, the standard deviation, the unit and the citation.</summary>
+    /// <summary>For each entry of the table of the C library: the key, the value and standard deviation (not a number for a named set), the unit and the citation.</summary>
     public IReadOnlyList<SettingInfo> Describe()
     {
         nuint count;
@@ -247,7 +247,7 @@ public sealed unsafe class Settings
             }
             catch (PressureException e) when (e.Kind == "UnknownKey")
             {
-                continue; // The name of a set, not a number.
+                m = new Measured(double.NaN, double.NaN); // The name of a set of constants, not one number.
             }
 
             list.Add(new SettingInfo(key, m.Value, m.StdDev, Info(index, 1), Info(index, 2)));
