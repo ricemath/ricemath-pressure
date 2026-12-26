@@ -3,6 +3,7 @@ Run: python3 -I tools/gen_python_describe.py          (write)
      python3 -I tools/gen_python_describe.py --check  (fail when the file differs; used by tools/gate.sh)"""
 
 import os
+import pathlib
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -37,7 +38,7 @@ def main():
     text = build()
     if "--check" in sys.argv:
         try:
-            current = open(OUT, encoding="utf-8").read()
+            current = pathlib.Path(OUT).read_text(encoding="utf-8")
         except OSError:
             current = None
         if current != text:

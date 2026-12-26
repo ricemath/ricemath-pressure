@@ -67,10 +67,10 @@ def _make(name: str, args: tuple[str, ...], units: str) -> Callable[..., array.a
         if named:
             values = values + tuple(named.pop(a) for a in args[len(values) :])
             if named:
-                raise TypeError(f"{name}_batch: unknown argument {sorted(named)[0]!r}")
+                raise TypeError(f"{name}_batch: unknown argument {min(named)!r}")
         if len(values) != len(args):
             raise TypeError(f"{name}_batch takes {len(args)} arguments ({', '.join(args)})")
-        arrays = [as_doubles(v, a) for v, a in zip(values, args)]
+        arrays = list(map(as_doubles, values, args))
         n = len(arrays[0])
         for a, arr in zip(args, arrays):
             if len(arr) != n:
@@ -101,7 +101,22 @@ def _make(name: str, args: tuple[str, ...], units: str) -> Callable[..., array.a
     return batch
 
 
-for _n, (_args, _u) in _TABLE.items():
-    globals()[f"{_n}_batch"] = _make(_n, _args, _u)
+pipe_pressure_thickness_batch = _make("pipe_pressure_thickness", *_TABLE["pipe_pressure_thickness"])
+pipe_pressure_thickness_simple_batch = _make("pipe_pressure_thickness_simple", *_TABLE["pipe_pressure_thickness_simple"])
+pipe_bending_stress_batch = _make("pipe_bending_stress", *_TABLE["pipe_bending_stress"])
+pipe_displacement_stress_batch = _make("pipe_displacement_stress", *_TABLE["pipe_displacement_stress"])
+saddle_shear_stress_batch = _make("saddle_shear_stress", *_TABLE["saddle_shear_stress"])
+saddle_longitudinal_stress_batch = _make("saddle_longitudinal_stress", *_TABLE["saddle_longitudinal_stress"])
+cylinder_thickness_hoop_batch = _make("cylinder_thickness_hoop", *_TABLE["cylinder_thickness_hoop"])
+cylinder_pressure_hoop_batch = _make("cylinder_pressure_hoop", *_TABLE["cylinder_pressure_hoop"])
 
-__all__ = [f"{n}_batch" for n in _TABLE]
+__all__ = [
+    "pipe_pressure_thickness_batch",
+    "pipe_pressure_thickness_simple_batch",
+    "pipe_bending_stress_batch",
+    "pipe_displacement_stress_batch",
+    "saddle_shear_stress_batch",
+    "saddle_longitudinal_stress_batch",
+    "cylinder_thickness_hoop_batch",
+    "cylinder_pressure_hoop_batch",
+]

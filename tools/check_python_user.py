@@ -2,6 +2,7 @@
 contract. Run: python3 -I tools/check_python_user.py"""
 
 import array
+import contextlib
 import os
 import subprocess
 import sys

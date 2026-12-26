@@ -10,6 +10,7 @@ import ast
 import contextlib
 import io
 import os
+import pathlib
 import re
 import sys
 import tempfile
@@ -23,7 +24,7 @@ MARK = "<!-- user-page -->"
 def table():
     rows = []
     for fname in ("_functions.py", "_batch.py"):
-        tree = ast.parse(open(os.path.join(ROOT, "python", "pyrmathpressure", fname), encoding="utf-8").read())
+        tree = ast.parse(pathlib.Path(ROOT, "python", "pyrmathpressure", fname).read_text(encoding="utf-8"))
         for node in tree.body:
             if isinstance(node, ast.FunctionDef) and not node.name.startswith("_"):
                 args = ", ".join(a.arg for a in node.args.args)
@@ -31,7 +32,7 @@ def table():
                 units = next((line[6:].strip() for line in doc.splitlines() if line.startswith("Units:")), "")
                 rows.append((f"`{node.name}({args})`", units))
     # batch functions are made in a loop: read them from the table of _batch.py
-    src = open(os.path.join(ROOT, "python", "pyrmathpressure", "_batch.py"), encoding="utf-8").read()
+    src = pathlib.Path(ROOT, "python", "pyrmathpressure", "_batch.py").read_text(encoding="utf-8")
     for name, args, units in re.findall(r'^    "(\w+)": \(\s*\(([^)]*)\),\s*"([^"]*)"', src, re.MULTILINE | re.DOTALL):
         names = ", ".join(x.strip().strip('"') for x in args.split(",") if x.strip())
         rows.append((f"`{name}_batch({names})`", units))
@@ -44,14 +45,14 @@ def blocks(text):
 
 
 def main():
-    text = open(README, encoding="utf-8").read()
+    text = pathlib.Path(README).read_text(encoding="utf-8")
     if MARK not in text:
         sys.exit(f"check_python_readme: the mark {MARK} is missing")
     a, b = text.index(START), text.index(END)
     want = table()
     if "--write-table" in sys.argv:
         text = text[: a + len(START)] + "\n" + want + "\n" + text[b:]
-        open(README, "w", encoding="utf-8").write(text)
+        pathlib.Path(README).write_text(text, encoding="utf-8")
         return
     if text[a + len(START) : b].strip() != want.strip():
         sys.exit("check_python_readme: the function table is out of date; run with --write-table")
