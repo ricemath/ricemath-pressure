@@ -29,28 +29,34 @@ def read_structs(text):
     return out
 
 
+def parse_args(arglist):
+    """Returns args (name, kind) pairs and the out kind from the C parameter text."""
+    args, out = [], None
+    for part in (p.strip() for p in re.sub(r"/\*.*?\*/", "", arglist).replace("  ", " ").strip().split(", ")):
+        t, _, n = part.rpartition(" ")
+        n = n.lstrip("*")
+        if n == "outputs":
+            out = "field"
+        elif n == "out":
+            out = t.replace("rm_pressure_", "").replace("*", "").strip()
+        elif n != "detail":
+            args.append((n, "i" if t == "int32_t" else ("m" if t == "rm_pressure_measured" else "d")))
+    return args, out
+
+
 def read_funcs(text, structs):
-    """Returns plain, uncertain: lists of (name, args, nout, outnames). args: (name, 'd' or 'i') pairs."""
+    """Returns plain, uncertain: lists of (name, args, nout, outnames, otype). args: (name, 'd', 'i' or 'm') pairs."""
     plain, unc = [], []
     for line in text.split("\n"):
         m = re.match(r"int32_t rm_pressure_(\w+)\((.*)\);$", line)
         if not m or m.group(1).startswith(SKIP) or m.group(1).endswith(("_batch", "_propagate")):
             continue
-        name, args, out, fields = m.group(1), [], None, None
+        name = m.group(1)
         fm = re.search(r"/\* \d+ fields: ([a-z_, ]+) \*/", m.group(2))
-        if fm:
-            fields = [x.strip() for x in fm.group(1).split(",")]
-        for part in (p.strip() for p in re.sub(r"/\*.*?\*/", "", m.group(2)).replace("  ", " ").strip().split(", ")):
-            t, _, n = part.rpartition(" ")
-            n = n.lstrip("*")
-            if n == "outputs":
-                out = "field"
-            elif n == "out":
-                out = t.replace("rm_pressure_", "").replace("*", "").strip()
-            elif n != "detail":
-                args.append((n, "i" if t == "int32_t" else ("m" if t == "rm_pressure_measured" else "d")))
+        fields = [x.strip() for x in fm.group(1).split(",")] if fm else []
+        args, out = parse_args(m.group(2))
         if name.endswith("_u") and out == "field":
-            unc.append((name[:-2], args, 2 * len(fields), [x + suf for x in fields for suf in ("", "_sd")], "field:%d" % len(fields)))
+            unc.append((name[:-2], args, 2 * len(fields), [x + suf for x in fields for suf in ("", "_sd")], f"field:{len(fields)}"))
         elif name.endswith("_u"):
             unc.append((name[:-2], args, 2, ["value", "std_dev"], "uncertain"))
         elif out == "double":
@@ -60,75 +66,84 @@ def read_funcs(text, structs):
     return plain, unc
 
 
+def arg_names(args, unc):
+    names = []
+    for n, k in args:
+        names += [n, n + "_sd"] if (k == "m" and unc) else [n]
+    return names
+
+
+def adapter(name, suffix, args, outs, otype):
+    call, pre, k = [], [], 0
+    for n, kd in args:
+        if kd == "m":
+            pre.append(f"    rm_pressure_measured m_{n} = {{a[{k}], a[{k + 1}]}};")
+            call.append(f"m_{n}")
+            k += 2
+        else:
+            call.append(f"a[{k}]" if kd == "d" else f"(int32_t)a[{k}]")
+            k += 1
+    if otype == "double":
+        decl, copy, outarg = "    double r = 0;", "    o[0] = r;", "&r"
+    elif otype.startswith("field:"):
+        nf = int(otype[6:])
+        decl = f"    rm_pressure_field r[{nf}];\n    memset(r, 0, sizeof r);"
+        copy = "\n".join(f"    if (r[{i}].status != RM_PRESSURE_OK) {{\n        return r[{i}].status;\n    }}\n"
+                          f"    o[{2 * i}] = r[{i}].value;\n    o[{2 * i + 1}] = r[{i}].std_dev;" for i in range(nf))
+        outarg = "r"
+    elif otype == "uncertain":
+        decl, copy, outarg = ("    rm_pressure_uncertain r;\n    memset(&r, 0, sizeof r);",
+                              "    o[0] = r.value;\n    o[1] = r.std_dev;", "&r")
+    else:
+        decl = f"    rm_pressure_{otype} r;\n    memset(&r, 0, sizeof r);"
+        copy = "\n".join(f"    o[{i}] = (double)r.{f};" for i, f in enumerate(outs))
+        outarg = "&r"
+    cname = name + suffix
+    return (f"static int32_t rmx_f_{cname}(const double *a, double *o, rm_pressure_detail *d)\n{{\n"
+            + "\n".join(pre + [decl]) + f"\n    int32_t st = rm_pressure_{cname}({', '.join(call + [outarg, 'd'])});\n"
+            f"    if (st == RM_PRESSURE_OK) {{\n{copy}\n    }}\n    return st;\n}}\n")
+
+
+def wrapper(name, n):
+    params = ", ".join(f"LPXLOPER12 a{i}" for i in range(n)) or "void"
+    vals = ", ".join(f"a{i}" for i in range(n))
+    return (f"RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_{name}({params})\n"
+            f"{{\n    LPXLOPER12 v[{max(n, 1)}] = {{{vals}}};\n"
+            f"    return rmx_invoke(RMX_ID_{name}, v, {n});\n}}\n")
+
+
+def list_head(unc):
+    if unc:
+        return [FIRST, ("/* RMX_UDF(c_name, excel_name, n_args, kinds, n_out, arg_names, out_names): each measured input"
+                        " is two Excel arguments, the value and its standard deviation (kind m). */")]
+    return [FIRST,
+            "/* RMX_UDF(c_name, excel_name, n_args, kinds, n_out, arg_names, out_names): kinds has one letter",
+            "   for each Excel argument: d = number, i = integer or option number. */"]
+
+
+def render_group(funcs, suffix, unc, adapt, wrap):
+    lines = list_head(unc)
+    for name, args, nout, outs, otype in funcs:
+        kinds = "".join(("dd" if k == "m" else k) if unc else ("i" if k == "i" else "d") for _, k in args)
+        excel = "PRESSURE_" + name.upper() + suffix.upper()
+        lines.append(f'RMX_UDF({name}{suffix}, "{excel}", {len(kinds)}, "{kinds}", {nout}, "{",".join(arg_names(args, unc))}",'
+                     f' "{",".join(outs)}")')
+        adapt.append(adapter(name, suffix, args, outs, otype))
+        wrap.append(wrapper(name + suffix, len(kinds)))
+    return "\n".join(lines) + "\n"
+
+
 def render(text):
     structs = read_structs(text)
     plain, unc = read_funcs(text, structs)
     if not plain:
         sys.exit("gen_excel_xll: no function found in the header")
-    lists = {}
     adapt = [FIRST, "/* One call adapter for each function: a = the numbers, o = the results. */", ""]
     wrap = [FIRST, "/* One exported entry for each function of udf_list.h and udf_u_list.h. */", ""]
-    for key, funcs, suffix in (("list", plain, ""), ("ulist", unc, "_u")):
-        lines = [FIRST,
-                 "/* RMX_UDF(c_name, excel_name, n_args, kinds, n_out, arg_names, out_names): kinds has one letter",
-                 "   for each Excel argument: d = number, i = integer or option number. */"]
-        if key == "ulist":
-            lines = [FIRST]
-            lines.append("/* RMX_UDF(c_name, excel_name, n_args, kinds, n_out, arg_names, out_names): each measured input"
-                        " is two Excel arguments, the value and its standard deviation (kind m). */")
-        for name, args, nout, outs, otype in funcs:
-            if key == "ulist":
-                kinds = "".join("dd" if k == "m" else k for _, k in args)
-                names = []
-                for n, k in args:
-                    names += [n, n + "_sd"] if k == "m" else [n]
-            else:
-                kinds = "".join("i" if k == "i" else "d" for _, k in args)
-                names = [n for n, _ in args]
-            excel = "PRESSURE_" + name.upper() + (suffix.upper() if key == "ulist" else "")
-            lines.append(f'RMX_UDF({name}{suffix}, "{excel}", {len(kinds)}, "{kinds}", {nout}, "{",".join(names)}",'
-                         f' "{",".join(outs)}")')
-            call, pre, k = [], [], 0
-            for n, kd in args:
-                if kd == "m":
-                    pre.append(f"    rm_pressure_measured m_{n} = {{a[{k}], a[{k + 1}]}};")
-                    call.append(f"m_{n}")
-                    k += 2
-                else:
-                    call.append(f"a[{k}]" if kd == "d" else f"(int32_t)a[{k}]")
-                    k += 1
-            cname = name + suffix
-            if otype == "double":
-                decl, copy, outarg = "    double r = 0;", "    o[0] = r;", "&r"
-            elif otype.startswith("field:"):
-                nf = int(otype[6:])
-                decl = f"    rm_pressure_field r[{nf}];\n    memset(r, 0, sizeof r);"
-                copy = "\n".join(f"    if (r[{i}].status != RM_PRESSURE_OK) {{\n        return r[{i}].status;\n    }}\n"
-                                  f"    o[{2 * i}] = r[{i}].value;\n    o[{2 * i + 1}] = r[{i}].std_dev;" for i in range(nf))
-                outarg = "r"
-            elif otype == "uncertain":
-                decl, copy, outarg = ("    rm_pressure_uncertain r;\n    memset(&r, 0, sizeof r);",
-                                      "    o[0] = r.value;\n    o[1] = r.std_dev;", "&r")
-            else:
-                decl = f"    rm_pressure_{otype} r;\n    memset(&r, 0, sizeof r);"
-                copy = "\n".join(f"    o[{i}] = (double)r.{f};" for i, f in enumerate(outs))
-                outarg = "&r"
-            adapt.append(f"static int32_t rmx_f_{cname}(const double *a, double *o, rm_pressure_detail *d)\n{{\n"
-                         + "\n".join(pre + [decl]) + f"\n    int32_t st = rm_pressure_{cname}({', '.join(call + [outarg, 'd'])});\n"
-                         f"    if (st == RM_PRESSURE_OK) {{\n{copy}\n    }}\n    return st;\n}}\n")
-            params = ", ".join(f"LPXLOPER12 a{i}" for i in range(len(kinds)))
-            vals = ", ".join(f"a{i}" for i in range(len(kinds)))
-            wrap.append(f"RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_{name}{suffix}({params})\n"
-                        f"{{\n    LPXLOPER12 v[{max(len(kinds), 1)}] = {{{vals}}};\n"
-                        f"    return rmx_invoke(RMX_ID_{name}{suffix}, v, {len(kinds)});\n}}\n")
-        lists[key] = "\n".join(lines) + "\n"
-    for name, nargs in re.findall(r"RMX_UDF\((\w+), \"\w+\", (\d+),", Path(ROOT, "excel-xll", "src", "udf_s_list.h").read_text(encoding="utf-8")):
-        n = int(nargs)
-        params = ", ".join(f"LPXLOPER12 a{i}" for i in range(n)) or "void"
-        vals = ", ".join(f"a{i}" for i in range(n))
-        wrap.append(f"RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_{name}({params})\n"
-                    f"{{\n    LPXLOPER12 v[{max(n, 1)}] = {{{vals}}};\n"
-                    f"    return rmx_invoke(RMX_ID_{name}, v, {n});\n}}\n")
+    lists = {"list": render_group(plain, "", False, adapt, wrap), "ulist": render_group(unc, "_u", True, adapt, wrap)}
+    slist = Path(ROOT, "excel-xll", "src", "udf_s_list.h").read_text(encoding="utf-8")
+    for name, nargs in re.findall(r"RMX_UDF\((\w+), \"\w+\", (\d+),", slist):
+        wrap.append(wrapper(name, int(nargs)))
     lists["wrap"] = "\n".join(wrap)
     lists["adapt"] = "\n".join(adapt)
     return lists
@@ -144,7 +159,7 @@ def readme_section(names):
         calls = re.findall(r"`([a-z_0-9]+)\(([^`]*)\)`", m.group(1))
         if not calls or calls[0][0] not in names:
             continue
-        text = re.sub(r"`([a-z_0-9]+)\(([^`]*)\)`", lambda x: "`PRESSURE_%s(%s)`" % (x.group(1).upper(), x.group(2)), m.group(1))
+        text = re.sub(r"`([a-z_0-9]+)\(([^`]*)\)`", lambda x: f"`PRESSURE_{x.group(1).upper()}({x.group(2)})`", m.group(1))
         rows.append(f"| {text} | {m.group(2)} |")
     return "\n".join(["| Function | Gives |", "|---|---|"] + rows)
 
@@ -171,11 +186,11 @@ def main():
         Path(rpath).write_text(rtext, encoding="utf-8")
     for key, path in OUTS.items():
         if "--check" in sys.argv:
-            if not os.path.exists(path) or Path(path).read_text(encoding="utf-8") != lists[key]:
+            if not Path(path).exists() or Path(path).read_text(encoding="utf-8") != lists[key]:
                 print(f"gen_excel_xll: {path} differs from the header; run tools/gen_excel_xll.py", file=sys.stderr)
                 bad = 1
         else:
-            os.makedirs(os.path.dirname(path), exist_ok=True)
+            Path(path).parent.mkdir(parents=True, exist_ok=True)
             Path(path).write_text(lists[key], encoding="utf-8")
     sys.exit(bad)
 
