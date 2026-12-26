@@ -86,7 +86,7 @@ pub struct rm_pressure_compound_stresses {
 #[repr(C)]
 #[derive(Clone, Copy)]
 #[allow(non_camel_case_types)]
-pub struct rm_pressure_ellipsoidal_head_stresses {
+pub struct rm_pressure_head_stresses {
     /// The crown.
     pub crown: f64,
     /// The equator meridian.
@@ -99,7 +99,7 @@ pub struct rm_pressure_ellipsoidal_head_stresses {
 #[repr(C)]
 #[derive(Clone, Copy)]
 #[allow(non_camel_case_types)]
-pub struct rm_pressure_conical_shell_stresses {
+pub struct rm_pressure_cone_stresses {
     /// The hoop.
     pub hoop: f64,
     /// The meridian.
@@ -129,7 +129,7 @@ pub struct rm_pressure_opening_balance {
 #[repr(C)]
 #[derive(Clone, Copy)]
 #[allow(non_camel_case_types)]
-pub struct rm_pressure_flange_bolt_loads {
+pub struct rm_pressure_bolt_loads {
     /// The operating.
     pub operating: f64,
     /// The seating.
@@ -602,14 +602,14 @@ pub unsafe extern "C" fn rm_pressure_ellipsoidal_head_stresses(
     a: f64,
     b: f64,
     t: f64,
-    out: *mut rm_pressure_ellipsoidal_head_stresses,
+    out: *mut rm_pressure_head_stresses,
     detail: *mut rm_pressure_detail,
 ) -> i32 {
     // SAFETY: the caller keeps the promises of this function.
     unsafe {
         put(detail, out, || {
             thickness::ellipsoidal_head_stresses(p, a, b, t)
-                .map(|s| rm_pressure_ellipsoidal_head_stresses {
+                .map(|s| rm_pressure_head_stresses {
                     crown: s.crown,
                     equator_meridian: s.equator_meridian,
                     equator_hoop: s.equator_hoop,
@@ -673,14 +673,14 @@ pub unsafe extern "C" fn rm_pressure_conical_shell_stresses(
     r: f64,
     t: f64,
     alpha: f64,
-    out: *mut rm_pressure_conical_shell_stresses,
+    out: *mut rm_pressure_cone_stresses,
     detail: *mut rm_pressure_detail,
 ) -> i32 {
     // SAFETY: the caller keeps the promises of this function.
     unsafe {
         put(detail, out, || {
             thickness::conical_shell_stresses(p, r, t, alpha)
-                .map(|s| rm_pressure_conical_shell_stresses {
+                .map(|s| rm_pressure_cone_stresses {
                     hoop: s.hoop,
                     meridian: s.meridian,
                 })
@@ -829,7 +829,7 @@ pub unsafe extern "C" fn rm_pressure_flange_bolt_loads(
     gasket_stress_operation: f64,
     gasket_stress_seating: f64,
     bolt_stress: f64,
-    out: *mut rm_pressure_flange_bolt_loads,
+    out: *mut rm_pressure_bolt_loads,
     detail: *mut rm_pressure_detail,
 ) -> i32 {
     // SAFETY: the caller keeps the promises of this function.
@@ -843,7 +843,7 @@ pub unsafe extern "C" fn rm_pressure_flange_bolt_loads(
                 gasket_stress_seating,
                 bolt_stress,
             )
-            .map(|s| rm_pressure_flange_bolt_loads {
+            .map(|s| rm_pressure_bolt_loads {
                 operating: s.operating,
                 seating: s.seating,
                 governing: s.governing,

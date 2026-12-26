@@ -227,17 +227,17 @@ typedef struct rm_pressure_compound_stresses {
 } rm_pressure_compound_stresses;
 
 /* Stresses of an ellipsoidal head in Pa. */
-typedef struct rm_pressure_ellipsoidal_head_stresses {
+typedef struct rm_pressure_head_stresses {
     double crown;
     double equator_meridian;
     double equator_hoop;
-} rm_pressure_ellipsoidal_head_stresses;
+} rm_pressure_head_stresses;
 
 /* Stresses of a cone in Pa. */
-typedef struct rm_pressure_conical_shell_stresses {
+typedef struct rm_pressure_cone_stresses {
     double hoop;
     double meridian;
-} rm_pressure_conical_shell_stresses;
+} rm_pressure_cone_stresses;
 
 /* Areas of an opening in m^2. */
 typedef struct rm_pressure_opening_balance {
@@ -250,12 +250,12 @@ typedef struct rm_pressure_opening_balance {
 } rm_pressure_opening_balance;
 
 /* Loads in N and the bolt area in m^2. */
-typedef struct rm_pressure_flange_bolt_loads {
+typedef struct rm_pressure_bolt_loads {
     double operating;
     double seating;
     double governing;
     double bolt_area;
-} rm_pressure_flange_bolt_loads;
+} rm_pressure_bolt_loads;
 
 /* Thin-wall membrane stresses: `p` in Pa, `r` and `t` in m. */
 int32_t rm_pressure_thin_wall_membrane_stresses(double p, double r, double t, int32_t shape, int32_t ends, rm_pressure_membrane *out, rm_pressure_detail *detail);
@@ -306,7 +306,7 @@ int32_t rm_pressure_sphere_thickness(double p, double r, double s, double e, dou
 int32_t rm_pressure_sphere_pressure(double t, double r, double s, double e, double *out, rm_pressure_detail *detail);
 
 /* Membrane stresses of an ellipsoidal head; `a` and `b` in m. */
-int32_t rm_pressure_ellipsoidal_head_stresses(double p, double a, double b, double t, rm_pressure_ellipsoidal_head_stresses *out, rm_pressure_detail *detail);
+int32_t rm_pressure_ellipsoidal_head_stresses(double p, double a, double b, double t, rm_pressure_head_stresses *out, rm_pressure_detail *detail);
 
 /* Thickness in m of an ellipsoidal head. */
 int32_t rm_pressure_ellipsoidal_head_thickness(double p, double a, double b, double s, double e, double *out, rm_pressure_detail *detail);
@@ -315,7 +315,7 @@ int32_t rm_pressure_ellipsoidal_head_thickness(double p, double a, double b, dou
 int32_t rm_pressure_ellipsoidal_head_pressure(double t, double a, double b, double s, double e, double *out, rm_pressure_detail *detail);
 
 /* Stresses of a cone; `alpha` in rad. */
-int32_t rm_pressure_conical_shell_stresses(double p, double r, double t, double alpha, rm_pressure_conical_shell_stresses *out, rm_pressure_detail *detail);
+int32_t rm_pressure_conical_shell_stresses(double p, double r, double t, double alpha, rm_pressure_cone_stresses *out, rm_pressure_detail *detail);
 
 /* Thickness in m of a cone; `alpha` in rad. */
 int32_t rm_pressure_conical_shell_thickness(double p, double r, double s, double e, double alpha, double *out, rm_pressure_detail *detail);
@@ -333,7 +333,7 @@ int32_t rm_pressure_flat_circular_cover_pressure(double t, double a, double s, d
 int32_t rm_pressure_opening_area_balance(double d, double t_r, double t, double width, double t_n, double t_rn, double height, double extra, rm_pressure_opening_balance *out, rm_pressure_detail *detail);
 
 /* Flange bolt loads in N and the bolt area in m^2. */
-int32_t rm_pressure_flange_bolt_loads(double g, double b, double p, double gasket_stress_operation, double gasket_stress_seating, double bolt_stress, rm_pressure_flange_bolt_loads *out, rm_pressure_detail *detail);
+int32_t rm_pressure_flange_bolt_loads(double g, double b, double p, double gasket_stress_operation, double gasket_stress_seating, double bolt_stress, rm_pressure_bolt_loads *out, rm_pressure_detail *detail);
 
 #ifdef __cplusplus
 }

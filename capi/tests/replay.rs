@@ -344,7 +344,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             (["value"].to_vec(), (st, vec![o], r))
         }
         "ellipsoidal_head_stresses" => {
-            let mut o = rm_pressure_ellipsoidal_head_stresses {
+            let mut o = rm_pressure_head_stresses {
                 crown: 0.0,
                 equator_meridian: 0.0,
                 equator_hoop: 0.0,
@@ -404,7 +404,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             (["value"].to_vec(), (st, vec![o], r))
         }
         "conical_shell_stresses" => {
-            let mut o = rm_pressure_conical_shell_stresses {
+            let mut o = rm_pressure_cone_stresses {
                 hoop: 0.0,
                 meridian: 0.0,
             };
@@ -531,7 +531,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             )
         }
         "flange_bolt_loads" => {
-            let mut o = rm_pressure_flange_bolt_loads {
+            let mut o = rm_pressure_bolt_loads {
                 operating: 0.0,
                 seating: 0.0,
                 governing: 0.0,

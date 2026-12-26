@@ -162,7 +162,7 @@ int main(void) {
         CHECK(rm_pressure_sphere_pressure(0.008, 0.5, 138000000.0, 0.85, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
     }
     {
-        rm_pressure_ellipsoidal_head_stresses r;
+        rm_pressure_head_stresses r;
         CHECK(rm_pressure_ellipsoidal_head_stresses(2000000.0, 0.5, 0.35, 0.01, &r, &d) == 0);
         CHECK(rm_pressure_ellipsoidal_head_stresses(NAN, 0.5, 0.35, 0.01, &r, &d) != 0 && d.kind != 0);
         CHECK(rm_pressure_ellipsoidal_head_stresses(2000000.0, 0.5, 0.35, 0.01, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
@@ -180,7 +180,7 @@ int main(void) {
         CHECK(rm_pressure_ellipsoidal_head_pressure(0.01, 0.5, 0.35, 138000000.0, 0.85, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
     }
     {
-        rm_pressure_conical_shell_stresses r;
+        rm_pressure_cone_stresses r;
         CHECK(rm_pressure_conical_shell_stresses(2000000.0, 0.5, 0.01, 0.0, &r, &d) == 0);
         CHECK(rm_pressure_conical_shell_stresses(NAN, 0.5, 0.01, 0.0, &r, &d) != 0 && d.kind != 0);
         CHECK(rm_pressure_conical_shell_stresses(2000000.0, 0.5, 0.01, 0.0, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
@@ -216,7 +216,7 @@ int main(void) {
         CHECK(rm_pressure_opening_area_balance(0.1, 0.01, 0.02, 0.2, 0.01, 0.002, 0.03, 0.0001, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
     }
     {
-        rm_pressure_flange_bolt_loads r;
+        rm_pressure_bolt_loads r;
         CHECK(rm_pressure_flange_bolt_loads(0.5, 0.01, 2000000.0, 20000000.0, 5000000.0, 150000000.0, &r, &d) == 0);
         CHECK(rm_pressure_flange_bolt_loads(NAN, 0.01, 2000000.0, 20000000.0, 5000000.0, 150000000.0, &r, &d) != 0 && d.kind != 0);
         CHECK(rm_pressure_flange_bolt_loads(0.5, 0.01, 2000000.0, 20000000.0, 5000000.0, 150000000.0, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
