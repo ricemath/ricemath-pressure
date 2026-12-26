@@ -186,6 +186,10 @@ each has its own settings block and gets the result of the single thread.
 
 The folder `excel/` is a language binding of this header (Office.js custom functions, namespace `RICEMATH.PRESSURE`). `tools/gen_excel.py` reads this header and writes `excel/generated/`; a test fails when a function of the header has no Excel function. A name `rm_pressure_<name>` is `RICEMATH.PRESSURE.<NAME>`; the forms `_u` and `_propagate` are `<NAME>_U`.
 
+## Perl
+
+The folder `perl/` binds this header with FFI::Platypus. `tools/gen_perl.py` reads the header and writes `perl/lib/Math/RiceMath/Pressure/Functions.pm`; the test `perl/t/00-coverage.t` reads the header and checks that each function has a Perl wrapper.
+
 ## Excel add-in
 
 The folder `excel-xll/` uses this header. `tools/gen_excel_xll.py` reads `capi/include/ricemath_pressure.h` and writes the list of functions (`excel-xll/src/udf_list.h`, `udf_u_list.h`) and the call code (`excel-xll/generated/`). The plain call and the `_u` call of each function are in the add-in; the `settings_` calls are used by the `PRESSURE_SETTINGS_*` functions; the `_propagate` and `_batch` calls are not yet.

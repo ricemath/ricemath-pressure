@@ -80,4 +80,10 @@ standard deviation, and one invalid input for each function.
 
 The same calls exist in Excel as `RICEMATH.PRESSURE.<NAME>` (see `excel/README.md`): the Excel names are the Python names in capitals, the uncertain form has the ending `_U`, and the settings calls are `SETTINGS_RESET`, `SETTINGS_FROM_YAML`, `SETTINGS_FROM_ENV`, `SETTINGS_SET`, `SETTINGS_GET`, `SETTINGS_YAML` and `SETTINGS_DESCRIBE`.
 
+## Perl
+
+The Perl package in `perl/` has the same function names, settings calls and errors as this package; see `perl/README.md`.
+
+## Excel add-in
+
 The Python functions are also in Excel as the add-in `excel-xll/` (names `PRESSURE_<FUNCTION>`, with the ending `_U` for an uncertain number); see `excel-xll/README.md`.
