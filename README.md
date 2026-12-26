@@ -21,6 +21,8 @@ Reports and student projects write these formulas again, with the constants type
 3. **It is small.** Rust, `no_std`, no memory allocation, one dependency (`libm`). Packages for Python and other
    languages use the same core, so each language gives the same numbers.
 
+The library also runs on small processors without an operating system (tested build: ARM Cortex-M4F and M7, Rust target `thumbv7em-none-eabihf`).
+
 The library can write its full settings as text, with the citation of each value, and a short fingerprint of
 them. You can print the fingerprint in a paper or attach the text, so that a reader can repeat the calculation.
 
