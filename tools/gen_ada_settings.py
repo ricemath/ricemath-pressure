@@ -36,18 +36,7 @@ def q(text):
     return '"' + text.replace('"', '""') + '"'
 
 
-def build():
-    consts = rows("constants.tsv")
-    infos = rows("settings.tsv")
-    sets = []
-    for r in consts:
-        if r[0] not in sets:
-            sets.append(r[0])
-    fields = []
-    for r in consts:
-        if r[1] not in fields:
-            fields.append(r[1])
-    by = {(r[0], r[1]): r for r in consts}
+def build_ads(sets, fields, infos):
     s = [FIRST, "", "package Ricemath_Pressure.Settings_Data is", ""]
     s += ["   --  The physical constants of spec/constants.tsv, in SI units.", "   type Constants is record"]
     for f in fields:
@@ -57,8 +46,7 @@ def build():
           "   function Field_Unit (Index : Positive) return String;", ""]
     s += [f"   Set_Count : constant := {len(sets)};", "   function Set_Key (Index : Positive) return String;",
           "   function Set_Citation (Index : Positive) return String;", ""]
-    for k in sets:
-        s += [f"   function {ada_name(k)} return Constants;"]
+    s += [f"   function {ada_name(k)} return Constants;" for k in sets]
     s += ["", "   function By_Key (Key : String; Found : out Boolean) return Constants;",
           "   function Get_Field (C : Constants; Name : String; Found : out Boolean) return Measured;",
           "   procedure Put_Field (C : in out Constants; Name : String; Value : Measured; Found : out Boolean);",
@@ -71,36 +59,27 @@ def build():
           "   function Info_Exact (Index : Positive) return Boolean;",
           "   function Info_Text (Index : Positive) return String;", "",
           "end Ricemath_Pressure.Settings_Data;", ""]
-    ads = "\n".join(s)
+    return "\n".join(s)
 
-    def table(fname, items, ret="String"):
-        out = [f"   function {fname} (Index : Positive) return {ret} is", "   begin", "      case Index is"]
-        for i, v in enumerate(items, 1):
-            out.append(f"         when {i} => return {v};")
-        out += ["         when others => return " + ('False' if ret == 'Boolean' else '""') + ";", "      end case;",
-                f"   end {fname};", ""]
-        return out
 
-    b = [FIRST, "", "package body Ricemath_Pressure.Settings_Data is", ""]
-    b += table("Field_Name", [q(f) for f in fields])
-    b += table("Field_Unit", [q(by[(sets[0], f)][4]) for f in fields])
-    b += table("Set_Key", [q(k) for k in sets])
-    b += table("Set_Citation", [q(by[(k, fields[0])][5] + ", " + by[(k, fields[0])][6]) for k in sets])
-    for k in sets:
-        b += [f"   function {ada_name(k)} return Constants is", "   begin", "      return"]
-        parts = []
-        for f in fields:
-            r = by[(k, f)]
-            parts.append(f"         {ada_name(f)} => (Value => {lit(r[2])}, Std_Dev => {lit(r[3])})")
-        parts.append(f"         Key => Names.To_Bounded_String ({q(k)})")
-        b += ["        (" + ",\n".join(parts).lstrip() + ");", f"   end {ada_name(k)};", ""]
-    b += ["   function By_Key (Key : String; Found : out Boolean) return Constants is", "   begin",
-          "      Found := True;"]
-    for k in sets:
-        b += [f"      if Key = {q(k)} then", f"         return {ada_name(k)};", "      end if;"]
-    b += ["      Found := False;", f"      return {ada_name(sets[0])};", "   end By_Key;", ""]
-    b += ["   function Get_Field (C : Constants; Name : String; Found : out Boolean) return Measured is",
-          "   begin", "      Found := True;"]
+def table(fname, items, ret="String"):
+    out = [f"   function {fname} (Index : Positive) return {ret} is", "   begin", "      case Index is"]
+    for i, v in enumerate(items, 1):
+        out.append(f"         when {i} => return {v};")
+    out += ["         when others => return " + ('False' if ret == 'Boolean' else '""') + ";", "      end case;",
+            f"   end {fname};", ""]
+    return out
+
+def set_function(k, fields, by):
+    parts = [f"         {ada_name(f)} => (Value => {lit(by[(k, f)][2])}, Std_Dev => {lit(by[(k, f)][3])})" for f in fields]
+    parts.append(f"         Key => Names.To_Bounded_String ({q(k)})")
+    return [f"   function {ada_name(k)} return Constants is", "   begin", "      return",
+            "        (" + ",\n".join(parts).lstrip() + ");", f"   end {ada_name(k)};", ""]
+
+
+def field_access(fields):
+    b = ["   function Get_Field (C : Constants; Name : String; Found : out Boolean) return Measured is",
+         "   begin", "      Found := True;"]
     for f in fields:
         b += [f"      if Name = {q(f)} then", f"         return C.{ada_name(f)};", "      end if;"]
     b += ["      Found := False;", "      return Exact (0.0);", "   end Get_Field;", ""]
@@ -108,7 +87,23 @@ def build():
           "   begin", "      Found := True;"]
     for f in fields:
         b += [f"      if Name = {q(f)} then", f"         C.{ada_name(f)} := Value;", "         return;", "      end if;"]
-    b += ["      Found := False;", "   end Put_Field;", ""]
+    return b + ["      Found := False;", "   end Put_Field;", ""]
+
+
+def build_adb(sets, fields, infos, by):
+    b = [FIRST, "", "package body Ricemath_Pressure.Settings_Data is", ""]
+    b += table("Field_Name", [q(f) for f in fields])
+    b += table("Field_Unit", [q(by[(sets[0], f)][4]) for f in fields])
+    b += table("Set_Key", [q(k) for k in sets])
+    b += table("Set_Citation", [q(by[(k, fields[0])][5] + ", " + by[(k, fields[0])][6]) for k in sets])
+    for k in sets:
+        b += set_function(k, fields, by)
+    b += ["   function By_Key (Key : String; Found : out Boolean) return Constants is", "   begin",
+          "      Found := True;"]
+    for k in sets:
+        b += [f"      if Key = {q(k)} then", f"         return {ada_name(k)};", "      end if;"]
+    b += ["      Found := False;", f"      return {ada_name(sets[0])};", "   end By_Key;", ""]
+    b += field_access(fields)
     b += table("Info_Key", [q(r[0]) for r in infos])
     b += table("Info_Unit", [q("" if r[4] == "-" else r[4]) for r in infos])
     b += table("Info_Citation", [q(r[7]) for r in infos])
@@ -116,13 +111,22 @@ def build():
     b += table("Info_Exact", ["True" if r[3] == "0" else "False" for r in infos], "Boolean")
     b += table("Info_Text", [q(r[9]) for r in infos])
     b += ["end Ricemath_Pressure.Settings_Data;", ""]
-    return {OUT_ADS: ads, OUT_ADB: "\n".join(b)}
+    return "\n".join(b)
+
+
+def build():
+    consts = rows("constants.tsv")
+    infos = rows("settings.tsv")
+    sets = list(dict.fromkeys(r[0] for r in consts))
+    fields = list(dict.fromkeys(r[1] for r in consts))
+    by = {(r[0], r[1]): r for r in consts}
+    return {OUT_ADS: build_ads(sets, fields, infos), OUT_ADB: build_adb(sets, fields, infos, by)}
 
 
 def main():
     files = build()
     if "--check" in sys.argv:
-        bad = [p for p, t in files.items() if not os.path.exists(p) or Path(p).read_text(encoding="utf-8") != t]
+        bad = [p for p, t in files.items() if not Path(p).exists() or Path(p).read_text(encoding="utf-8") != t]
         if bad:
             print("generated file differs: " + ", ".join(bad), file=sys.stderr)
             sys.exit(1)
