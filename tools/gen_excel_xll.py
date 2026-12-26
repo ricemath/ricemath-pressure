@@ -127,10 +127,41 @@ def render(text):
     return lists
 
 
+def readme_section(names):
+    """The function table of excel-xll/README.md, from the table rows of docs/pages/functions.md."""
+    rows = []
+    for line in Path(ROOT, "docs", "pages", "functions.md").read_text(encoding="utf-8").split("\n"):
+        m = re.match(r"\| (`[^|]+`) \| (.+) \|$", line)
+        if not m:
+            continue
+        calls = re.findall(r"`([a-z_0-9]+)\(([^`]*)\)`", m.group(1))
+        if not calls or calls[0][0] not in names:
+            continue
+        text = re.sub(r"`([a-z_0-9]+)\(([^`]*)\)`", lambda x: "`PRESSURE_%s(%s)`" % (x.group(1).upper(), x.group(2)), m.group(1))
+        rows.append(f"| {text} | {m.group(2)} |")
+    return "\n".join(["| Function | Gives |", "|---|---|"] + rows)
+
+
+def render_readme(names):
+    path = os.path.join(ROOT, "excel-xll", "README.md")
+    text = Path(path).read_text(encoding="utf-8")
+    a, b = "<!-- functions:begin -->\n", "<!-- functions:end -->"
+    i, j = text.index(a) + len(a), text.index(b)
+    return path, text[:i] + readme_section(names) + "\n" + text[j:]
+
+
 def main():
     text = Path(HEADER).read_text(encoding="utf-8")
     lists = render(text)
     bad = 0
+    cnames = set(re.findall(r"RMX_UDF\((\w+),", lists["list"]))
+    rpath, rtext = render_readme(cnames)
+    if "--check" in sys.argv:
+        if Path(rpath).read_text(encoding="utf-8") != rtext:
+            print("gen_excel_xll: the function table of excel-xll/README.md differs; run tools/gen_excel_xll.py", file=sys.stderr)
+            bad = 1
+    else:
+        Path(rpath).write_text(rtext, encoding="utf-8")
     for key, path in OUTS.items():
         if "--check" in sys.argv:
             if not os.path.exists(path) or Path(path).read_text(encoding="utf-8") != lists[key]:
