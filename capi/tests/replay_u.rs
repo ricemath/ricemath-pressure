@@ -13,11 +13,8 @@
     clippy::indexing_slicing,
     clippy::cognitive_complexity,
     clippy::panic,
-    clippy::undocumented_unsafe_blocks,
     clippy::multiple_unsafe_ops_per_block,
     clippy::unwrap_used,
-    clippy::expect_used,
-    clippy::std_instead_of_core,
     reason = "a replay test: it reads the rows in order and calls the exports through raw pointers"
 )]
 

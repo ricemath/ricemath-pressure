@@ -4,7 +4,6 @@
 #![expect(
     clippy::unreadable_literal,
     clippy::many_single_char_names,
-    clippy::too_many_lines,
     clippy::cast_precision_loss,
     clippy::inconsistent_digit_grouping,
     clippy::manual_midpoint,
@@ -281,7 +280,7 @@ impl Rng {
         ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
     }
     fn normal(&mut self) -> f64 {
-        (-2.0 * self.unit().ln()).sqrt() * (2.0 * std::f64::consts::PI * self.unit()).cos()
+        (-2.0 * self.unit().ln()).sqrt() * (2.0 * core::f64::consts::PI * self.unit()).cos()
     }
 }
 
