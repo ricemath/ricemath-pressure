@@ -18,7 +18,7 @@ ARG_ENUM = {"shape": "Shape", "ends": "Ends", "edge": "CoverEdge", "criterion": 
 FIELD_ENUM = {"governing": "CollapseFormula", "kind": "LengthKind", "bore_reyields": "bool"}
 SKIP_STRUCTS = {"detail", "measured", "uncertain", "budget", "field"}
 KEYWORDS = {"in", "out", "ref", "base", "params", "object", "string", "event", "lock", "checked", "default", "operator"}
-CTYPE = {"double": "double", "int32_t": "int", "size_t": "nuint", "int64_t": "long", "uint64_t": "ulong", "char": "byte",
+CTYPE = {"double": "double", "int32_t": "int", "size_t": "nuint", "int64_t": "long", "uint64_t": "ulong", "uint32_t": "uint", "char": "byte",
          "void": "void"}
 
 
@@ -181,7 +181,7 @@ def gen_functions(structs, funcs):
             else:
                 o.append("        return o;\n    }\n\n")
                 body = "{ return new Dictionary<string, double> { [\"\"] = Pressure.%s(%s) }; }" % (mname, ", ".join(["d[%d]" % i for i in range(len(doubles))] + ["(%s)e[%d]" % (e, i) for i, (e, _) in enumerate(enums)]))
-            cat.append("        [\"%s\"] = new(%d, new[] { %s }, (d, e) => %s),\n" % (n, len(doubles), ", ".join('"%s"' % e for e, _ in enums), body))
+            cat.append("        [\"%s\"] = new(%d, new string[] { %s }, (d, e) => %s),\n" % (n, len(doubles), ", ".join('"%s"' % e for e, _ in enums), body))
         elif kind == "u":
             ms = [nm for t, nm, _ in p if t == "rm_pressure_measured"]
             sig = ", ".join(["Measured %s" % camel(m) for m in ms] + enum_params + [settings])
@@ -213,7 +213,7 @@ def gen_functions(structs, funcs):
             rt = "Uncertain" if not names else pascal(rec_of[base]) + "Uncertain"
             args = ["v", "s", "c"] + enum_args
             o.append("    %spublic static Propagated<%s> %s(%s)\n    {\n        Settings.Check(settings);\n        double[]? flat = Interop.Flatten(correlation, %d);\n"
-                     "        Interop.CheckLengths(values, stdDevs, %d);\n        double* g = stackalloc double[%d];\n        NDetail d = default;\n        int status;\n"
+                     "        Interop.CheckLengths(%d, values, stdDevs);\n        double* g = stackalloc double[%d];\n        NDetail d = default;\n        int status;\n"
                      % (doc, rt, mname, sig, n_in, n_in, rows * n_in))
             if names:
                 o.append("        NField* o = stackalloc NField[%d];\n" % rows)
@@ -232,7 +232,7 @@ def gen_functions(structs, funcs):
             arrs = [nm for t, nm, _ in p if t == "const double *"]
             sig = ", ".join(["double[] %s" % camel(a) for a in arrs] + [settings])
             o.append("    %spublic static double[] %s(%s)\n    {\n        Settings.Check(settings);\n        int n = %s.Length;\n" % (doc, mname, sig, camel(arrs[0])))
-            o.append("        Interop.CheckLengths(%s, n);\n" % ", ".join(camel(a) for a in arrs))
+            o.append("        Interop.CheckLengths(n, %s);\n" % ", ".join(camel(a) for a in arrs))
             o.append("        double[] result = new double[n];\n        nuint bad = 0;\n        NDetail d = default;\n        int status;\n")
             fx = ", ".join("p%d = %s" % (i, camel(a)) for i, a in enumerate(arrs))
             args = ", ".join("p%d" % i for i in range(len(arrs)))

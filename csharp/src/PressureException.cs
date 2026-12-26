@@ -3,7 +3,7 @@ namespace Ricemath.Pressure;
 /// <summary>An error of the library: the kind, the argument and the reason.</summary>
 public sealed class PressureException : Exception
 {
-    public PressureException(string kind, string argument, string reason, int status = 0, int index = -1)
+    public PressureException(string kind, string argument, string reason, int status = 0, int index = -1, int line = 0)
         : base(Format(kind, argument, reason, index))
     {
         Kind = kind;
@@ -11,6 +11,7 @@ public sealed class PressureException : Exception
         Reason = reason;
         Status = status;
         Index = index;
+        Line = line;
     }
 
     /// <summary>The name of the error, for example OutOfRange or NotFinite.</summary>
@@ -25,6 +26,9 @@ public sealed class PressureException : Exception
     /// <summary>The status number of the C library.</summary>
     public int Status { get; }
 
+    /// <summary>For a config text: the line of the error, else 0.</summary>
+    public int Line { get; }
+
     /// <summary>For an array call: the index of the first wrong row, else -1.</summary>
     public int Index { get; }
 
@@ -35,7 +39,8 @@ public sealed class PressureException : Exception
             Interop.Text(detail->argument, 48),
             Interop.Text(detail->reason, 64),
             status,
-            index);
+            index,
+            (int)detail->line);
     }
 
     private static string Format(string kind, string argument, string reason, int index)

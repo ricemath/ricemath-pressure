@@ -79,27 +79,13 @@ internal static unsafe class Interop
         return flat;
     }
 
-    internal static void CheckLengths(double[] a, int n)
+    internal static void CheckLengths(int n, params double[][] arrays)
     {
-        if (a.Length != n)
+        foreach (double[] a in arrays)
         {
-            throw new ArgumentException("expected " + n + " numbers, got " + a.Length);
-        }
-    }
-
-    internal static void CheckLengths(double[] a, double[] b, int n)
-    {
-        CheckLengths(a, n);
-        CheckLengths(b, n);
-    }
-
-    internal static void CheckLengths(double[] first, int n, params double[][] others)
-    {
-        foreach (double[] o in others)
-        {
-            if (o.Length != n)
+            if (a.Length != n)
             {
-                throw new ArgumentException("the arrays have not the same length");
+                throw new ArgumentException("expected " + n + " numbers, got " + a.Length);
             }
         }
     }
