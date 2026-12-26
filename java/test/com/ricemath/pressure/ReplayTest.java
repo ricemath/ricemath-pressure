@@ -68,8 +68,9 @@ public final class ReplayTest {
         return v instanceof Number n ? n.doubleValue() : v instanceof Boolean b ? (b ? 1 : 0) : Double.NaN;
     }
 
-    static boolean close(double got, double want) {
-        return Math.abs(got - want) <= 1e-9 * Math.abs(want) + 1e-300;
+    /** Relative 1e-9; a result near 0 may differ by 1e-12 of the largest input (cancellation). */
+    static boolean close(double got, double want, double scale) {
+        return Math.abs(got - want) <= 1e-9 * Math.abs(want) + 1e-12 * scale;
     }
 
     public static void main(String[] argv) throws Exception {
@@ -88,10 +89,14 @@ public final class ReplayTest {
                 }
                 String[] options = c[2].equals("-") ? new String[0] : c[2].split(":");
                 String[] values = c[3].split(";");
+                double scale = 0;
+                for (String v : values) {
+                    scale = Math.max(scale, Math.abs(Double.parseDouble(v)));
+                }
                 try {
                     Object got = m.invoke(null, arguments(m, values, options, false));
                     double want = Double.parseDouble(c[5]);
-                    Check.that(close(field(got, c[4]), want), c[0] + " " + c[1] + " " + c[4] + ": got "
+                    Check.that(close(field(got, c[4]), want, scale), c[0] + " " + c[1] + " " + c[4] + ": got "
                         + field(got, c[4]) + ", expected " + want);
                     Method u = null;
                     for (Method k : Pressure.class.getMethods()) {
@@ -104,7 +109,7 @@ public final class ReplayTest {
                     if (u != null) {
                         Object gu = u.invoke(null, arguments(u, values, options, true));
                         double wantU = field(gu instanceof Uncertain ? gu : gu.getClass().getMethod(camel(c[4])).invoke(gu), "value");
-                        Check.that(close(wantU, want) || wantU == want, c[0] + " " + c[1] + " uncertain form: " + wantU);
+                        Check.that(close(wantU, want, scale), c[0] + " " + c[1] + " uncertain form: " + wantU);
                     }
                     rows++;
                 } catch (InvocationTargetException e) {
