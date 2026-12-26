@@ -247,7 +247,7 @@ Each function of this page is available in COBOL under its C name `rm_pressure_<
 
 ## Ada
 
-The Ada library (`ada/`) has `lame_radial_stress`, `lame_hoop_stress` and `thick_sphere_stresses` of this page as `Lame_Radial_Stress`, `Lame_Hoop_Stress` and `Thick_Sphere_Stresses` in the package `Ricemath_Pressure.Cylinder`, each with the plain, `_U` and `_Propagate` forms, and the same inputs, units and results. A call gives a result record with a status, not an exception. See `ada/README.md`.
+The Ada library (`ada/`) has all functions of the modules `cylinder` and `external` of this page (for example `Lame_Hoop_Stress` and `Thick_Cylinder_Bore_Check` in the package `Ricemath_Pressure.Cylinder`, and `External_Collapse` in `Ricemath_Pressure.External`), each with the plain, `_U` and `_Propagate` forms, and the same inputs, units and results. The array calls are not in Ada: use a loop. A call gives a result record with a status, not an exception. See `ada/README.md`.
 
 ## Perl
 

@@ -74,7 +74,7 @@ Copyright (c) 2026 Kevin J. Rice.
 
 ## Ada
 
-The folder `ada/` is the Alire crate `ricemath_pressure` (Ada 2022, written in Ada). It has the Lame functions of the module `cylinder` with plain, `_U` and `_Propagate` forms. See `ada/README.md`.
+The folder `ada/` is the Alire crate `ricemath_pressure` (Ada 2022, written in Ada). It has the functions of the modules `cylinder` and `external` with plain, `_U` and `_Propagate` forms and the settings calls (the other modules are not in Ada yet). See `ada/README.md`.
 
 ## Perl
 

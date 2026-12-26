@@ -1,6 +1,7 @@
 with Ada.Containers.Indefinite_Ordered_Sets;
+with Ada.Characters.Handling;
+with Ada.Directories;
 with Ada.Containers.Indefinite_Vectors;
-with Ada.Environment_Variables;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with Ada.Text_IO;
@@ -8,6 +9,8 @@ with Ada.Text_IO.Unbounded_IO;
 with AUnit.Assertions;
 with Ricemath_Pressure.Catalog;
 with Ricemath_Pressure.Cylinder;
+with Ricemath_Pressure.External;
+with Ricemath_Pressure.Settings;
 
 package body Pressure_Tests is
 
@@ -163,6 +166,180 @@ package body Pressure_Tests is
       Assert (Count > 0, "no row was replayed");
    end Replay_Cylinder;
 
+
+   ---------------------------------------------------------------------------
+   --  Replay of the other functions of tests/data/cylinder.tsv and tests/data/external.tsv
+
+   function Ends_Of (Text : String) return Cylinder.End_Condition is
+     (if Text = "open" then Cylinder.Open
+      elsif Text = "closed" then Cylinder.Closed
+      else Cylinder.Plane_Strain);
+
+   procedure Replay_File (File_Name : String; Count : in out Natural) is
+      File  : Ada.Text_IO.File_Type;
+      First : Boolean := True;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, File_Name);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line   : constant String :=
+              Ada.Strings.Unbounded.To_String (Ada.Text_IO.Unbounded_IO.Get_Line (File));
+            Fields : constant String_Vectors.Vector := Split (Line, ASCII.HT);
+         begin
+            if First then
+               First := False;
+            elsif Natural (Fields.Length) >= 7 then
+               declare
+                  Fn     : constant String := Fields (1);
+                  Opt    : constant String := Fields (3);
+                  Output : constant String := Fields (5);
+                  X      : constant Real_Array := Numbers (Fields (4));
+                  Want   : constant Real := Real'Value (Fields (6));
+                  Want_G : constant Real_Array := Numbers (Fields (7));
+                  Zeros  : constant Real_Array (X'Range) := (others => 0.0);
+                  Where  : constant String := Fn & " " & Fields (2) & " " & Output;
+                  Got    : Real := 0.0;
+                  Got_G  : Real_Array (1 .. 11) := (others => 0.0);
+                  Known  : Boolean := True;
+                  Scale  : Real := 0.0;
+                  --  The index of the output of a function with several outputs.
+                  K      : constant Positive :=
+                    (if Fn = "thin_wall_membrane_stresses" then
+                       (if Output = "hoop" then 1 elsif Output = "axial" then 2 else 3)
+                     elsif Output = "radial" then 1
+                     elsif Output = "hoop" then 2
+                     elsif Output = "axial" then 3
+                     elsif Output = "von_mises" then 4
+                     elsif Output = "tresca" then 5
+                     elsif Output = "safety_factor" then 6
+                     else 1);
+                  procedure Take_Set (S : Propagated_Set; V : Real; Status : Outcome) is
+                  begin
+                     Assert (Status.Status = Ok, Where & ": " & Image (Status));
+                     Got := V;
+                     for I in X'Range loop
+                        Got_G (I) := S.Gradient (K, I);
+                     end loop;
+                  end Take_Set;
+                  procedure Take_One (P : Propagated_Result; V : Real_Result) is
+                  begin
+                     Assert (V.Status.Status = Ok, Where & ": " & Image (V.Status));
+                     Got := V.Value;
+                     for I in X'Range loop
+                        Got_G (I) := P.Gradient (I);
+                     end loop;
+                  end Take_One;
+               begin
+                  if Fn = "thick_cylinder_axial_stress" then
+                     Take_One
+                       (Cylinder.Thick_Cylinder_Axial_Stress_Propagate (X, Zeros, Ends_Of (Opt)),
+                        Cylinder.Thick_Cylinder_Axial_Stress
+                          (X (1), X (2), X (3), X (4), X (5), Ends_Of (Opt)));
+                  elsif Fn = "lame_radial_displacement" then
+                     Take_One
+                       (Cylinder.Lame_Radial_Displacement_Propagate (X, Zeros, Ends_Of (Opt)),
+                        Cylinder.Lame_Radial_Displacement
+                          (X (1), X (2), X (3), X (4), X (5), X (6), X (7), Ends_Of (Opt)));
+                  elsif Fn = "thin_wall_required_thickness" then
+                     declare
+                        W : constant Cylinder.Shape :=
+                          (if Opt = "sphere" then Cylinder.Sphere else Cylinder.Tube);
+                     begin
+                        Take_One
+                          (Cylinder.Thin_Wall_Required_Thickness_Propagate (X, Zeros, W),
+                           Cylinder.Thin_Wall_Required_Thickness (X (1), X (2), X (3), X (4), W));
+                     end;
+                  elsif Fn = "compound_cylinder_interface_pressure" then
+                     Take_One
+                       (Cylinder.Compound_Cylinder_Interface_Pressure_Propagate (X, Zeros),
+                        Cylinder.Compound_Cylinder_Interface_Pressure
+                          (X (1), X (2), X (3), X (4), X (5), X (6), X (7), X (8)));
+                  elsif Fn = "thin_wall_membrane_stresses" then
+                     declare
+                        Colon : constant Natural := Ada.Strings.Fixed.Index (Opt, ":");
+                        W : constant Cylinder.Shape :=
+                          (if Opt (Opt'First .. Colon - 1) = "sphere" then Cylinder.Sphere
+                           else Cylinder.Tube);
+                        En : constant Cylinder.End_Condition := Ends_Of (Opt (Colon + 1 .. Opt'Last));
+                        R : constant Cylinder.Membrane_Result :=
+                          Cylinder.Thin_Wall_Membrane_Stresses (X (1), X (2), X (3), W, En);
+                     begin
+                        Take_Set
+                          (Cylinder.Thin_Wall_Membrane_Stresses_Propagate (X, Zeros, W, En),
+                           (if K = 1 then R.Hoop elsif K = 2 then R.Axial else R.Radial),
+                           R.Status);
+                     end;
+                  elsif Fn = "thick_cylinder_bore_check" then
+                     declare
+                        En : constant Cylinder.End_Condition := Ends_Of (Opt);
+                        R : constant Cylinder.Bore_Result :=
+                          Cylinder.Thick_Cylinder_Bore_Check
+                            (X (1), X (2), X (3), X (4), X (5), X (6), En);
+                     begin
+                        Take_Set
+                          (Cylinder.Thick_Cylinder_Bore_Check_Propagate (X, Zeros, En),
+                           (case K is
+                              when 1 => R.Radial, when 2 => R.Hoop, when 3 => R.Axial,
+                              when 4 => R.Von_Mises, when 5 => R.Tresca,
+                              when others => R.Safety_Factor),
+                           R.Status);
+                     end;
+                  elsif Fn = "compound_cylinder_stresses" then
+                     declare
+                        R : constant Cylinder.Compound_Result :=
+                          Cylinder.Compound_Cylinder_Stresses
+                            (X (1), X (2), X (3), X (4), X (5), X (6), X (7), X (8), X (9),
+                             X (10), X (11));
+                     begin
+                        Take_Set
+                          (Cylinder.Compound_Cylinder_Stresses_Propagate (X, Zeros),
+                           (if K = 1 then R.Radial else R.Hoop), R.Status);
+                     end;
+                  elsif Fn = "external_collapse_long" then
+                     Take_One
+                       (External.External_Collapse_Long_Propagate (X, Zeros),
+                        External.External_Collapse_Long (X (1), X (2), X (3), X (4)));
+                  elsif Fn = "external_collapse_finite" then
+                     Take_One
+                       (External.External_Collapse_Finite_Propagate (X, Zeros),
+                        External.External_Collapse_Finite (X (1), X (2), X (3), X (4), X (5)));
+                  elsif Fn = "external_strain_factor" then
+                     Take_One
+                       (External.External_Strain_Factor_Propagate (X, Zeros),
+                        External.External_Strain_Factor (X (1), X (2), X (3), X (4)));
+                  else
+                     Known := False;
+                  end if;
+
+                  if Known then
+                     Count := Count + 1;
+                     Assert (Close (Got, Want), Where & ": value differs from the reference");
+                     for I in Want_G'Range loop
+                        Scale := Real'Max (Scale, abs Want_G (I));
+                     end loop;
+                     for I in Want_G'Range loop
+                        Assert
+                          (Close (Got_G (I), Want_G (I))
+                           or else abs (Got_G (I) - Want_G (I)) <= 1.0e-9 * Scale,
+                           Where & ": gradient entry" & I'Image & " differs from the reference");
+                     end loop;
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+   end Replay_File;
+
+   procedure Replay_Rest (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Count : Natural := 0;
+   begin
+      Replay_File (Data_File, Count);
+      Replay_File ("../tests/data/external.tsv", Count);
+      Assert (Count >= 100, "too few rows replayed:" & Count'Image);
+   end Replay_Rest;
+
    ---------------------------------------------------------------------------
    --  One invalid input for each function
 
@@ -190,6 +367,31 @@ package body Pressure_Tests is
            (Cylinder.Thick_Sphere_Stresses_Propagate (V, [0.0, 0.0, 0.0, 0.0, 0.0]).Status,
             "sphere propagate");
       end loop;
+      --  One invalid input for each other function: the status and the argument name.
+      declare
+         procedure Named (Status : Outcome; Argument : String; Where : String) is
+         begin
+            Assert (Status.Status = Out_Of_Range, Where & ": want Out_Of_Range, got " & Image (Status));
+            Assert (Names.To_String (Status.Argument) = Argument,
+                    Where & ": argument is " & Names.To_String (Status.Argument));
+         end Named;
+         use Cylinder;
+      begin
+         Named (Thick_Cylinder_Axial_Stress (1.0, 0.0, 0.1, 0.05, 0.3, Closed).Status, "r_o", "axial");
+         Named (Lame_Radial_Displacement (1.0, 0.0, 0.05, 0.1, 0.07, 0.0, 0.3, Open).Status, "E", "displacement");
+         Named (Thin_Wall_Required_Thickness (1.0, 0.5, 100.0, 1.5, Cylinder.Tube).Status,
+                "joint_efficiency", "thickness");
+         Named (Compound_Cylinder_Interface_Pressure (1.0e-5, 0.0, 0.05, 0.1, 2.0e11, 0.3, 2.0e11, 0.3).Status,
+                "r_i", "interface pressure");
+         Named (Thin_Wall_Membrane_Stresses (1.0, 0.5, 0.0, Cylinder.Tube, Closed).Status, "t", "membrane");
+         Named (Thick_Cylinder_Bore_Check (1.0, 0.0, 0.05, 0.1, 0.3, 0.0, Closed).Status, "Sy", "bore");
+         Named (Compound_Cylinder_Stresses (0.0, 1.0, 0.0, 0.05, 0.075, 0.1, 2.0e11, 0.3, 2.0e11, 0.3, 0.2).Status,
+                "r", "compound");
+         Named (External.External_Collapse_Long (0.0, 0.3, 0.01, 1.0).Status, "e", "collapse long");
+         Named (External.External_Collapse_Finite (2.0e11, 0.3, 0.01, 1.0, 0.0).Status, "length", "collapse finite");
+         Named (External.External_Collapse (2.0e11, 0.7, 0.01, 1.0, 1.0).Status, "nu", "collapse");
+         Named (External.External_Strain_Factor (0.3, 1.0, 2.0, 1.0).Status, "t", "strain factor");
+      end;
       Assert (Image (Cylinder.Lame_Radial_Stress (1.0, 0.0, 0.1, 0.05, 0.07).Status)
               = "argument `r_o` is outside its range", "text of the error");
    end Invalid_Input;
@@ -280,6 +482,162 @@ package body Pressure_Tests is
    end Uncertain_Rules;
 
    ---------------------------------------------------------------------------
+   --  Settings: the cases of spec/config_cases.tsv, the defaults of spec/constants.tsv
+
+   package RS renames Ricemath_Pressure.Settings;
+   use type RS.Settings;
+   use type RS.Config_Kind;
+
+   function Unescape (Text : String) return String is
+      Result : Ada.Strings.Unbounded.Unbounded_String;
+      I      : Positive := Text'First;
+   begin
+      while I <= Text'Last loop
+         if Text (I) = '\' and then I < Text'Last and then Text (I + 1) in 'n' | 'r' | 't' then
+            Ada.Strings.Unbounded.Append
+              (Result, (case Text (I + 1) is when 'n' => ASCII.LF, when 'r' => ASCII.CR, when others => ASCII.HT));
+            I := I + 2;
+         else
+            Ada.Strings.Unbounded.Append (Result, Text (I));
+            I := I + 1;
+         end if;
+      end loop;
+      return Ada.Strings.Unbounded.To_String (Result);
+   end Unescape;
+
+   function Same_Words (A, B : String) return Boolean is
+      function Squash (T : String) return String is
+         R : String (1 .. T'Length);
+         N : Natural := 0;
+      begin
+         for C of T loop
+            if C /= ' ' and then C /= '_' then
+               N := N + 1;
+               R (N) := Ada.Characters.Handling.To_Lower (C);
+            end if;
+         end loop;
+         return R (1 .. N);
+      end Squash;
+   begin
+      return Squash (A) = Squash (B);
+   end Same_Words;
+
+   procedure Config_Cases (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      File  : Ada.Text_IO.File_Type;
+      Count : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "../spec/config_cases.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line   : constant String :=
+              Ada.Strings.Unbounded.To_String (Ada.Text_IO.Unbounded_IO.Get_Line (File));
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               declare
+                  F      : constant String_Vectors.Vector := Split (Line, ASCII.HT);
+                  Id     : constant String := F (1);
+                  Words  : constant String_Vectors.Vector := Split (F (4), ' ');
+                  Item   : RS.Settings := RS.Defaults;
+                  Result : RS.Apply_Result;
+               begin
+                  Count := Count + 1;
+                  if F (2) = "yaml" then
+                     RS.Apply_Yaml (Item, Unescape (F (3)), Result);
+                  else
+                     RS.Apply_Env_Text (Item, Unescape (F (3)), Result);
+                  end if;
+                  if Words (1) = "ok" then
+                     Assert (Result.Status.Status = Ok, Id & ": expected ok, got " & RS.Image (Result.Error.Kind));
+                     Assert (Result.Applied = Natural'Value (Words (2)), Id & ": applied count");
+                  else
+                     Assert (Same_Words (RS.Image (Result.Error.Kind), Words (2)),
+                             Id & ": kind " & RS.Image (Result.Error.Kind));
+                     Assert (Result.Error.Line = Natural'Value (Words (3)),
+                             Id & ": line" & Natural'Image (Result.Error.Line));
+                     Assert (Result.Status.Status = Bad_Setting, Id & ": status");
+                  end if;
+                  if Natural (F.Length) >= 5 and then F (5) /= "" then
+                     for Part of Split (F (5), ';') loop
+                        declare
+                           Pair  : constant String_Vectors.Vector := Split (Part, '=');
+                           Val   : constant String_Vectors.Vector := Split (Pair (2), ' ');
+                           Got   : constant Measured_Result := RS.Get (Item, Pair (1));
+                           Sd    : constant Measured_Result := RS.Get (Item, Pair (1) & "_sd");
+                        begin
+                           Assert (Close (Got.Item.Value, Real'Value (Val (1))), Id & ": value of " & Pair (1));
+                           Assert (Close (Sd.Item.Value, Real'Value (Val (2))), Id & ": sd of " & Pair (1));
+                        end;
+                     end loop;
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Count >= 40, "case count" & Natural'Image (Count));
+   end Config_Cases;
+
+   procedure Settings_Defaults (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      File  : Ada.Text_IO.File_Type;
+      First : Boolean := True;
+      Item  : constant RS.Settings := RS.Defaults;
+      Count : Natural := 0;
+      Again : RS.Settings;
+      Result : RS.Apply_Result;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "../spec/constants.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            F : constant String_Vectors.Vector :=
+              Split (Ada.Strings.Unbounded.To_String (Ada.Text_IO.Unbounded_IO.Get_Line (File)), ASCII.HT);
+         begin
+            if First then
+               First := False;
+            elsif Natural (F.Length) >= 4 then
+               Count := Count + 1;
+               declare
+                  Key : constant String := "constants." & F (2);
+               begin
+                  Assert (RS.Get (Item, Key).Item.Value = Real'Value (F (3)), Key & " value");
+                  Assert (RS.Get (Item, Key & "_sd").Item.Value = Real'Value (F (4)), Key & " sd");
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Count = 6, "constants rows");
+      Assert (RS.Validate (Item).Status = Ok, "defaults are valid");
+      --  Written text gives the same settings back, also for a changed value.
+      RS.From_Yaml (RS.Yaml (Item), Again, Result);
+      Assert (Result.Status.Status = Ok and then Again = Item, "yaml round trip of the defaults");
+      declare
+         Changed : RS.Settings := Item;
+      begin
+         RS.Set (Changed, "constants.speed_of_light", (Value => 3.0e8, Std_Dev => 1.0), Result);
+         Assert (Result.Status.Status = Ok, "set");
+         RS.From_Yaml (RS.Yaml (Changed), Again, Result);
+         Assert (Again = Changed and then Again /= Item, "yaml round trip of a changed value");
+         RS.Set (Changed, "constants.speed_of_light", Exact (-1.0), Result);
+         Assert (Result.Status.Status = Bad_Setting and then Result.Error.Kind = RS.Out_Of_Range, "set out of range");
+         Assert (RS.Describe (Item) /= "", "describe");
+      end;
+      declare
+         Env : RS.Settings := Item;
+         Used : Boolean;
+      begin
+         RS.Apply_Env_Var (Env, "RICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT", "3e8", Used, Result);
+         Assert (Used and then Result.Status.Status = Ok and then Env.Constants.Speed_Of_Light.Value = 3.0e8, "env var");
+         RS.Apply_Env_Var (Env, "PATH", "/usr/bin", Used, Result);
+         Assert (not Used, "env var of another program");
+         RS.Set_Default (Env);
+         Assert (RS.Default = Env, "set default");
+         RS.Set_Default (Item);
+      end;
+   end Settings_Defaults;
+
+   ---------------------------------------------------------------------------
    --  Coverage: the function names come from the C header
 
    function Header_Names return String_Sets.Set is
@@ -346,6 +704,48 @@ package body Pressure_Tests is
       return Result;
    end Header_Names;
 
+
+   --  The modules of src/ that the port has not reached yet (one list; remove a module here
+   --  when its last function is ported).
+   Open_Modules : constant String := " limit piping thickness ";
+
+   --  The module of a function: the file of src/ that has "pub fn <name>(".
+   function Module_Of (Name : String) return String is
+      Search : Ada.Directories.Search_Type;
+      Dir    : Ada.Directories.Directory_Entry_Type;
+      Found  : Ada.Strings.Unbounded.Unbounded_String;
+   begin
+      Ada.Directories.Start_Search (Search, "../src", "*.rs");
+      while Ada.Directories.More_Entries (Search) loop
+         Ada.Directories.Get_Next_Entry (Search, Dir);
+         declare
+            File : Ada.Text_IO.File_Type;
+         begin
+            Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Ada.Directories.Full_Name (Dir));
+            while not Ada.Text_IO.End_Of_File (File) loop
+               if Ada.Strings.Fixed.Index (Ada.Text_IO.Get_Line (File), "pub fn " & Name & "(") > 0
+               then
+                  Found := Ada.Strings.Unbounded.To_Unbounded_String
+                    (Ada.Directories.Base_Name (Ada.Directories.Simple_Name (Dir)));
+               end if;
+            end loop;
+            Ada.Text_IO.Close (File);
+         end;
+      end loop;
+      Ada.Directories.End_Search (Search);
+      Assert (Ada.Strings.Unbounded.Length (Found) > 0, Name & " is in no module of src/");
+      return Ada.Strings.Unbounded.To_String (Found);
+   end Module_Of;
+
+   function Modules_Of (Names : String_Sets.Set) return String_Sets.Set is
+      Result : String_Sets.Set;
+   begin
+      for Item of Names loop
+         Result.Include (Module_Of (Item));
+      end loop;
+      return Result;
+   end Modules_Of;
+
    procedure Coverage (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Wanted : constant String_Sets.Set := Header_Names;
@@ -366,12 +766,36 @@ package body Pressure_Tests is
       Ada.Text_IO.Put_Line
         (Natural'Image (Natural (Have.Length)) & " of" & Natural'Image (Natural (Wanted.Length))
          & " functions ported; open:" & Ada.Strings.Unbounded.To_String (Open));
-      --  The port is not complete yet: only RICEMATH_ADA_STRICT=1 fails for a missing function.
-      if Ada.Environment_Variables.Exists ("RICEMATH_ADA_STRICT")
-        and then Ada.Environment_Variables.Value ("RICEMATH_ADA_STRICT") = "1"
-      then
-         Assert (Open_N = 0, "not ported:" & Ada.Strings.Unbounded.To_String (Open));
-      end if;
+      --  A function of a module that is not on the open list must be there, and a module on
+      --  the open list must not be complete.
+      declare
+         Missing : Ada.Strings.Unbounded.Unbounded_String;
+         Complete : Ada.Strings.Unbounded.Unbounded_String;
+      begin
+         for Module of Modules_Of (Wanted) loop
+            declare
+               Is_Open : constant Boolean :=
+                 Ada.Strings.Fixed.Index (Open_Modules, " " & Module & " ") > 0;
+               Absent  : Natural := 0;
+            begin
+               for Item of Wanted loop
+                  if Module_Of (Item) = Module and then not Have.Contains (Item) then
+                     Absent := Absent + 1;
+                     if not Is_Open then
+                        Ada.Strings.Unbounded.Append (Missing, " " & Item);
+                     end if;
+                  end if;
+               end loop;
+               if Is_Open and then Absent = 0 then
+                  Ada.Strings.Unbounded.Append (Complete, " " & Module);
+               end if;
+            end;
+         end loop;
+         Assert (Ada.Strings.Unbounded.Length (Missing) = 0,
+                 "not ported:" & Ada.Strings.Unbounded.To_String (Missing));
+         Assert (Ada.Strings.Unbounded.Length (Complete) = 0,
+                 "complete module on the open list:" & Ada.Strings.Unbounded.To_String (Complete));
+      end;
    end Coverage;
 
    ---------------------------------------------------------------------------
@@ -386,8 +810,11 @@ package body Pressure_Tests is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Replay_Cylinder'Access, "replay of tests/data/cylinder.tsv");
+      Register_Routine (T, Replay_Rest'Access, "replay of the other cylinder and external rows");
       Register_Routine (T, Invalid_Input'Access, "invalid input of each function");
       Register_Routine (T, Uncertain_Rules'Access, "rules of uncertain numbers");
+      Register_Routine (T, Config_Cases'Access, "replay of spec/config_cases.tsv");
+      Register_Routine (T, Settings_Defaults'Access, "settings: defaults, yaml, env, default");
       Register_Routine (T, Coverage'Access, "coverage of the C header");
    end Register_Tests;
 
