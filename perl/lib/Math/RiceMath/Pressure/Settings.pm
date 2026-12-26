@@ -4,6 +4,7 @@ use warnings;
 
 use Carp ();
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
+use FFI::Platypus::Memory qw(memcpy);
 use Scalar::Util qw(looks_like_number);
 
 use Math::RiceMath::Pressure::Error;
@@ -220,27 +221,9 @@ sub validate {
 sub copy {
     my ($self) = @_;
     my $other = ref($self)->new;
-    _put_block( $other, _block_bytes($self) );
+    memcpy( $other->{block}, $self->{block}, $self->{size} );
     $other->{origin} = { %{ $self->{origin} } };
     return $other;
-}
-
-# Reads and writes the aligned block through the offset into the raw scalar.
-sub _offset {
-    my ($self) = @_;
-    my ($ptr) = scalar_to_buffer( $self->{raw} );
-    return $self->{block} - $ptr;
-}
-
-sub _block_bytes {
-    my ($self) = @_;
-    return substr $self->{raw}, _offset($self), $self->{size};
-}
-
-sub _put_block {
-    my ( $self, $bytes ) = @_;
-    substr( $self->{raw}, _offset($self), $self->{size}, $bytes );
-    return 1;
 }
 
 # The values, standard deviations, units, citations and sources as a hash, or as text.
