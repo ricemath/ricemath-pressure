@@ -1,0 +1,39 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "Ricemath.Pressure.Tests/1.0.0": {
+        "dependencies": {
+          "Ricemath.Pressure": "0.1.0"
+        },
+        "runtime": {
+          "Ricemath.Pressure.Tests.dll": {}
+        }
+      },
+      "Ricemath.Pressure/0.1.0": {
+        "runtime": {
+          "Ricemath.Pressure.dll": {
+            "assemblyVersion": "0.1.0.0",
+            "fileVersion": "0.1.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Ricemath.Pressure.Tests/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Ricemath.Pressure/0.1.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

@@ -11,8 +11,14 @@ public static class Program
     private static int failures;
     private static int checks;
 
-    public static int Main()
+    public static int Main(string[] args)
     {
+        if (args.Length == 1 && args[0] == "--example")
+        {
+            Example.Run();
+            return 0;
+        }
+
         Run("coverage of the header", Coverage);
         Run("replay of tests/data", Replay);
         Run("one invalid input for each function", Invalid);
