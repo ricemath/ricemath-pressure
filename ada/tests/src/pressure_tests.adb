@@ -1,6 +1,6 @@
 with Ada.Containers.Indefinite_Ordered_Sets;
+with Ada.Directories;
 with Ada.Containers.Indefinite_Vectors;
-with Ada.Environment_Variables;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with Ada.Text_IO;
@@ -365,6 +365,31 @@ package body Pressure_Tests is
            (Cylinder.Thick_Sphere_Stresses_Propagate (V, [0.0, 0.0, 0.0, 0.0, 0.0]).Status,
             "sphere propagate");
       end loop;
+      --  One invalid input for each other function: the status and the argument name.
+      declare
+         procedure Named (Status : Outcome; Argument : String; Where : String) is
+         begin
+            Assert (Status.Status = Out_Of_Range, Where & ": want Out_Of_Range, got " & Image (Status));
+            Assert (Names.To_String (Status.Argument) = Argument,
+                    Where & ": argument is " & Names.To_String (Status.Argument));
+         end Named;
+         use Cylinder;
+      begin
+         Named (Thick_Cylinder_Axial_Stress (1.0, 0.0, 0.1, 0.05, 0.3, Closed).Status, "r_o", "axial");
+         Named (Lame_Radial_Displacement (1.0, 0.0, 0.05, 0.1, 0.07, 0.0, 0.3, Open).Status, "E", "displacement");
+         Named (Thin_Wall_Required_Thickness (1.0, 0.5, 100.0, 1.5, Cylinder.Cylinder).Status,
+                "joint_efficiency", "thickness");
+         Named (Compound_Cylinder_Interface_Pressure (1.0e-5, 0.0, 0.05, 0.1, 2.0e11, 0.3, 2.0e11, 0.3).Status,
+                "r_i", "interface pressure");
+         Named (Thin_Wall_Membrane_Stresses (1.0, 0.5, 0.0, Cylinder.Cylinder, Closed).Status, "t", "membrane");
+         Named (Thick_Cylinder_Bore_Check (1.0, 0.0, 0.05, 0.1, 0.3, 0.0, Closed).Status, "Sy", "bore");
+         Named (Compound_Cylinder_Stresses (0.0, 1.0, 0.0, 0.05, 0.075, 0.1, 2.0e11, 0.3, 2.0e11, 0.3, 0.2).Status,
+                "r", "compound");
+         Named (External.External_Collapse_Long (0.0, 0.3, 0.01, 1.0).Status, "e", "collapse long");
+         Named (External.External_Collapse_Finite (2.0e11, 0.3, 0.01, 1.0, 0.0).Status, "length", "collapse finite");
+         Named (External.External_Collapse (2.0e11, 0.7, 0.01, 1.0, 1.0).Status, "nu", "collapse");
+         Named (External.External_Strain_Factor (0.3, 1.0, 2.0, 1.0).Status, "t", "strain factor");
+      end;
       Assert (Image (Cylinder.Lame_Radial_Stress (1.0, 0.0, 0.1, 0.05, 0.07).Status)
               = "argument `r_o` is outside its range", "text of the error");
    end Invalid_Input;
@@ -521,6 +546,48 @@ package body Pressure_Tests is
       return Result;
    end Header_Names;
 
+
+   --  The modules of src/ that the port has not reached yet (one list; remove a module here
+   --  when its last function is ported).
+   Open_Modules : constant String := " limit piping thickness ";
+
+   --  The module of a function: the file of src/ that has "pub fn <name>(".
+   function Module_Of (Name : String) return String is
+      Search : Ada.Directories.Search_Type;
+      Dir    : Ada.Directories.Directory_Entry_Type;
+      Found  : Ada.Strings.Unbounded.Unbounded_String;
+   begin
+      Ada.Directories.Start_Search (Search, "../src", "*.rs");
+      while Ada.Directories.More_Entries (Search) loop
+         Ada.Directories.Get_Next_Entry (Search, Dir);
+         declare
+            File : Ada.Text_IO.File_Type;
+         begin
+            Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Ada.Directories.Full_Name (Dir));
+            while not Ada.Text_IO.End_Of_File (File) loop
+               if Ada.Strings.Fixed.Index (Ada.Text_IO.Get_Line (File), "pub fn " & Name & "(") > 0
+               then
+                  Found := Ada.Strings.Unbounded.To_Unbounded_String
+                    (Ada.Directories.Base_Name (Ada.Directories.Simple_Name (Dir)));
+               end if;
+            end loop;
+            Ada.Text_IO.Close (File);
+         end;
+      end loop;
+      Ada.Directories.End_Search (Search);
+      Assert (Ada.Strings.Unbounded.Length (Found) > 0, Name & " is in no module of src/");
+      return Ada.Strings.Unbounded.To_String (Found);
+   end Module_Of;
+
+   function Modules_Of (Names : String_Sets.Set) return String_Sets.Set is
+      Result : String_Sets.Set;
+   begin
+      for Item of Names loop
+         Result.Include (Module_Of (Item));
+      end loop;
+      return Result;
+   end Modules_Of;
+
    procedure Coverage (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Wanted : constant String_Sets.Set := Header_Names;
@@ -541,12 +608,36 @@ package body Pressure_Tests is
       Ada.Text_IO.Put_Line
         (Natural'Image (Natural (Have.Length)) & " of" & Natural'Image (Natural (Wanted.Length))
          & " functions ported; open:" & Ada.Strings.Unbounded.To_String (Open));
-      --  The port is not complete yet: only RICEMATH_ADA_STRICT=1 fails for a missing function.
-      if Ada.Environment_Variables.Exists ("RICEMATH_ADA_STRICT")
-        and then Ada.Environment_Variables.Value ("RICEMATH_ADA_STRICT") = "1"
-      then
-         Assert (Open_N = 0, "not ported:" & Ada.Strings.Unbounded.To_String (Open));
-      end if;
+      --  A function of a module that is not on the open list must be there, and a module on
+      --  the open list must not be complete.
+      declare
+         Missing : Ada.Strings.Unbounded.Unbounded_String;
+         Complete : Ada.Strings.Unbounded.Unbounded_String;
+      begin
+         for Module of Modules_Of (Wanted) loop
+            declare
+               Is_Open : constant Boolean :=
+                 Ada.Strings.Fixed.Index (Open_Modules, " " & Module & " ") > 0;
+               Absent  : Natural := 0;
+            begin
+               for Item of Wanted loop
+                  if Module_Of (Item) = Module and then not Have.Contains (Item) then
+                     Absent := Absent + 1;
+                     if not Is_Open then
+                        Ada.Strings.Unbounded.Append (Missing, " " & Item);
+                     end if;
+                  end if;
+               end loop;
+               if Is_Open and then Absent = 0 then
+                  Ada.Strings.Unbounded.Append (Complete, " " & Module);
+               end if;
+            end;
+         end loop;
+         Assert (Ada.Strings.Unbounded.Length (Missing) = 0,
+                 "not ported:" & Ada.Strings.Unbounded.To_String (Missing));
+         Assert (Ada.Strings.Unbounded.Length (Complete) = 0,
+                 "complete module on the open list:" & Ada.Strings.Unbounded.To_String (Complete));
+      end;
    end Coverage;
 
    ---------------------------------------------------------------------------
