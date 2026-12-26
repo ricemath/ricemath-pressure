@@ -73,7 +73,25 @@ The cells show the value and the standard deviation, in Pa:
 
 ## Settings
 
-The settings of the library (the constants of the papers) are not yet in this add-in. See "Release notes".
+The settings of the library are the constants of the papers, each with its standard deviation and citation. The
+add-in keeps one set of default settings for the Excel session. The calculation functions of this version use
+no setting, so a function has no settings argument; the settings functions below read and write the default
+set with the same parser as the C library. The keys are in `docs/pages/settings.md`.
+
+| Function | Gives |
+|---|---|
+| `PRESSURE_SETTINGS_DEFAULT()` | sets the default settings back to the library defaults; gives 0 |
+| `PRESSURE_SETTINGS_SET(key, value, std_dev)` | sets one number; `std_dev` may be left empty (0); gives 1. For a key `name_sd` the value is the standard deviation |
+| `PRESSURE_SETTINGS_GET(key)` | one row: the value and the standard deviation |
+| `PRESSURE_SETTINGS_YAML_APPLY(text)` | applies the text of a `.yml` file; gives the number of lines applied |
+| `PRESSURE_SETTINGS_ENV_APPLY(text)` | applies the text of a `.env` file; gives the number of lines applied |
+| `PRESSURE_SETTINGS_FROM_FILE(path)` | reads a file and applies it (a name that ends in `.env` is read as `.env` text, other files as YAML) |
+| `PRESSURE_SETTINGS_FROM_ENV()` | applies the variables `RICEMATH_PRESSURE_*` of the Excel process; gives the number applied |
+| `PRESSURE_SETTINGS_YAML()` | the default settings as YAML text, with the citation of each value |
+| `PRESSURE_SETTINGS_DESCRIBE()` | one row for each key: key, value, standard deviation, unit, citation, locator, text |
+
+A bad key, a bad number or a bad text gives `#VALUE!` and the settings stay as they were. A file that cannot be
+read gives `#VALUE!`. Text results are cut at 32767 characters, the limit of an Excel cell.
 
 ## Functions
 
@@ -126,6 +144,6 @@ Each argument is a number in SI units. Each result is a number in SI units. The 
 
 ## Release notes
 
-Version 0.1.0: the first form of the add-in. It has the plain function of each module and the `_U` form of each
-function that has one in the C library. Not yet in this add-in: the settings (default, file, environment
-variables, YAML text, description), the forms with a correlation matrix, and the batch calls.
+Version 0.1.0: the first form of the add-in. It has the plain function of each module, the `_U` form of each
+function that has one in the C library, and the settings functions. Not yet in this add-in: the forms with a
+correlation matrix (`_propagate`), the batch calls, and option names as text (use the option numbers).

@@ -19,7 +19,9 @@ else:
     for line in lines:
         if "\n" + line + "\n" not in text:
             errors.append(f"the example output {line!r} is not in the page")
-names = re.findall(r"RMX_UDF\((\w+), \"(\w+)\"", Path(ROOT, "excel-xll", "src", "udf_list.h").read_text(encoding="utf-8"))
+names = []
+for part in ("udf_list.h", "udf_s_list.h"):
+    names += re.findall(r"^RMX_UDF\((\w+), \"(\w+)\"", Path(ROOT, "excel-xll", "src", part).read_text(encoding="utf-8"), re.M)
 if not names:
     errors.append("no function in excel-xll/src/udf_list.h")
 for c_name, excel in names:

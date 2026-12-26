@@ -122,4 +122,4 @@ print(s.describe())                                 # or s.describe(as_dict=True
 
 ## Excel
 
-The Excel add-in `excel-xll/` does not yet give the settings calls (default, file, variables `RICEMATH_PRESSURE_*`, YAML, describe); see `excel-xll/README.md`.
+The Excel add-in `excel-xll/` gives the settings calls `PRESSURE_SETTINGS_*` (default, set, get, YAML text, file, variables `RICEMATH_PRESSURE_*`, describe); see `excel-xll/README.md`.
