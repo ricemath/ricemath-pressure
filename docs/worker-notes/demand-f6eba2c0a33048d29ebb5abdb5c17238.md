@@ -1,4 +1,0 @@
-- Task: resolve the merge conflict in CHANGELOG.md (only conflicted file).
-- Both sides added one bullet under Unreleased (COBOL package; CI workflow files). Kept both, no marker left.
-- docs/c-api.md auto-merged; checked no other conflict markers in the tree.
-- Next: run the CI workflow test to check the merge.
