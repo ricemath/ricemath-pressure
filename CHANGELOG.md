@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Fortran module `ricemath_pressure` (`fortran/`, fpm): all functions of the C header, `measured` and `_propagate` forms, `settings_t`, the calls on arrays; `tools/gen_fortran.py` writes the code and the gate builds it with `-std=f2018 -Wall -Wextra -Werror` and runs the tests.
-
+- The gate workflow `ci.yml` starts for pushes to `main`, `dev-*`, `release/**` and tags, and for pull requests; a push of a task branch starts no run. A newer run of a development branch cancels the older one; a release branch or a tag run is never cancelled. The test `tests/ci_gate_triggers.rs`.
 - MATLAB and GNU Octave package `matlab/` (`ricemath.pressure`, not published): one `.m` file for each function over one MEX gateway, written by `tools/gen_matlab.py`; arrays, uncertain numbers, settings, Octave tests and the user page `matlab/README.md`.
 - Excel package `excel/` (Office.js custom functions `RICEMATH.PRESSURE.*` over `wasm/js/`): `_U` forms, settings functions, `tools/gen_excel.py`, Node tests and the user page `excel/README.md`.
 - COBOL package `cobol/` (not published): copybooks, GnuCOBOL tests that replay the reference data and `spec/config_cases.tsv`, the generator `tools/gen_cobol.py`, gate steps and a user page `cobol/README.md`.
@@ -33,3 +33,4 @@
 - The module `batch`: eight batch calls (slices in, a slice out, typed length errors) for pipe, saddle and cylinder-thickness functions, with scalar kernels that give the bits of the plain functions.
 - The gate builds the library for a microcontroller (Rust target `thumbv7em-none-eabihf`, without the standard library, with and without the `simd` feature).
 - The JavaScript package `wasm/js/` (`@ricemath/pressure`, not published): camelCase functions with plain or uncertain arguments, the class `Settings`, the error class `PressureError`, TypeScript types, a user page `wasm/js/README.md`, and the generator `tools/gen_js.py`.
+- The C# assembly `csharp/` (`Ricemath.Pressure`, not published): all functions, uncertain forms, array forms and settings over the C library; `tools/gen_csharp.py`, replay and coverage tests, user page `csharp/README.md`.

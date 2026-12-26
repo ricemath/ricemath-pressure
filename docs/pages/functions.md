@@ -231,7 +231,14 @@ assert!(out[2].is_nan() && out[0].is_finite());
 
 Each function above is a subroutine of the Fortran module `ricemath_pressure` with the same name. The generic name takes `real(c_double)` arguments or `measured` arguments. See `fortran/README.md`.
 
+## C#
+
+Each function is a static method of `Pressure` in the assembly `Ricemath.Pressure` (`csharp/README.md`): `lame_hoop_stress` is `LameHoopStress`, with the same inputs, units and results.
+
+## MATLAB and GNU Octave
+
 Each function of this page is also in the MATLAB and GNU Octave package `matlab/` as `ricemath.pressure.<name>`; see `matlab/README.md`.
+
 Each function of this page is available in COBOL under its C name `rm_pressure_<name>`; the list with the arguments is in `cobol/README.md`.
 
 ## Perl

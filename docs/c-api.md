@@ -190,6 +190,10 @@ each has its own settings block and gets the result of the single thread.
 
 The folder `fortran/` binds this header with `iso_c_binding`. `tools/gen_fortran.py` reads the header and writes `fortran/src/ricemath_pressure.f90`; the gate fails when a committed file differs. A function with a `_u` or `_propagate` form in the header has the same forms in Fortran. See `fortran/README.md`.
 
+## C#
+
+The assembly `Ricemath.Pressure` (`csharp/`) calls this C library with `LibraryImport`. `tools/gen_csharp.py` reads the header and writes `csharp/generated/`; `csharp/tests` has a test that reads the header and fails when a function has no C# method.
+
 ## Excel (Office.js)
 
 The folder `excel/` is a language binding of this header (Office.js custom functions, namespace `RICEMATH.PRESSURE`). `tools/gen_excel.py` reads this header and writes `excel/generated/`; a test fails when a function of the header has no Excel function. A name `rm_pressure_<name>` is `RICEMATH.PRESSURE.<NAME>`; the forms `_u` and `_propagate` are `<NAME>_U`.
