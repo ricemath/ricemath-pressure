@@ -28,7 +28,9 @@ static XLOPER12 rmx_text(const char *s, XCHAR *store)
 static int rmx_excel12(int fn, LPXLOPER12 res, int count, LPXLOPER12 *opers)
 {
     /* Excel exports its call-back in its own program file. */
-    RMX_EXCEL12V f = (RMX_EXCEL12V)GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    FARPROC p = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    RMX_EXCEL12V f = NULL;
+    memcpy(&f, &p, sizeof f);
     return f == NULL ? -1 : f(fn, res, count, opers);
 }
 
