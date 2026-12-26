@@ -32,6 +32,14 @@ them. You can print the fingerprint in a paper or attach the text, so that a rea
 
 The folder `wasm/` builds the library for web pages: `sh wasm/build.sh` writes `wasm/ricemath_pressure.wasm` with the calls as named exports. See `docs/wasm.md`.
 
+## Fortran
+
+The folder `fortran/` holds the module `ricemath_pressure` for Fortran 2018 (gfortran, fpm): the same functions, settings and errors as the other languages. Build the C library with `cargo build -p ricemath-pressure-capi`, then see `fortran/README.md`.
+
+## Java
+
+The folder `java/` is the Java package `com.ricemath.pressure` (Java 22 or later, no dependency). It calls the C library with the Foreign Function and Memory API. See `java/README.md`.
+
 ## C#
 
 The folder `csharp/` has the assembly `Ricemath.Pressure` over the C library, with settings and uncertain numbers. See `csharp/README.md`.

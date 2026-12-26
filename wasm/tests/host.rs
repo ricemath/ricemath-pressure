@@ -554,8 +554,14 @@ fn expected_bits() {
     fs::write(format!("{root}/../target/wasm-expected.tsv"), text).unwrap();
 }
 
+// The block counter is global: the two block tests must not overlap.
+static BLOCKS: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 #[test]
 fn block_roundtrip() {
+    let _g = BLOCKS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     let before = rm_pressure_wasm_live_blocks();
     let p = rm_pressure_wasm_alloc(100);
     assert!(!p.is_null());
@@ -567,6 +573,9 @@ fn block_roundtrip() {
 
 #[test]
 fn wrong_length_gives_an_error() {
+    let _g = BLOCKS
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     let p = rm_pressure_wasm_alloc(64);
     assert_eq!(
         rm_pressure_wasm_free(p, 63),

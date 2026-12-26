@@ -12,6 +12,10 @@ The modules `external` and `limit` use no calibration set. The coefficients 2.42
 
 The module `piping` uses no calibration set and no setting.
 
+The Fortran module (`fortran/`) uses the same calibration sets through the C library.
+
+The Java package `com.ricemath.pressure` shows the same sets through `Settings.describe()` (see `java/README.md`).
+
 ## C#
 
 The C# assembly (`csharp/`) uses the same sets through the C library and has no calibration data of its own.

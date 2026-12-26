@@ -78,6 +78,10 @@ standard deviation, and one invalid input for each function.
 
 `Settings.describe(as_dict=False)` (and `rm.describe(settings=None, as_dict=False)`) lists each key with value, standard deviation, unit, citation (from `spec/constants.tsv` through `_describe_data.py`, written by `tools/gen_python_describe.py`) and its source. The `_batch` functions (`_batch.py`) take lists, `array.array` or buffers and give `array.array`; the field `index` of the error is the first bad item. `python/tests/test_wheel_contract.py` builds the wheel offline and checks it; `python/README.md` is the user page, and `tools/check_python_readme.py` runs its examples. `tests/python_user.rs` runs all of them. The wheel has the tag `py3-none-any`; a platform tag is open.
 
+The Fortran module `ricemath_pressure` (`fortran/`) has the same function names, settings and errors as this package; see `fortran/README.md`.
+
+The Java package `com.ricemath.pressure` (folder `java/`) has the same function names (in camel case), the same settings and the same errors; see `java/README.md`.
+
 ## C#
 
 C# has the same functions, settings and errors as this package: see `csharp/README.md`.

@@ -1,0 +1,16 @@
+name = "ricemath_pressure"
+version = "0.1.0"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+description = "Fortran binding of the pressure vessel and piping library ricemath-pressure"
+
+[fortran]
+implicit-typing = false
+implicit-external = false
+source-form = "free"
+
+[build]
+auto-executables = false
+auto-tests = true
+auto-examples = false
+link = ["ricemath_pressure_capi", "pthread", "dl", "m"]
