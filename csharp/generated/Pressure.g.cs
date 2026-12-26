@@ -46,7 +46,7 @@ public static Membrane ThinWallMembraneStresses(double p, double r, double t, Sh
         Settings.Check(settings);
         NMembrane zo = default;
         NDetail zd = default;
-        int zzstatus = Native.ThinWallMembraneStresses(p, r, t, (int)shape, (int)ends, &zo, &zd);
+        int zstatus = Native.ThinWallMembraneStresses(p, r, t, (int)shape, (int)ends, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -61,13 +61,13 @@ public static double ThinWallRequiredThickness(double p, double r, double sigmaA
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.ThinWallRequiredThickness(p, r, sigmaAllow, jointEfficiency, (int)shape, &zo, &zd);
+        int zstatus = Native.ThinWallRequiredThickness(p, r, sigmaAllow, jointEfficiency, (int)shape, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_lame_radial_stress.</summary>
@@ -76,13 +76,13 @@ public static double LameRadialStress(double pI, double pO, double rI, double rO
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.LameRadialStress(pI, pO, rI, rO, r, &zo, &zd);
+        int zstatus = Native.LameRadialStress(pI, pO, rI, rO, r, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_lame_hoop_stress.</summary>
@@ -91,13 +91,13 @@ public static double LameHoopStress(double pI, double pO, double rI, double rO, 
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.LameHoopStress(pI, pO, rI, rO, r, &zo, &zd);
+        int zstatus = Native.LameHoopStress(pI, pO, rI, rO, r, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_thick_cylinder_axial_stress.</summary>
@@ -106,13 +106,13 @@ public static double ThickCylinderAxialStress(double pI, double pO, double rI, d
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.ThickCylinderAxialStress(pI, pO, rI, rO, nu, (int)ends, &zo, &zd);
+        int zstatus = Native.ThickCylinderAxialStress(pI, pO, rI, rO, nu, (int)ends, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_lame_radial_displacement.</summary>
@@ -121,13 +121,13 @@ public static double LameRadialDisplacement(double pI, double pO, double rI, dou
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.LameRadialDisplacement(pI, pO, rI, rO, r, eModulus, nu, (int)ends, &zo, &zd);
+        int zstatus = Native.LameRadialDisplacement(pI, pO, rI, rO, r, eModulus, nu, (int)ends, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_thick_cylinder_bore_check.</summary>
@@ -136,7 +136,7 @@ public static BoreCheck ThickCylinderBoreCheck(double pI, double pO, double rI, 
         Settings.Check(settings);
         NBoreCheck zo = default;
         NDetail zd = default;
-        int zzstatus = Native.ThickCylinderBoreCheck(pI, pO, rI, rO, nu, sy, (int)ends, &zo, &zd);
+        int zstatus = Native.ThickCylinderBoreCheck(pI, pO, rI, rO, nu, sy, (int)ends, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -151,7 +151,7 @@ public static ThickSphere ThickSphereStresses(double pI, double pO, double rI, d
         Settings.Check(settings);
         NThickSphere zo = default;
         NDetail zd = default;
-        int zzstatus = Native.ThickSphereStresses(pI, pO, rI, rO, r, &zo, &zd);
+        int zstatus = Native.ThickSphereStresses(pI, pO, rI, rO, r, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -166,13 +166,13 @@ public static double CompoundCylinderInterfacePressure(double delta, double rI, 
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.CompoundCylinderInterfacePressure(delta, rI, rC, rO, eInner, nuInner, eOuter, nuOuter, &zo, &zd);
+        int zstatus = Native.CompoundCylinderInterfacePressure(delta, rI, rC, rO, eInner, nuInner, eOuter, nuOuter, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_compound_cylinder_stresses.</summary>
@@ -181,7 +181,7 @@ public static CompoundStresses CompoundCylinderStresses(double delta, double pI,
         Settings.Check(settings);
         NCompoundStresses zo = default;
         NDetail zd = default;
-        int zzstatus = Native.CompoundCylinderStresses(delta, pI, pO, rI, rC, rO, eInner, nuInner, eOuter, nuOuter, r, &zo, &zd);
+        int zstatus = Native.CompoundCylinderStresses(delta, pI, pO, rI, rC, rO, eInner, nuInner, eOuter, nuOuter, r, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -196,13 +196,13 @@ public static double CylinderThicknessHoop(double p, double r, double s, double 
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.CylinderThicknessHoop(p, r, s, e, &zo, &zd);
+        int zstatus = Native.CylinderThicknessHoop(p, r, s, e, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_cylinder_pressure_hoop.</summary>
@@ -211,13 +211,13 @@ public static double CylinderPressureHoop(double t, double r, double s, double e
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.CylinderPressureHoop(t, r, s, e, &zo, &zd);
+        int zstatus = Native.CylinderPressureHoop(t, r, s, e, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_cylinder_thickness_axial.</summary>
@@ -226,13 +226,13 @@ public static double CylinderThicknessAxial(double p, double r, double s, double
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.CylinderThicknessAxial(p, r, s, e, &zo, &zd);
+        int zstatus = Native.CylinderThicknessAxial(p, r, s, e, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_cylinder_pressure_axial.</summary>
@@ -241,13 +241,13 @@ public static double CylinderPressureAxial(double t, double r, double s, double 
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.CylinderPressureAxial(t, r, s, e, &zo, &zd);
+        int zstatus = Native.CylinderPressureAxial(t, r, s, e, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_sphere_thickness.</summary>
@@ -256,13 +256,13 @@ public static double SphereThickness(double p, double r, double s, double e, Set
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.SphereThickness(p, r, s, e, &zo, &zd);
+        int zstatus = Native.SphereThickness(p, r, s, e, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_sphere_pressure.</summary>
@@ -271,13 +271,13 @@ public static double SpherePressure(double t, double r, double s, double e, Sett
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.SpherePressure(t, r, s, e, &zo, &zd);
+        int zstatus = Native.SpherePressure(t, r, s, e, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_ellipsoidal_head_stresses.</summary>
@@ -286,7 +286,7 @@ public static HeadStresses EllipsoidalHeadStresses(double p, double a, double b,
         Settings.Check(settings);
         NHeadStresses zo = default;
         NDetail zd = default;
-        int zzstatus = Native.EllipsoidalHeadStresses(p, a, b, t, &zo, &zd);
+        int zstatus = Native.EllipsoidalHeadStresses(p, a, b, t, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -301,13 +301,13 @@ public static double EllipsoidalHeadThickness(double p, double a, double b, doub
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.EllipsoidalHeadThickness(p, a, b, s, e, &zo, &zd);
+        int zstatus = Native.EllipsoidalHeadThickness(p, a, b, s, e, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_ellipsoidal_head_pressure.</summary>
@@ -316,13 +316,13 @@ public static double EllipsoidalHeadPressure(double t, double a, double b, doubl
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.EllipsoidalHeadPressure(t, a, b, s, e, &zo, &zd);
+        int zstatus = Native.EllipsoidalHeadPressure(t, a, b, s, e, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_conical_shell_stresses.</summary>
@@ -331,7 +331,7 @@ public static ConeStresses ConicalShellStresses(double p, double r, double t, do
         Settings.Check(settings);
         NConeStresses zo = default;
         NDetail zd = default;
-        int zzstatus = Native.ConicalShellStresses(p, r, t, alpha, &zo, &zd);
+        int zstatus = Native.ConicalShellStresses(p, r, t, alpha, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -346,13 +346,13 @@ public static double ConicalShellThickness(double p, double r, double s, double 
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.ConicalShellThickness(p, r, s, e, alpha, &zo, &zd);
+        int zstatus = Native.ConicalShellThickness(p, r, s, e, alpha, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_conical_shell_pressure.</summary>
@@ -361,13 +361,13 @@ public static double ConicalShellPressure(double t, double r, double s, double e
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.ConicalShellPressure(t, r, s, e, alpha, &zo, &zd);
+        int zstatus = Native.ConicalShellPressure(t, r, s, e, alpha, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_flat_circular_cover_thickness.</summary>
@@ -376,13 +376,13 @@ public static double FlatCircularCoverThickness(double p, double a, double s, do
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.FlatCircularCoverThickness(p, a, s, e, nu, (int)edge, &zo, &zd);
+        int zstatus = Native.FlatCircularCoverThickness(p, a, s, e, nu, (int)edge, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_flat_circular_cover_pressure.</summary>
@@ -391,13 +391,13 @@ public static double FlatCircularCoverPressure(double t, double a, double s, dou
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.FlatCircularCoverPressure(t, a, s, e, nu, (int)edge, &zo, &zd);
+        int zstatus = Native.FlatCircularCoverPressure(t, a, s, e, nu, (int)edge, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_opening_area_balance.</summary>
@@ -406,7 +406,7 @@ public static OpeningBalance OpeningAreaBalance(double d, double tR, double t, d
         Settings.Check(settings);
         NOpeningBalance zo = default;
         NDetail zd = default;
-        int zzstatus = Native.OpeningAreaBalance(d, tR, t, width, tN, tRn, height, extra, &zo, &zd);
+        int zstatus = Native.OpeningAreaBalance(d, tR, t, width, tN, tRn, height, extra, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -421,7 +421,7 @@ public static BoltLoads FlangeBoltLoads(double g, double b, double p, double gas
         Settings.Check(settings);
         NBoltLoads zo = default;
         NDetail zd = default;
-        int zzstatus = Native.FlangeBoltLoads(g, b, p, gasketStressOperation, gasketStressSeating, boltStress, &zo, &zd);
+        int zstatus = Native.FlangeBoltLoads(g, b, p, gasketStressOperation, gasketStressSeating, boltStress, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -436,13 +436,13 @@ public static double ExternalCollapseLong(double e, double nu, double t, double 
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.ExternalCollapseLong(e, nu, t, d, &zo, &zd);
+        int zstatus = Native.ExternalCollapseLong(e, nu, t, d, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_external_collapse_finite.</summary>
@@ -451,13 +451,13 @@ public static double ExternalCollapseFinite(double e, double nu, double t, doubl
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.ExternalCollapseFinite(e, nu, t, d, length, &zo, &zd);
+        int zstatus = Native.ExternalCollapseFinite(e, nu, t, d, length, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_external_collapse.</summary>
@@ -466,7 +466,7 @@ public static CollapseResult ExternalCollapse(double e, double nu, double t, dou
         Settings.Check(settings);
         NCollapseResult zo = default;
         NDetail zd = default;
-        int zzstatus = Native.ExternalCollapse(e, nu, t, d, length, &zo, &zd);
+        int zstatus = Native.ExternalCollapse(e, nu, t, d, length, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -481,13 +481,13 @@ public static double ExternalStrainFactor(double nu, double d, double t, double 
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.ExternalStrainFactor(nu, d, t, length, &zo, &zd);
+        int zstatus = Native.ExternalStrainFactor(nu, d, t, length, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_largest_unsupported_length.</summary>
@@ -496,7 +496,7 @@ public static LengthLimit LargestUnsupportedLength(double p, double e, double nu
         Settings.Check(settings);
         NLengthLimit zo = default;
         NDetail zd = default;
-        int zzstatus = Native.LargestUnsupportedLength(p, e, nu, t, d, designFactor, &zo, &zd);
+        int zstatus = Native.LargestUnsupportedLength(p, e, nu, t, d, designFactor, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -511,13 +511,13 @@ public static double AutofrettagePressure(double rI, double rO, double c, double
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.AutofrettagePressure(rI, rO, c, sy, (int)criterion, &zo, &zd);
+        int zstatus = Native.AutofrettagePressure(rI, rO, c, sy, (int)criterion, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_autofrettage_residual_stresses.</summary>
@@ -526,7 +526,7 @@ public static AutofrettageResidual AutofrettageResidualStresses(double rI, doubl
         Settings.Check(settings);
         NAutofrettageResidual zo = default;
         NDetail zd = default;
-        int zzstatus = Native.AutofrettageResidualStresses(rI, rO, c, sy, (int)criterion, r, &zo, &zd);
+        int zstatus = Native.AutofrettageResidualStresses(rI, rO, c, sy, (int)criterion, r, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -541,13 +541,13 @@ public static double FullYieldPressure(double rI, double rO, double sy, Criterio
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.FullYieldPressure(rI, rO, sy, (int)criterion, &zo, &zd);
+        int zstatus = Native.FullYieldPressure(rI, rO, sy, (int)criterion, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_thick_cylinder_thermal_stress.</summary>
@@ -556,7 +556,7 @@ public static ThermalStresses ThickCylinderThermalStress(double e, double alpha,
         Settings.Check(settings);
         NThermalStresses zo = default;
         NDetail zd = default;
-        int zzstatus = Native.ThickCylinderThermalStress(e, alpha, nu, rI, rO, dt, r, &zo, &zd);
+        int zstatus = Native.ThickCylinderThermalStress(e, alpha, nu, rI, rO, dt, r, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -571,13 +571,13 @@ public static double PipePressureThickness(double p, double dO, double s, Settin
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.PipePressureThickness(p, dO, s, &zo, &zd);
+        int zstatus = Native.PipePressureThickness(p, dO, s, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_pipe_pressure_thickness_simple.</summary>
@@ -586,13 +586,13 @@ public static double PipePressureThicknessSimple(double p, double dO, double s, 
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.PipePressureThicknessSimple(p, dO, s, &zo, &zd);
+        int zstatus = Native.PipePressureThicknessSimple(p, dO, s, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_pipe_pressure_from_thickness.</summary>
@@ -601,13 +601,13 @@ public static double PipePressureFromThickness(double t, double dO, double s, Se
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.PipePressureFromThickness(t, dO, s, &zo, &zd);
+        int zstatus = Native.PipePressureFromThickness(t, dO, s, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_pipe_thickness_with_allowances.</summary>
@@ -616,13 +616,13 @@ public static double PipeThicknessWithAllowances(double t, double c, Settings? s
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.PipeThicknessWithAllowances(t, c, &zo, &zd);
+        int zstatus = Native.PipeThicknessWithAllowances(t, c, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_pipe_order_thickness.</summary>
@@ -631,13 +631,13 @@ public static double PipeOrderThickness(double tM, double tol, Settings? setting
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.PipeOrderThickness(tM, tol, &zo, &zd);
+        int zstatus = Native.PipeOrderThickness(tM, tol, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_pipe_bending_stress.</summary>
@@ -646,13 +646,13 @@ public static double PipeBendingStress(double mIn, double mOut, double iIn, doub
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.PipeBendingStress(mIn, mOut, iIn, iOut, z, &zo, &zd);
+        int zstatus = Native.PipeBendingStress(mIn, mOut, iIn, iOut, z, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_pipe_torsion_stress.</summary>
@@ -661,13 +661,13 @@ public static double PipeTorsionStress(double mT, double z, Settings? settings =
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.PipeTorsionStress(mT, z, &zo, &zd);
+        int zstatus = Native.PipeTorsionStress(mT, z, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_pipe_displacement_stress.</summary>
@@ -676,13 +676,13 @@ public static double PipeDisplacementStress(double sA, double sB, double sT, Set
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.PipeDisplacementStress(sA, sB, sT, &zo, &zd);
+        int zstatus = Native.PipeDisplacementStress(sA, sB, sT, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_pipe_sustained_stress.</summary>
@@ -691,13 +691,13 @@ public static double PipeSustainedStress(double p, double d, double t, double fA
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.PipeSustainedStress(p, d, t, fAxial, mIn, mOut, mT, iIn, iOut, area, z, &zo, &zd);
+        int zstatus = Native.PipeSustainedStress(p, d, t, fAxial, mIn, mOut, mT, iIn, iOut, area, z, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_pipe_sustained_check.</summary>
@@ -706,7 +706,7 @@ public static SustainedCheck PipeSustainedCheck(double sL, double sH, Settings? 
         Settings.Check(settings);
         NSustainedCheck zo = default;
         NDetail zd = default;
-        int zzstatus = Native.PipeSustainedCheck(sL, sH, &zo, &zd);
+        int zstatus = Native.PipeSustainedCheck(sL, sH, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -721,7 +721,7 @@ public static SaddleMoments SaddleBendingMoments(double q, double l, double r, d
         Settings.Check(settings);
         NSaddleMoments zo = default;
         NDetail zd = default;
-        int zzstatus = Native.SaddleBendingMoments(q, l, r, h, a, &zo, &zd);
+        int zstatus = Native.SaddleBendingMoments(q, l, r, h, a, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -736,13 +736,13 @@ public static double SaddleLongitudinalStress(double m, double r, double t, doub
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.SaddleLongitudinalStress(m, r, t, k1, &zo, &zd);
+        int zstatus = Native.SaddleLongitudinalStress(m, r, t, k1, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_saddle_shear_stress.</summary>
@@ -751,13 +751,13 @@ public static double SaddleShearStress(double v, double r, double t, Settings? s
         Settings.Check(settings);
         double zo = default;
         NDetail zd = default;
-        int zzstatus = Native.SaddleShearStress(v, r, t, &zo, &zd);
+        int zstatus = Native.SaddleShearStress(v, r, t, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
         }
 
-        return o;
+        return zo;
     }
 
     /// <summary>C function rm_pressure_lame_radial_stress_u.</summary>
@@ -766,7 +766,7 @@ public static Uncertain LameRadialStressUncertain(Measured pI, Measured pO, Meas
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.LameRadialStressU(new NMeasured { value = pI.Value, std_dev = pI.StdDev }, new NMeasured { value = pO.Value, std_dev = pO.StdDev }, new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, &zo, &zd);
+        int zstatus = Native.LameRadialStressU(new NMeasured { value = pI.Value, std_dev = pI.StdDev }, new NMeasured { value = pO.Value, std_dev = pO.StdDev }, new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -804,7 +804,7 @@ public static Uncertain LameHoopStressUncertain(Measured pI, Measured pO, Measur
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.LameHoopStressU(new NMeasured { value = pI.Value, std_dev = pI.StdDev }, new NMeasured { value = pO.Value, std_dev = pO.StdDev }, new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, &zo, &zd);
+        int zstatus = Native.LameHoopStressU(new NMeasured { value = pI.Value, std_dev = pI.StdDev }, new NMeasured { value = pO.Value, std_dev = pO.StdDev }, new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -842,7 +842,7 @@ public static Uncertain ThickCylinderAxialStressUncertain(Measured pI, Measured 
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.ThickCylinderAxialStressU(new NMeasured { value = pI.Value, std_dev = pI.StdDev }, new NMeasured { value = pO.Value, std_dev = pO.StdDev }, new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = nu.Value, std_dev = nu.StdDev }, (int)ends, &zo, &zd);
+        int zstatus = Native.ThickCylinderAxialStressU(new NMeasured { value = pI.Value, std_dev = pI.StdDev }, new NMeasured { value = pO.Value, std_dev = pO.StdDev }, new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = nu.Value, std_dev = nu.StdDev }, (int)ends, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -880,7 +880,7 @@ public static Uncertain LameRadialDisplacementUncertain(Measured pI, Measured pO
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.LameRadialDisplacementU(new NMeasured { value = pI.Value, std_dev = pI.StdDev }, new NMeasured { value = pO.Value, std_dev = pO.StdDev }, new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = eModulus.Value, std_dev = eModulus.StdDev }, new NMeasured { value = nu.Value, std_dev = nu.StdDev }, (int)ends, &zo, &zd);
+        int zstatus = Native.LameRadialDisplacementU(new NMeasured { value = pI.Value, std_dev = pI.StdDev }, new NMeasured { value = pO.Value, std_dev = pO.StdDev }, new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = eModulus.Value, std_dev = eModulus.StdDev }, new NMeasured { value = nu.Value, std_dev = nu.StdDev }, (int)ends, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -918,7 +918,7 @@ public static Uncertain ThinWallRequiredThicknessUncertain(Measured p, Measured 
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.ThinWallRequiredThicknessU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = sigmaAllow.Value, std_dev = sigmaAllow.StdDev }, new NMeasured { value = jointEfficiency.Value, std_dev = jointEfficiency.StdDev }, (int)shape, &zo, &zd);
+        int zstatus = Native.ThinWallRequiredThicknessU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = sigmaAllow.Value, std_dev = sigmaAllow.StdDev }, new NMeasured { value = jointEfficiency.Value, std_dev = jointEfficiency.StdDev }, (int)shape, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -956,7 +956,7 @@ public static Uncertain CompoundCylinderInterfacePressureUncertain(Measured delt
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.CompoundCylinderInterfacePressureU(new NMeasured { value = delta.Value, std_dev = delta.StdDev }, new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rC.Value, std_dev = rC.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = eInner.Value, std_dev = eInner.StdDev }, new NMeasured { value = nuInner.Value, std_dev = nuInner.StdDev }, new NMeasured { value = eOuter.Value, std_dev = eOuter.StdDev }, new NMeasured { value = nuOuter.Value, std_dev = nuOuter.StdDev }, &zo, &zd);
+        int zstatus = Native.CompoundCylinderInterfacePressureU(new NMeasured { value = delta.Value, std_dev = delta.StdDev }, new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rC.Value, std_dev = rC.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = eInner.Value, std_dev = eInner.StdDev }, new NMeasured { value = nuInner.Value, std_dev = nuInner.StdDev }, new NMeasured { value = eOuter.Value, std_dev = eOuter.StdDev }, new NMeasured { value = nuOuter.Value, std_dev = nuOuter.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -994,7 +994,7 @@ public static MembraneUncertain ThinWallMembraneStressesUncertain(Measured p, Me
         Settings.Check(settings);
         NField* zo = stackalloc NField[3];
         NDetail zd = default;
-        int zzstatus = Native.ThinWallMembraneStressesU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = t.Value, std_dev = t.StdDev }, (int)shape, (int)ends, zo, &zd);
+        int zstatus = Native.ThinWallMembraneStressesU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = t.Value, std_dev = t.StdDev }, (int)shape, (int)ends, zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1048,7 +1048,7 @@ public static ThickSphereUncertain ThickSphereStressesUncertain(Measured pI, Mea
         Settings.Check(settings);
         NField* zo = stackalloc NField[2];
         NDetail zd = default;
-        int zzstatus = Native.ThickSphereStressesU(new NMeasured { value = pI.Value, std_dev = pI.StdDev }, new NMeasured { value = pO.Value, std_dev = pO.StdDev }, new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, zo, &zd);
+        int zstatus = Native.ThickSphereStressesU(new NMeasured { value = pI.Value, std_dev = pI.StdDev }, new NMeasured { value = pO.Value, std_dev = pO.StdDev }, new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1102,7 +1102,7 @@ public static BoreCheckUncertain ThickCylinderBoreCheckUncertain(Measured pI, Me
         Settings.Check(settings);
         NField* zo = stackalloc NField[6];
         NDetail zd = default;
-        int zzstatus = Native.ThickCylinderBoreCheckU(new NMeasured { value = pI.Value, std_dev = pI.StdDev }, new NMeasured { value = pO.Value, std_dev = pO.StdDev }, new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = nu.Value, std_dev = nu.StdDev }, new NMeasured { value = sy.Value, std_dev = sy.StdDev }, (int)ends, zo, &zd);
+        int zstatus = Native.ThickCylinderBoreCheckU(new NMeasured { value = pI.Value, std_dev = pI.StdDev }, new NMeasured { value = pO.Value, std_dev = pO.StdDev }, new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = nu.Value, std_dev = nu.StdDev }, new NMeasured { value = sy.Value, std_dev = sy.StdDev }, (int)ends, zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1156,7 +1156,7 @@ public static CompoundStressesUncertain CompoundCylinderStressesUncertain(Measur
         Settings.Check(settings);
         NField* zo = stackalloc NField[2];
         NDetail zd = default;
-        int zzstatus = Native.CompoundCylinderStressesU(new NMeasured { value = delta.Value, std_dev = delta.StdDev }, new NMeasured { value = pI.Value, std_dev = pI.StdDev }, new NMeasured { value = pO.Value, std_dev = pO.StdDev }, new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rC.Value, std_dev = rC.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = eInner.Value, std_dev = eInner.StdDev }, new NMeasured { value = nuInner.Value, std_dev = nuInner.StdDev }, new NMeasured { value = eOuter.Value, std_dev = eOuter.StdDev }, new NMeasured { value = nuOuter.Value, std_dev = nuOuter.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, zo, &zd);
+        int zstatus = Native.CompoundCylinderStressesU(new NMeasured { value = delta.Value, std_dev = delta.StdDev }, new NMeasured { value = pI.Value, std_dev = pI.StdDev }, new NMeasured { value = pO.Value, std_dev = pO.StdDev }, new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rC.Value, std_dev = rC.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = eInner.Value, std_dev = eInner.StdDev }, new NMeasured { value = nuInner.Value, std_dev = nuInner.StdDev }, new NMeasured { value = eOuter.Value, std_dev = eOuter.StdDev }, new NMeasured { value = nuOuter.Value, std_dev = nuOuter.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1210,7 +1210,7 @@ public static Uncertain CylinderThicknessHoopUncertain(Measured p, Measured r, M
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.CylinderThicknessHoopU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, &zo, &zd);
+        int zstatus = Native.CylinderThicknessHoopU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1248,7 +1248,7 @@ public static Uncertain CylinderThicknessAxialUncertain(Measured p, Measured r, 
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.CylinderThicknessAxialU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, &zo, &zd);
+        int zstatus = Native.CylinderThicknessAxialU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1286,7 +1286,7 @@ public static Uncertain SphereThicknessUncertain(Measured p, Measured r, Measure
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.SphereThicknessU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, &zo, &zd);
+        int zstatus = Native.SphereThicknessU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1324,7 +1324,7 @@ public static Uncertain CylinderPressureHoopUncertain(Measured t, Measured r, Me
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.CylinderPressureHoopU(new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, &zo, &zd);
+        int zstatus = Native.CylinderPressureHoopU(new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1362,7 +1362,7 @@ public static Uncertain CylinderPressureAxialUncertain(Measured t, Measured r, M
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.CylinderPressureAxialU(new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, &zo, &zd);
+        int zstatus = Native.CylinderPressureAxialU(new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1400,7 +1400,7 @@ public static Uncertain SpherePressureUncertain(Measured t, Measured r, Measured
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.SpherePressureU(new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, &zo, &zd);
+        int zstatus = Native.SpherePressureU(new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1438,7 +1438,7 @@ public static Uncertain EllipsoidalHeadThicknessUncertain(Measured p, Measured a
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.EllipsoidalHeadThicknessU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = a.Value, std_dev = a.StdDev }, new NMeasured { value = b.Value, std_dev = b.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, &zo, &zd);
+        int zstatus = Native.EllipsoidalHeadThicknessU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = a.Value, std_dev = a.StdDev }, new NMeasured { value = b.Value, std_dev = b.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1476,7 +1476,7 @@ public static Uncertain EllipsoidalHeadPressureUncertain(Measured t, Measured a,
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.EllipsoidalHeadPressureU(new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = a.Value, std_dev = a.StdDev }, new NMeasured { value = b.Value, std_dev = b.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, &zo, &zd);
+        int zstatus = Native.EllipsoidalHeadPressureU(new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = a.Value, std_dev = a.StdDev }, new NMeasured { value = b.Value, std_dev = b.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1514,7 +1514,7 @@ public static Uncertain ConicalShellThicknessUncertain(Measured p, Measured r, M
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.ConicalShellThicknessU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, new NMeasured { value = alpha.Value, std_dev = alpha.StdDev }, &zo, &zd);
+        int zstatus = Native.ConicalShellThicknessU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, new NMeasured { value = alpha.Value, std_dev = alpha.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1552,7 +1552,7 @@ public static Uncertain ConicalShellPressureUncertain(Measured t, Measured r, Me
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.ConicalShellPressureU(new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, new NMeasured { value = alpha.Value, std_dev = alpha.StdDev }, &zo, &zd);
+        int zstatus = Native.ConicalShellPressureU(new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, new NMeasured { value = alpha.Value, std_dev = alpha.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1590,7 +1590,7 @@ public static Uncertain FlatCircularCoverThicknessUncertain(Measured p, Measured
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.FlatCircularCoverThicknessU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = a.Value, std_dev = a.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, new NMeasured { value = nu.Value, std_dev = nu.StdDev }, (int)edge, &zo, &zd);
+        int zstatus = Native.FlatCircularCoverThicknessU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = a.Value, std_dev = a.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, new NMeasured { value = nu.Value, std_dev = nu.StdDev }, (int)edge, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1628,7 +1628,7 @@ public static Uncertain FlatCircularCoverPressureUncertain(Measured t, Measured 
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.FlatCircularCoverPressureU(new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = a.Value, std_dev = a.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, new NMeasured { value = nu.Value, std_dev = nu.StdDev }, (int)edge, &zo, &zd);
+        int zstatus = Native.FlatCircularCoverPressureU(new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = a.Value, std_dev = a.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, new NMeasured { value = e.Value, std_dev = e.StdDev }, new NMeasured { value = nu.Value, std_dev = nu.StdDev }, (int)edge, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1666,7 +1666,7 @@ public static HeadStressesUncertain EllipsoidalHeadStressesUncertain(Measured p,
         Settings.Check(settings);
         NField* zo = stackalloc NField[3];
         NDetail zd = default;
-        int zzstatus = Native.EllipsoidalHeadStressesU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = a.Value, std_dev = a.StdDev }, new NMeasured { value = b.Value, std_dev = b.StdDev }, new NMeasured { value = t.Value, std_dev = t.StdDev }, zo, &zd);
+        int zstatus = Native.EllipsoidalHeadStressesU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = a.Value, std_dev = a.StdDev }, new NMeasured { value = b.Value, std_dev = b.StdDev }, new NMeasured { value = t.Value, std_dev = t.StdDev }, zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1720,7 +1720,7 @@ public static ConeStressesUncertain ConicalShellStressesUncertain(Measured p, Me
         Settings.Check(settings);
         NField* zo = stackalloc NField[2];
         NDetail zd = default;
-        int zzstatus = Native.ConicalShellStressesU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = alpha.Value, std_dev = alpha.StdDev }, zo, &zd);
+        int zstatus = Native.ConicalShellStressesU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = alpha.Value, std_dev = alpha.StdDev }, zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1774,7 +1774,7 @@ public static OpeningBalanceUncertain OpeningAreaBalanceUncertain(Measured d, Me
         Settings.Check(settings);
         NField* zo = stackalloc NField[6];
         NDetail zd = default;
-        int zzstatus = Native.OpeningAreaBalanceU(new NMeasured { value = d.Value, std_dev = d.StdDev }, new NMeasured { value = tR.Value, std_dev = tR.StdDev }, new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = width.Value, std_dev = width.StdDev }, new NMeasured { value = tN.Value, std_dev = tN.StdDev }, new NMeasured { value = tRn.Value, std_dev = tRn.StdDev }, new NMeasured { value = height.Value, std_dev = height.StdDev }, new NMeasured { value = extra.Value, std_dev = extra.StdDev }, zo, &zd);
+        int zstatus = Native.OpeningAreaBalanceU(new NMeasured { value = d.Value, std_dev = d.StdDev }, new NMeasured { value = tR.Value, std_dev = tR.StdDev }, new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = width.Value, std_dev = width.StdDev }, new NMeasured { value = tN.Value, std_dev = tN.StdDev }, new NMeasured { value = tRn.Value, std_dev = tRn.StdDev }, new NMeasured { value = height.Value, std_dev = height.StdDev }, new NMeasured { value = extra.Value, std_dev = extra.StdDev }, zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1828,7 +1828,7 @@ public static BoltLoadsUncertain FlangeBoltLoadsUncertain(Measured g, Measured b
         Settings.Check(settings);
         NField* zo = stackalloc NField[4];
         NDetail zd = default;
-        int zzstatus = Native.FlangeBoltLoadsU(new NMeasured { value = g.Value, std_dev = g.StdDev }, new NMeasured { value = b.Value, std_dev = b.StdDev }, new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = gasketStressOperation.Value, std_dev = gasketStressOperation.StdDev }, new NMeasured { value = gasketStressSeating.Value, std_dev = gasketStressSeating.StdDev }, new NMeasured { value = boltStress.Value, std_dev = boltStress.StdDev }, zo, &zd);
+        int zstatus = Native.FlangeBoltLoadsU(new NMeasured { value = g.Value, std_dev = g.StdDev }, new NMeasured { value = b.Value, std_dev = b.StdDev }, new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = gasketStressOperation.Value, std_dev = gasketStressOperation.StdDev }, new NMeasured { value = gasketStressSeating.Value, std_dev = gasketStressSeating.StdDev }, new NMeasured { value = boltStress.Value, std_dev = boltStress.StdDev }, zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1882,7 +1882,7 @@ public static Uncertain ExternalCollapseLongUncertain(Measured e, Measured nu, M
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.ExternalCollapseLongU(new NMeasured { value = e.Value, std_dev = e.StdDev }, new NMeasured { value = nu.Value, std_dev = nu.StdDev }, new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = d.Value, std_dev = d.StdDev }, &zo, &zd);
+        int zstatus = Native.ExternalCollapseLongU(new NMeasured { value = e.Value, std_dev = e.StdDev }, new NMeasured { value = nu.Value, std_dev = nu.StdDev }, new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = d.Value, std_dev = d.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1920,7 +1920,7 @@ public static Uncertain ExternalCollapseFiniteUncertain(Measured e, Measured nu,
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.ExternalCollapseFiniteU(new NMeasured { value = e.Value, std_dev = e.StdDev }, new NMeasured { value = nu.Value, std_dev = nu.StdDev }, new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = d.Value, std_dev = d.StdDev }, new NMeasured { value = length.Value, std_dev = length.StdDev }, &zo, &zd);
+        int zstatus = Native.ExternalCollapseFiniteU(new NMeasured { value = e.Value, std_dev = e.StdDev }, new NMeasured { value = nu.Value, std_dev = nu.StdDev }, new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = d.Value, std_dev = d.StdDev }, new NMeasured { value = length.Value, std_dev = length.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1958,7 +1958,7 @@ public static Uncertain ExternalStrainFactorUncertain(Measured nu, Measured d, M
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.ExternalStrainFactorU(new NMeasured { value = nu.Value, std_dev = nu.StdDev }, new NMeasured { value = d.Value, std_dev = d.StdDev }, new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = length.Value, std_dev = length.StdDev }, &zo, &zd);
+        int zstatus = Native.ExternalStrainFactorU(new NMeasured { value = nu.Value, std_dev = nu.StdDev }, new NMeasured { value = d.Value, std_dev = d.StdDev }, new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = length.Value, std_dev = length.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -1996,7 +1996,7 @@ public static Uncertain AutofrettagePressureUncertain(Measured rI, Measured rO, 
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.AutofrettagePressureU(new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = c.Value, std_dev = c.StdDev }, new NMeasured { value = sy.Value, std_dev = sy.StdDev }, (int)criterion, &zo, &zd);
+        int zstatus = Native.AutofrettagePressureU(new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = c.Value, std_dev = c.StdDev }, new NMeasured { value = sy.Value, std_dev = sy.StdDev }, (int)criterion, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -2034,7 +2034,7 @@ public static Uncertain FullYieldPressureUncertain(Measured rI, Measured rO, Mea
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.FullYieldPressureU(new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = sy.Value, std_dev = sy.StdDev }, (int)criterion, &zo, &zd);
+        int zstatus = Native.FullYieldPressureU(new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = sy.Value, std_dev = sy.StdDev }, (int)criterion, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -2072,7 +2072,7 @@ public static AutofrettageResidualUncertain AutofrettageResidualStressesUncertai
         Settings.Check(settings);
         NField* zo = stackalloc NField[2];
         NDetail zd = default;
-        int zzstatus = Native.AutofrettageResidualStressesU(new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = c.Value, std_dev = c.StdDev }, new NMeasured { value = sy.Value, std_dev = sy.StdDev }, (int)criterion, new NMeasured { value = r.Value, std_dev = r.StdDev }, zo, &zd);
+        int zstatus = Native.AutofrettageResidualStressesU(new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = c.Value, std_dev = c.StdDev }, new NMeasured { value = sy.Value, std_dev = sy.StdDev }, (int)criterion, new NMeasured { value = r.Value, std_dev = r.StdDev }, zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -2126,7 +2126,7 @@ public static ThermalStressesUncertain ThickCylinderThermalStressUncertain(Measu
         Settings.Check(settings);
         NField* zo = stackalloc NField[3];
         NDetail zd = default;
-        int zzstatus = Native.ThickCylinderThermalStressU(new NMeasured { value = e.Value, std_dev = e.StdDev }, new NMeasured { value = alpha.Value, std_dev = alpha.StdDev }, new NMeasured { value = nu.Value, std_dev = nu.StdDev }, new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = dt.Value, std_dev = dt.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, zo, &zd);
+        int zstatus = Native.ThickCylinderThermalStressU(new NMeasured { value = e.Value, std_dev = e.StdDev }, new NMeasured { value = alpha.Value, std_dev = alpha.StdDev }, new NMeasured { value = nu.Value, std_dev = nu.StdDev }, new NMeasured { value = rI.Value, std_dev = rI.StdDev }, new NMeasured { value = rO.Value, std_dev = rO.StdDev }, new NMeasured { value = dt.Value, std_dev = dt.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -2180,7 +2180,7 @@ public static Uncertain PipePressureThicknessUncertain(Measured p, Measured dO, 
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.PipePressureThicknessU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = dO.Value, std_dev = dO.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, &zo, &zd);
+        int zstatus = Native.PipePressureThicknessU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = dO.Value, std_dev = dO.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -2218,7 +2218,7 @@ public static Uncertain PipePressureThicknessSimpleUncertain(Measured p, Measure
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.PipePressureThicknessSimpleU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = dO.Value, std_dev = dO.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, &zo, &zd);
+        int zstatus = Native.PipePressureThicknessSimpleU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = dO.Value, std_dev = dO.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -2256,7 +2256,7 @@ public static Uncertain PipePressureFromThicknessUncertain(Measured t, Measured 
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.PipePressureFromThicknessU(new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = dO.Value, std_dev = dO.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, &zo, &zd);
+        int zstatus = Native.PipePressureFromThicknessU(new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = dO.Value, std_dev = dO.StdDev }, new NMeasured { value = s.Value, std_dev = s.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -2294,7 +2294,7 @@ public static Uncertain PipeThicknessWithAllowancesUncertain(Measured t, Measure
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.PipeThicknessWithAllowancesU(new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = c.Value, std_dev = c.StdDev }, &zo, &zd);
+        int zstatus = Native.PipeThicknessWithAllowancesU(new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = c.Value, std_dev = c.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -2332,7 +2332,7 @@ public static Uncertain PipeOrderThicknessUncertain(Measured tM, Measured tol, S
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.PipeOrderThicknessU(new NMeasured { value = tM.Value, std_dev = tM.StdDev }, new NMeasured { value = tol.Value, std_dev = tol.StdDev }, &zo, &zd);
+        int zstatus = Native.PipeOrderThicknessU(new NMeasured { value = tM.Value, std_dev = tM.StdDev }, new NMeasured { value = tol.Value, std_dev = tol.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -2370,7 +2370,7 @@ public static Uncertain PipeBendingStressUncertain(Measured mIn, Measured mOut, 
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.PipeBendingStressU(new NMeasured { value = mIn.Value, std_dev = mIn.StdDev }, new NMeasured { value = mOut.Value, std_dev = mOut.StdDev }, new NMeasured { value = iIn.Value, std_dev = iIn.StdDev }, new NMeasured { value = iOut.Value, std_dev = iOut.StdDev }, new NMeasured { value = z.Value, std_dev = z.StdDev }, &zo, &zd);
+        int zstatus = Native.PipeBendingStressU(new NMeasured { value = mIn.Value, std_dev = mIn.StdDev }, new NMeasured { value = mOut.Value, std_dev = mOut.StdDev }, new NMeasured { value = iIn.Value, std_dev = iIn.StdDev }, new NMeasured { value = iOut.Value, std_dev = iOut.StdDev }, new NMeasured { value = z.Value, std_dev = z.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -2408,7 +2408,7 @@ public static Uncertain PipeTorsionStressUncertain(Measured mT, Measured z, Sett
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.PipeTorsionStressU(new NMeasured { value = mT.Value, std_dev = mT.StdDev }, new NMeasured { value = z.Value, std_dev = z.StdDev }, &zo, &zd);
+        int zstatus = Native.PipeTorsionStressU(new NMeasured { value = mT.Value, std_dev = mT.StdDev }, new NMeasured { value = z.Value, std_dev = z.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -2446,7 +2446,7 @@ public static Uncertain PipeDisplacementStressUncertain(Measured sA, Measured sB
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.PipeDisplacementStressU(new NMeasured { value = sA.Value, std_dev = sA.StdDev }, new NMeasured { value = sB.Value, std_dev = sB.StdDev }, new NMeasured { value = sT.Value, std_dev = sT.StdDev }, &zo, &zd);
+        int zstatus = Native.PipeDisplacementStressU(new NMeasured { value = sA.Value, std_dev = sA.StdDev }, new NMeasured { value = sB.Value, std_dev = sB.StdDev }, new NMeasured { value = sT.Value, std_dev = sT.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -2484,7 +2484,7 @@ public static Uncertain PipeSustainedStressUncertain(Measured p, Measured d, Mea
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.PipeSustainedStressU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = d.Value, std_dev = d.StdDev }, new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = fAxial.Value, std_dev = fAxial.StdDev }, new NMeasured { value = mIn.Value, std_dev = mIn.StdDev }, new NMeasured { value = mOut.Value, std_dev = mOut.StdDev }, new NMeasured { value = mT.Value, std_dev = mT.StdDev }, new NMeasured { value = iIn.Value, std_dev = iIn.StdDev }, new NMeasured { value = iOut.Value, std_dev = iOut.StdDev }, new NMeasured { value = area.Value, std_dev = area.StdDev }, new NMeasured { value = z.Value, std_dev = z.StdDev }, &zo, &zd);
+        int zstatus = Native.PipeSustainedStressU(new NMeasured { value = p.Value, std_dev = p.StdDev }, new NMeasured { value = d.Value, std_dev = d.StdDev }, new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = fAxial.Value, std_dev = fAxial.StdDev }, new NMeasured { value = mIn.Value, std_dev = mIn.StdDev }, new NMeasured { value = mOut.Value, std_dev = mOut.StdDev }, new NMeasured { value = mT.Value, std_dev = mT.StdDev }, new NMeasured { value = iIn.Value, std_dev = iIn.StdDev }, new NMeasured { value = iOut.Value, std_dev = iOut.StdDev }, new NMeasured { value = area.Value, std_dev = area.StdDev }, new NMeasured { value = z.Value, std_dev = z.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -2522,7 +2522,7 @@ public static Uncertain SaddleLongitudinalStressUncertain(Measured m, Measured r
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.SaddleLongitudinalStressU(new NMeasured { value = m.Value, std_dev = m.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = k1.Value, std_dev = k1.StdDev }, &zo, &zd);
+        int zstatus = Native.SaddleLongitudinalStressU(new NMeasured { value = m.Value, std_dev = m.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = t.Value, std_dev = t.StdDev }, new NMeasured { value = k1.Value, std_dev = k1.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -2560,7 +2560,7 @@ public static Uncertain SaddleShearStressUncertain(Measured v, Measured r, Measu
         Settings.Check(settings);
         NUncertain zo = default;
         NDetail zd = default;
-        int zzstatus = Native.SaddleShearStressU(new NMeasured { value = v.Value, std_dev = v.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = t.Value, std_dev = t.StdDev }, &zo, &zd);
+        int zstatus = Native.SaddleShearStressU(new NMeasured { value = v.Value, std_dev = v.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = t.Value, std_dev = t.StdDev }, &zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -2598,7 +2598,7 @@ public static SustainedCheckUncertain PipeSustainedCheckUncertain(Measured sL, M
         Settings.Check(settings);
         NField* zo = stackalloc NField[2];
         NDetail zd = default;
-        int zzstatus = Native.PipeSustainedCheckU(new NMeasured { value = sL.Value, std_dev = sL.StdDev }, new NMeasured { value = sH.Value, std_dev = sH.StdDev }, zo, &zd);
+        int zstatus = Native.PipeSustainedCheckU(new NMeasured { value = sL.Value, std_dev = sL.StdDev }, new NMeasured { value = sH.Value, std_dev = sH.StdDev }, zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);
@@ -2652,7 +2652,7 @@ public static SaddleMomentsUncertain SaddleBendingMomentsUncertain(Measured q, M
         Settings.Check(settings);
         NField* zo = stackalloc NField[2];
         NDetail zd = default;
-        int zzstatus = Native.SaddleBendingMomentsU(new NMeasured { value = q.Value, std_dev = q.StdDev }, new NMeasured { value = l.Value, std_dev = l.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = h.Value, std_dev = h.StdDev }, new NMeasured { value = a.Value, std_dev = a.StdDev }, zo, &zd);
+        int zstatus = Native.SaddleBendingMomentsU(new NMeasured { value = q.Value, std_dev = q.StdDev }, new NMeasured { value = l.Value, std_dev = l.StdDev }, new NMeasured { value = r.Value, std_dev = r.StdDev }, new NMeasured { value = h.Value, std_dev = h.StdDev }, new NMeasured { value = a.Value, std_dev = a.StdDev }, zo, &zd);
         if (zstatus != 0)
         {
             throw PressureException.From(zstatus, &zd);

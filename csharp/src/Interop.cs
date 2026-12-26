@@ -9,11 +9,14 @@ internal static unsafe class Interop
 {
     private const string LibraryName = "ricemath_pressure_capi";
 
+    // The resolver must be set before the first native call: a module initializer is the only hook for that.
+#pragma warning disable CA2255
     [ModuleInitializer]
     internal static void Init()
     {
         NativeLibrary.SetDllImportResolver(typeof(Interop).Assembly, Resolve);
     }
+#pragma warning restore CA2255
 
     private static IntPtr Resolve(string name, Assembly assembly, DllImportSearchPath? path)
     {

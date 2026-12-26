@@ -1,0 +1,12 @@
+/data2/skybuild-keeper-runs/run-175110-968941a0d3a44299a6413be2399fb819/demand-04b2d135f1b04dad830b3e24100a387d-20261225-195637/work/csharp/src/obj/Debug/net10.0/Ricemath.Pressure.GeneratedMSBuildEditorConfig.editorconfig
+/data2/skybuild-keeper-runs/run-175110-968941a0d3a44299a6413be2399fb819/demand-04b2d135f1b04dad830b3e24100a387d-20261225-195637/work/csharp/src/obj/Debug/net10.0/Ricemath.Pressure.AssemblyInfoInputs.cache
+/data2/skybuild-keeper-runs/run-175110-968941a0d3a44299a6413be2399fb819/demand-04b2d135f1b04dad830b3e24100a387d-20261225-195637/work/csharp/src/obj/Debug/net10.0/Ricemath.Pressure.AssemblyInfo.cs
+/data2/skybuild-keeper-runs/run-175110-968941a0d3a44299a6413be2399fb819/demand-04b2d135f1b04dad830b3e24100a387d-20261225-195637/work/csharp/src/obj/Debug/net10.0/Ricemath.Pressure.csproj.CoreCompileInputs.cache
+/data2/skybuild-keeper-runs/run-175110-968941a0d3a44299a6413be2399fb819/demand-04b2d135f1b04dad830b3e24100a387d-20261225-195637/work/csharp/src/obj/Debug/net10.0/Ricemath.Pressure.sourcelink.json
+/data2/skybuild-keeper-runs/run-175110-968941a0d3a44299a6413be2399fb819/demand-04b2d135f1b04dad830b3e24100a387d-20261225-195637/work/csharp/src/bin/Debug/net10.0/Ricemath.Pressure.deps.json
+/data2/skybuild-keeper-runs/run-175110-968941a0d3a44299a6413be2399fb819/demand-04b2d135f1b04dad830b3e24100a387d-20261225-195637/work/csharp/src/bin/Debug/net10.0/Ricemath.Pressure.dll
+/data2/skybuild-keeper-runs/run-175110-968941a0d3a44299a6413be2399fb819/demand-04b2d135f1b04dad830b3e24100a387d-20261225-195637/work/csharp/src/bin/Debug/net10.0/Ricemath.Pressure.pdb
+/data2/skybuild-keeper-runs/run-175110-968941a0d3a44299a6413be2399fb819/demand-04b2d135f1b04dad830b3e24100a387d-20261225-195637/work/csharp/src/obj/Debug/net10.0/Ricemath.Pressure.dll
+/data2/skybuild-keeper-runs/run-175110-968941a0d3a44299a6413be2399fb819/demand-04b2d135f1b04dad830b3e24100a387d-20261225-195637/work/csharp/src/obj/Debug/net10.0/refint/Ricemath.Pressure.dll
+/data2/skybuild-keeper-runs/run-175110-968941a0d3a44299a6413be2399fb819/demand-04b2d135f1b04dad830b3e24100a387d-20261225-195637/work/csharp/src/obj/Debug/net10.0/Ricemath.Pressure.pdb
+/data2/skybuild-keeper-runs/run-175110-968941a0d3a44299a6413be2399fb819/demand-04b2d135f1b04dad830b3e24100a387d-20261225-195637/work/csharp/src/obj/Debug/net10.0/ref/Ricemath.Pressure.dll

@@ -163,7 +163,7 @@ def gen_functions(structs, funcs):
                 call_args.append(camel(nm) if t == "double" else "(int)%s" % camel(nm))
             nat = "N%s" % pascal(rec_of[n]) if multi else "double"
             o.append("    %spublic static %s %s(%s)\n    {\n        Settings.Check(settings);\n        %s zo = default;\n        NDetail zd = default;\n"
-                     "        int zzstatus = Native.%s(%s, &zo, &zd);\n        if (zstatus != 0)\n        {\n            throw PressureException.From(zstatus, &zd);\n        }\n\n"
+                     "        int zstatus = Native.%s(%s, &zo, &zd);\n        if (zstatus != 0)\n        {\n            throw PressureException.From(zstatus, &zd);\n        }\n\n"
                      % (doc, ret, mname, sig, nat, cname, ", ".join(call_args)))
             if multi:
                 fields = structs[rec_of[n]]
@@ -179,7 +179,7 @@ def gen_functions(structs, funcs):
                 if any(FIELD_ENUM.get(nm) == "bool" for _, nm, _ in fields):
                     body = body.replace("(double)r.BoreReyields", "r.BoreReyields ? 1.0 : 0.0")
             else:
-                o.append("        return o;\n    }\n\n")
+                o.append("        return zo;\n    }\n\n")
                 body = "{ return new Dictionary<string, double> { [\"\"] = Pressure.%s(%s) }; }" % (mname, ", ".join(["d[%d]" % i for i in range(len(doubles))] + ["(%s)e[%d]" % (e, i) for i, (e, _) in enumerate(enums)]))
             cat.append("        [\"%s\"] = new(%d, new string[] { %s }, (d, e) => %s),\n" % (n, len(doubles), ", ".join('"%s"' % e for e, _ in enums), body))
         elif kind == "u":
@@ -196,13 +196,13 @@ def gen_functions(structs, funcs):
                 rt = pascal(rec_of[base]) + "Uncertain"
                 k = len(names)
                 o.append("    %spublic static %s %s(%s)\n    {\n        Settings.Check(settings);\n        NField* zo = stackalloc NField[%d];\n        NDetail zd = default;\n"
-                         "        int zzstatus = Native.%s(%s, zo, &zd);\n        if (zstatus != 0)\n        {\n            throw PressureException.From(zstatus, &zd);\n        }\n\n"
+                         "        int zstatus = Native.%s(%s, zo, &zd);\n        if (zstatus != 0)\n        {\n            throw PressureException.From(zstatus, &zd);\n        }\n\n"
                          % (doc, rt, mname, sig, k, cname, ", ".join(args)))
                 o.append("        for (int i = 0; i < %d; i++)\n        {\n            if (zo[i].status != 0)\n            {\n                throw PressureException.From(zo[i].status, &zd);\n            }\n        }\n\n" % k)
                 o.append("        return new %s(%s);\n    }\n\n" % (rt, ", ".join("Interop.Field(&zo[%d])" % i for i in range(k))))
             else:
                 o.append("    %spublic static Uncertain %s(%s)\n    {\n        Settings.Check(settings);\n        NUncertain zo = default;\n        NDetail zd = default;\n"
-                         "        int zzstatus = Native.%s(%s, &zo, &zd);\n        if (zstatus != 0)\n        {\n            throw PressureException.From(zstatus, &zd);\n        }\n\n"
+                         "        int zstatus = Native.%s(%s, &zo, &zd);\n        if (zstatus != 0)\n        {\n            throw PressureException.From(zstatus, &zd);\n        }\n\n"
                          "        return Interop.Result(&zo);\n    }\n\n" % (doc, mname, sig, cname, ", ".join(args)))
         elif kind == "propagate":
             cm = [c for t, nm, c in p if "row by row" in c][0]
