@@ -226,3 +226,5 @@ let bad = saddle_shear_stress_batch(&v, &r, &t, &mut out).unwrap().unwrap();
 assert_eq!(bad.index, 2);          // the third wall is invalid
 assert!(out[2].is_nan() && out[0].is_finite());
 ```
+
+Each function of this page is available in COBOL under its C name `rm_pressure_<name>`; the list with the arguments is in `cobol/README.md`.
