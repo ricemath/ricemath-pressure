@@ -8,6 +8,7 @@ with Ada.Text_IO.Unbounded_IO;
 with AUnit.Assertions;
 with Ricemath_Pressure.Catalog;
 with Ricemath_Pressure.Cylinder;
+with Ricemath_Pressure.External;
 
 package body Pressure_Tests is
 
@@ -162,6 +163,180 @@ package body Pressure_Tests is
       Ada.Text_IO.Close (File);
       Assert (Count > 0, "no row was replayed");
    end Replay_Cylinder;
+
+
+   ---------------------------------------------------------------------------
+   --  Replay of the other functions of tests/data/cylinder.tsv and tests/data/external.tsv
+
+   function Ends_Of (Text : String) return Cylinder.End_Condition is
+     (if Text = "open" then Cylinder.Open
+      elsif Text = "closed" then Cylinder.Closed
+      else Cylinder.Plane_Strain);
+
+   procedure Replay_File (File_Name : String; Count : in out Natural) is
+      File  : Ada.Text_IO.File_Type;
+      First : Boolean := True;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, File_Name);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line   : constant String :=
+              Ada.Strings.Unbounded.To_String (Ada.Text_IO.Unbounded_IO.Get_Line (File));
+            Fields : constant String_Vectors.Vector := Split (Line, ASCII.HT);
+         begin
+            if First then
+               First := False;
+            elsif Natural (Fields.Length) >= 7 then
+               declare
+                  Fn     : constant String := Fields (1);
+                  Opt    : constant String := Fields (3);
+                  Output : constant String := Fields (5);
+                  X      : constant Real_Array := Numbers (Fields (4));
+                  Want   : constant Real := Real'Value (Fields (6));
+                  Want_G : constant Real_Array := Numbers (Fields (7));
+                  Zeros  : constant Real_Array (X'Range) := (others => 0.0);
+                  Where  : constant String := Fn & " " & Fields (2) & " " & Output;
+                  Got    : Real := 0.0;
+                  Got_G  : Real_Array (1 .. 11) := (others => 0.0);
+                  Known  : Boolean := True;
+                  Scale  : Real := 0.0;
+                  --  The index of the output of a function with several outputs.
+                  K      : constant Positive :=
+                    (if Fn = "thin_wall_membrane_stresses" then
+                       (if Output = "hoop" then 1 elsif Output = "axial" then 2 else 3)
+                     elsif Output = "radial" then 1
+                     elsif Output = "hoop" then 2
+                     elsif Output = "axial" then 3
+                     elsif Output = "von_mises" then 4
+                     elsif Output = "tresca" then 5
+                     elsif Output = "safety_factor" then 6
+                     else 1);
+                  procedure Take_Set (S : Propagated_Set; V : Real; Status : Outcome) is
+                  begin
+                     Assert (Status.Status = Ok, Where & ": " & Image (Status));
+                     Got := V;
+                     for I in X'Range loop
+                        Got_G (I) := S.Gradient (K, I);
+                     end loop;
+                  end Take_Set;
+                  procedure Take_One (P : Propagated_Result; V : Real_Result) is
+                  begin
+                     Assert (V.Status.Status = Ok, Where & ": " & Image (V.Status));
+                     Got := V.Value;
+                     for I in X'Range loop
+                        Got_G (I) := P.Gradient (I);
+                     end loop;
+                  end Take_One;
+               begin
+                  if Fn = "thick_cylinder_axial_stress" then
+                     Take_One
+                       (Cylinder.Thick_Cylinder_Axial_Stress_Propagate (X, Zeros, Ends_Of (Opt)),
+                        Cylinder.Thick_Cylinder_Axial_Stress
+                          (X (1), X (2), X (3), X (4), X (5), Ends_Of (Opt)));
+                  elsif Fn = "lame_radial_displacement" then
+                     Take_One
+                       (Cylinder.Lame_Radial_Displacement_Propagate (X, Zeros, Ends_Of (Opt)),
+                        Cylinder.Lame_Radial_Displacement
+                          (X (1), X (2), X (3), X (4), X (5), X (6), X (7), Ends_Of (Opt)));
+                  elsif Fn = "thin_wall_required_thickness" then
+                     declare
+                        W : constant Cylinder.Shape :=
+                          (if Opt = "sphere" then Cylinder.Sphere else Cylinder.Cylinder);
+                     begin
+                        Take_One
+                          (Cylinder.Thin_Wall_Required_Thickness_Propagate (X, Zeros, W),
+                           Cylinder.Thin_Wall_Required_Thickness (X (1), X (2), X (3), X (4), W));
+                     end;
+                  elsif Fn = "compound_cylinder_interface_pressure" then
+                     Take_One
+                       (Cylinder.Compound_Cylinder_Interface_Pressure_Propagate (X, Zeros),
+                        Cylinder.Compound_Cylinder_Interface_Pressure
+                          (X (1), X (2), X (3), X (4), X (5), X (6), X (7), X (8)));
+                  elsif Fn = "thin_wall_membrane_stresses" then
+                     declare
+                        Colon : constant Natural := Ada.Strings.Fixed.Index (Opt, ":");
+                        W : constant Cylinder.Shape :=
+                          (if Opt (Opt'First .. Colon - 1) = "sphere" then Cylinder.Sphere
+                           else Cylinder.Cylinder);
+                        En : constant Cylinder.End_Condition := Ends_Of (Opt (Colon + 1 .. Opt'Last));
+                        R : constant Cylinder.Membrane_Result :=
+                          Cylinder.Thin_Wall_Membrane_Stresses (X (1), X (2), X (3), W, En);
+                     begin
+                        Take_Set
+                          (Cylinder.Thin_Wall_Membrane_Stresses_Propagate (X, Zeros, W, En),
+                           (if K = 1 then R.Hoop elsif K = 2 then R.Axial else R.Radial),
+                           R.Status);
+                     end;
+                  elsif Fn = "thick_cylinder_bore_check" then
+                     declare
+                        En : constant Cylinder.End_Condition := Ends_Of (Opt);
+                        R : constant Cylinder.Bore_Result :=
+                          Cylinder.Thick_Cylinder_Bore_Check
+                            (X (1), X (2), X (3), X (4), X (5), X (6), En);
+                     begin
+                        Take_Set
+                          (Cylinder.Thick_Cylinder_Bore_Check_Propagate (X, Zeros, En),
+                           (case K is
+                              when 1 => R.Radial, when 2 => R.Hoop, when 3 => R.Axial,
+                              when 4 => R.Von_Mises, when 5 => R.Tresca,
+                              when others => R.Safety_Factor),
+                           R.Status);
+                     end;
+                  elsif Fn = "compound_cylinder_stresses" then
+                     declare
+                        R : constant Cylinder.Compound_Result :=
+                          Cylinder.Compound_Cylinder_Stresses
+                            (X (1), X (2), X (3), X (4), X (5), X (6), X (7), X (8), X (9),
+                             X (10), X (11));
+                     begin
+                        Take_Set
+                          (Cylinder.Compound_Cylinder_Stresses_Propagate (X, Zeros),
+                           (if K = 1 then R.Radial else R.Hoop), R.Status);
+                     end;
+                  elsif Fn = "external_collapse_long" then
+                     Take_One
+                       (External.External_Collapse_Long_Propagate (X, Zeros),
+                        External.External_Collapse_Long (X (1), X (2), X (3), X (4)));
+                  elsif Fn = "external_collapse_finite" then
+                     Take_One
+                       (External.External_Collapse_Finite_Propagate (X, Zeros),
+                        External.External_Collapse_Finite (X (1), X (2), X (3), X (4), X (5)));
+                  elsif Fn = "external_strain_factor" then
+                     Take_One
+                       (External.External_Strain_Factor_Propagate (X, Zeros),
+                        External.External_Strain_Factor (X (1), X (2), X (3), X (4)));
+                  else
+                     Known := False;
+                  end if;
+
+                  if Known then
+                     Count := Count + 1;
+                     Assert (Close (Got, Want), Where & ": value differs from the reference");
+                     for I in Want_G'Range loop
+                        Scale := Real'Max (Scale, abs Want_G (I));
+                     end loop;
+                     for I in Want_G'Range loop
+                        Assert
+                          (Close (Got_G (I), Want_G (I))
+                           or else abs (Got_G (I) - Want_G (I)) <= 1.0e-9 * Scale,
+                           Where & ": gradient entry" & I'Image & " differs from the reference");
+                     end loop;
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+   end Replay_File;
+
+   procedure Replay_Rest (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Count : Natural := 0;
+   begin
+      Replay_File (Data_File, Count);
+      Replay_File ("../tests/data/external.tsv", Count);
+      Assert (Count >= 100, "too few rows replayed:" & Count'Image);
+   end Replay_Rest;
 
    ---------------------------------------------------------------------------
    --  One invalid input for each function
@@ -386,6 +561,7 @@ package body Pressure_Tests is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Replay_Cylinder'Access, "replay of tests/data/cylinder.tsv");
+      Register_Routine (T, Replay_Rest'Access, "replay of the other cylinder and external rows");
       Register_Routine (T, Invalid_Input'Access, "invalid input of each function");
       Register_Routine (T, Uncertain_Rules'Access, "rules of uncertain numbers");
       Register_Routine (T, Coverage'Access, "coverage of the C header");
