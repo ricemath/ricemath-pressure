@@ -47,5 +47,5 @@ fn windows_path_goes_through_cygpath() {
 fn gate_runs_the_package_test() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let gate = fs::read_to_string(root.join("tools/gate.sh")).unwrap();
-    assert!(gate.contains("cargo package --no-verify --allow-dirty --offline"));
+    assert!(gate.contains(r#""package", "--no-verify", "--allow-dirty", "--offline""#));
 }
