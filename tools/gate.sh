@@ -110,6 +110,6 @@ cmp LICENSE-APACHE excel/LICENSE-APACHE
 tsc -p excel --typeRoots "$JS_TOOLS/node_modules/@types"
 eslint -c excel/eslint.config.mjs excel/src excel/generated excel/test
 node --test excel/test/excel.test.ts
-python3 -I tools/check_excel_readme.py
+node excel/test/readme.ts
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'

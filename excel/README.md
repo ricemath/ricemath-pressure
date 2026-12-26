@@ -1,3 +1,71 @@
+<!-- user-page -->
+# RICEMATH PRESSURE for Excel
+
+This package gives Excel the formulas of the ricemath pressure library: thin and thick cylinders, spheres,
+heads, covers, openings, collapse under outer pressure, autofrettage, and pipe and saddle checks. Each
+function is in the namespace `RICEMATH.PRESSURE`. All units are SI: m, Pa, kg, s, N, K. Angles are in radians.
+
+## Install
+
+You need Node.js, the source folder of this library, and Excel with custom functions (Office.js).
+
+1. In the source folder, build the module: `sh wasm/build.sh`.
+2. Check the package: `node --test excel/test/excel.test.ts`.
+3. In Excel, sideload the file `excel/generated/manifest.xml` and serve `excel/generated/functions.json` and the code of `excel/src/` from the address that the manifest names.
+4. Call `init` of `excel/src/index.ts` with the bytes of `wasm/ricemath_pressure.wasm` once, before the first function call.
+
+## Example
+
+Hoop stress of a thick cylinder: inner radius 0.05 m, outer radius 0.1 m, inner pressure 50 MPa, no outer pressure, at the bore.
+
+```excel
+=RICEMATH.PRESSURE.LAME_HOOP_STRESS(50000000, 0, 0.05, 0.1, 0.05)
+```
+
+```text
+# output
+83333333.33333333
+```
+
+## Ranges
+
+Give a range for an input and the function gives an array. A single cell is repeated for each cell of the range. Two ranges must have the same size. A function with more than one result gives one row for each call.
+
+## Errors
+
+An error shows `#VALUE!` or `#NUM!`. The message names the argument. `#VALUE!` means that the argument is of the wrong kind (text for a number, a missing argument, a range of the wrong size, an unknown name). `#NUM!` means that the number is not allowed (not finite, or outside the range of the formula, for example an outer radius that is smaller than the inner radius).
+
+## Uncertainty
+
+A function with the ending `_U` takes the same inputs, then one standard deviation for each number input (in the same order), then an optional correlation matrix of the number inputs. It gives value, std_dev and note in one row. The note is empty, `nearLimit` or `outsideCalibration` with the name of the input. A function with more than one result gives one row for each result. Without a correlation matrix the inputs are independent.
+
+```excel
+=RICEMATH.PRESSURE.LAME_HOOP_STRESS_U(50000000, 0, 0.05, 0.1, 0.05, 1000000, 0, 0, 0, 0)
+```
+
+```text
+# output
+83333333.33333333	1666666.6666666667	
+```
+
+## Settings
+
+A setting is a constant of a paper. The library holds one set of default settings for the workbook. No function of this version reads a setting; the functions below are for the settings of later versions and for checking a settings text.
+
+| Function | Use |
+|---|---|
+| `SETTINGS_RESET()` | go back to the default; gives the fingerprint |
+| `SETTINGS_FROM_YAML(text)` | apply the text of a `.yml` settings file (Excel cannot read a file: put the text in a cell) |
+| `SETTINGS_FROM_ENV(text)` | apply the lines `RICEMATH_PRESSURE_*=value` of a `.env` text |
+| `SETTINGS_SET(key, value, [std_dev])` | set one setting |
+| `SETTINGS_GET(key)` | value and standard deviation of one setting |
+| `SETTINGS_YAML()` | the settings as text |
+| `SETTINGS_DESCRIBE()` | key, unit, citation, locator and text of each setting |
+
+## Functions
+
+Each function also has the `_U` form shown in its row. The words are those of `docs/pages/functions.md`.
+
 <!-- functions:start -->
 | Excel function | Inputs | Result |
 |---|---|---|
@@ -50,3 +118,7 @@
 | `RICEMATH.PRESSURE.THIN_WALL_MEMBRANE_STRESSES` | p, r, t, shape, ends | a row: hoop, axial, radial. hoop, axial and mean radial stress of a thin wall. `_U` form: value, std_dev, note of each output |
 | `RICEMATH.PRESSURE.THIN_WALL_REQUIRED_THICKNESS` | p, r, sigma_allow, joint_efficiency, shape | one number. `p r / (eff s)` or `p r / (2 eff s)`. `_U` form: value, std_dev, note |
 <!-- functions:end -->
+
+## Release notes
+
+0.1.0: first version. All functions of the C library that take numbers, the `_U` forms, and the settings functions.
