@@ -181,3 +181,7 @@ All real numbers are `Long_Float` (the subtype `Real`).
 ## Licence
 
 MIT OR Apache-2.0.
+
+## Array calls
+
+The array calls (`_batch`) of the other libraries: Not in Ada: use a loop.
