@@ -147,7 +147,7 @@ function run(spec, o, get, opts) {
           for (let i = 0; i < c; i++) for (let j = 0; j < c; j++) view().setFloat64(p + 8 * (i * c + j), Number(m[i]?.[j]), true);
           vals.push(p);
         }
-      } else if (k === "O") vals.push((out = ar.alloc(outSize(o, n))));
+      } else if (k === "O") vals.push((out = ar.alloc(spec.x.endsWith("_batch") ? 8 * n : outSize(o, n))));
       else if (k === "G") vals.push((grad = ar.alloc(8 * spec.g.reduce((x, y) => x * y, 1))));
       else if (k === "N") vals.push(n);
       else if (k === "B") vals.push((bad = ar.alloc(8)));
