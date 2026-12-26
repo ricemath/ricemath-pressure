@@ -80,6 +80,10 @@ standard deviation, and one invalid input for each function.
 
 The Java package `com.ricemath.pressure` (folder `java/`) has the same function names (in camel case), the same settings and the same errors; see `java/README.md`.
 
+## Perl
+
+The Perl package in `perl/` has the same function names, settings calls and errors as this package; see `perl/README.md`.
+
 ## Excel
 
 The Python functions are also in Excel as the add-in `excel-xll/` (names `PRESSURE_<FUNCTION>`, with the ending `_U` for an uncertain number); see `excel-xll/README.md`.

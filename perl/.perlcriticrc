@@ -1,0 +1,8 @@
+severity = 4
+verbose = 8
+theme = core
+
+[-ValuesAndExpressions::ProhibitMagicNumbers]
+[-InputOutput::RequireBriefOpen]
+[-Subroutines::RequireArgUnpacking]
+[-Variables::ProhibitPunctuationVars]
