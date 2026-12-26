@@ -167,8 +167,7 @@ def gen_man(names):
 
 
 def gen_readme(names):
-    path = Path(ROOT, "r", "README.md")
-    text = path.read_text(encoding="utf-8")
+    text = Path(ROOT, "r", "README.md").read_text(encoding="utf-8")
     rows = ["| Function | Units |", "|---|---|"]
     for n in names:
         units = ""
