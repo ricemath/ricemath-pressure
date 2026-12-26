@@ -15,6 +15,7 @@ python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_python_functions.py --check
 python3 -I tools/gen_python_describe.py --check
 python3 -I tools/gen_excel.py --check
+python3 -I tools/gen_r_functions.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
@@ -62,6 +63,8 @@ nice -n 10 cargo fmt --all --check
 nice -n 10 cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings
 nice -n 10 cargo test --offline --locked -j 2 --workspace
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-pressure-capi
+echo "== R package: install into a temporary library and run testthat (a missing Rscript is an error)"
+sh tools/check_r_package.sh
 echo "== C smoke test"
 SMOKE=$(mktemp -d)
 cc -std=c99 -Wall -Wextra -Werror -Icapi/include capi/tests/smoke.c target/debug/libricemath_pressure_capi.a -lpthread -ldl -lm -o "$SMOKE/smoke"

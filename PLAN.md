@@ -39,7 +39,7 @@ SI everywhere: m, kg, s, N, Pa, rad, K. Another unit is in the name of the argum
 | `PRESS-EXTERNAL-PRESSURE-YIELD-AND-BURST-RS` (done) | collapse under external pressure, autofrettage, burst and thermal stress |
 | `PRESS-PIPING-AND-SADDLE-SUPPORTS-RS` (done) | pipe wall thickness, pipe stresses and vessels on two saddles |
 
-After the chain: the batch calls, then the other languages (C, Python and JavaScript first) and the user pages with worked examples.
+After the chain: the batch calls, then the other languages (C, Python, R and JavaScript first; R is in `r/`) and the user pages with worked examples.
 
 ## Batch calls and SIMD
 
