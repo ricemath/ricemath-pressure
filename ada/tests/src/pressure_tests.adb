@@ -9,6 +9,8 @@ with Ada.Text_IO.Unbounded_IO;
 with AUnit.Assertions;
 with Ricemath_Pressure.Cylinder;
 with Ricemath_Pressure.External;
+with Ricemath_Pressure.Limit;
+with Ricemath_Pressure.Piping;
 with Ricemath_Pressure.Settings;
 with Ricemath_Pressure.Thickness;
 
@@ -17,6 +19,7 @@ package body Pressure_Tests is
    use AUnit.Assertions;
    use Ricemath_Pressure;
    use type Names.Bounded_String;
+   use type Limit.Length_Kind;
 
    Data_File : constant String := "../tests/data/cylinder.tsv";
    Header    : constant String := "../capi/include/ricemath_pressure.h";
@@ -175,6 +178,9 @@ package body Pressure_Tests is
       elsif Text = "closed" then Cylinder.Closed
       else Cylinder.Plane_Strain);
 
+   function Criterion_Of (Text : String) return Limit.Criterion is
+     (if Text = "mises" then Limit.Von_Mises_Closed_Ends else Limit.Tresca);
+
    procedure Replay_File (File_Name : String; Count : in out Natural) is
       File  : Ada.Text_IO.File_Type;
       First : Boolean := True;
@@ -206,7 +212,8 @@ package body Pressure_Tests is
                   K      : constant Positive :=
                     (if Fn = "thin_wall_membrane_stresses" then
                        (if Output = "hoop" then 1 elsif Output = "axial" then 2 else 3)
-                     elsif Output = "radial" then 1
+                     elsif Output = "radial" or else Output = "midspan" or else Output = "ratio" then 1
+                     elsif Output = "saddle" or else Output = "margin" then 2
                      elsif Output = "hoop" then 2
                      elsif Output = "axial" then 3
                      elsif Output = "von_mises" then 4
@@ -307,6 +314,93 @@ package body Pressure_Tests is
                      Take_One
                        (External.External_Strain_Factor_Propagate (X, Zeros),
                         External.External_Strain_Factor (X (1), X (2), X (3), X (4)));
+                  elsif Fn = "pipe_pressure_thickness" then
+                     Take_One
+                       (Piping.Pipe_Pressure_Thickness_Propagate (X, Zeros),
+                        Piping.Pipe_Pressure_Thickness (X (1), X (2), X (3)));
+                  elsif Fn = "pipe_pressure_thickness_simple" then
+                     Take_One
+                       (Piping.Pipe_Pressure_Thickness_Simple_Propagate (X, Zeros),
+                        Piping.Pipe_Pressure_Thickness_Simple (X (1), X (2), X (3)));
+                  elsif Fn = "pipe_pressure_from_thickness" then
+                     Take_One
+                       (Piping.Pipe_Pressure_From_Thickness_Propagate (X, Zeros),
+                        Piping.Pipe_Pressure_From_Thickness (X (1), X (2), X (3)));
+                  elsif Fn = "pipe_thickness_with_allowances" then
+                     Take_One
+                       (Piping.Pipe_Thickness_With_Allowances_Propagate (X, Zeros),
+                        Piping.Pipe_Thickness_With_Allowances (X (1), X (2)));
+                  elsif Fn = "pipe_order_thickness" then
+                     Take_One
+                       (Piping.Pipe_Order_Thickness_Propagate (X, Zeros),
+                        Piping.Pipe_Order_Thickness (X (1), X (2)));
+                  elsif Fn = "pipe_bending_stress" then
+                     Take_One
+                       (Piping.Pipe_Bending_Stress_Propagate (X, Zeros),
+                        Piping.Pipe_Bending_Stress (X (1), X (2), X (3), X (4), X (5)));
+                  elsif Fn = "pipe_torsion_stress" then
+                     Take_One
+                       (Piping.Pipe_Torsion_Stress_Propagate (X, Zeros),
+                        Piping.Pipe_Torsion_Stress (X (1), X (2)));
+                  elsif Fn = "pipe_displacement_stress" then
+                     Take_One
+                       (Piping.Pipe_Displacement_Stress_Propagate (X, Zeros),
+                        Piping.Pipe_Displacement_Stress (X (1), X (2), X (3)));
+                  elsif Fn = "pipe_sustained_stress" then
+                     Take_One
+                       (Piping.Pipe_Sustained_Stress_Propagate (X, Zeros),
+                        Piping.Pipe_Sustained_Stress (X (1), X (2), X (3), X (4), X (5), X (6), X (7), X (8), X (9), X (10), X (11)));
+                  elsif Fn = "saddle_longitudinal_stress" then
+                     Take_One
+                       (Piping.Saddle_Longitudinal_Stress_Propagate (X, Zeros),
+                        Piping.Saddle_Longitudinal_Stress (X (1), X (2), X (3), X (4)));
+                  elsif Fn = "saddle_shear_stress" then
+                     Take_One
+                       (Piping.Saddle_Shear_Stress_Propagate (X, Zeros),
+                        Piping.Saddle_Shear_Stress (X (1), X (2), X (3)));
+                  elsif Fn = "pipe_sustained_check" then
+                     declare
+                        R : constant Piping.Check_Result := Piping.Pipe_Sustained_Check (X (1), X (2));
+                     begin
+                        Take_Set (Piping.Pipe_Sustained_Check_Propagate (X, Zeros),
+                                  (if K = 1 then R.Ratio else R.Margin), R.Status);
+                     end;
+                  elsif Fn = "saddle_bending_moments" then
+                     declare
+                        R : constant Piping.Moments_Result :=
+                          Piping.Saddle_Bending_Moments (X (1), X (2), X (3), X (4), X (5));
+                     begin
+                        Take_Set (Piping.Saddle_Bending_Moments_Propagate (X, Zeros),
+                                  (if K = 1 then R.Midspan else R.Saddle), R.Status);
+                     end;
+                  elsif Fn = "autofrettage_pressure" then
+                     Take_One
+                       (Limit.Autofrettage_Pressure_Propagate (X, Zeros, Criterion_Of (Opt)),
+                        Limit.Autofrettage_Pressure (X (1), X (2), X (3), X (4), Criterion_Of (Opt)));
+                  elsif Fn = "full_yield_pressure" then
+                     Take_One
+                       (Limit.Full_Yield_Pressure_Propagate (X, Zeros, Criterion_Of (Opt)),
+                        Limit.Full_Yield_Pressure (X (1), X (2), X (3), Criterion_Of (Opt)));
+                  elsif Fn = "autofrettage_residual_stresses" then
+                     declare
+                        R : constant Limit.Residual_Result :=
+                          Limit.Autofrettage_Residual_Stresses
+                            (X (1), X (2), X (3), X (4), Criterion_Of (Opt), X (5));
+                     begin
+                        Take_Set (Limit.Autofrettage_Residual_Stresses_Propagate
+                                    (X, Zeros, Criterion_Of (Opt)),
+                                  (if K = 1 then R.Radial else R.Hoop), R.Status);
+                     end;
+                  elsif Fn = "thick_cylinder_thermal_stress" then
+                     declare
+                        R : constant Limit.Thermal_Result :=
+                          Limit.Thick_Cylinder_Thermal_Stress
+                            (X (1), X (2), X (3), X (4), X (5), X (6), X (7));
+                     begin
+                        Take_Set (Limit.Thick_Cylinder_Thermal_Stress_Propagate (X, Zeros),
+                                  (case K is when 1 => R.Radial, when 2 => R.Hoop, when others => R.Axial),
+                                  R.Status);
+                     end;
                   else
                      Known := False;
                   end if;
@@ -337,6 +431,7 @@ package body Pressure_Tests is
    begin
       Replay_File (Data_File, Count);
       Replay_File ("../tests/data/external.tsv", Count);
+      Replay_File ("../tests/data/piping.tsv", Count);
       Assert (Count >= 100, "too few rows replayed:" & Count'Image);
    end Replay_Rest;
 
@@ -862,25 +957,19 @@ package body Pressure_Tests is
                         Base : constant String := Line (Start + Prefix'Length .. Last);
                         Len  : Natural := Base'Length;
                      begin
-                        --  Only the _batch forms are left out. A _u or a _propagate form is a
-                        --  function of its own and has to be there (the full name is compared).
-                        for K in 1 .. 1 loop
-                           declare
-                              Suffix : constant String := "_batch";
-                           begin
-                              if Len > Suffix'Length
-                                and then Base (Base'First + Len - Suffix'Length .. Base'First + Len - 1)
-                                         = Suffix
-                              then
-                                 Len := Len - Suffix'Length;
-                                 exit;
-                              end if;
-                           end;
-                        end loop;
+                        --  Only the _batch forms are left out. The _u and _propagate
+                        --  forms are counted by their full name.
+                        if Len > 6 and then Base (Base'First + Len - 6 .. Base'First + Len - 1) = "_batch"
+                        then
+                           Len := 0;
+                        end if;
                         declare
                            Stem : constant String := Base (Base'First .. Base'First + Len - 1);
                         begin
-                        if Stem'Length < 9 or else Stem (Stem'First .. Stem'First + 8) /= "settings_" then
+                        if Len > 0
+                          and then (Stem'Length < 9
+                                    or else Stem (Stem'First .. Stem'First + 8) /= "settings_")
+                        then
                            Result.Include (Stem);
                         end if;
                      end;
@@ -899,10 +988,18 @@ package body Pressure_Tests is
 
    --  The modules of src/ that the port has not reached yet (one list; remove a module here
    --  when its last function is ported).
-   Open_Modules : constant String := " limit piping ";
+   Open_Modules : constant String := " ";
 
    --  The module of a function: the file of src/ that has "pub fn <name>(".
-   function Module_Of (Name : String) return String is
+   function Module_Of (Full_Name : String) return String is
+      --  The macros of src/ write the _u and _propagate forms, so look for the plain name.
+      Name : constant String :=
+        (if Full_Name'Length > 10
+           and then Full_Name (Full_Name'Last - 9 .. Full_Name'Last) = "_propagate"
+         then Full_Name (Full_Name'First .. Full_Name'Last - 10)
+         elsif Full_Name'Length > 2 and then Full_Name (Full_Name'Last - 1 .. Full_Name'Last) = "_u"
+         then Full_Name (Full_Name'First .. Full_Name'Last - 2)
+         else Full_Name);
       Search : Ada.Directories.Search_Type;
       Dir    : Ada.Directories.Directory_Entry_Type;
       Found  : Ada.Strings.Unbounded.Unbounded_String;
@@ -1036,6 +1133,90 @@ package body Pressure_Tests is
    end Coverage;
 
    ---------------------------------------------------------------------------
+   --  Limit and piping: one invalid input for each function, the length limit, zero roots
+
+   procedure Invalid_Limit_Piping (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      NaN : constant Real := Not_A_Number;
+
+      procedure Check (Status : Outcome; Argument : String; Where : String) is
+      begin
+         Assert (Status.Status = Out_Of_Range, Where & ": want Out_Of_Range, got " & Image (Status));
+         Assert (Names.To_String (Status.Argument) = Argument,
+                 Where & ": want argument " & Argument & ", got " & Names.To_String (Status.Argument));
+      end Check;
+   begin
+      Check (Limit.Largest_Unsupported_Length (0.0, 200.0e9, 0.3, 0.01, 1.0, 2.0).Status, "p",
+             "largest_unsupported_length");
+      Check (Limit.Autofrettage_Pressure (2.0, 1.0, 1.5, 3.0e8, Limit.Tresca).Status, "r_o",
+             "autofrettage_pressure");
+      Check (Limit.Full_Yield_Pressure (0.1, 0.25, NaN, Limit.Tresca).Status, "sy",
+             "full_yield_pressure");
+      Check (Limit.Autofrettage_Residual_Stresses (1.0, 2.0, 1.5, 3.0e8, Limit.Tresca, 3.0).Status,
+             "r", "autofrettage_residual_stresses");
+      Check (Limit.Thick_Cylinder_Thermal_Stress (2.0e11, 1.2e-5, 0.9, 0.1, 0.2, 50.0, 0.1).Status,
+             "nu", "thick_cylinder_thermal_stress");
+      Check (Piping.Pipe_Pressure_Thickness (-1.0, 0.2, 1.0e8).Status, "p", "pipe_pressure_thickness");
+      Check (Piping.Pipe_Pressure_Thickness_Simple (1.0, 0.0, 1.0e8).Status, "d_o",
+             "pipe_pressure_thickness_simple");
+      Check (Piping.Pipe_Pressure_From_Thickness (0.2, 0.2, 1.0e8).Status, "t",
+             "pipe_pressure_from_thickness");
+      Check (Piping.Pipe_Thickness_With_Allowances (1.0, -1.0).Status, "c",
+             "pipe_thickness_with_allowances");
+      Check (Piping.Pipe_Order_Thickness (1.0, 1.0).Status, "tol", "pipe_order_thickness");
+      Check (Piping.Pipe_Bending_Stress (1.0, 1.0, 1.0, 1.0, 0.0).Status, "z", "pipe_bending_stress");
+      Check (Piping.Pipe_Torsion_Stress (NaN, 1.0).Status, "m_t", "pipe_torsion_stress");
+      Check (Piping.Pipe_Displacement_Stress (1.0, -1.0, 1.0).Status, "s_b",
+             "pipe_displacement_stress");
+      Check (Piping.Pipe_Sustained_Stress
+               (1.0e6, 0.02, 0.01, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0e-3, 1.0e-5).Status,
+             "t", "pipe_sustained_stress");
+      Check (Piping.Pipe_Sustained_Check (1.0, 0.0).Status, "s_h", "pipe_sustained_check");
+      Check (Piping.Saddle_Bending_Moments (1.0, 10.0, 1.0, 0.5, 6.0).Status, "a",
+             "saddle_bending_moments");
+      Check (Piping.Saddle_Longitudinal_Stress (1.0, 1.0, 0.0, 1.0).Status, "t",
+             "saddle_longitudinal_stress");
+      Check (Piping.Saddle_Shear_Stress (1.0, 0.0, 1.0).Status, "r", "saddle_shear_stress");
+      --  The _u and _propagate forms refuse a negative standard deviation.
+      declare
+         P : constant Propagated_Result :=
+           Piping.Pipe_Torsion_Stress_Propagate ((1.0, 1.0e-4), (-1.0, 0.0));
+      begin
+         Assert (P.Status.Status = Bad_Std_Dev, "negative std dev: " & Image (P.Status));
+      end;
+   end Invalid_Limit_Piping;
+
+   procedure Length_Limit (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Q : constant Real := 1.5e6;
+      L : constant Limit.Length_Result :=
+        Limit.Largest_Unsupported_Length (Q / 2.0, 200.0e9, 0.3, 0.01, 1.0, 2.0);
+   begin
+      Assert (L.Status.Status = Ok and then L.Kind = Limit.Length_Value, "a length is expected");
+      declare
+         B : constant Real_Result :=
+           External.External_Collapse_Finite (200.0e9, 0.3, 0.01, 1.0, L.Length);
+      begin
+         Assert (abs (B.Value - Q) < 1.0e-6 * Q, "the length does not give the pressure back");
+      end;
+      Assert (Limit.Largest_Unsupported_Length (1.0e3, 200.0e9, 0.3, 0.01, 1.0, 2.0).Kind
+              = Limit.Any_Length, "any length is expected");
+   end Length_Limit;
+
+   procedure Zero_Roots (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      P : constant Propagated_Result :=
+        Piping.Pipe_Bending_Stress_Propagate ((0.0, 0.0, 1.0, 1.0, 1.0e-4), (10.0, 0.0, 0.0, 0.0, 0.0));
+      Zero_Sd : constant Propagated_Result :=
+        Piping.Pipe_Bending_Stress_Propagate ((0.0, 0.0, 1.0, 1.0, 1.0e-4), (0.0, 0.0, 0.0, 0.0, 0.0));
+   begin
+      Assert (P.Status.Status = Unavailable, "want Unavailable at a zero root, got " & Image (P.Status));
+      Assert (Zero_Sd.Status.Status = Ok and then Zero_Sd.Output.Std_Dev = 0.0,
+              "exact inputs at a zero root give 0");
+      Assert (Piping.Pipe_Bending_Stress (0.0, 0.0, 1.0, 1.0, 1.0e-4).Value = 0.0, "plain value 0");
+   end Zero_Roots;
+
+   ---------------------------------------------------------------------------
 
    overriding function Name (T : Pressure_Case) return AUnit.Message_String is
       pragma Unreferenced (T);
@@ -1051,6 +1232,9 @@ package body Pressure_Tests is
       Register_Routine (T, Replay_Thickness'Access, "replay of tests/data/thickness.tsv");
       Register_Routine (T, Thickness_Invalid'Access, "invalid input of each thickness function");
       Register_Routine (T, Invalid_Input'Access, "invalid input of each function");
+      Register_Routine (T, Invalid_Limit_Piping'Access, "invalid input of limit and piping");
+      Register_Routine (T, Length_Limit'Access, "largest unsupported length");
+      Register_Routine (T, Zero_Roots'Access, "zero square root is unavailable");
       Register_Routine (T, Uncertain_Rules'Access, "rules of uncertain numbers");
       Register_Routine (T, Config_Cases'Access, "replay of spec/config_cases.tsv");
       Register_Routine (T, Settings_Defaults'Access, "settings: defaults, yaml, env, default");
