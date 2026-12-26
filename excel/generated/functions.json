@@ -1,0 +1,5439 @@
+{
+  "allowCustomDataForDataTypeAny": true,
+  "functions": [
+    {
+      "id": "AUTOFRETTAGE_PRESSURE",
+      "name": "AUTOFRETTAGE_PRESSURE",
+      "description": "autofrettage_pressure (see the user page)",
+      "parameters": [
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "criterion",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AUTOFRETTAGE_PRESSURE_U",
+      "name": "AUTOFRETTAGE_PRESSURE_U",
+      "description": "autofrettage_pressure with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "criterion",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i_sd",
+          "description": "standard deviation of r_i",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o_sd",
+          "description": "standard deviation of r_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c_sd",
+          "description": "standard deviation of c",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy_sd",
+          "description": "standard deviation of sy",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AUTOFRETTAGE_RESIDUAL_STRESSES",
+      "name": "AUTOFRETTAGE_RESIDUAL_STRESSES",
+      "description": "autofrettage_residual_stresses (see the user page)",
+      "parameters": [
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "criterion",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AUTOFRETTAGE_RESIDUAL_STRESSES_U",
+      "name": "AUTOFRETTAGE_RESIDUAL_STRESSES_U",
+      "description": "autofrettage_residual_stresses with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "criterion",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i_sd",
+          "description": "standard deviation of r_i",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o_sd",
+          "description": "standard deviation of r_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c_sd",
+          "description": "standard deviation of c",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy_sd",
+          "description": "standard deviation of sy",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COMPOUND_CYLINDER_INTERFACE_PRESSURE",
+      "name": "COMPOUND_CYLINDER_INTERFACE_PRESSURE",
+      "description": "compound_cylinder_interface_pressure (see the user page)",
+      "parameters": [
+        {
+          "name": "delta",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_c",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_inner",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_inner",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_outer",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_outer",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COMPOUND_CYLINDER_INTERFACE_PRESSURE_U",
+      "name": "COMPOUND_CYLINDER_INTERFACE_PRESSURE_U",
+      "description": "compound_cylinder_interface_pressure with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "delta",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_c",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_inner",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_inner",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_outer",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_outer",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "delta_sd",
+          "description": "standard deviation of delta",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i_sd",
+          "description": "standard deviation of r_i",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_c_sd",
+          "description": "standard deviation of r_c",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o_sd",
+          "description": "standard deviation of r_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_inner_sd",
+          "description": "standard deviation of e_inner",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_inner_sd",
+          "description": "standard deviation of nu_inner",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_outer_sd",
+          "description": "standard deviation of e_outer",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_outer_sd",
+          "description": "standard deviation of nu_outer",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COMPOUND_CYLINDER_STRESSES",
+      "name": "COMPOUND_CYLINDER_STRESSES",
+      "description": "compound_cylinder_stresses (see the user page)",
+      "parameters": [
+        {
+          "name": "delta",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_c",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_inner",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_inner",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_outer",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_outer",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COMPOUND_CYLINDER_STRESSES_U",
+      "name": "COMPOUND_CYLINDER_STRESSES_U",
+      "description": "compound_cylinder_stresses with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "delta",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_c",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_inner",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_inner",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_outer",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_outer",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "delta_sd",
+          "description": "standard deviation of delta",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_i_sd",
+          "description": "standard deviation of p_i",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_o_sd",
+          "description": "standard deviation of p_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i_sd",
+          "description": "standard deviation of r_i",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_c_sd",
+          "description": "standard deviation of r_c",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o_sd",
+          "description": "standard deviation of r_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_inner_sd",
+          "description": "standard deviation of e_inner",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_inner_sd",
+          "description": "standard deviation of nu_inner",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_outer_sd",
+          "description": "standard deviation of e_outer",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_outer_sd",
+          "description": "standard deviation of nu_outer",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONICAL_SHELL_PRESSURE",
+      "name": "CONICAL_SHELL_PRESSURE",
+      "description": "conical_shell_pressure (see the user page)",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONICAL_SHELL_PRESSURE_U",
+      "name": "CONICAL_SHELL_PRESSURE_U",
+      "description": "conical_shell_pressure with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "standard deviation of t",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_sd",
+          "description": "standard deviation of s",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_sd",
+          "description": "standard deviation of e",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha_sd",
+          "description": "standard deviation of alpha",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONICAL_SHELL_STRESSES",
+      "name": "CONICAL_SHELL_STRESSES",
+      "description": "conical_shell_stresses (see the user page)",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONICAL_SHELL_STRESSES_U",
+      "name": "CONICAL_SHELL_STRESSES_U",
+      "description": "conical_shell_stresses with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_sd",
+          "description": "standard deviation of p",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "standard deviation of t",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha_sd",
+          "description": "standard deviation of alpha",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONICAL_SHELL_THICKNESS",
+      "name": "CONICAL_SHELL_THICKNESS",
+      "description": "conical_shell_thickness (see the user page)",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONICAL_SHELL_THICKNESS_U",
+      "name": "CONICAL_SHELL_THICKNESS_U",
+      "description": "conical_shell_thickness with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_sd",
+          "description": "standard deviation of p",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_sd",
+          "description": "standard deviation of s",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_sd",
+          "description": "standard deviation of e",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha_sd",
+          "description": "standard deviation of alpha",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CYLINDER_PRESSURE_AXIAL",
+      "name": "CYLINDER_PRESSURE_AXIAL",
+      "description": "cylinder_pressure_axial (see the user page)",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CYLINDER_PRESSURE_AXIAL_U",
+      "name": "CYLINDER_PRESSURE_AXIAL_U",
+      "description": "cylinder_pressure_axial with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "standard deviation of t",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_sd",
+          "description": "standard deviation of s",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_sd",
+          "description": "standard deviation of e",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CYLINDER_PRESSURE_HOOP",
+      "name": "CYLINDER_PRESSURE_HOOP",
+      "description": "cylinder_pressure_hoop (see the user page)",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CYLINDER_PRESSURE_HOOP_U",
+      "name": "CYLINDER_PRESSURE_HOOP_U",
+      "description": "cylinder_pressure_hoop with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "standard deviation of t",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_sd",
+          "description": "standard deviation of s",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_sd",
+          "description": "standard deviation of e",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CYLINDER_THICKNESS_AXIAL",
+      "name": "CYLINDER_THICKNESS_AXIAL",
+      "description": "cylinder_thickness_axial (see the user page)",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CYLINDER_THICKNESS_AXIAL_U",
+      "name": "CYLINDER_THICKNESS_AXIAL_U",
+      "description": "cylinder_thickness_axial with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_sd",
+          "description": "standard deviation of p",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_sd",
+          "description": "standard deviation of s",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_sd",
+          "description": "standard deviation of e",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CYLINDER_THICKNESS_HOOP",
+      "name": "CYLINDER_THICKNESS_HOOP",
+      "description": "cylinder_thickness_hoop (see the user page)",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CYLINDER_THICKNESS_HOOP_U",
+      "name": "CYLINDER_THICKNESS_HOOP_U",
+      "description": "cylinder_thickness_hoop with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_sd",
+          "description": "standard deviation of p",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_sd",
+          "description": "standard deviation of s",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_sd",
+          "description": "standard deviation of e",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELLIPSOIDAL_HEAD_PRESSURE",
+      "name": "ELLIPSOIDAL_HEAD_PRESSURE",
+      "description": "ellipsoidal_head_pressure (see the user page)",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELLIPSOIDAL_HEAD_PRESSURE_U",
+      "name": "ELLIPSOIDAL_HEAD_PRESSURE_U",
+      "description": "ellipsoidal_head_pressure with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "standard deviation of t",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a_sd",
+          "description": "standard deviation of a",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b_sd",
+          "description": "standard deviation of b",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_sd",
+          "description": "standard deviation of s",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_sd",
+          "description": "standard deviation of e",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELLIPSOIDAL_HEAD_STRESSES",
+      "name": "ELLIPSOIDAL_HEAD_STRESSES",
+      "description": "ellipsoidal_head_stresses (see the user page)",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELLIPSOIDAL_HEAD_STRESSES_U",
+      "name": "ELLIPSOIDAL_HEAD_STRESSES_U",
+      "description": "ellipsoidal_head_stresses with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_sd",
+          "description": "standard deviation of p",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a_sd",
+          "description": "standard deviation of a",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b_sd",
+          "description": "standard deviation of b",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "standard deviation of t",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELLIPSOIDAL_HEAD_THICKNESS",
+      "name": "ELLIPSOIDAL_HEAD_THICKNESS",
+      "description": "ellipsoidal_head_thickness (see the user page)",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ELLIPSOIDAL_HEAD_THICKNESS_U",
+      "name": "ELLIPSOIDAL_HEAD_THICKNESS_U",
+      "description": "ellipsoidal_head_thickness with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_sd",
+          "description": "standard deviation of p",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a_sd",
+          "description": "standard deviation of a",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b_sd",
+          "description": "standard deviation of b",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_sd",
+          "description": "standard deviation of s",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_sd",
+          "description": "standard deviation of e",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXTERNAL_COLLAPSE",
+      "name": "EXTERNAL_COLLAPSE",
+      "description": "external_collapse (see the user page)",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "length",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXTERNAL_COLLAPSE_FINITE",
+      "name": "EXTERNAL_COLLAPSE_FINITE",
+      "description": "external_collapse_finite (see the user page)",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "length",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXTERNAL_COLLAPSE_FINITE_U",
+      "name": "EXTERNAL_COLLAPSE_FINITE_U",
+      "description": "external_collapse_finite with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "length",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_sd",
+          "description": "standard deviation of e",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_sd",
+          "description": "standard deviation of nu",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "standard deviation of t",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_sd",
+          "description": "standard deviation of d",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "length_sd",
+          "description": "standard deviation of length",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXTERNAL_COLLAPSE_LONG",
+      "name": "EXTERNAL_COLLAPSE_LONG",
+      "description": "external_collapse_long (see the user page)",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXTERNAL_COLLAPSE_LONG_U",
+      "name": "EXTERNAL_COLLAPSE_LONG_U",
+      "description": "external_collapse_long with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_sd",
+          "description": "standard deviation of e",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_sd",
+          "description": "standard deviation of nu",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "standard deviation of t",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_sd",
+          "description": "standard deviation of d",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXTERNAL_STRAIN_FACTOR",
+      "name": "EXTERNAL_STRAIN_FACTOR",
+      "description": "external_strain_factor (see the user page)",
+      "parameters": [
+        {
+          "name": "nu",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "length",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXTERNAL_STRAIN_FACTOR_U",
+      "name": "EXTERNAL_STRAIN_FACTOR_U",
+      "description": "external_strain_factor with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "nu",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "length",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_sd",
+          "description": "standard deviation of nu",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_sd",
+          "description": "standard deviation of d",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "standard deviation of t",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "length_sd",
+          "description": "standard deviation of length",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLANGE_BOLT_LOADS",
+      "name": "FLANGE_BOLT_LOADS",
+      "description": "flange_bolt_loads (see the user page)",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "gasket_stress_operation",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "gasket_stress_seating",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "bolt_stress",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLANGE_BOLT_LOADS_U",
+      "name": "FLANGE_BOLT_LOADS_U",
+      "description": "flange_bolt_loads with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "gasket_stress_operation",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "gasket_stress_seating",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "bolt_stress",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g_sd",
+          "description": "standard deviation of g",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b_sd",
+          "description": "standard deviation of b",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_sd",
+          "description": "standard deviation of p",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "gasket_stress_operation_sd",
+          "description": "standard deviation of gasket_stress_operation",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "gasket_stress_seating_sd",
+          "description": "standard deviation of gasket_stress_seating",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "bolt_stress_sd",
+          "description": "standard deviation of bolt_stress",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLAT_CIRCULAR_COVER_PRESSURE",
+      "name": "FLAT_CIRCULAR_COVER_PRESSURE",
+      "description": "flat_circular_cover_pressure (see the user page)",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "edge",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLAT_CIRCULAR_COVER_PRESSURE_U",
+      "name": "FLAT_CIRCULAR_COVER_PRESSURE_U",
+      "description": "flat_circular_cover_pressure with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "edge",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "standard deviation of t",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a_sd",
+          "description": "standard deviation of a",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_sd",
+          "description": "standard deviation of s",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_sd",
+          "description": "standard deviation of e",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_sd",
+          "description": "standard deviation of nu",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLAT_CIRCULAR_COVER_THICKNESS",
+      "name": "FLAT_CIRCULAR_COVER_THICKNESS",
+      "description": "flat_circular_cover_thickness (see the user page)",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "edge",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLAT_CIRCULAR_COVER_THICKNESS_U",
+      "name": "FLAT_CIRCULAR_COVER_THICKNESS_U",
+      "description": "flat_circular_cover_thickness with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "edge",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_sd",
+          "description": "standard deviation of p",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a_sd",
+          "description": "standard deviation of a",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_sd",
+          "description": "standard deviation of s",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_sd",
+          "description": "standard deviation of e",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_sd",
+          "description": "standard deviation of nu",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FULL_YIELD_PRESSURE",
+      "name": "FULL_YIELD_PRESSURE",
+      "description": "full_yield_pressure (see the user page)",
+      "parameters": [
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "criterion",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FULL_YIELD_PRESSURE_U",
+      "name": "FULL_YIELD_PRESSURE_U",
+      "description": "full_yield_pressure with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "criterion",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i_sd",
+          "description": "standard deviation of r_i",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o_sd",
+          "description": "standard deviation of r_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy_sd",
+          "description": "standard deviation of sy",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LAME_HOOP_STRESS",
+      "name": "LAME_HOOP_STRESS",
+      "description": "lame_hoop_stress (see the user page)",
+      "parameters": [
+        {
+          "name": "p_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LAME_HOOP_STRESS_U",
+      "name": "LAME_HOOP_STRESS_U",
+      "description": "lame_hoop_stress with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "p_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_i_sd",
+          "description": "standard deviation of p_i",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_o_sd",
+          "description": "standard deviation of p_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i_sd",
+          "description": "standard deviation of r_i",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o_sd",
+          "description": "standard deviation of r_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LAME_RADIAL_DISPLACEMENT",
+      "name": "LAME_RADIAL_DISPLACEMENT",
+      "description": "lame_radial_displacement (see the user page)",
+      "parameters": [
+        {
+          "name": "p_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_modulus",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ends",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LAME_RADIAL_DISPLACEMENT_U",
+      "name": "LAME_RADIAL_DISPLACEMENT_U",
+      "description": "lame_radial_displacement with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "p_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_modulus",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ends",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_i_sd",
+          "description": "standard deviation of p_i",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_o_sd",
+          "description": "standard deviation of p_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i_sd",
+          "description": "standard deviation of r_i",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o_sd",
+          "description": "standard deviation of r_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_modulus_sd",
+          "description": "standard deviation of e_modulus",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_sd",
+          "description": "standard deviation of nu",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LAME_RADIAL_STRESS",
+      "name": "LAME_RADIAL_STRESS",
+      "description": "lame_radial_stress (see the user page)",
+      "parameters": [
+        {
+          "name": "p_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LAME_RADIAL_STRESS_U",
+      "name": "LAME_RADIAL_STRESS_U",
+      "description": "lame_radial_stress with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "p_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_i_sd",
+          "description": "standard deviation of p_i",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_o_sd",
+          "description": "standard deviation of p_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i_sd",
+          "description": "standard deviation of r_i",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o_sd",
+          "description": "standard deviation of r_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LARGEST_UNSUPPORTED_LENGTH",
+      "name": "LARGEST_UNSUPPORTED_LENGTH",
+      "description": "largest_unsupported_length (see the user page)",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "design_factor",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OPENING_AREA_BALANCE",
+      "name": "OPENING_AREA_BALANCE",
+      "description": "opening_area_balance (see the user page)",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "width",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_n",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_rn",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "height",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "extra",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OPENING_AREA_BALANCE_U",
+      "name": "OPENING_AREA_BALANCE_U",
+      "description": "opening_area_balance with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "width",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_n",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_rn",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "height",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "extra",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_sd",
+          "description": "standard deviation of d",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_r_sd",
+          "description": "standard deviation of t_r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "standard deviation of t",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "width_sd",
+          "description": "standard deviation of width",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_n_sd",
+          "description": "standard deviation of t_n",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_rn_sd",
+          "description": "standard deviation of t_rn",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "height_sd",
+          "description": "standard deviation of height",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "extra_sd",
+          "description": "standard deviation of extra",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPE_BENDING_STRESS",
+      "name": "PIPE_BENDING_STRESS",
+      "description": "pipe_bending_stress (see the user page)",
+      "parameters": [
+        {
+          "name": "m_in",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_out",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "i_in",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "i_out",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPE_BENDING_STRESS_U",
+      "name": "PIPE_BENDING_STRESS_U",
+      "description": "pipe_bending_stress with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "m_in",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_out",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "i_in",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "i_out",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_in_sd",
+          "description": "standard deviation of m_in",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_out_sd",
+          "description": "standard deviation of m_out",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "i_in_sd",
+          "description": "standard deviation of i_in",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "i_out_sd",
+          "description": "standard deviation of i_out",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z_sd",
+          "description": "standard deviation of z",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPE_DISPLACEMENT_STRESS",
+      "name": "PIPE_DISPLACEMENT_STRESS",
+      "description": "pipe_displacement_stress (see the user page)",
+      "parameters": [
+        {
+          "name": "s_a",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_b",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPE_DISPLACEMENT_STRESS_U",
+      "name": "PIPE_DISPLACEMENT_STRESS_U",
+      "description": "pipe_displacement_stress with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "s_a",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_b",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_a_sd",
+          "description": "standard deviation of s_a",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_b_sd",
+          "description": "standard deviation of s_b",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_t_sd",
+          "description": "standard deviation of s_t",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPE_ORDER_THICKNESS",
+      "name": "PIPE_ORDER_THICKNESS",
+      "description": "pipe_order_thickness (see the user page)",
+      "parameters": [
+        {
+          "name": "t_m",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tol",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPE_ORDER_THICKNESS_U",
+      "name": "PIPE_ORDER_THICKNESS_U",
+      "description": "pipe_order_thickness with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "t_m",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tol",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_m_sd",
+          "description": "standard deviation of t_m",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "tol_sd",
+          "description": "standard deviation of tol",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPE_PRESSURE_FROM_THICKNESS",
+      "name": "PIPE_PRESSURE_FROM_THICKNESS",
+      "description": "pipe_pressure_from_thickness (see the user page)",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPE_PRESSURE_FROM_THICKNESS_U",
+      "name": "PIPE_PRESSURE_FROM_THICKNESS_U",
+      "description": "pipe_pressure_from_thickness with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "standard deviation of t",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_o_sd",
+          "description": "standard deviation of d_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_sd",
+          "description": "standard deviation of s",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPE_PRESSURE_THICKNESS",
+      "name": "PIPE_PRESSURE_THICKNESS",
+      "description": "pipe_pressure_thickness (see the user page)",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPE_PRESSURE_THICKNESS_U",
+      "name": "PIPE_PRESSURE_THICKNESS_U",
+      "description": "pipe_pressure_thickness with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_sd",
+          "description": "standard deviation of p",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_o_sd",
+          "description": "standard deviation of d_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_sd",
+          "description": "standard deviation of s",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPE_PRESSURE_THICKNESS_SIMPLE",
+      "name": "PIPE_PRESSURE_THICKNESS_SIMPLE",
+      "description": "pipe_pressure_thickness_simple (see the user page)",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPE_PRESSURE_THICKNESS_SIMPLE_U",
+      "name": "PIPE_PRESSURE_THICKNESS_SIMPLE_U",
+      "description": "pipe_pressure_thickness_simple with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_sd",
+          "description": "standard deviation of p",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_o_sd",
+          "description": "standard deviation of d_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_sd",
+          "description": "standard deviation of s",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPE_SUSTAINED_CHECK",
+      "name": "PIPE_SUSTAINED_CHECK",
+      "description": "pipe_sustained_check (see the user page)",
+      "parameters": [
+        {
+          "name": "s_l",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_h",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPE_SUSTAINED_CHECK_U",
+      "name": "PIPE_SUSTAINED_CHECK_U",
+      "description": "pipe_sustained_check with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "s_l",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_h",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_l_sd",
+          "description": "standard deviation of s_l",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_h_sd",
+          "description": "standard deviation of s_h",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPE_SUSTAINED_STRESS",
+      "name": "PIPE_SUSTAINED_STRESS",
+      "description": "pipe_sustained_stress (see the user page)",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "f_axial",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_in",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_out",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "i_in",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "i_out",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "area",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPE_SUSTAINED_STRESS_U",
+      "name": "PIPE_SUSTAINED_STRESS_U",
+      "description": "pipe_sustained_stress with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "f_axial",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_in",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_out",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "i_in",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "i_out",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "area",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_sd",
+          "description": "standard deviation of p",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d_sd",
+          "description": "standard deviation of d",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "standard deviation of t",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "f_axial_sd",
+          "description": "standard deviation of f_axial",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_in_sd",
+          "description": "standard deviation of m_in",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_out_sd",
+          "description": "standard deviation of m_out",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_t_sd",
+          "description": "standard deviation of m_t",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "i_in_sd",
+          "description": "standard deviation of i_in",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "i_out_sd",
+          "description": "standard deviation of i_out",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "area_sd",
+          "description": "standard deviation of area",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z_sd",
+          "description": "standard deviation of z",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPE_THICKNESS_WITH_ALLOWANCES",
+      "name": "PIPE_THICKNESS_WITH_ALLOWANCES",
+      "description": "pipe_thickness_with_allowances (see the user page)",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPE_THICKNESS_WITH_ALLOWANCES_U",
+      "name": "PIPE_THICKNESS_WITH_ALLOWANCES_U",
+      "description": "pipe_thickness_with_allowances with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "standard deviation of t",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c_sd",
+          "description": "standard deviation of c",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPE_TORSION_STRESS",
+      "name": "PIPE_TORSION_STRESS",
+      "description": "pipe_torsion_stress (see the user page)",
+      "parameters": [
+        {
+          "name": "m_t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPE_TORSION_STRESS_U",
+      "name": "PIPE_TORSION_STRESS_U",
+      "description": "pipe_torsion_stress with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "m_t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_t_sd",
+          "description": "standard deviation of m_t",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z_sd",
+          "description": "standard deviation of z",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SADDLE_BENDING_MOMENTS",
+      "name": "SADDLE_BENDING_MOMENTS",
+      "description": "saddle_bending_moments (see the user page)",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "l",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "h",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SADDLE_BENDING_MOMENTS_U",
+      "name": "SADDLE_BENDING_MOMENTS_U",
+      "description": "saddle_bending_moments with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "l",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "h",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q_sd",
+          "description": "standard deviation of q",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "l_sd",
+          "description": "standard deviation of l",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "h_sd",
+          "description": "standard deviation of h",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a_sd",
+          "description": "standard deviation of a",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SADDLE_LONGITUDINAL_STRESS",
+      "name": "SADDLE_LONGITUDINAL_STRESS",
+      "description": "saddle_longitudinal_stress (see the user page)",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k1",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SADDLE_LONGITUDINAL_STRESS_U",
+      "name": "SADDLE_LONGITUDINAL_STRESS_U",
+      "description": "saddle_longitudinal_stress with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k1",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m_sd",
+          "description": "standard deviation of m",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "standard deviation of t",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k1_sd",
+          "description": "standard deviation of k1",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SADDLE_SHEAR_STRESS",
+      "name": "SADDLE_SHEAR_STRESS",
+      "description": "saddle_shear_stress (see the user page)",
+      "parameters": [
+        {
+          "name": "v",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SADDLE_SHEAR_STRESS_U",
+      "name": "SADDLE_SHEAR_STRESS_U",
+      "description": "saddle_shear_stress with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "v",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v_sd",
+          "description": "standard deviation of v",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "standard deviation of t",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPHERE_PRESSURE",
+      "name": "SPHERE_PRESSURE",
+      "description": "sphere_pressure (see the user page)",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPHERE_PRESSURE_U",
+      "name": "SPHERE_PRESSURE_U",
+      "description": "sphere_pressure with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "standard deviation of t",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_sd",
+          "description": "standard deviation of s",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_sd",
+          "description": "standard deviation of e",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPHERE_THICKNESS",
+      "name": "SPHERE_THICKNESS",
+      "description": "sphere_thickness (see the user page)",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPHERE_THICKNESS_U",
+      "name": "SPHERE_THICKNESS_U",
+      "description": "sphere_thickness with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_sd",
+          "description": "standard deviation of p",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "s_sd",
+          "description": "standard deviation of s",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_sd",
+          "description": "standard deviation of e",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THICK_CYLINDER_AXIAL_STRESS",
+      "name": "THICK_CYLINDER_AXIAL_STRESS",
+      "description": "thick_cylinder_axial_stress (see the user page)",
+      "parameters": [
+        {
+          "name": "p_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ends",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THICK_CYLINDER_AXIAL_STRESS_U",
+      "name": "THICK_CYLINDER_AXIAL_STRESS_U",
+      "description": "thick_cylinder_axial_stress with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "p_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ends",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_i_sd",
+          "description": "standard deviation of p_i",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_o_sd",
+          "description": "standard deviation of p_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i_sd",
+          "description": "standard deviation of r_i",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o_sd",
+          "description": "standard deviation of r_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_sd",
+          "description": "standard deviation of nu",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THICK_CYLINDER_BORE_CHECK",
+      "name": "THICK_CYLINDER_BORE_CHECK",
+      "description": "thick_cylinder_bore_check (see the user page)",
+      "parameters": [
+        {
+          "name": "p_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ends",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THICK_CYLINDER_BORE_CHECK_U",
+      "name": "THICK_CYLINDER_BORE_CHECK_U",
+      "description": "thick_cylinder_bore_check with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "p_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ends",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_i_sd",
+          "description": "standard deviation of p_i",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_o_sd",
+          "description": "standard deviation of p_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i_sd",
+          "description": "standard deviation of r_i",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o_sd",
+          "description": "standard deviation of r_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_sd",
+          "description": "standard deviation of nu",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sy_sd",
+          "description": "standard deviation of sy",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THICK_CYLINDER_THERMAL_STRESS",
+      "name": "THICK_CYLINDER_THERMAL_STRESS",
+      "description": "thick_cylinder_thermal_stress (see the user page)",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dt",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THICK_CYLINDER_THERMAL_STRESS_U",
+      "name": "THICK_CYLINDER_THERMAL_STRESS_U",
+      "description": "thick_cylinder_thermal_stress with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dt",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e_sd",
+          "description": "standard deviation of e",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha_sd",
+          "description": "standard deviation of alpha",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu_sd",
+          "description": "standard deviation of nu",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i_sd",
+          "description": "standard deviation of r_i",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o_sd",
+          "description": "standard deviation of r_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dt_sd",
+          "description": "standard deviation of dt",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THICK_SPHERE_STRESSES",
+      "name": "THICK_SPHERE_STRESSES",
+      "description": "thick_sphere_stresses (see the user page)",
+      "parameters": [
+        {
+          "name": "p_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THICK_SPHERE_STRESSES_U",
+      "name": "THICK_SPHERE_STRESSES_U",
+      "description": "thick_sphere_stresses with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "p_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_i_sd",
+          "description": "standard deviation of p_i",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_o_sd",
+          "description": "standard deviation of p_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_i_sd",
+          "description": "standard deviation of r_i",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_o_sd",
+          "description": "standard deviation of r_o",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THIN_WALL_MEMBRANE_STRESSES",
+      "name": "THIN_WALL_MEMBRANE_STRESSES",
+      "description": "thin_wall_membrane_stresses (see the user page)",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "shape",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ends",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THIN_WALL_MEMBRANE_STRESSES_U",
+      "name": "THIN_WALL_MEMBRANE_STRESSES_U",
+      "description": "thin_wall_membrane_stresses with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "shape",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ends",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_sd",
+          "description": "standard deviation of p",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_sd",
+          "description": "standard deviation of t",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THIN_WALL_REQUIRED_THICKNESS",
+      "name": "THIN_WALL_REQUIRED_THICKNESS",
+      "description": "thin_wall_required_thickness (see the user page)",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_allow",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "joint_efficiency",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "shape",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THIN_WALL_REQUIRED_THICKNESS_U",
+      "name": "THIN_WALL_REQUIRED_THICKNESS_U",
+      "description": "thin_wall_required_thickness with standard deviations: value, std_dev, note",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_allow",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "joint_efficiency",
+          "description": "number or range of numbers",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "shape",
+          "description": "enumeration name or number",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p_sd",
+          "description": "standard deviation of p",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r_sd",
+          "description": "standard deviation of r",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma_allow_sd",
+          "description": "standard deviation of sigma_allow",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "joint_efficiency_sd",
+          "description": "standard deviation of joint_efficiency",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "correlation",
+          "description": "optional correlation matrix of the numeric inputs",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SETTINGS_RESET",
+      "name": "SETTINGS_RESET",
+      "description": "set the default settings; gives the fingerprint",
+      "parameters": [],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SETTINGS_FROM_YAML",
+      "name": "SETTINGS_FROM_YAML",
+      "description": "apply the text of a settings file to the default",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "text of a .yml file",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SETTINGS_FROM_ENV",
+      "name": "SETTINGS_FROM_ENV",
+      "description": "apply RICEMATH_PRESSURE_* lines to the default",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "text of a .env file or of lines NAME=value",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SETTINGS_SET",
+      "name": "SETTINGS_SET",
+      "description": "set one setting of the default",
+      "parameters": [
+        {
+          "name": "key",
+          "description": "key of the setting",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "value",
+          "description": "number",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "standard deviation",
+          "type": "any",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SETTINGS_GET",
+      "name": "SETTINGS_GET",
+      "description": "value and standard deviation of one setting",
+      "parameters": [
+        {
+          "name": "key",
+          "description": "key of the setting",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SETTINGS_YAML",
+      "name": "SETTINGS_YAML",
+      "description": "the default settings as text",
+      "parameters": [],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SETTINGS_DESCRIBE",
+      "name": "SETTINGS_DESCRIBE",
+      "description": "key, unit, citation, locator and text of each setting",
+      "parameters": [],
+      "result": {
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+<!-- functions:start -->
+| Excel function | Inputs | Result |
+|---|---|---|
+| `RICEMATH.PRESSURE.AUTOFRETTAGE_PRESSURE` | r_i, r_o, c, sy, criterion | one number. pressure that brings the plastic zone to radius `c`. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.AUTOFRETTAGE_RESIDUAL_STRESSES` | r_i, r_o, c, sy, criterion, r | a row: radial, hoop, boreReyields. residual radial and hoop stress; `bore_reyields` flag. `_U` form: value, std_dev, note of each output |
+| `RICEMATH.PRESSURE.COMPOUND_CYLINDER_INTERFACE_PRESSURE` | delta, r_i, r_c, r_o, e_inner, nu_inner, e_outer, nu_outer | one number. contact pressure of a shrink fit (open ends). `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.COMPOUND_CYLINDER_STRESSES` | delta, p_i, p_o, r_i, r_c, r_o, e_inner, nu_inner, e_outer, nu_outer, r | a row: radial, hoop. fit stress plus the stress of `p_i` and `p_o`; one material when a pressure is not 0. `_U` form: value, std_dev, note of each output |
+| `RICEMATH.PRESSURE.CONICAL_SHELL_PRESSURE` | t, r, s, e, alpha | one number. cone stresses (hoop and meridian), thickness and pressure; `alpha` in rad. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.CONICAL_SHELL_STRESSES` | p, r, t, alpha | a row: hoop, meridian. cone stresses (hoop and meridian), thickness and pressure; `alpha` in rad. `_U` form: value, std_dev, note of each output |
+| `RICEMATH.PRESSURE.CONICAL_SHELL_THICKNESS` | p, r, s, e, alpha | one number. cone stresses (hoop and meridian), thickness and pressure; `alpha` in rad. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.CYLINDER_PRESSURE_AXIAL` | t, r, s, e | one number. the same for the axial stress of a closed-end cylinder. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.CYLINDER_PRESSURE_HOOP` | t, r, s, e | one number. thickness in m with the Lame hoop stress at the bore equal to `s e`; and the inverse. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.CYLINDER_THICKNESS_AXIAL` | p, r, s, e | one number. the same for the axial stress of a closed-end cylinder. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.CYLINDER_THICKNESS_HOOP` | p, r, s, e | one number. thickness in m with the Lame hoop stress at the bore equal to `s e`; and the inverse. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.ELLIPSOIDAL_HEAD_PRESSURE` | t, a, b, s, e | one number. thickness or pressure for a limit on the largest of these stresses in size. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.ELLIPSOIDAL_HEAD_STRESSES` | p, a, b, t | a row: crown, equatorMeridian, equatorHoop. crown, equator meridian and equator hoop stress in Pa (membrane theory, no bending at the joint). `_U` form: value, std_dev, note of each output |
+| `RICEMATH.PRESSURE.ELLIPSOIDAL_HEAD_THICKNESS` | p, a, b, s, e | one number. thickness or pressure for a limit on the largest of these stresses in size. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.EXTERNAL_COLLAPSE` | e, nu, t, d, length | a row: pressure, governing. the larger of the two, and `CollapseMode` (`LongTube` or `FiniteLength`). |
+| `RICEMATH.PRESSURE.EXTERNAL_COLLAPSE_FINITE` | e, nu, t, d, length | one number. formula [9] of report 385 (Windenburg and Trilling 1934) in Pa. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.EXTERNAL_COLLAPSE_LONG` | e, nu, t, d | one number. `2 E/(1 - nu^2) (t/D)^3` in Pa. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.EXTERNAL_STRAIN_FACTOR` | nu, d, t, length | one number. `p_cr D/(2 t E)`, derived; it is not a value of a code chart. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.FLANGE_BOLT_LOADS` | g, b, p, gasket_stress_operation, gasket_stress_seating, bolt_stress | a row: operating, seating, governing, boltArea. operating, seating and governing load in N and the bolt area in m^2. `_U` form: value, std_dev, note of each output |
+| `RICEMATH.PRESSURE.FLAT_CIRCULAR_COVER_PRESSURE` | t, a, s, e, nu, edge | one number. thin plate cover, `CoverEdge::Clamped` or `CoverEdge::FreeTurning`. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.FLAT_CIRCULAR_COVER_THICKNESS` | p, a, s, e, nu, edge | one number. thin plate cover, `CoverEdge::Clamped` or `CoverEdge::FreeTurning`. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.FULL_YIELD_PRESSURE` | r_i, r_o, sy, criterion | one number. `2 k Sy ln(r_o/r_i)`; it is **not** a burst pressure. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.LAME_HOOP_STRESS` | p_i, p_o, r_i, r_o, r | one number. Lame stresses of a thick cylinder at radius `r`. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.LAME_RADIAL_DISPLACEMENT` | p_i, p_o, r_i, r_o, r, e_modulus, nu, ends | one number. radial movement `u` in m. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.LAME_RADIAL_STRESS` | p_i, p_o, r_i, r_o, r | one number. Lame stresses of a thick cylinder at radius `r`. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.LARGEST_UNSUPPORTED_LENGTH` | p, e, nu, t, d, design_factor | a row: kind, length. `LengthLimit::Length(m)` or `AnyLength`; plain call only. |
+| `RICEMATH.PRESSURE.OPENING_AREA_BALANCE` | d, t_r, t, width, t_n, t_rn, height, extra | a row: removed, shell, nozzle, extra, spare, difference. removed, shell, nozzle, extra and spare areas in m^2 and the difference. `_U` form: value, std_dev, note of each output |
+| `RICEMATH.PRESSURE.PIPE_BENDING_STRESS` | m_in, m_out, i_in, i_out, z | one number. `sqrt((i_in m_in)^2 + (i_out m_out)^2) / z`. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.PIPE_DISPLACEMENT_STRESS` | s_a, s_b, s_t | one number. `sqrt((abs(s_a) + s_b)^2 + 4 s_t^2)`. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.PIPE_ORDER_THICKNESS` | t_m, tol | one number. `t_m / (1 - tol)`, the thickness to order for a mill tolerance. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.PIPE_PRESSURE_FROM_THICKNESS` | t, d_o, s | one number. the pressure of a wall. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.PIPE_PRESSURE_THICKNESS` | p, d_o, s | one number. wall `d_o/2 (1 - sqrt((s-p)/(s+p)))` from the Lame hoop stress at the bore. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.PIPE_PRESSURE_THICKNESS_SIMPLE` | p, d_o, s | one number. `p d_o / (2 s)`; too large by about `p/(2 s)` (relative). `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.PIPE_SUSTAINED_CHECK` | s_l, s_h | a row: ratio, margin. `SustainedCheck { ratio, margin }`. `_U` form: value, std_dev, note of each output |
+| `RICEMATH.PRESSURE.PIPE_SUSTAINED_STRESS` | p, d, t, f_axial, m_in, m_out, m_t, i_in, i_out, area, z | one number. axial stress with the pressure force, then the same combination. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.PIPE_THICKNESS_WITH_ALLOWANCES` | t, c | one number. `t + c`. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.PIPE_TORSION_STRESS` | m_t, z | one number. `M_t / (2 Z)`. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.SADDLE_BENDING_MOMENTS` | q, l, r, h, a | a row: midspan, saddle. `SaddleMoments { midspan, saddle }` in N m. `_U` form: value, std_dev, note of each output |
+| `RICEMATH.PRESSURE.SADDLE_LONGITUDINAL_STRESS` | m, r, t, k1 | one number. `M / (K1 pi R^2 t)`; `k1` is an argument. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.SADDLE_SHEAR_STRESS` | v, r, t | one number. `V / (pi R t)`. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.SPHERE_PRESSURE` | t, r, s, e | one number. the same for a sphere or hemispherical head. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.SPHERE_THICKNESS` | p, r, s, e | one number. the same for a sphere or hemispherical head. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.THICK_CYLINDER_AXIAL_STRESS` | p_i, p_o, r_i, r_o, nu, ends | one number. axial stress for each end condition. `_U` form: value, std_dev, note |
+| `RICEMATH.PRESSURE.THICK_CYLINDER_BORE_CHECK` | p_i, p_o, r_i, r_o, nu, sy, ends | a row: radial, hoop, axial, vonMises, tresca, safetyFactor. stresses at the bore, von Mises, Tresca and `n = Sy / von Mises`. `_U` form: value, std_dev, note of each output |
+| `RICEMATH.PRESSURE.THICK_CYLINDER_THERMAL_STRESS` | e, alpha, nu, r_i, r_o, dt, r | a row: radial, hoop, axial. radial, hoop and axial stress. `_U` form: value, std_dev, note of each output |
+| `RICEMATH.PRESSURE.THICK_SPHERE_STRESSES` | p_i, p_o, r_i, r_o, r | a row: radial, hoop. radial and hoop stress of a thick sphere. `_U` form: value, std_dev, note of each output |
+| `RICEMATH.PRESSURE.THIN_WALL_MEMBRANE_STRESSES` | p, r, t, shape, ends | a row: hoop, axial, radial. hoop, axial and mean radial stress of a thin wall. `_U` form: value, std_dev, note of each output |
+| `RICEMATH.PRESSURE.THIN_WALL_REQUIRED_THICKNESS` | p, r, sigma_allow, joint_efficiency, shape | one number. `p r / (eff s)` or `p r / (2 eff s)`. `_U` form: value, std_dev, note |
+<!-- functions:end -->
