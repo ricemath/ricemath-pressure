@@ -8,6 +8,6 @@ project Tests is
    for Create_Missing_Dirs use "True";
    package Compiler is
       for Default_Switches ("Ada") use
-        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnaty", "-O1");
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnatw_A", "-O1");
    end Compiler;
 end Tests;

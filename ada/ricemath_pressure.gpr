@@ -4,6 +4,6 @@ project Ricemath_Pressure is
    for Create_Missing_Dirs use "True";
    package Compiler is
       for Default_Switches ("Ada") use
-        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnaty", "-O2");
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-O2");
    end Compiler;
 end Ricemath_Pressure;

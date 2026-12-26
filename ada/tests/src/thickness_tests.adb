@@ -2,12 +2,12 @@ with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with AUnit.Assertions;
-with AUnit.Test_Cases.Registration;
 with Ricemath_Pressure.Thickness;
 
 package body Thickness_Tests is
 
    use AUnit.Assertions;
+   use AUnit.Test_Cases;
    use Ada.Strings.Unbounded;
 
    package T is new Ricemath_Pressure.Thickness (Long_Float);
@@ -125,8 +125,6 @@ package body Thickness_Tests is
    procedure Test_Invalid (Object : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (Object);
       Bad : constant Long_Float := -1.0;
-      NaN : constant Long_Float := Long_Float'Last * 2.0;
-      pragma Unreferenced (NaN);
    begin
       for P of Ported loop
          declare
@@ -194,11 +192,10 @@ package body Thickness_Tests is
    end Test_Coverage;
 
    overriding procedure Register_Tests (T : in out Case_Type) is
-      use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Test_Replay'Access, "replay thickness.tsv");
-      Register_Routine (T, Test_Invalid'Access, "invalid input");
-      Register_Routine (T, Test_Coverage'Access, "header coverage");
+      Registration.Register_Routine (T, Test_Replay'Access, "replay thickness.tsv");
+      Registration.Register_Routine (T, Test_Invalid'Access, "invalid input");
+      Registration.Register_Routine (T, Test_Coverage'Access, "header coverage");
    end Register_Tests;
 
    overriding function Name (T : Case_Type) return AUnit.Message_String is
