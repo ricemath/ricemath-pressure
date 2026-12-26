@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Ricemath.Pressure.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../src/Ricemath.Pressure.csproj" />
+    <Compile Include="../examples/Example.cs" />
+  </ItemGroup>
+</Project>

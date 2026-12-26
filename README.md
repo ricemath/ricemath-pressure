@@ -32,6 +32,10 @@ them. You can print the fingerprint in a paper or attach the text, so that a rea
 
 The folder `wasm/` builds the library for web pages: `sh wasm/build.sh` writes `wasm/ricemath_pressure.wasm` with the calls as named exports. See `docs/wasm.md`.
 
+## C#
+
+The folder `csharp/` has the assembly `Ricemath.Pressure` over the C library, with settings and uncertain numbers. See `csharp/README.md`.
+
 ## MATLAB and GNU Octave
 
 The folder `matlab/` has the package `ricemath.pressure`: one function for each function of the C library, over one MEX file. It works with arrays, numbers with an uncertainty and the settings. See `matlab/README.md`.
