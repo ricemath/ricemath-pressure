@@ -1,4 +1,4 @@
-/* ricemath_pressure.h: written by tools/gen_capi.py from capi/src/lib.rs and capi/src/calls.rs. Do not edit. */
+/* ricemath_pressure.h: written by tools/gen_capi.py from capi/src/lib.rs, capi/src/calls.rs and capi/src/calls_other.rs. Do not edit. */
 #ifndef RICEMATH_PRESSURE_H
 #define RICEMATH_PRESSURE_H
 
@@ -334,6 +334,128 @@ int32_t rm_pressure_opening_area_balance(double d, double t_r, double t, double 
 
 /* Flange bolt loads in N and the bolt area in m^2. */
 int32_t rm_pressure_flange_bolt_loads(double g, double b, double p, double gasket_stress_operation, double gasket_stress_seating, double bolt_stress, rm_pressure_bolt_loads *out, rm_pressure_detail *detail);
+
+/* Collapse formula: the long-tube formula governs. */
+#define RM_PRESSURE_COLLAPSE_LONG_TUBE 0
+
+/* Collapse formula: the finite-length formula governs. */
+#define RM_PRESSURE_COLLAPSE_FINITE_LENGTH 1
+
+/* Yield criterion: Tresca. */
+#define RM_PRESSURE_CRITERION_TRESCA 0
+
+/* Yield criterion: von Mises for a wall that does not get longer. */
+#define RM_PRESSURE_CRITERION_VON_MISES_CLOSED_ENDS 1
+
+/* Length limit: any length is allowed. */
+#define RM_PRESSURE_LENGTH_ANY 0
+
+/* Length limit: the `length` field holds the longest unsupported length. */
+#define RM_PRESSURE_LENGTH_LIMITED 1
+
+/* Collapse pressure in Pa and the governing formula (`RM_PRESSURE_COLLAPSE_*`). */
+typedef struct rm_pressure_external_collapse {
+    double pressure;
+    int32_t governing;
+} rm_pressure_external_collapse;
+
+/* Answer of the length limit: a `RM_PRESSURE_LENGTH_*` kind and the length in m (0 for any length). */
+typedef struct rm_pressure_length_limit {
+    int32_t kind;
+    double length;
+} rm_pressure_length_limit;
+
+/* Residual stresses in Pa after autofrettage, and 1 when the bore yields again on unloading. */
+typedef struct rm_pressure_autofrettage_residual {
+    double radial;
+    double hoop;
+    int32_t bore_reyields;
+} rm_pressure_autofrettage_residual;
+
+/* Thermal stresses of a thick cylinder in Pa. */
+typedef struct rm_pressure_thermal_stresses {
+    double radial;
+    double hoop;
+    double axial;
+} rm_pressure_thermal_stresses;
+
+/* Ratio of the sustained stress to the permitted stress (no unit) and the margin in Pa. */
+typedef struct rm_pressure_sustained_check {
+    double ratio;
+    double margin;
+} rm_pressure_sustained_check;
+
+/* Bending moments in N m at midspan and at the saddle. */
+typedef struct rm_pressure_saddle_moments {
+    double midspan;
+    double saddle;
+} rm_pressure_saddle_moments;
+
+/* Long-tube elastic collapse pressure in Pa: `e` in Pa, `t` and `d` in m. */
+int32_t rm_pressure_external_collapse_long(double e, double nu, double t, double d, double *out, rm_pressure_detail *detail);
+
+/* Finite-length collapse pressure in Pa: `e` in Pa, `t`, `d` and `length` in m. */
+int32_t rm_pressure_external_collapse_finite(double e, double nu, double t, double d, double length, double *out, rm_pressure_detail *detail);
+
+/* The larger of the two collapse pressures in Pa, and the formula that governs. */
+int32_t rm_pressure_external_collapse(double e, double nu, double t, double d, double length, rm_pressure_external_collapse *out, rm_pressure_detail *detail);
+
+/* Hoop strain at elastic collapse (no unit): `d`, `t` and `length` in m. */
+int32_t rm_pressure_external_strain_factor(double nu, double d, double t, double length, double *out, rm_pressure_detail *detail);
+
+/* Longest unsupported length in m for the external pressure `p` in Pa and a design factor. */
+int32_t rm_pressure_largest_unsupported_length(double p, double e, double nu, double t, double d, double design_factor, rm_pressure_length_limit *out, rm_pressure_detail *detail);
+
+/* Autofrettage pressure in Pa: radii and `c` in m, `sy` in Pa. */
+int32_t rm_pressure_autofrettage_pressure(double r_i, double r_o, double c, double sy, int32_t criterion, double *out, rm_pressure_detail *detail);
+
+/* Residual stresses in Pa at radius `r` in m after autofrettage. */
+int32_t rm_pressure_autofrettage_residual_stresses(double r_i, double r_o, double c, double sy, int32_t criterion, double r, rm_pressure_autofrettage_residual *out, rm_pressure_detail *detail);
+
+/* Pressure of full yield in Pa (not a burst pressure): radii in m, `sy` in Pa. */
+int32_t rm_pressure_full_yield_pressure(double r_i, double r_o, double sy, int32_t criterion, double *out, rm_pressure_detail *detail);
+
+/* Thermal stresses in Pa of a thick cylinder: `dt` in K, radii in m. */
+int32_t rm_pressure_thick_cylinder_thermal_stress(double e, double alpha, double nu, double r_i, double r_o, double dt, double r, rm_pressure_thermal_stresses *out, rm_pressure_detail *detail);
+
+/* Pipe wall in m for `p` and `s` in Pa and `d_o` in m. */
+int32_t rm_pressure_pipe_pressure_thickness(double p, double d_o, double s, double *out, rm_pressure_detail *detail);
+
+/* Pipe wall in m, `p d_o / (2 s)`. */
+int32_t rm_pressure_pipe_pressure_thickness_simple(double p, double d_o, double s, double *out, rm_pressure_detail *detail);
+
+/* Pressure in Pa of a pipe wall `t` in m. */
+int32_t rm_pressure_pipe_pressure_from_thickness(double t, double d_o, double s, double *out, rm_pressure_detail *detail);
+
+/* Wall plus allowances in m. */
+int32_t rm_pressure_pipe_thickness_with_allowances(double t, double c, double *out, rm_pressure_detail *detail);
+
+/* Thickness in m to order for a mill tolerance `tol` (a fraction). */
+int32_t rm_pressure_pipe_order_thickness(double t_m, double tol, double *out, rm_pressure_detail *detail);
+
+/* Bending stress in Pa from moments in N m and section modulus `z` in m^3. */
+int32_t rm_pressure_pipe_bending_stress(double m_in, double m_out, double i_in, double i_out, double z, double *out, rm_pressure_detail *detail);
+
+/* Torsion stress in Pa: `m_t` in N m, `z` in m^3. */
+int32_t rm_pressure_pipe_torsion_stress(double m_t, double z, double *out, rm_pressure_detail *detail);
+
+/* Displacement stress range in Pa. */
+int32_t rm_pressure_pipe_displacement_stress(double s_a, double s_b, double s_t, double *out, rm_pressure_detail *detail);
+
+/* Sustained stress in Pa: `p` in Pa, `d` and `t` in m, `f_axial` in N, moments in N m, `area` in m^2, `z` in m^3. */
+int32_t rm_pressure_pipe_sustained_stress(double p, double d, double t, double f_axial, double m_in, double m_out, double m_t, double i_in, double i_out, double area, double z, double *out, rm_pressure_detail *detail);
+
+/* Ratio and margin of the sustained stress `s_l` against the permitted stress `s_h` (Pa). */
+int32_t rm_pressure_pipe_sustained_check(double s_l, double s_h, rm_pressure_sustained_check *out, rm_pressure_detail *detail);
+
+/* Bending moments in N m of a vessel on two saddles: `q` in N, lengths in m. */
+int32_t rm_pressure_saddle_bending_moments(double q, double l, double r, double h, double a, rm_pressure_saddle_moments *out, rm_pressure_detail *detail);
+
+/* Longitudinal stress in Pa at a saddle: `m` in N m, `r` and `t` in m, `k1` no unit. */
+int32_t rm_pressure_saddle_longitudinal_stress(double m, double r, double t, double k1, double *out, rm_pressure_detail *detail);
+
+/* Shear stress in Pa at a saddle: `v` in N, `r` and `t` in m. */
+int32_t rm_pressure_saddle_shear_stress(double v, double r, double t, double *out, rm_pressure_detail *detail);
 
 #ifdef __cplusplus
 }
