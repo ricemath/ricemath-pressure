@@ -66,7 +66,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                     x[2],
                     cs,
                     ce,
-                    &mut o,
+                    &raw mut o,
                     null_mut(),
                 )
             };
@@ -88,7 +88,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                     x[2],
                     x[3],
                     cs,
-                    &mut o,
+                    &raw mut o,
                     null_mut(),
                 )
             };
@@ -100,7 +100,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_lame_radial_stress(x[0], x[1], x[2], x[3], x[4], &mut o, null_mut())
+                rm_pressure_lame_radial_stress(x[0], x[1], x[2], x[3], x[4], &raw mut o, null_mut())
             };
             let r = cylinder::lame_radial_stress(x[0], x[1], x[2], x[3], x[4]).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
@@ -109,7 +109,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_lame_hoop_stress(x[0], x[1], x[2], x[3], x[4], &mut o, null_mut())
+                rm_pressure_lame_hoop_stress(x[0], x[1], x[2], x[3], x[4], &raw mut o, null_mut())
             };
             let r = cylinder::lame_hoop_stress(x[0], x[1], x[2], x[3], x[4]).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
@@ -126,7 +126,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                     x[3],
                     x[4],
                     cs,
-                    &mut o,
+                    &raw mut o,
                     null_mut(),
                 )
             };
@@ -148,7 +148,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                     x[5],
                     x[6],
                     cs,
-                    &mut o,
+                    &raw mut o,
                     null_mut(),
                 )
             };
@@ -177,7 +177,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                     x[4],
                     x[5],
                     cs,
-                    &mut o,
+                    &raw mut o,
                     null_mut(),
                 )
             };
@@ -223,7 +223,15 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             };
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_thick_sphere_stresses(x[0], x[1], x[2], x[3], x[4], &mut o, null_mut())
+                rm_pressure_thick_sphere_stresses(
+                    x[0],
+                    x[1],
+                    x[2],
+                    x[3],
+                    x[4],
+                    &raw mut o,
+                    null_mut(),
+                )
             };
             let r = cylinder::thick_sphere_stresses(x[0], x[1], x[2], x[3], x[4])
                 .map(|s| vec![s.radial, s.hoop]);
@@ -242,7 +250,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                     x[5],
                     x[6],
                     x[7],
-                    &mut o,
+                    &raw mut o,
                     null_mut(),
                 )
             };
@@ -271,7 +279,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                     x[8],
                     x[9],
                     x[10],
-                    &mut o,
+                    &raw mut o,
                     null_mut(),
                 )
             };
@@ -285,7 +293,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_cylinder_thickness_hoop(x[0], x[1], x[2], x[3], &mut o, null_mut())
+                rm_pressure_cylinder_thickness_hoop(x[0], x[1], x[2], x[3], &raw mut o, null_mut())
             };
             let r = thickness::cylinder_thickness_hoop(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
@@ -294,7 +302,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_cylinder_pressure_hoop(x[0], x[1], x[2], x[3], &mut o, null_mut())
+                rm_pressure_cylinder_pressure_hoop(x[0], x[1], x[2], x[3], &raw mut o, null_mut())
             };
             let r = thickness::cylinder_pressure_hoop(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
@@ -303,7 +311,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_cylinder_thickness_axial(x[0], x[1], x[2], x[3], &mut o, null_mut())
+                rm_pressure_cylinder_thickness_axial(x[0], x[1], x[2], x[3], &raw mut o, null_mut())
             };
             let r = thickness::cylinder_thickness_axial(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
@@ -312,7 +320,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_cylinder_pressure_axial(x[0], x[1], x[2], x[3], &mut o, null_mut())
+                rm_pressure_cylinder_pressure_axial(x[0], x[1], x[2], x[3], &raw mut o, null_mut())
             };
             let r = thickness::cylinder_pressure_axial(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
@@ -320,16 +328,18 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
         "sphere_thickness" => {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
-            let st =
-                unsafe { rm_pressure_sphere_thickness(x[0], x[1], x[2], x[3], &mut o, null_mut()) };
+            let st = unsafe {
+                rm_pressure_sphere_thickness(x[0], x[1], x[2], x[3], &raw mut o, null_mut())
+            };
             let r = thickness::sphere_thickness(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
         "sphere_pressure" => {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
-            let st =
-                unsafe { rm_pressure_sphere_pressure(x[0], x[1], x[2], x[3], &mut o, null_mut()) };
+            let st = unsafe {
+                rm_pressure_sphere_pressure(x[0], x[1], x[2], x[3], &raw mut o, null_mut())
+            };
             let r = thickness::sphere_pressure(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
@@ -341,7 +351,14 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             };
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_ellipsoidal_head_stresses(x[0], x[1], x[2], x[3], &mut o, null_mut())
+                rm_pressure_ellipsoidal_head_stresses(
+                    x[0],
+                    x[1],
+                    x[2],
+                    x[3],
+                    &raw mut o,
+                    null_mut(),
+                )
             };
             let r = thickness::ellipsoidal_head_stresses(x[0], x[1], x[2], x[3])
                 .map(|s| vec![s.crown, s.equator_meridian, s.equator_hoop]);
@@ -360,7 +377,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                     x[2],
                     x[3],
                     x[4],
-                    &mut o,
+                    &raw mut o,
                     null_mut(),
                 )
             };
@@ -378,7 +395,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                     x[2],
                     x[3],
                     x[4],
-                    &mut o,
+                    &raw mut o,
                     null_mut(),
                 )
             };
@@ -393,7 +410,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             };
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_conical_shell_stresses(x[0], x[1], x[2], x[3], &mut o, null_mut())
+                rm_pressure_conical_shell_stresses(x[0], x[1], x[2], x[3], &raw mut o, null_mut())
             };
             let r = thickness::conical_shell_stresses(x[0], x[1], x[2], x[3])
                 .map(|s| vec![s.hoop, s.meridian]);
@@ -412,7 +429,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                     x[2],
                     x[3],
                     x[4],
-                    &mut o,
+                    &raw mut o,
                     null_mut(),
                 )
             };
@@ -424,7 +441,15 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_conical_shell_pressure(x[0], x[1], x[2], x[3], x[4], &mut o, null_mut())
+                rm_pressure_conical_shell_pressure(
+                    x[0],
+                    x[1],
+                    x[2],
+                    x[3],
+                    x[4],
+                    &raw mut o,
+                    null_mut(),
+                )
             };
             let r =
                 thickness::conical_shell_pressure(x[0], x[1], x[2], x[3], x[4]).map(|s| vec![s]);
@@ -442,7 +467,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                     x[3],
                     x[4],
                     cs,
-                    &mut o,
+                    &raw mut o,
                     null_mut(),
                 )
             };
@@ -462,7 +487,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                     x[3],
                     x[4],
                     cs,
-                    &mut o,
+                    &raw mut o,
                     null_mut(),
                 )
             };
@@ -490,7 +515,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                     x[5],
                     x[6],
                     x[7],
-                    &mut o,
+                    &raw mut o,
                     null_mut(),
                 )
             };
@@ -521,7 +546,7 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                     x[3],
                     x[4],
                     x[5],
-                    &mut o,
+                    &raw mut o,
                     null_mut(),
                 )
             };
@@ -640,7 +665,7 @@ fn an_unnamed_enum_value_and_a_null_output_are_errors() {
             100e6,
             1.0,
             7,
-            &mut o,
+            &raw mut o,
             d.as_mut_ptr(),
         );
         assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
@@ -652,7 +677,7 @@ fn an_unnamed_enum_value_and_a_null_output_are_errors() {
             1.0,
             0.3,
             -1,
-            &mut o,
+            &raw mut o,
             null_mut(),
         );
         assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
@@ -663,7 +688,7 @@ fn an_unnamed_enum_value_and_a_null_output_are_errors() {
             1.0,
             0.3,
             2,
-            &mut o,
+            &raw mut o,
             null_mut(),
         );
         assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);

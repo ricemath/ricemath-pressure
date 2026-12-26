@@ -1,4 +1,5 @@
 /* C99 smoke test of the settings calls. The gate compiles and runs it. */
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -61,6 +62,165 @@ int main(void) {
     CHECK(rm_pressure_settings_info(0, RM_PRESSURE_INFO_KEY, buf, sizeof buf, &needed, &d) == 0);
     CHECK(strcmp(buf, "constants") == 0);
     CHECK(rm_pressure_settings_info(count, RM_PRESSURE_INFO_KEY, buf, sizeof buf, &needed, &d) == RM_PRESSURE_ERR_OUT_OF_RANGE);
+
+
+    /* Calls of the modules cylinder and thickness: inputs of the first line of the reference files. */
+    {
+        rm_pressure_membrane r;
+        CHECK(rm_pressure_thin_wall_membrane_stresses(2000000.0, 0.4, 0.008, RM_PRESSURE_SHAPE_CYLINDER, RM_PRESSURE_ENDS_OPEN, &r, &d) == 0);
+        CHECK(rm_pressure_thin_wall_membrane_stresses(NAN, 0.4, 0.008, RM_PRESSURE_SHAPE_CYLINDER, RM_PRESSURE_ENDS_OPEN, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_thin_wall_membrane_stresses(2000000.0, 0.4, 0.008, RM_PRESSURE_SHAPE_CYLINDER, RM_PRESSURE_ENDS_OPEN, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_thin_wall_required_thickness(2000000.0, 0.4, 138000000.0, 0.85, RM_PRESSURE_SHAPE_CYLINDER, &r, &d) == 0);
+        CHECK(rm_pressure_thin_wall_required_thickness(NAN, 0.4, 138000000.0, 0.85, RM_PRESSURE_SHAPE_CYLINDER, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_thin_wall_required_thickness(2000000.0, 0.4, 138000000.0, 0.85, RM_PRESSURE_SHAPE_CYLINDER, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_lame_radial_stress(50000000.0, 0.0, 0.05, 0.1, 0.05, &r, &d) == 0);
+        CHECK(rm_pressure_lame_radial_stress(NAN, 0.0, 0.05, 0.1, 0.05, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_lame_radial_stress(50000000.0, 0.0, 0.05, 0.1, 0.05, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_lame_hoop_stress(50000000.0, 0.0, 0.05, 0.1, 0.05, &r, &d) == 0);
+        CHECK(rm_pressure_lame_hoop_stress(NAN, 0.0, 0.05, 0.1, 0.05, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_lame_hoop_stress(50000000.0, 0.0, 0.05, 0.1, 0.05, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_thick_cylinder_axial_stress(50000000.0, 0.0, 0.05, 0.1, 0.3, RM_PRESSURE_ENDS_OPEN, &r, &d) == 0);
+        CHECK(rm_pressure_thick_cylinder_axial_stress(NAN, 0.0, 0.05, 0.1, 0.3, RM_PRESSURE_ENDS_OPEN, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_thick_cylinder_axial_stress(50000000.0, 0.0, 0.05, 0.1, 0.3, RM_PRESSURE_ENDS_OPEN, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_lame_radial_displacement(50000000.0, 0.0, 0.05, 0.1, 0.07500000000000001, 200000000000.0, 0.3, RM_PRESSURE_ENDS_OPEN, &r, &d) == 0);
+        CHECK(rm_pressure_lame_radial_displacement(NAN, 0.0, 0.05, 0.1, 0.07500000000000001, 200000000000.0, 0.3, RM_PRESSURE_ENDS_OPEN, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_lame_radial_displacement(50000000.0, 0.0, 0.05, 0.1, 0.07500000000000001, 200000000000.0, 0.3, RM_PRESSURE_ENDS_OPEN, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        rm_pressure_bore_check r;
+        CHECK(rm_pressure_thick_cylinder_bore_check(50000000.0, 0.0, 0.05, 0.1, 0.3, 400000000.0, RM_PRESSURE_ENDS_OPEN, &r, &d) == 0);
+        CHECK(rm_pressure_thick_cylinder_bore_check(NAN, 0.0, 0.05, 0.1, 0.3, 400000000.0, RM_PRESSURE_ENDS_OPEN, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_thick_cylinder_bore_check(50000000.0, 0.0, 0.05, 0.1, 0.3, 400000000.0, RM_PRESSURE_ENDS_OPEN, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        rm_pressure_thick_sphere r;
+        CHECK(rm_pressure_thick_sphere_stresses(50000000.0, 0.0, 0.05, 0.1, 0.05, &r, &d) == 0);
+        CHECK(rm_pressure_thick_sphere_stresses(NAN, 0.0, 0.05, 0.1, 0.05, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_thick_sphere_stresses(50000000.0, 0.0, 0.05, 0.1, 0.05, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_compound_cylinder_interface_pressure(5e-05, 0.02, 0.05, 0.1, 200000000000.0, 0.3, 200000000000.0, 0.3, &r, &d) == 0);
+        CHECK(rm_pressure_compound_cylinder_interface_pressure(NAN, 0.02, 0.05, 0.1, 200000000000.0, 0.3, 200000000000.0, 0.3, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_compound_cylinder_interface_pressure(5e-05, 0.02, 0.05, 0.1, 200000000000.0, 0.3, 200000000000.0, 0.3, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        rm_pressure_compound_stresses r;
+        CHECK(rm_pressure_compound_cylinder_stresses(5e-05, 30000000.0, 2000000.0, 0.02, 0.05, 0.1, 200000000000.0, 0.3, 200000000000.0, 0.3, 0.03, &r, &d) == 0);
+        CHECK(rm_pressure_compound_cylinder_stresses(NAN, 30000000.0, 2000000.0, 0.02, 0.05, 0.1, 200000000000.0, 0.3, 200000000000.0, 0.3, 0.03, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_compound_cylinder_stresses(5e-05, 30000000.0, 2000000.0, 0.02, 0.05, 0.1, 200000000000.0, 0.3, 200000000000.0, 0.3, 0.03, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_cylinder_thickness_hoop(2000000.0, 0.5, 138000000.0, 0.85, &r, &d) == 0);
+        CHECK(rm_pressure_cylinder_thickness_hoop(NAN, 0.5, 138000000.0, 0.85, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_cylinder_thickness_hoop(2000000.0, 0.5, 138000000.0, 0.85, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_cylinder_pressure_hoop(0.008, 0.5, 138000000.0, 0.85, &r, &d) == 0);
+        CHECK(rm_pressure_cylinder_pressure_hoop(NAN, 0.5, 138000000.0, 0.85, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_cylinder_pressure_hoop(0.008, 0.5, 138000000.0, 0.85, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_cylinder_thickness_axial(2000000.0, 0.5, 138000000.0, 0.85, &r, &d) == 0);
+        CHECK(rm_pressure_cylinder_thickness_axial(NAN, 0.5, 138000000.0, 0.85, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_cylinder_thickness_axial(2000000.0, 0.5, 138000000.0, 0.85, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_cylinder_pressure_axial(0.008, 0.5, 138000000.0, 0.85, &r, &d) == 0);
+        CHECK(rm_pressure_cylinder_pressure_axial(NAN, 0.5, 138000000.0, 0.85, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_cylinder_pressure_axial(0.008, 0.5, 138000000.0, 0.85, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_sphere_thickness(2000000.0, 0.5, 138000000.0, 0.85, &r, &d) == 0);
+        CHECK(rm_pressure_sphere_thickness(NAN, 0.5, 138000000.0, 0.85, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_sphere_thickness(2000000.0, 0.5, 138000000.0, 0.85, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_sphere_pressure(0.008, 0.5, 138000000.0, 0.85, &r, &d) == 0);
+        CHECK(rm_pressure_sphere_pressure(NAN, 0.5, 138000000.0, 0.85, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_sphere_pressure(0.008, 0.5, 138000000.0, 0.85, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        rm_pressure_ellipsoidal_head_stresses r;
+        CHECK(rm_pressure_ellipsoidal_head_stresses(2000000.0, 0.5, 0.35, 0.01, &r, &d) == 0);
+        CHECK(rm_pressure_ellipsoidal_head_stresses(NAN, 0.5, 0.35, 0.01, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_ellipsoidal_head_stresses(2000000.0, 0.5, 0.35, 0.01, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_ellipsoidal_head_thickness(2000000.0, 0.5, 0.35, 138000000.0, 0.85, &r, &d) == 0);
+        CHECK(rm_pressure_ellipsoidal_head_thickness(NAN, 0.5, 0.35, 138000000.0, 0.85, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_ellipsoidal_head_thickness(2000000.0, 0.5, 0.35, 138000000.0, 0.85, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_ellipsoidal_head_pressure(0.01, 0.5, 0.35, 138000000.0, 0.85, &r, &d) == 0);
+        CHECK(rm_pressure_ellipsoidal_head_pressure(NAN, 0.5, 0.35, 138000000.0, 0.85, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_ellipsoidal_head_pressure(0.01, 0.5, 0.35, 138000000.0, 0.85, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        rm_pressure_conical_shell_stresses r;
+        CHECK(rm_pressure_conical_shell_stresses(2000000.0, 0.5, 0.01, 0.0, &r, &d) == 0);
+        CHECK(rm_pressure_conical_shell_stresses(NAN, 0.5, 0.01, 0.0, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_conical_shell_stresses(2000000.0, 0.5, 0.01, 0.0, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_conical_shell_thickness(2000000.0, 0.5, 138000000.0, 0.85, 0.0, &r, &d) == 0);
+        CHECK(rm_pressure_conical_shell_thickness(NAN, 0.5, 138000000.0, 0.85, 0.0, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_conical_shell_thickness(2000000.0, 0.5, 138000000.0, 0.85, 0.0, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_conical_shell_pressure(0.01, 0.5, 138000000.0, 0.85, 0.0, &r, &d) == 0);
+        CHECK(rm_pressure_conical_shell_pressure(NAN, 0.5, 138000000.0, 0.85, 0.0, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_conical_shell_pressure(0.01, 0.5, 138000000.0, 0.85, 0.0, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_flat_circular_cover_thickness(1000000.0, 0.3, 100000000.0, 0.85, 0.3, RM_PRESSURE_COVER_EDGE_CLAMPED, &r, &d) == 0);
+        CHECK(rm_pressure_flat_circular_cover_thickness(NAN, 0.3, 100000000.0, 0.85, 0.3, RM_PRESSURE_COVER_EDGE_CLAMPED, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_flat_circular_cover_thickness(1000000.0, 0.3, 100000000.0, 0.85, 0.3, RM_PRESSURE_COVER_EDGE_CLAMPED, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        double r;
+        CHECK(rm_pressure_flat_circular_cover_pressure(0.03, 0.3, 100000000.0, 0.85, 0.3, RM_PRESSURE_COVER_EDGE_CLAMPED, &r, &d) == 0);
+        CHECK(rm_pressure_flat_circular_cover_pressure(NAN, 0.3, 100000000.0, 0.85, 0.3, RM_PRESSURE_COVER_EDGE_CLAMPED, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_flat_circular_cover_pressure(0.03, 0.3, 100000000.0, 0.85, 0.3, RM_PRESSURE_COVER_EDGE_CLAMPED, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        rm_pressure_opening_balance r;
+        CHECK(rm_pressure_opening_area_balance(0.1, 0.01, 0.02, 0.2, 0.01, 0.002, 0.03, 0.0001, &r, &d) == 0);
+        CHECK(rm_pressure_opening_area_balance(NAN, 0.01, 0.02, 0.2, 0.01, 0.002, 0.03, 0.0001, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_opening_area_balance(0.1, 0.01, 0.02, 0.2, 0.01, 0.002, 0.03, 0.0001, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    {
+        rm_pressure_flange_bolt_loads r;
+        CHECK(rm_pressure_flange_bolt_loads(0.5, 0.01, 2000000.0, 20000000.0, 5000000.0, 150000000.0, &r, &d) == 0);
+        CHECK(rm_pressure_flange_bolt_loads(NAN, 0.01, 2000000.0, 20000000.0, 5000000.0, 150000000.0, &r, &d) != 0 && d.kind != 0);
+        CHECK(rm_pressure_flange_bolt_loads(0.5, 0.01, 2000000.0, 20000000.0, 5000000.0, 150000000.0, NULL, &d) == RM_PRESSURE_ERR_NULL_POINTER);
+    }
 
     free(s);
     printf("capi smoke: ok (%llu %llu)\n", (unsigned long long)f1, (unsigned long long)f2);
