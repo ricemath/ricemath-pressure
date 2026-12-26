@@ -8,3 +8,4 @@
 - Wrote ada/ foundation + cylinder Lame trio; builds clean with gprbuild. Next: AUnit tests, gate.sh, README, docs.
 - Tests, gate.sh, README, docs lines, CHANGELOG written; running root gate next
 - 2026-12-26T03:57:39Z launcher: no commit for 60 s; 455 s elapsed. Files changed so far: CHANGELOG.md, README.md, ada/.gitignore, ada/README.md, ada/alire.toml, ada/examples/examples.gpr, ada/examples/hoop.adb, ada/examples/hoop.expected, ada/gate.sh, ada/ricemath_pressure.gpr, ada/src/ricemath_pressure-cylinder.adb, ada/src/ricemath_pressure-cylinder.ads.
+- tools/gate.sh GATE GREEN with Ada step. Stopping: PARTIAL, only cylinder Lame trio ported; settings and 45 functions open.
