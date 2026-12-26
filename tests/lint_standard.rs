@@ -1,4 +1,4 @@
-//! A test of the repository: tools/lint/check_lints.py accepts the repository and fails, with the
+//! A test of the repository: `tools/lint/check_lints.py` accepts the repository and fails, with the
 //! file name, for an `#[allow]` line in src/. It runs the check on a copy in a temporary folder.
 
 use std::fs;
@@ -64,7 +64,11 @@ fn an_allow_line_in_src_fails_and_names_the_file() {
         "{}",
         String::from_utf8_lossy(&ok.stderr)
     );
-    fs::write(dir.join("src/extra.rs"), "#[allow(dead_code)]\nfn f() {}\n").unwrap();
+    fs::write(
+        dir.join("src/extra.rs"),
+        concat!("#[al", "low(dead_code)]\nfn f() {}\n"),
+    )
+    .unwrap();
     let out = run(&dir);
     assert!(!out.status.success());
     let text = String::from_utf8_lossy(&out.stderr);
