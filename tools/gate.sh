@@ -95,7 +95,8 @@ tsc -p wasm/js
 node --test wasm/js/test/package.test.mjs
 node wasm/js/test/readme.mjs
 echo "== Java package: generated files, javac -Werror, javadoc doclint, replay, coverage, errors, threads, example"
-for tool in java javac javadoc; do
+echo "== Go library: gofmt, go vet, golangci-lint, go test -race"
+for tool in java javac javadoc go golangci-lint; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "gate: missing tool: $tool" >&2
         exit 1
@@ -110,5 +111,10 @@ javadoc --release 22 -Xdoclint:all -Werror -quiet -d "$JAVA_OUT/doc" -sourcepath
 for t in Replay Coverage Errors Settings Threads Example; do
     java --enable-native-access=ALL-UNNAMED -cp "$JAVA_OUT" "com.ricemath.pressure.${t}Test"
 done
+if [ -n "$(gofmt -l go)" ]; then
+    echo "gate: gofmt differs in go/" >&2
+    exit 1
+fi
+(cd go && go vet ./... && golangci-lint run --config .golangci.yml ./... && go test -race -count=1 ./...)
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'

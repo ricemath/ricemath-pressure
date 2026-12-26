@@ -34,6 +34,8 @@ The folder `wasm/` builds the library for web pages: `sh wasm/build.sh` writes `
 
 The folder `java/` is the Java package `com.ricemath.pressure` (Java 22 or later, no dependency). It calls the C library with the Foreign Function and Memory API. See `java/README.md`.
 
+The folder `go/` holds a pure Go version of the library (module `github.com/ricemath/ricemath-pressure/go`). It has the thick-wall Lame functions so far; see `go/README.md`.
+
 ## When not to use this library
 
 These are calculation aids. They do not show that a vessel or a pipe meets a code: the governing edition of the code and a
