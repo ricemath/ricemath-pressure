@@ -14,6 +14,12 @@ The module `piping` uses no calibration set and no setting.
 
 The Fortran module (`fortran/`) uses the same calibration sets through the C library.
 
+The MATLAB and GNU Octave package `matlab/` ships the same calibration sets, because it calls the same C library.
+
+Excel: the calibration sets are not used by an Excel function in this version. See `excel/README.md`.
+
+The COBOL package (`cobol/README.md`) ships no calibration set.
+
 ## Perl
 
 The Perl package lists no calibration set: none is shipped yet (`spec/calibrations/shipped.tsv`).

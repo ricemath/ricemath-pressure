@@ -76,12 +76,17 @@ const fromEnv = new Settings().applyEnv(process.env);
 
 `Settings.fromEnvText(text)` reads the text of a `.env` file. `settings.yaml()` writes the settings back as text.
 
+The same library is also available for MATLAB and GNU Octave (`matlab/README.md`).
 ## Licence
 
 MIT OR Apache-2.0.
 
 The same library is available for Python in `python/`, for Fortran in `fortran/` (see `fortran/README.md`) and for Perl in `perl/` (see `perl/README.md`).
 
-## Excel
+Excel: the folder `excel/` uses this package for the custom functions of the namespace `RICEMATH.PRESSURE`; see `excel/README.md`.
+
+The same library is also available for Python (`python/README.md`), for COBOL (`cobol/README.md`) and for Perl (`perl/README.md`).
+
+## Excel add-in
 
 The same functions are in Excel as the add-in `excel-xll/` (names `PRESSURE_<FUNCTION>`, with the ending `_U` for an uncertain number); see `excel-xll/README.md`.
