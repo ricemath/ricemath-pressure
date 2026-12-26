@@ -81,6 +81,10 @@ The same library is also available for MATLAB and GNU Octave (`matlab/README.md`
 
 MIT OR Apache-2.0.
 
+The same library is also available for Python (`python/README.md`) and for Java (`java/README.md`).
+
+The same library is available for Perl: see `perl/README.md`.
+
 Excel: the folder `excel/` uses this package for the custom functions of the namespace `RICEMATH.PRESSURE`; see `excel/README.md`.
 
 The same library is also available for Python (`python/README.md`), C# (`csharp/README.md`), COBOL (`cobol/README.md`) and Perl (`perl/README.md`).

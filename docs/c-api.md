@@ -186,6 +186,10 @@ for example `tar -xzf ricemath-pressure-capi-<version>-x86_64-unknown-linux-gnu.
 The test `four_threads_with_own_settings_get_the_single_thread_result` (`capi/tests/batch.rs`) runs 4 threads;
 each has its own settings block and gets the result of the single thread.
 
+## Java
+
+The folder `java/` binds this C library with the Foreign Function and Memory API of Java 22 or later. `tools/gen_java.py` reads `capi/include/ricemath_pressure.h` and writes `java/generated/`; the gate fails when a committed file differs. `java/test/` has a coverage test that reads the same header.
+
 ## C#
 
 The assembly `Ricemath.Pressure` (`csharp/`) calls this C library with `LibraryImport`. `tools/gen_csharp.py` reads the header and writes `csharp/generated/`; `csharp/tests` has a test that reads the header and fails when a function has no C# method.

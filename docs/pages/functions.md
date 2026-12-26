@@ -227,6 +227,10 @@ assert_eq!(bad.index, 2);          // the third wall is invalid
 assert!(out[2].is_nan() && out[0].is_finite());
 ```
 
+## Java
+
+The Java package has each function of this page as a static method of `Pressure` in camel case, for example `lameHoopStress`. A `Measured` argument gives an uncertain result. See `java/README.md`.
+
 ## C#
 
 Each function is a static method of `Pressure` in the assembly `Ricemath.Pressure` (`csharp/README.md`): `lame_hoop_stress` is `LameHoopStress`, with the same inputs, units and results.

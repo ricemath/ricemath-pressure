@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Java package `java/` (`com.ricemath.pressure`, not published): the Foreign Function and Memory API over the C library, `tools/gen_java.py`, `Settings`, uncertain forms, replay, coverage, error and thread tests, the user page `java/README.md`, and the gate steps.
 - The gate workflow `ci.yml` starts for pushes to `main`, `dev-*`, `release/**` and tags, and for pull requests; a push of a task branch starts no run. A newer run of a development branch cancels the older one; a release branch or a tag run is never cancelled. The test `tests/ci_gate_triggers.rs`.
 - MATLAB and GNU Octave package `matlab/` (`ricemath.pressure`, not published): one `.m` file for each function over one MEX gateway, written by `tools/gen_matlab.py`; arrays, uncertain numbers, settings, Octave tests and the user page `matlab/README.md`.
 - Excel package `excel/` (Office.js custom functions `RICEMATH.PRESSURE.*` over `wasm/js/`): `_U` forms, settings functions, `tools/gen_excel.py`, Node tests and the user page `excel/README.md`.
