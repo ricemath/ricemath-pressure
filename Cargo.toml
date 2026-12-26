@@ -15,7 +15,7 @@ include = [
     # Tests of the repository (they read spec/ or tools/); not in the package.
     "!/tests/settings_data.rs", "!/tests/exact_numbers.rs", "!/tests/python_settings.rs", "!/tests/python_functions.rs", "!/tests/ci_workflows.rs",
     "!/tests/ci_gate_triggers.rs", "!/tests/python_user.rs", "!/tests/fixtures/**",
-    "!/tests/platform_workflow.rs",
+    "!/tests/platform_workflow.rs", "!/tests/lint_standard.rs",
 ]
 publish = false
 
@@ -35,9 +35,38 @@ simd = []
 [dependencies]
 libm = { version = "0.2", default-features = false }
 
-[lints.rust]
+[workspace.lints.rust]
+rust_2018_idioms = { level = "deny", priority = -1 }
 missing_docs = "deny"
+missing_debug_implementations = "deny"
+unreachable_pub = "deny"
+trivial_casts = "deny"
+trivial_numeric_casts = "deny"
+unused_qualifications = "deny"
+unsafe_op_in_unsafe_fn = "deny"
 
-[lints.clippy]
+[workspace.lints.clippy]
 all = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
+many_single_char_names = "allow"
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+cognitive_complexity = "deny"
+dbg_macro = "deny"
+expect_used = "deny"
+float_cmp_const = "deny"
+indexing_slicing = "deny"
+lossy_float_literal = "deny"
+multiple_unsafe_ops_per_block = "deny"
+panic = "deny"
+print_stderr = "deny"
+print_stdout = "deny"
+std_instead_of_core = "deny"
+todo = "deny"
+undocumented_unsafe_blocks = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+unwrap_used = "deny"
+
+[lints]
+workspace = true

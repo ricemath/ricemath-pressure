@@ -2,11 +2,16 @@
 //! the rows of tests/data/*.tsv and writes `target/wasm-expected.tsv` (status and bits per row);
 //! `wasm/node/replay.mjs` replays the same rows through the `.wasm` file and compares.
 
-#![allow(clippy::too_many_lines, clippy::many_single_char_names)]
+#![expect(
+    clippy::too_many_lines,
+    clippy::indexing_slicing,
+    clippy::undocumented_unsafe_blocks,
+    reason = "a host test: the rows are read in order, and each unsafe call is a plain export call"
+)]
 
+use core::fmt::Write as _;
 use core::ptr::null_mut;
 use ricemath_pressure_wasm::*;
-use std::fmt::Write as _;
 use std::fs;
 
 /// The number of outputs and the status of one native call.

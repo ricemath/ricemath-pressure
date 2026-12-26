@@ -1,13 +1,13 @@
 //! Tests of the modules `external` and `limit`: fixtures of tools/oracle/external.py, the checks of the
 //! task text, the uncertainty rules and a fixed-seed Monte Carlo test for each module.
 
-#![allow(
+#![expect(
     clippy::unreadable_literal,
     clippy::many_single_char_names,
-    clippy::too_many_lines,
     clippy::cast_precision_loss,
     clippy::inconsistent_digit_grouping,
-    clippy::manual_midpoint
+    clippy::manual_midpoint,
+    reason = "numeric and C-boundary code: the rule does not fit here"
 )]
 
 use ricemath_pressure::external::*;
@@ -280,7 +280,7 @@ impl Rng {
         ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
     }
     fn normal(&mut self) -> f64 {
-        (-2.0 * self.unit().ln()).sqrt() * (2.0 * std::f64::consts::PI * self.unit()).cos()
+        (-2.0 * self.unit().ln()).sqrt() * (2.0 * core::f64::consts::PI * self.unit()).cos()
     }
 }
 

@@ -54,7 +54,7 @@ impl fmt::Display for BatchError {
 }
 
 #[cfg(feature = "std")]
-impl std::error::Error for BatchError {}
+impl core::error::Error for BatchError {}
 
 /// The first element of a batch call with an invalid input.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -2,6 +2,10 @@
 //!
 //! One parser serves the `.yml` form and the `.env` form. It knows no field: it reads the table of
 //! keys in the module `settings`. It does not allocate memory, read a file or read the environment.
+#![expect(
+    clippy::indexing_slicing,
+    reason = "numeric kernels index fixed-size arrays and slices whose lengths the callers fix"
+)]
 
 use crate::settings::{NUM_TABLE, NumEntry, SET_TABLE, SetEntry, Settings, num_entry, set_entry};
 use crate::uncertain::Measured;
@@ -89,7 +93,7 @@ impl fmt::Display for ConfigError {
 }
 
 #[cfg(feature = "std")]
-impl std::error::Error for ConfigError {}
+impl core::error::Error for ConfigError {}
 
 /// A key on the stack (no memory allocation). It holds ASCII only.
 #[derive(Clone, Copy)]
@@ -222,6 +226,10 @@ impl<'a> YamlSource<'a> {
         }
     }
 
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one parser of the key and value rules of spec/settings.md 3.1"
+    )]
     fn parse_kv(&self, content: &'a str) -> Result<Kv<'a>, ConfigError> {
         let line = self.line;
         let whole = span_of(self.text, content);
@@ -329,7 +337,10 @@ impl<'a> YamlSource<'a> {
 }
 
 impl<'a> Source<'a> for YamlSource<'a> {
-    #[allow(clippy::too_many_lines)] // one state machine: the line rules of spec/settings.md 3.1
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one state machine: the line rules of spec/settings.md 3.1"
+    )]
     fn next_item(&mut self) -> Result<Option<Item<'a>>, ConfigError> {
         loop {
             if self.pos >= self.text.len() {
@@ -875,12 +886,18 @@ fn written_fraction(v: f64) -> Option<(i64, i64)> {
         return None;
     }
     for q in 2..=100_000_i64 {
-        #[allow(clippy::cast_precision_loss)] // q is at most 100000: the cast is exact
+        #[expect(
+            clippy::cast_precision_loss,
+            reason = "q is at most 100000: the cast is exact"
+        )]
         let scaled = libm::round(v * q as f64);
         if scaled.abs() >= 9.0e15 {
             return None;
         }
-        #[allow(clippy::cast_possible_truncation)] // scaled is an integer below 2^53
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "scaled is an integer below 2^53"
+        )]
         let p = scaled as i64;
         if crate::exact::fraction(p, q) == Some(v) {
             return Some((p, q));

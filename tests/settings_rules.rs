@@ -18,6 +18,10 @@ fn err_of(text: &str) -> ricemath_pressure::ConfigError {
 }
 
 #[test]
+#[expect(
+    clippy::cognitive_complexity,
+    reason = "one test lists every error kind with its line and byte range"
+)]
 fn error_kinds_give_line_and_byte_range() {
     let t = "pressure:\n  constants.gravity: 1\n";
     let e = err_of(t);

@@ -20,13 +20,14 @@
 //! field in `argument` and the reason in `reason`, and the return value stays 0. After an error the
 //! outputs are unchanged.
 
-#![allow(
+#![expect(
     missing_docs,
-    clippy::many_single_char_names,
-    clippy::similar_names,
-    clippy::too_many_arguments,
-    clippy::missing_panics_doc,
-    clippy::missing_safety_doc
+    clippy::missing_safety_doc,
+    reason = "numeric and C-boundary code: the rule does not fit here"
+)]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "the C call checks the lengths before it indexes"
 )]
 
 use crate::calls::{put, to_edge, to_ends, to_shape};
@@ -40,8 +41,7 @@ use ricemath_pressure::{cylinder, external, limit, piping, thickness};
 
 /// One output of a call with several outputs.
 #[repr(C)]
-#[derive(Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[derive(Clone, Copy, Debug)]
 pub struct rm_pressure_field {
     /// `RM_PRESSURE_OK`, or `RM_PRESSURE_ERR_UNAVAILABLE` when the output cannot be given.
     pub status: i32,

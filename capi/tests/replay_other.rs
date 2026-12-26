@@ -3,7 +3,19 @@
 //! same status for an invalid input. These modules use no setting, so there are no `_with` calls; a
 //! changed criterion changes the result of the C call as it does in Rust.
 
-#![allow(clippy::too_many_lines, clippy::float_cmp, clippy::type_complexity)]
+#![expect(
+    clippy::too_many_lines,
+    clippy::float_cmp,
+    clippy::type_complexity,
+    reason = "numeric and C-boundary code: the rule does not fit here"
+)]
+#![expect(
+    clippy::indexing_slicing,
+    clippy::panic,
+    clippy::multiple_unsafe_ops_per_block,
+    clippy::unwrap_used,
+    reason = "a replay test: it reads the rows in order and calls the exports through raw pointers"
+)]
 
 use core::ptr::null_mut;
 use ricemath_pressure::Error;

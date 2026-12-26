@@ -17,15 +17,14 @@
 //!
 //! Open: a torispherical head needs a factor for the knuckle that has no public source here; it is not
 //! in this module.
-#![allow(
-    clippy::too_many_arguments,
+#![expect(
     clippy::many_single_char_names,
     clippy::similar_names,
-    clippy::type_complexity,
-    clippy::missing_errors_doc,
-    clippy::float_cmp,
-    clippy::doc_markdown,
-    clippy::must_use_candidate
+    reason = "numeric and C-boundary code: the rule does not fit here"
+)]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "numeric kernels index fixed-size arrays and slices whose lengths the callers fix"
 )]
 
 use crate::cylinder::{

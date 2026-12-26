@@ -67,7 +67,7 @@ pub extern "C" fn rm_pressure_wasm_free(ptr: *mut u8, len: usize) -> i32 {
     let Some(i) = list.iter().position(|b| b.0 == ptr as usize) else {
         return RM_PRESSURE_WASM_ERR_BAD_POINTER;
     };
-    if list[i].1 != len {
+    if list.get(i).map(|b| b.1) != Some(len) {
         return RM_PRESSURE_WASM_ERR_BAD_LENGTH;
     }
     list.swap_remove(i);

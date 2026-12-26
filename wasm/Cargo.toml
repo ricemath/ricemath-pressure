@@ -14,9 +14,5 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 ricemath-pressure-capi = { path = "../capi" }
 
-[lints.rust]
-missing_docs = "deny"
-
-[lints.clippy]
-all = { level = "deny", priority = -1 }
-pedantic = { level = "deny", priority = -1 }
+[lints]
+workspace = true

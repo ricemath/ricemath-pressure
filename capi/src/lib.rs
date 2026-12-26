@@ -10,7 +10,12 @@
 //! `unsafe` code is only at the C boundary, each time with a `// SAFETY:` comment.
 
 // `Fail` is large on purpose: boxing it would allocate memory, and the exports allocate none.
-#![allow(clippy::result_large_err)]
+#![expect(
+    clippy::result_large_err,
+    clippy::indexing_slicing,
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "Fail is large on purpose; the C boundary checks lengths before it indexes; one unsafe block serves one C call, with a SAFETY comment"
+)]
 
 use core::ffi::{c_char, c_void};
 use core::fmt::{self, Display, Write};
@@ -89,8 +94,7 @@ pub const RM_PRESSURE_WARN_OUTSIDE_CALIBRATION: i32 = 2;
 
 /// Details of an error: the status again, the argument name, the reason, and the place in a config text.
 #[repr(C)]
-#[derive(Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[derive(Clone, Copy, Debug)]
 pub struct rm_pressure_detail {
     /// The status (the same as the return value).
     pub kind: i32,
@@ -108,8 +112,7 @@ pub struct rm_pressure_detail {
 
 /// A measured number.
 #[repr(C)]
-#[derive(Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[derive(Clone, Copy, Debug)]
 pub struct rm_pressure_measured {
     /// The value.
     pub value: f64,
@@ -119,8 +122,7 @@ pub struct rm_pressure_measured {
 
 /// An uncertain result.
 #[repr(C)]
-#[derive(Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[derive(Clone, Copy, Debug)]
 pub struct rm_pressure_uncertain {
     /// The value.
     pub value: f64,
@@ -134,8 +136,7 @@ pub struct rm_pressure_uncertain {
 
 /// The budget of an estimate.
 #[repr(C)]
-#[derive(Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[derive(Clone, Copy, Debug)]
 pub struct rm_pressure_budget {
     /// The value.
     pub value: f64,
@@ -213,7 +214,6 @@ fn from_error(e: &Error) -> Fail {
     fail(code, argument, e, (0, 0, 0))
 }
 
-#[allow(dead_code)]
 fn from_uncertain(e: &UncertainError) -> Fail {
     match e {
         UncertainError::BadStdDev { input } => {

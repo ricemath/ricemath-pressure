@@ -1,15 +1,14 @@
 //! Tests of the module `cylinder`: fixtures of tools/oracle/cylinder.py, the checks of the task text,
 //! the uncertainty rules and a fixed-seed Monte Carlo test.
 
-#![allow(
+#![expect(
     clippy::inconsistent_digit_grouping,
     clippy::unreadable_literal,
     clippy::many_single_char_names,
     clippy::too_many_lines,
     clippy::type_complexity,
     clippy::cast_precision_loss,
-    clippy::similar_names,
-    clippy::float_cmp
+    reason = "numeric and C-boundary code: the rule does not fit here"
 )]
 
 use ricemath_pressure::cylinder::*;
@@ -404,7 +403,7 @@ impl Rng {
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());
-        (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos()
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
     }
 }
 

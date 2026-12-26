@@ -1,4 +1,10 @@
 //! Wall thickness of a cylinder for an internal pressure, with the uncertainty of the result.
+#![expect(
+    clippy::unwrap_used,
+    clippy::print_stdout,
+    reason = "an example: it prints its result and stops on a bad input"
+)]
+
 use ricemath_pressure::Measured;
 use ricemath_pressure::thickness::cylinder_thickness_hoop_u;
 
