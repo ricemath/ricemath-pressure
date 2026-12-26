@@ -1,7 +1,6 @@
-#!/usr/bin/env python3
 """Write go/forms_gen.go: the plain, U and Propagate forms of the Go functions of the later modules.
 
-Usage: tools/gen_go_forms.py [--check]
+Usage: python3 tools/gen_go_forms.py [--check]
 The signatures come from the table below, which follows src/cylinder.rs and src/external.rs.
 """
 import pathlib
