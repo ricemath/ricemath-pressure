@@ -1,4 +1,4 @@
-/* ricemath_pressure.h: written by tools/gen_capi.py from capi/src/lib.rs. Do not edit. */
+/* ricemath_pressure.h: written by tools/gen_capi.py from capi/src/lib.rs and capi/src/calls.rs. Do not edit. */
 #ifndef RICEMATH_PRESSURE_H
 #define RICEMATH_PRESSURE_H
 
@@ -175,6 +175,165 @@ int32_t rm_pressure_settings_info_count(size_t *out);
 
 /* Gives one field (`RM_PRESSURE_INFO_*`) of one entry of the table of settings as text, like `rm_pressure_settings_yaml`. */
 int32_t rm_pressure_settings_info(size_t index, int32_t field, char *buf, size_t cap, size_t *needed, rm_pressure_detail *detail);
+
+/* Shape: a long circular cylinder. */
+#define RM_PRESSURE_SHAPE_CYLINDER 0
+
+/* Shape: a sphere. */
+#define RM_PRESSURE_SHAPE_SPHERE 1
+
+/* End condition: open ends. */
+#define RM_PRESSURE_ENDS_OPEN 0
+
+/* End condition: closed ends. */
+#define RM_PRESSURE_ENDS_CLOSED 1
+
+/* End condition: plane strain. */
+#define RM_PRESSURE_ENDS_PLANE_STRAIN 2
+
+/* Cover edge: clamped. */
+#define RM_PRESSURE_COVER_EDGE_CLAMPED 0
+
+/* Cover edge: free to turn. */
+#define RM_PRESSURE_COVER_EDGE_FREE_TURNING 1
+
+/* Stresses of a thin wall in Pa. */
+typedef struct rm_pressure_membrane {
+    double hoop;
+    double axial;
+    double radial;
+} rm_pressure_membrane;
+
+/* Stresses of a thick sphere in Pa. */
+typedef struct rm_pressure_thick_sphere {
+    double radial;
+    double hoop;
+} rm_pressure_thick_sphere;
+
+/* Stresses at the bore in Pa, and the safety factor (no unit). */
+typedef struct rm_pressure_bore_check {
+    double radial;
+    double hoop;
+    double axial;
+    double von_mises;
+    double tresca;
+    double safety_factor;
+} rm_pressure_bore_check;
+
+/* Stresses of a compound cylinder in Pa. */
+typedef struct rm_pressure_compound_stresses {
+    double radial;
+    double hoop;
+} rm_pressure_compound_stresses;
+
+/* Stresses of an ellipsoidal head in Pa. */
+typedef struct rm_pressure_ellipsoidal_head_stresses {
+    double crown;
+    double equator_meridian;
+    double equator_hoop;
+} rm_pressure_ellipsoidal_head_stresses;
+
+/* Stresses of a cone in Pa. */
+typedef struct rm_pressure_conical_shell_stresses {
+    double hoop;
+    double meridian;
+} rm_pressure_conical_shell_stresses;
+
+/* Areas of an opening in m^2. */
+typedef struct rm_pressure_opening_balance {
+    double removed;
+    double shell;
+    double nozzle;
+    double extra;
+    double spare;
+    double difference;
+} rm_pressure_opening_balance;
+
+/* Loads in N and the bolt area in m^2. */
+typedef struct rm_pressure_flange_bolt_loads {
+    double operating;
+    double seating;
+    double governing;
+    double bolt_area;
+} rm_pressure_flange_bolt_loads;
+
+/* Thin-wall membrane stresses: `p` in Pa, `r` and `t` in m. */
+int32_t rm_pressure_thin_wall_membrane_stresses(double p, double r, double t, int32_t shape, int32_t ends, rm_pressure_membrane *out, rm_pressure_detail *detail);
+
+/* Thin-wall thickness in m: `p` in Pa, `r` in m, `sigma_allow` in Pa. */
+int32_t rm_pressure_thin_wall_required_thickness(double p, double r, double sigma_allow, double joint_efficiency, int32_t shape, double *out, rm_pressure_detail *detail);
+
+/* Lame radial stress in Pa at radius `r` in m. */
+int32_t rm_pressure_lame_radial_stress(double p_i, double p_o, double r_i, double r_o, double r, double *out, rm_pressure_detail *detail);
+
+/* Lame hoop stress in Pa at radius `r` in m. */
+int32_t rm_pressure_lame_hoop_stress(double p_i, double p_o, double r_i, double r_o, double r, double *out, rm_pressure_detail *detail);
+
+/* Axial stress of a thick cylinder in Pa. */
+int32_t rm_pressure_thick_cylinder_axial_stress(double p_i, double p_o, double r_i, double r_o, double nu, int32_t ends, double *out, rm_pressure_detail *detail);
+
+/* Radial movement in m at radius `r`; `e_modulus` in Pa. */
+int32_t rm_pressure_lame_radial_displacement(double p_i, double p_o, double r_i, double r_o, double r, double e_modulus, double nu, int32_t ends, double *out, rm_pressure_detail *detail);
+
+/* Stresses at the bore of a thick cylinder; `sy` in Pa. */
+int32_t rm_pressure_thick_cylinder_bore_check(double p_i, double p_o, double r_i, double r_o, double nu, double sy, int32_t ends, rm_pressure_bore_check *out, rm_pressure_detail *detail);
+
+/* Stresses of a thick sphere at radius `r` in m. */
+int32_t rm_pressure_thick_sphere_stresses(double p_i, double p_o, double r_i, double r_o, double r, rm_pressure_thick_sphere *out, rm_pressure_detail *detail);
+
+/* Contact pressure in Pa of a shrink fit; `delta` is the radial interference in m. */
+int32_t rm_pressure_compound_cylinder_interface_pressure(double delta, double r_i, double r_c, double r_o, double e_inner, double nu_inner, double e_outer, double nu_outer, double *out, rm_pressure_detail *detail);
+
+/* Stresses of a compound cylinder at radius `r` in m. */
+int32_t rm_pressure_compound_cylinder_stresses(double delta, double p_i, double p_o, double r_i, double r_c, double r_o, double e_inner, double nu_inner, double e_outer, double nu_outer, double r, rm_pressure_compound_stresses *out, rm_pressure_detail *detail);
+
+/* Wall thickness in m of a cylinder for the hoop stress limit `s` in Pa and joint efficiency `e`. */
+int32_t rm_pressure_cylinder_thickness_hoop(double p, double r, double s, double e, double *out, rm_pressure_detail *detail);
+
+/* Pressure in Pa of a cylinder wall `t` in m for the hoop stress limit. */
+int32_t rm_pressure_cylinder_pressure_hoop(double t, double r, double s, double e, double *out, rm_pressure_detail *detail);
+
+/* Wall thickness in m of a closed-end cylinder for the axial stress limit. */
+int32_t rm_pressure_cylinder_thickness_axial(double p, double r, double s, double e, double *out, rm_pressure_detail *detail);
+
+/* Pressure in Pa of a closed-end cylinder wall `t` in m for the axial stress limit. */
+int32_t rm_pressure_cylinder_pressure_axial(double t, double r, double s, double e, double *out, rm_pressure_detail *detail);
+
+/* Wall thickness in m of a sphere. */
+int32_t rm_pressure_sphere_thickness(double p, double r, double s, double e, double *out, rm_pressure_detail *detail);
+
+/* Pressure in Pa of a sphere wall `t` in m. */
+int32_t rm_pressure_sphere_pressure(double t, double r, double s, double e, double *out, rm_pressure_detail *detail);
+
+/* Membrane stresses of an ellipsoidal head; `a` and `b` in m. */
+int32_t rm_pressure_ellipsoidal_head_stresses(double p, double a, double b, double t, rm_pressure_ellipsoidal_head_stresses *out, rm_pressure_detail *detail);
+
+/* Thickness in m of an ellipsoidal head. */
+int32_t rm_pressure_ellipsoidal_head_thickness(double p, double a, double b, double s, double e, double *out, rm_pressure_detail *detail);
+
+/* Pressure in Pa of an ellipsoidal head of wall `t` in m. */
+int32_t rm_pressure_ellipsoidal_head_pressure(double t, double a, double b, double s, double e, double *out, rm_pressure_detail *detail);
+
+/* Stresses of a cone; `alpha` in rad. */
+int32_t rm_pressure_conical_shell_stresses(double p, double r, double t, double alpha, rm_pressure_conical_shell_stresses *out, rm_pressure_detail *detail);
+
+/* Thickness in m of a cone; `alpha` in rad. */
+int32_t rm_pressure_conical_shell_thickness(double p, double r, double s, double e, double alpha, double *out, rm_pressure_detail *detail);
+
+/* Pressure in Pa of a cone of wall `t` in m; `alpha` in rad. */
+int32_t rm_pressure_conical_shell_pressure(double t, double r, double s, double e, double alpha, double *out, rm_pressure_detail *detail);
+
+/* Thickness in m of a flat circular cover. */
+int32_t rm_pressure_flat_circular_cover_thickness(double p, double a, double s, double e, double nu, int32_t edge, double *out, rm_pressure_detail *detail);
+
+/* Pressure in Pa of a flat circular cover of wall `t` in m. */
+int32_t rm_pressure_flat_circular_cover_pressure(double t, double a, double s, double e, double nu, int32_t edge, double *out, rm_pressure_detail *detail);
+
+/* Area balance of an opening in m^2. */
+int32_t rm_pressure_opening_area_balance(double d, double t_r, double t, double width, double t_n, double t_rn, double height, double extra, rm_pressure_opening_balance *out, rm_pressure_detail *detail);
+
+/* Flange bolt loads in N and the bolt area in m^2. */
+int32_t rm_pressure_flange_bolt_loads(double g, double b, double p, double gasket_stress_operation, double gasket_stress_seating, double bolt_stress, rm_pressure_flange_bolt_loads *out, rm_pressure_detail *detail);
 
 #ifdef __cplusplus
 }
