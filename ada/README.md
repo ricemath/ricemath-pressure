@@ -1,0 +1,141 @@
+<!-- user-page -->
+# ricemath_pressure for Ada
+
+`ricemath_pressure` is an Ada 2022 library for vessels and pipes under pressure. It is written in Ada.
+It has the same function names, units and errors as the Rust library, the Python package and the other
+language packages of ricemath-pressure.
+
+## What it does
+
+- It gives the stress in the wall of a thick cylinder or a thick sphere that has an inner and an outer pressure (Lame).
+- Each function has three forms:
+  - the plain call: numbers in, one number (or one record) out;
+  - the `_U` call: each input has a standard deviation, and the result has a standard deviation;
+  - the `_Propagate` call: values, standard deviations, an optional correlation matrix, and the gradient of the result.
+- A function never raises an exception for a bad input. It gives a result record with a status.
+
+Units are SI: Pa, m. A tension is positive.
+
+## Install from the source folder
+
+You need GNAT (Ada 2022) and `gprbuild`. The tests also need AUnit.
+
+1. Build the library in the folder `ada/`:
+
+   ```
+   gprbuild -P ricemath_pressure.gpr
+   ```
+
+2. In the project file of your program, add this line (use the real path of the folder):
+
+   ```
+   with "/path/to/ada/ricemath_pressure.gpr";
+   ```
+
+3. In your Ada code, add `with Ricemath_Pressure.Cylinder;`.
+
+To run the tests, run `sh gate.sh` in the folder `ada/`. The last line of the output has no error when all tests pass.
+
+## One complete example
+
+The file `examples/readme_example.adb` is this program:
+
+```ada
+with Ada.Long_Float_Text_IO;
+with Ada.Strings.Fixed;
+with Ada.Text_IO;
+with Ricemath_Pressure;          use Ricemath_Pressure;
+with Ricemath_Pressure.Cylinder;
+
+procedure Readme_Example is
+
+   function Text (Item : Real) return String is
+      Buffer : String (1 .. 24);
+   begin
+      Ada.Long_Float_Text_IO.Put (Buffer, Item, Aft => 1, Exp => 0);
+      return Ada.Strings.Fixed.Trim (Buffer, Ada.Strings.Both);
+   end Text;
+
+   --  Hoop stress at the bore of a thick cylinder, with plain numbers.
+   Stress : constant Real_Result := Cylinder.Lame_Hoop_Stress (50.0e6, 0.0, 0.05, 0.1, 0.05);
+
+   --  The same, with the inner pressure known to 1 MPa (one standard deviation).
+   Pressure : constant Measured_Result := Make_Measured (50.0e6, 1.0e6);
+   Spread   : constant Uncertain_Result :=
+     Cylinder.Lame_Hoop_Stress_U
+       (Pressure.Item, Exact (0.0), Exact (0.05), Exact (0.1), Exact (0.05));
+
+   --  A bad input: the outer radius is smaller than the inner radius.
+   Bad : constant Real_Result := Cylinder.Lame_Hoop_Stress (50.0e6, 0.0, 0.1, 0.05, 0.07);
+
+begin
+   Ada.Text_IO.Put_Line ("hoop stress (Pa): " & Text (Stress.Value));
+   Ada.Text_IO.Put_Line ("standard deviation (Pa): " & Text (Spread.Item.Std_Dev));
+   if Bad.Status.Status /= Ok then
+      Ada.Text_IO.Put_Line ("error: " & Image (Bad.Status));
+   end if;
+end Readme_Example;
+```
+
+Its output is:
+
+```
+hoop stress (Pa): 83333333.3
+standard deviation (Pa): 1666666.7
+error: argument `r_o` is outside its range
+```
+
+## How to read an error
+
+Each plain result has a `Status` field of the type `Outcome`. When `Status.Status` is `Ok`, the `Value` is the answer.
+When it is not `Ok`, the value is 0 and you must not use it. Call `Image (Status)` to get a text for your user.
+
+| `Status.Status` | Meaning |
+|---|---|
+| `Out_Of_Range` | An input is outside the range where the formula is defined. `Status.Argument` is the name of the input. |
+| `Not_Finite` | The result is not a finite number for this input. `Status.Argument` is the name of the input. |
+| `Bad_Setting` | A setting is not valid. |
+| `Bad_Std_Dev` | A standard deviation is negative, infinite or not a number. `Status.Argument` is the name of the input. |
+| `Bad_Correlation` | The correlation matrix is not accepted. `Status.Reason` tells why: not the right size, a diagonal other than 1, not symmetric, or not positive semidefinite. |
+| `Unavailable` | One output cannot be given for these inputs. `Status.Reason` tells why. |
+
+## How to give an uncertainty
+
+- `Make_Measured (Value, Std_Dev)` makes a number with its standard deviation. A negative, infinite or not-a-number
+  standard deviation gives the status `Bad_Std_Dev`.
+- `Exact (Value)` makes an exact number. Its standard deviation is 0.
+- A `_U` call takes one `Measured` for each input. The result has `Value`, `Std_Dev` and a warning.
+  The warning is `Near_Limit` when the value plus or minus 2 standard deviations leaves the range of an input.
+  `Warning_Input` is the name of that input.
+- A `_Propagate` call takes `Values` and `Std_Devs` (arrays that start at index 1) and an optional correlation matrix.
+  Without a matrix the inputs are independent. The result has `Output` and `Gradient (1 .. Count)`:
+  the derivative of the result for each input, in the order of the inputs.
+  A function with two outputs (the sphere) gives `Outputs (1 .. 2)` and `Gradient (Output, Input)`.
+
+## Settings
+
+The functions of this version use no constant of a paper. They take no settings argument.
+
+## Functions
+
+All functions are in the package `Ricemath_Pressure.Cylinder`. Inputs are: `P_I` and `P_O` the inner and outer pressure
+in Pa (any sign, a tension is positive), `R_I` and `R_O` the inner and outer radius in m, and `R` the radius in m where
+you want the stress. The range is `0 < R_I < R_O` and `R_I <= R <= R_O`. The forms `_U` and `_Propagate` take the inputs
+in the same order.
+
+| Function | Gives |
+|---|---|
+| `Lame_Radial_Stress (P_I, P_O, R_I, R_O, R)` | radial stress in Pa at radius `R` of a thick cylinder |
+| `Lame_Hoop_Stress (P_I, P_O, R_I, R_O, R)` | hoop stress in Pa at radius `R` of a thick cylinder |
+| `Thick_Sphere_Stresses (P_I, P_O, R_I, R_O, R)` | radial and hoop stress in Pa at radius `R` of a thick sphere (`Sphere_Result`: `Radial`, `Hoop`) |
+
+All real numbers are `Long_Float` (the subtype `Real`).
+
+## Release notes
+
+- 0.1.0: the types `Outcome`, `Measured`, `Uncertain` and the matrix types; the functions `Lame_Radial_Stress`,
+  `Lame_Hoop_Stress` and `Thick_Sphere_Stresses`, each with the plain, `_U` and `_Propagate` forms.
+
+## Licence
+
+MIT OR Apache-2.0.
