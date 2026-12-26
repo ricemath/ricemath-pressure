@@ -1,3 +1,4 @@
+with Ada.Command_Line;
 with AUnit.Assertions;
 with Fixture;
 with Ricemath_Pressure;           use Ricemath_Pressure;
@@ -9,8 +10,9 @@ package body Cylinder_Tests is
    use AUnit.Assertions;
 
    Data : constant String := "../tests/data/cylinder.tsv";
-   NaN  : constant Real := Real'Last * 2.0;  --  infinity; also not finite
-   Zero : constant Real := 0.0;
+   --  Two is known only at run time, so that the compiler does not fold the overflow.
+   Two          : constant Real := Real (Ada.Command_Line.Argument_Count) + 2.0;
+   Not_A_Number : constant Real := (Real'Last * Two) - (Real'Last * Two);
 
    function Close (A, B : Real) return Boolean is
      (A = B or else abs (A - B) <= 1.0E-9 * Real'Max (abs A, abs B) + 1.0E-12);
@@ -75,7 +77,7 @@ package body Cylinder_Tests is
    procedure Test_Invalid_Input (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Bad : constant array (1 .. 3) of Vector (1 .. 5) :=
-        [[1.0, 0.0, 0.1, 0.05, 0.07], [1.0, 0.0, 0.05, 0.1, 0.2], [NaN, 0.0, 0.05, 0.1, 0.07]];
+        [[1.0, 0.0, 0.1, 0.05, 0.07], [1.0, 0.0, 0.05, 0.1, 0.2], [Not_A_Number, 0.0, 0.05, 0.1, 0.07]];
    begin
       for X of Bad loop
          declare
@@ -140,7 +142,6 @@ package body Cylinder_Tests is
          Assert (Close (P.Std_Dev, abs (P.Gradient (1) + P.Gradient (2)) * 1.0E3),
                  "correlated standard deviation");
       end;
-      pragma Unreferenced (Zero);
    end Test_Uncertain;
 
    overriding procedure Register_Tests (T : in out Test_Case) is

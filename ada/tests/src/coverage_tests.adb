@@ -23,6 +23,11 @@ package body Coverage_Tests is
         and then Name (Name'Last - Suffix'Length + 1 .. Name'Last) = Suffix
       then Name (Name'First .. Name'Last - Suffix'Length) else Name);
 
+   function Base (Name : String) return String is
+     (if Strip (Name, "_propagate") /= Name then Strip (Name, "_propagate")
+      elsif Strip (Name, "_batch") /= Name then Strip (Name, "_batch")
+      else Strip (Name, "_u"));
+
    --  The base names of the functions of the C header, read from the header. The _u,
    --  _propagate and _batch forms and the settings functions are not base names.
    function Header_Names return Name_Sets.Set is
@@ -47,20 +52,10 @@ package body Coverage_Tests is
                   end loop;
                   if Last <= Line'Last and then Line (Last) = '(' then
                      declare
-                        N : String := Line (P + Prefix'Length .. Last - 1);
+                        N : constant String := Line (P + Prefix'Length .. Last - 1);
                      begin
                         if N'Length < 9 or else N (N'First .. N'First + 8) /= "settings_" then
-                           for Suffix of [String'("_propagate"), "_batch", "_u"] loop
-                              declare
-                                 S : constant String := Strip (N, Suffix);
-                              begin
-                                 if S'Length /= N'Length then
-                                    N := S;
-                                    exit;
-                                 end if;
-                              end;
-                           end loop;
-                           Result.Include (N);
+                           Result.Include (Base (N));
                         end if;
                      end;
                   end if;
