@@ -79,3 +79,7 @@ const fromEnv = new Settings().applyEnv(process.env);
 ## Licence
 
 MIT OR Apache-2.0.
+
+## Excel
+
+The same functions are in Excel as the add-in `excel-xll/` (names `PRESSURE_<FUNCTION>`, with the ending `_U` for an uncertain number); see `excel-xll/README.md`.
