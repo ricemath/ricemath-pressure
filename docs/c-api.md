@@ -169,6 +169,10 @@ result of the bad element is NaN: yes
 NULL input status: 100 (null pointer is 100)
 ```
 
+## MATLAB and GNU Octave
+
+The folder `matlab/` calls this API from one MEX file (`matlab/src/ricemath_pressure_mex.c`). `tools/gen_matlab.py` reads the header and writes the table of calls and one `.m` file for each function; the settings calls use the same C parser as the other languages. See `matlab/README.md`.
+
 ## Prebuilt archives
 
 A tag `v*` starts `.github/workflows/c-release.yml`, which builds one archive for each platform. Unpack it,

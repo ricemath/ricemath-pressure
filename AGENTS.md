@@ -47,3 +47,5 @@ README.md is for users of the library: plain words, examples that run, nothing a
 ## Sources
 
 Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard or code (ISO, IEC, ASTM, ASME, AGMA and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
+
+`matlab/` is the MATLAB package. `tools/gen_matlab.py` writes `matlab/generated/`, `matlab/+ricemath/+pressure/*.m` and the function table of `matlab/README.md`; the gate fails when a committed file differs. Octave and mkoctfile are required tools.

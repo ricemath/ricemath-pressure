@@ -124,6 +124,10 @@ print(s.describe())                                 # or s.describe(as_dict=True
 
 `Settings` in `csharp/` has the same calls: defaults, `FromFile`, `FromEnv`, `SetDefault`, `Yaml` and `Describe` (see `csharp/README.md`). The parser is the one of the C library.
 
+## MATLAB and GNU Octave
+
+The MATLAB and GNU Octave package has the same settings calls (`settings_from_file`, `settings_from_env`, `settings_set_default`, `settings_yaml`, `settings_describe`); see `matlab/README.md`.
+
 In COBOL the settings are the calls `rm_pressure_settings_*` of the C library; see `cobol/README.md`.
 
 ## Perl
