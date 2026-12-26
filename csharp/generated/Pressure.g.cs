@@ -427,7 +427,7 @@ public static BoltLoads FlangeBoltLoads(double g, double b, double p, double gas
             throw PressureException.From(zstatus, &zd);
         }
 
-        return new BoltLoads(zo.operating, zo.seating, (CollapseFormula)zo.governing, zo.bolt_area);
+        return new BoltLoads(zo.operating, zo.seating, zo.governing, zo.bolt_area);
     }
 
     /// <summary>C function rm_pressure_external_collapse_long.</summary>

@@ -15,7 +15,8 @@ GROUPS = ["COVER_EDGE", "COLLAPSE", "CRITERION", "LENGTH", "SHAPE", "ENDS", "WAR
 GROUP_NAME = {"COVER_EDGE": "CoverEdge", "COLLAPSE": "CollapseFormula", "CRITERION": "Criterion",
               "LENGTH": "LengthKind", "SHAPE": "Shape", "ENDS": "Ends", "WARN": "WarningKind"}
 ARG_ENUM = {"shape": "Shape", "ends": "Ends", "edge": "CoverEdge", "criterion": "Criterion"}
-FIELD_ENUM = {"governing": "CollapseFormula", "kind": "LengthKind", "bore_reyields": "bool"}
+FIELD_ENUM = {("collapse_result", "governing"): "CollapseFormula", ("length_limit", "kind"): "LengthKind",
+              ("autofrettage_residual", "bore_reyields"): "bool"}
 SKIP_STRUCTS = {"detail", "measured", "uncertain", "budget", "field"}
 KEYWORDS = {"in", "out", "ref", "base", "params", "object", "string", "event", "lock", "checked", "default", "operator"}
 CTYPE = {"double": "double", "int32_t": "int", "size_t": "nuint", "int64_t": "long", "uint64_t": "ulong", "uint32_t": "uint", "char": "byte",
@@ -101,7 +102,7 @@ def gen_types(structs, defines, errors):
     for name, fields in structs.items():
         if name in SKIP_STRUCTS:
             continue
-        props = ", ".join("%s %s" % (FIELD_ENUM.get(nm, "double" if ty == "double" else "int"), pascal(nm)) for ty, nm, _ in fields)
+        props = ", ".join("%s %s" % (FIELD_ENUM.get((name, nm), "double" if ty == "double" else "int"), pascal(nm)) for ty, nm, _ in fields)
         o.append("/// <summary>Result with several outputs: %s.</summary>\npublic readonly record struct %s(%s);\n\n" % (name, pascal(name), props))
     o.append("internal static class ErrorKinds\n{\n    internal static string Name(int status) => status switch\n    {\n")
     for nm, v in errors:
@@ -169,14 +170,14 @@ def gen_functions(structs, funcs):
                 fields = structs[rec_of[n]]
                 conv = []
                 for ty, nm, _ in fields:
-                    e = FIELD_ENUM.get(nm)
+                    e = FIELD_ENUM.get((rec_of[n], nm))
                     conv.append("(%s)zo.%s" % (e, nm) if e and e != "bool" else "zo.%s != 0" % nm if e == "bool" else "zo.%s" % nm)
                 o.append("        return new %s(%s);\n    }\n\n" % (pascal(rec_of[n]), ", ".join(conv)))
                 outs = ", ".join('["%s"] = r.%s' % (nm, pascal(nm)) for ty, nm, _ in fields)
-                conv_out = ", ".join('["%s"] = %s' % (nm, ("(double)r.%s" % pascal(nm)) if FIELD_ENUM.get(nm) else "r.%s" % pascal(nm)) for ty, nm, _ in fields)
+                conv_out = ", ".join('["%s"] = %s' % (nm, ("(double)r.%s" % pascal(nm)) if FIELD_ENUM.get((rec_of[n], nm)) else "r.%s" % pascal(nm)) for ty, nm, _ in fields)
                 outs = conv_out
                 body = "{ var r = Pressure.%s(%s); return new Dictionary<string, double> { %s }; }" % (mname, ", ".join(["d[%d]" % i for i in range(len(doubles))] + ["(%s)e[%d]" % (e, i) for i, (e, _) in enumerate(enums)]), outs)
-                if any(FIELD_ENUM.get(nm) == "bool" for _, nm, _ in fields):
+                if any(FIELD_ENUM.get((rec_of[n], nm)) == "bool" for _, nm, _ in fields):
                     body = body.replace("(double)r.BoreReyields", "r.BoreReyields ? 1.0 : 0.0")
             else:
                 o.append("        return zo;\n    }\n\n")

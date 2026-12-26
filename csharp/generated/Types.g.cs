@@ -75,7 +75,7 @@ public readonly record struct ConeStresses(double Hoop, double Meridian);
 public readonly record struct OpeningBalance(double Removed, double Shell, double Nozzle, double Extra, double Spare, double Difference);
 
 /// <summary>Result with several outputs: bolt_loads.</summary>
-public readonly record struct BoltLoads(double Operating, double Seating, CollapseFormula Governing, double BoltArea);
+public readonly record struct BoltLoads(double Operating, double Seating, double Governing, double BoltArea);
 
 /// <summary>Result with several outputs: collapse_result.</summary>
 public readonly record struct CollapseResult(double Pressure, CollapseFormula Governing);
