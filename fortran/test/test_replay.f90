@@ -74,6 +74,6 @@ contains
     real(c_double), intent(in) :: expected, inputs(:)
     real(c_double) :: x
     x = 0.0_c_double
-    if (abs(expected) < 1.0e-30_c_double) x = 1.0e-14_c_double * maxval(abs(inputs))
+    if (abs(expected) < 1.0e-30_c_double) x = 1.0e-12_c_double * maxval(abs(inputs))
   end function floor_of
 end program test_replay

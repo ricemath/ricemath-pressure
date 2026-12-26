@@ -2416,6 +2416,12 @@ module ricemath_pressure
       integer(c_size_t), intent(out) :: out
       integer(c_int32_t) :: c_settings_size
     end function c_settings_size
+    function c_settings_align(out) bind(C, name="rm_pressure_settings_align")
+      import
+      implicit none
+      integer(c_size_t), intent(out) :: out
+      integer(c_int32_t) :: c_settings_align
+    end function c_settings_align
     function c_settings_default(settings, size, detail) bind(C, name="rm_pressure_settings_default")
       import
       implicit none
@@ -5420,8 +5426,15 @@ contains
     character(len=*), intent(out), optional :: errmsg
     type(detail_t) :: detail
     integer(c_int32_t) :: status
-    integer(c_size_t) :: n
+    integer(c_size_t) :: n, align
     status = c_settings_size(n)
+    status = c_settings_align(align)
+    if (align > 8_c_size_t) then
+      detail%argument = c_string('settings', 48)
+      detail%reason = c_string('alignment above 8 bytes', 64)
+      call finish(RM_PRESSURE_ERR_INTERNAL, detail, stat, errmsg)
+      return
+    end if
     if (.not. allocated(s%block)) allocate (s%block((n + 7_c_size_t) / 8_c_size_t))
     status = c_settings_default(s%block, int(size(s%block), c_size_t) * 8_c_size_t, detail)
     call finish(status, detail, stat, errmsg)
