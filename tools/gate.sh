@@ -220,6 +220,7 @@ for tool in gprbuild gnatmake; do
         exit 1
     fi
 done
+python3 -I tools/gen_ada_settings.py --check
 grep -q '<!-- user-page -->' ada/README.md
 sh ada/gate.sh
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
