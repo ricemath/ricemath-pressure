@@ -11,7 +11,7 @@ import os
 
 from . import _functions
 from ._call import Uncertain, Warning
-from ._functions import *  # noqa: F403
+from ._functions import *
 from .errors import CallError, ConfigError, RicemathError, SettingsError
 from .settings import Measured, Settings, load_env_file
 
@@ -37,13 +37,13 @@ def effective(settings: Settings | None = None) -> Settings:
 
 __all__ = [
     "CallError",
-    "Uncertain",
-    "Warning",
     "ConfigError",
     "Measured",
     "RicemathError",
     "Settings",
     "SettingsError",
+    "Uncertain",
+    "Warning",
     "effective",
     "load_env_file",
     "settings",
