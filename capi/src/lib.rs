@@ -156,7 +156,9 @@ impl Write for Slice<'_> {
     fn write_str(&mut self, s: &str) -> fmt::Result {
         let room = self.buf.len().saturating_sub(self.len);
         let n = room.min(s.len());
-        self.buf[self.len..self.len + n].copy_from_slice(&s.as_bytes()[..n]);
+        if n > 0 {
+            self.buf[self.len..self.len + n].copy_from_slice(&s.as_bytes()[..n]);
+        }
         self.len += s.len();
         Ok(())
     }
