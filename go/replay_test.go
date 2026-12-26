@@ -83,8 +83,13 @@ func TestReplayCylinder(t *testing.T) {
 			t.Errorf("%s %s %s: value %v, want %v", row.Function, row.Case, row.Output, v, row.Value)
 		}
 		g := gradient(t, row.Function, row.Output, row.Inputs)
+		// A gradient entry that is 0 in the reference is zero up to rounding of the row scale.
+		scale := 0.0
+		for _, x := range row.Gradient {
+			scale = math.Max(scale, math.Abs(x))
+		}
 		for i := range row.Gradient {
-			if !close(g[i], row.Gradient[i]) {
+			if !close(g[i], row.Gradient[i]) && math.Abs(g[i]-row.Gradient[i]) > 1e-9*scale {
 				t.Errorf("%s %s %s: gradient[%d] %v, want %v", row.Function, row.Case, row.Output, i, g[i], row.Gradient[i])
 			}
 		}
