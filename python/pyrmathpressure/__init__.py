@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import os
 
-from . import _functions
+from . import _batch, _functions
+from ._batch import *
 from ._call import Uncertain, Warning
 from ._functions import *
 from .errors import CallError, ConfigError, RicemathError, SettingsError
@@ -48,4 +49,4 @@ __all__ = [
     "load_env_file",
     "settings",
 ]
-__all__ += _functions.__all__
+__all__ += _functions.__all__ + _batch.__all__
