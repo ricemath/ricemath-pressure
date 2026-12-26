@@ -186,6 +186,8 @@ for example `tar -xzf ricemath-pressure-capi-<version>-x86_64-unknown-linux-gnu.
 The test `four_threads_with_own_settings_get_the_single_thread_result` (`capi/tests/batch.rs`) runs 4 threads;
 each has its own settings block and gets the result of the single thread.
 
+COBOL: `cobol/` calls these functions with `CALL "rm_pressure_..."`. COBOL cannot pass a struct by value, so `tools/gen_cobol.py` writes a C wrapper `rmc_<name>_u` for each `_u` function (`cobol/generated/rm_cobol_u.c`).
+
 ## Perl
 
 The folder `perl/` binds this header with FFI::Platypus. `tools/gen_perl.py` reads the header and writes `perl/lib/Math/RiceMath/Pressure/Functions.pm`; the test `perl/t/00-coverage.t` reads the header and checks that each function has a Perl wrapper.

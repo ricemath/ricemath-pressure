@@ -13,6 +13,7 @@ The modules `external` and `limit` use no calibration set. The coefficients 2.42
 The module `piping` uses no calibration set and no setting.
 
 The MATLAB and GNU Octave package `matlab/` ships the same calibration sets, because it calls the same C library.
+The COBOL package (`cobol/README.md`) ships no calibration set.
 
 ## Perl
 

@@ -177,9 +177,7 @@ Pass a `Settings` with `settings=` to one call. An enum argument is a member (`S
 | `cylinder_pressure_hoop_batch(t, r, s, e)` | t m, r m, s Pa, e joint factor -> Pa |
 <!-- functions:end -->
 
-The same library is also available for MATLAB and GNU Octave (`matlab/README.md`).
-
-The same library is available for Perl: see `perl/README.md`.
+The same library is also available for COBOL (`cobol/README.md`), JavaScript (`wasm/js/README.md`), MATLAB and GNU Octave (`matlab/README.md`) and Perl (`perl/README.md`).
 
 ## Excel
 

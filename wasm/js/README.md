@@ -81,7 +81,7 @@ The same library is also available for MATLAB and GNU Octave (`matlab/README.md`
 
 MIT OR Apache-2.0.
 
-The same library is available for Perl: see `perl/README.md`.
+The same library is also available for Python (`python/README.md`), for COBOL (`cobol/README.md`) and for Perl (`perl/README.md`).
 
 ## Excel
 
