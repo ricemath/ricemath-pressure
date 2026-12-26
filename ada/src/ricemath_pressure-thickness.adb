@@ -4,11 +4,6 @@ package body Ricemath_Pressure.Thickness is
 
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
-   --  Real'Model_Epsilon is the machine epsilon of this library
-   --  (never Real'Epsilon).
-   Tiny : constant Real := Real'Model_Epsilon;
-   pragma Unreferenced (Tiny);
-
    function Finite (X : Real) return Boolean is
      (X = X and then abs X <= Real'Last);
 
@@ -16,7 +11,7 @@ package body Ricemath_Pressure.Thickness is
       R : Result;
    begin
       R.State := S;
-      R.Argument := Arg & (1 .. Name'Length - Arg'Length => ' ');
+      R.Argument := Arg & String'(1 .. Name'Length - Arg'Length => ' ');
       return R;
    end Fail;
 
