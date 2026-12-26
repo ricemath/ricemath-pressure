@@ -4,3 +4,4 @@ read header: C fns have no settings arg, no budget/calibration C calls. plan: to
 wrote errors.CallError + _call.py; next tools/gen_python_functions.py, then check script + rust wrapper test + gate line
 generator + _functions.py written; building capi, then check script
 check script + rust test + gate line done; writing docs/python.md, CHANGELOG, expansion note; then gate
+gate green; done. open: budget/_budget (no C call), uncertain external_collapse/largest_unsupported_length (no C call), calibrations empty
