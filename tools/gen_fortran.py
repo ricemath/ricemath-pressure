@@ -732,6 +732,10 @@ call pipe_pressure_thickness(p, d, s, t)
 print '(2es12.5)', t%value, t%std_dev
 ```
 
+```text
+ 4.97525E-04 2.52439E-05
+```
+
 For the rules (standard deviations, correlation, the warning), see `spec/uncertainty.md`. The call
 `NAME_propagate(values, std_devs, ..., result, gradient)` takes the values and the standard deviations as arrays and
 the optional argument `correlation` (a square matrix). It gives the gradient of the result with respect to each input.

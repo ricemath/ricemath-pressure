@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fortran module `ricemath_pressure` (`fortran/`, fpm): all functions of the C header, `measured` and `_propagate` forms, `settings_t`, the calls on arrays; `tools/gen_fortran.py` writes the code and the gate builds it with `-std=f2018 -Wall -Wextra -Werror` and runs the tests.
 - Python package: `Settings.describe()` (value, standard deviation, unit, citation and source of each key), the eight `_batch` calls on lists, `array.array` and buffers, the wheel contract test, and the user page `python/README.md` with checked examples.
 - Python package: a wrapper for each public function (`_functions.py`, written by `tools/gen_python_functions.py`), one name for the plain and the uncertain call, enums, `correlation=`, `settings=` and `calibrations()`; see `docs/python.md`.
 

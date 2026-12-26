@@ -176,3 +176,5 @@ Pass a `Settings` with `settings=` to one call. An enum argument is a member (`S
 | `cylinder_thickness_hoop_batch(p, r, s, e)` | p Pa, r m, s Pa, e joint factor -> m |
 | `cylinder_pressure_hoop_batch(t, r, s, e)` | t m, r m, s Pa, e joint factor -> Pa |
 <!-- functions:end -->
+
+The same library is available for Fortran in `fortran/` (see `fortran/README.md`) and for JavaScript in `wasm/js/`.

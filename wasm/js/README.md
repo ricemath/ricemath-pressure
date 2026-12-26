@@ -79,3 +79,5 @@ const fromEnv = new Settings().applyEnv(process.env);
 ## Licence
 
 MIT OR Apache-2.0.
+
+The same library is available for Python in `python/` and for Fortran in `fortran/` (see `fortran/README.md`).
