@@ -11,14 +11,15 @@ import os
 import re
 import struct
 import sys
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "python"))
 for var in [v for v in os.environ if v.startswith(("RICEMATH_PRESSURE_", "RICEMATH_CONFIG"))]:
     del os.environ[var]
 
-import pyrmathpressure as rm
-from pyrmathpressure import _ffi
+import pyrmathpressure as rm  # pyright: ignore[reportMissingImports]
+from pyrmathpressure import _ffi  # pyright: ignore[reportMissingImports]
 
 FAILS = []
 ENUMS = {n: getattr(rm, n) for n in ("Shape", "Ends", "CoverEdge", "Criterion")}
@@ -35,8 +36,7 @@ def bits(x):
 
 def rows():
     for path in sorted(glob.glob(os.path.join(ROOT, "tests", "data", "*.tsv"))):
-        with open(path, encoding="utf-8") as f:
-            text = f.read()
+        text = Path(path).read_text(encoding="utf-8")
         for line in text.split("\n")[1:]:
             c = line.split("\t")
             if len(c) >= 6 and hasattr(rm, c[0]):
@@ -175,8 +175,7 @@ def main():
 
 
 def header_functions():
-    with open(os.path.join(ROOT, "capi", "include", "ricemath_pressure.h"), encoding="utf-8") as f:
-        text = f.read()
+    text = Path(ROOT, "capi", "include", "ricemath_pressure.h").read_text(encoding="utf-8")
     for m in re.finditer(r"^int32_t (rm_pressure_(\w+))\(", text, re.MULTILINE):
         n = m.group(2)
         if not n.startswith("settings_") and not n.endswith(("_u", "_propagate", "_batch")):

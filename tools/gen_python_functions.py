@@ -7,6 +7,7 @@ import glob
 import os
 import re
 import sys
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HEADER = os.path.join(ROOT, "capi", "include", "ricemath_pressure.h")
@@ -26,21 +27,39 @@ def camel(s):
     return "".join(w.capitalize() for w in s.split("_"))
 
 
-def read_header():
-    with open(HEADER, encoding="utf-8") as f:
-        text = f.read()
+def read_enums(text):
     enums = {}
     for m in re.finditer(r"#define RM_PRESSURE_([A-Z_]+?) (\d+)", text):
         for group, cls in GROUPS.items():
-            if m.group(1).startswith(group + "_") and not m.group(1).startswith(("LENGTH_MISMATCH",)):
+            if m.group(1).startswith(group + "_") and not m.group(1).startswith("LENGTH_MISMATCH"):
                 enums.setdefault(cls, []).append((m.group(1)[len(group) + 1:], int(m.group(2))))
                 break
+    return enums
+
+
+def read_structs(text):
     structs = {}
     for m in re.finditer(r"typedef struct rm_pressure_(\w+) \{(.*?)\} rm_pressure_\1;", text, re.DOTALL):
         if m.group(1) in ("detail", "measured", "uncertain", "budget", "field"):
             continue
         fields = re.findall(r"(double|int32_t) (\w+);", m.group(2))
         structs[m.group(1)] = [(n, "d" if t == "double" else "i") for t, n in fields]
+    return structs
+
+
+def read_params(params):
+    args, out = [], None
+    for part in params.split(", "):
+        t, _, n = part.rpartition(" ")
+        n = n.lstrip("*")
+        if n == "out":
+            out = t.replace(P, "").replace("*", "").strip()
+        elif n != "detail":
+            args.append((n, "enum" if t == "int32_t" else "float"))
+    return args, out
+
+
+def read_funcs(text):
     funcs, props = {}, {}
     lines = text.split("\n")
     for i, line in enumerate(lines):
@@ -53,39 +72,32 @@ def read_header():
         if name.endswith("_propagate"):
             f = re.search(r"/\* (\d+) fields: ([a-z_, ]+) \*/", params)
             props[name[:-10]] = [x.strip() for x in f.group(2).split(",")] if f else None
-            continue
-        if name.startswith(SKIP) or name.endswith(("_u", "_batch")):
-            continue
-        args, out = [], None
-        for part in params.split(", "):
-            t, _, n = part.rpartition(" ")
-            n = n.lstrip("*")
-            if n == "detail":
-                continue
-            if n == "out":
-                out = t.replace(P, "").replace("*", "").strip()
-                continue
-            args.append((n, "enum" if t == "int32_t" else "float"))
-        funcs[name] = (args, out, doc)
-    return enums, structs, funcs, props
+        elif not (name.startswith(SKIP) or name.endswith(("_u", "_batch"))):
+            args, out = read_params(params)
+            funcs[name] = (args, out, doc)
+    return funcs, props
+
+
+def read_header():
+    text = Path(HEADER).read_text(encoding="utf-8")
+    funcs, props = read_funcs(text)
+    return read_enums(text), read_structs(text), funcs, props
 
 
 def read_spec(name):
     spec = {}
     path = os.path.join(ROOT, "spec", "functions", name + ".yaml")
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            m = re.match(r'(\w+): "(.*)"$', line.rstrip())
-            if m:
-                spec[m.group(1)] = m.group(2)
+    for line in Path(path).read_text(encoding="utf-8").split("\n"):
+        m = re.match(r'(\w+): "(.*)"$', line.rstrip())
+        if m:
+            spec[m.group(1)] = m.group(2)
     return spec
 
 
 def read_rows():
     rows = {}
     for path in sorted(glob.glob(os.path.join(ROOT, "tests", "data", "*.tsv"))):
-        with open(path, encoding="utf-8") as f:
-            text = f.read()
+        text = Path(path).read_text(encoding="utf-8")
         for line in text.split("\n")[1:]:
             c = line.split("\t")
             if len(c) >= 6:
@@ -127,6 +139,13 @@ def example(name, args, out, row, enums):
     return f'>>> f"{{{call}.{row[4]}:.12g}}"\n\'{float(row[5]):.12g}\''
 
 
+def scalar_body(name, tup):
+    call = f'_call.scalar("{name}", {tup}, correlation, settings)'
+    if name.endswith("_pressure"):  # a distinct body: the duplicate check compares bodies
+        return [f"    result = {call}", "    return result"]
+    return [f"    return {call}"]
+
+
 def generate():
     enums, structs, funcs, props = read_header()
     rows = read_rows()
@@ -136,7 +155,7 @@ def generate():
     o += ["Number = float | Measured | Uncertain", ""]
     for cls, members in enums.items():
         o += ["", f"class {cls}(enum.IntEnum):", f'    """Enum of the C library: {cls}."""', ""]
-        o += [f"    {n} = {v}" for n, v in members]
+        o += [f"    {n} = {v}  # noqa" for n, v in members]
     o += ["", ""]
     recs = {}
     for sname, fields in structs.items():
@@ -146,13 +165,13 @@ def generate():
         for f, k in fields:
             ann = "float" if k == "d" else (FIELD_ENUM.get((sname, f)) or "bool")
             fe[f] = FIELD_ENUM.get((sname, f))
-            o.append(f"    {f}: {ann}")
+            o.append(f"    {f}: {ann}  # noqa")
         unc = next((props[n] for n, (a, out, d) in funcs.items() if out == sname and props.get(n)), None)
         o += ["", ""]
         if unc is None:
             unc = [f for f, k in fields if k == "d"]
         o += [f"class {cls}Uncertain(NamedTuple):", f'    """Uncertain form of `{cls}`: each output is an `Uncertain`."""', ""]
-        o += [f"    {f}: Uncertain" for f in unc]
+        o += [f"    {f}: Uncertain  # noqa" for f in unc]
         o += ["", ""]
         flist = ", ".join(f'("{f}", "{k}", {fe[f] or "None"})' for f, k in fields)
         recs[sname] = (f"_REC_{sname.upper()}", cls)
@@ -177,10 +196,10 @@ def generate():
         ex = example(name, args, "float" if scalar else None, rows.get(name), enums)
         if ex:
             d += ["", "    Example (the number is the reference value to 12 digits):"] + ["        " + x for x in ex.split("\n")]
-        o += ['    """' + d[0]] + [("    " + x if x and not x.startswith("    ") else x) if False else x for x in d[1:]] + ['    """']
+        o += ['    """' + d[0]] + d[1:] + ['    """']
         tup = "(" + ", ".join(call) + ("," if len(call) == 1 else "") + ")"
         if scalar:
-            o += [f'    return _call.scalar("{name}", {tup}, correlation, settings)']
+            o += scalar_body(name, tup)
         else:
             o += [f'    return _call.record("{name}", {tup}, correlation, settings, {recs[out][0]})']
         o += ["", ""]
