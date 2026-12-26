@@ -10,6 +10,7 @@
 - The modules `external` and `limit`: elastic collapse under external pressure, longest unsupported length, autofrettage pressure and residual stresses, full-yield pressure and thermal stress of a thick cylinder, each with the plain, `_u` and `_propagate` forms where the result is a real number.
 - The module `piping`: pipe wall thickness and pressure, allowances, pipe bending, torsion, combined and sustained stress, the sustained check, bending moments of a vessel on two saddles, and the longitudinal and shear stress of the shell, each with the plain, `_u` and `_propagate` forms.
 - The C library `capi/` (crate `ricemath-pressure-capi`, header `capi/include/ricemath_pressure.h`): status codes for each error kind, and the settings record with its get, set, config text, fingerprint, validate and info calls.
-
 - C library: plain calls of the modules `cylinder` and `thickness` (`rm_pressure_<function>`), with enums as `int32_t` constants and result structs. These modules use no settings, so there are no `_with` calls.
 - The C library calls of the modules `external`, `limit` and `piping`: the plain call of each public function (these modules use no setting, so there are no `_with` calls), with `RM_PRESSURE_CRITERION_*`, `RM_PRESSURE_COLLAPSE_*` and `RM_PRESSURE_LENGTH_*` constants.
+- The module `batch`: eight batch calls (slices in, a slice out, typed length errors) for pipe, saddle and cylinder-thickness functions, with scalar kernels that give the bits of the plain functions.
+- The gate builds the library for a microcontroller (Rust target `thumbv7em-none-eabihf`, without the standard library, with and without the `simd` feature).

@@ -1,0 +1,9 @@
+name: pipe_pressure_thickness_batch
+signature: "fn pipe_pressure_thickness_batch(p: &[f64], d_o: &[f64], s: &[f64], out: &mut [f64]) -> Result<Option<ElementError>, BatchError>"
+formula: "out[i] = pipe_pressure_thickness(p[i], d_o[i], s[i]), same bits"
+units: "Pa; m; Pa; result m"
+range: "each slice has the length of out; each element in the range of the plain function"
+errors: "BatchError::LengthMismatch{argument}; Ok(Some(ElementError{index, error})) for the first invalid element, whose result is NaN"
+settings: "none (no `_with` form)"
+derivatives: "none"
+citation: "no source; batch form of pipe_pressure_thickness, see docs/expansion/batch-calls-rs.md"
