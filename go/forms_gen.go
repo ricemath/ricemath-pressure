@@ -5,186 +5,186 @@ package pressure
 // ThickCylinderAxialStress is the plain call. Inputs in the order of the argument list, SI units.
 func ThickCylinderAxialStress(pI, pO, rI, rO, nu float64, ends EndCondition) (float64, error) {
 	v := []float64{pI, pO, rI, rO, nu}
-	e, err := evAxial(v, ends)
-	if err != nil {
-		return 0, err
+	out, rerr := evAxial(v, ends)
+	if rerr != nil {
+		return 0, rerr
 	}
-	return e.v[0], nil
+	return out.v[0], nil
 }
 
 // ThickCylinderAxialStressU is ThickCylinderAxialStress with measured inputs.
 func ThickCylinderAxialStressU(pI, pO, rI, rO, nu Measured, ends EndCondition) (Uncertain, error) {
 	values, sd := measuredParts([]Measured{pI, pO, rI, rO, nu})
-	p, err := ThickCylinderAxialStressPropagate(values, sd, nil, ends)
-	return p.Output, err
+	res, rerr := ThickCylinderAxialStressPropagate(values, sd, nil, ends)
+	return res.Output, rerr
 }
 
 // ThickCylinderAxialStressPropagate takes values, standard deviations and an optional correlation matrix (nil for none)
 // and gives the output with its gradient.
 func ThickCylinderAxialStressPropagate(values, stdDevs []float64, correlation [][]float64, ends EndCondition) (Propagated, error) {
-	s, err := propagateSet([]string{"p_i", "p_o", "r_i", "r_o", "nu"}, []rng{rAny, rAny, rPos, rPos, rNu},
+	set, rerr := propagateSet([]string{"p_i", "p_o", "r_i", "r_o", "nu"}, []rng{rAny, rAny, rPos, rPos, rNu},
 		func(v []float64) (eval, error) { return evAxial(v, ends) }, values, stdDevs, correlation)
-	if err != nil {
-		return Propagated{}, err
+	if rerr != nil {
+		return Propagated{}, rerr
 	}
-	return s.first()
+	return set.first()
 }
 
 // LameRadialDisplacement is the plain call. Inputs in the order of the argument list, SI units.
 func LameRadialDisplacement(pI, pO, rI, rO, r, eModulus, nu float64, ends EndCondition) (float64, error) {
 	v := []float64{pI, pO, rI, rO, r, eModulus, nu}
-	e, err := evDisp(v, ends)
-	if err != nil {
-		return 0, err
+	out, rerr := evDisp(v, ends)
+	if rerr != nil {
+		return 0, rerr
 	}
-	return e.v[0], nil
+	return out.v[0], nil
 }
 
 // LameRadialDisplacementU is LameRadialDisplacement with measured inputs.
 func LameRadialDisplacementU(pI, pO, rI, rO, r, eModulus, nu Measured, ends EndCondition) (Uncertain, error) {
 	values, sd := measuredParts([]Measured{pI, pO, rI, rO, r, eModulus, nu})
-	p, err := LameRadialDisplacementPropagate(values, sd, nil, ends)
-	return p.Output, err
+	res, rerr := LameRadialDisplacementPropagate(values, sd, nil, ends)
+	return res.Output, rerr
 }
 
 // LameRadialDisplacementPropagate takes values, standard deviations and an optional correlation matrix (nil for none)
 // and gives the output with its gradient.
 func LameRadialDisplacementPropagate(values, stdDevs []float64, correlation [][]float64, ends EndCondition) (Propagated, error) {
-	s, err := propagateSet([]string{"p_i", "p_o", "r_i", "r_o", "r", "E", "nu"}, []rng{rAny, rAny, rPos, rPos, rPos, rPos, rNu},
+	set, rerr := propagateSet([]string{"p_i", "p_o", "r_i", "r_o", "r", "E", "nu"}, []rng{rAny, rAny, rPos, rPos, rPos, rPos, rNu},
 		func(v []float64) (eval, error) { return evDisp(v, ends) }, values, stdDevs, correlation)
-	if err != nil {
-		return Propagated{}, err
+	if rerr != nil {
+		return Propagated{}, rerr
 	}
-	return s.first()
+	return set.first()
 }
 
 // ThinWallRequiredThickness is the plain call. Inputs in the order of the argument list, SI units.
 func ThinWallRequiredThickness(p, r, sigmaAllow, jointEfficiency float64, shape Shape) (float64, error) {
 	v := []float64{p, r, sigmaAllow, jointEfficiency}
-	e, err := evThickness(v, shape)
-	if err != nil {
-		return 0, err
+	out, rerr := evThickness(v, shape)
+	if rerr != nil {
+		return 0, rerr
 	}
-	return e.v[0], nil
+	return out.v[0], nil
 }
 
 // ThinWallRequiredThicknessU is ThinWallRequiredThickness with measured inputs.
 func ThinWallRequiredThicknessU(p, r, sigmaAllow, jointEfficiency Measured, shape Shape) (Uncertain, error) {
 	values, sd := measuredParts([]Measured{p, r, sigmaAllow, jointEfficiency})
-	p, err := ThinWallRequiredThicknessPropagate(values, sd, nil, shape)
-	return p.Output, err
+	res, rerr := ThinWallRequiredThicknessPropagate(values, sd, nil, shape)
+	return res.Output, rerr
 }
 
 // ThinWallRequiredThicknessPropagate takes values, standard deviations and an optional correlation matrix (nil for none)
 // and gives the output with its gradient.
 func ThinWallRequiredThicknessPropagate(values, stdDevs []float64, correlation [][]float64, shape Shape) (Propagated, error) {
-	s, err := propagateSet([]string{"p", "r", "sigma_allow", "joint_efficiency"}, []rng{rPos, rPos, rPos, rEff},
+	set, rerr := propagateSet([]string{"p", "r", "sigma_allow", "joint_efficiency"}, []rng{rPos, rPos, rPos, rEff},
 		func(v []float64) (eval, error) { return evThickness(v, shape) }, values, stdDevs, correlation)
-	if err != nil {
-		return Propagated{}, err
+	if rerr != nil {
+		return Propagated{}, rerr
 	}
-	return s.first()
+	return set.first()
 }
 
 // CompoundCylinderInterfacePressure is the plain call. Inputs in the order of the argument list, SI units.
 func CompoundCylinderInterfacePressure(delta, rI, rC, rO, eInner, nuInner, eOuter, nuOuter float64) (float64, error) {
 	v := []float64{delta, rI, rC, rO, eInner, nuInner, eOuter, nuOuter}
-	e, err := evFit(v)
-	if err != nil {
-		return 0, err
+	out, rerr := evFit(v)
+	if rerr != nil {
+		return 0, rerr
 	}
-	return e.v[0], nil
+	return out.v[0], nil
 }
 
 // CompoundCylinderInterfacePressureU is CompoundCylinderInterfacePressure with measured inputs.
 func CompoundCylinderInterfacePressureU(delta, rI, rC, rO, eInner, nuInner, eOuter, nuOuter Measured) (Uncertain, error) {
 	values, sd := measuredParts([]Measured{delta, rI, rC, rO, eInner, nuInner, eOuter, nuOuter})
-	p, err := CompoundCylinderInterfacePressurePropagate(values, sd, nil)
-	return p.Output, err
+	res, rerr := CompoundCylinderInterfacePressurePropagate(values, sd, nil)
+	return res.Output, rerr
 }
 
 // CompoundCylinderInterfacePressurePropagate takes values, standard deviations and an optional correlation matrix (nil for none)
 // and gives the output with its gradient.
 func CompoundCylinderInterfacePressurePropagate(values, stdDevs []float64, correlation [][]float64) (Propagated, error) {
-	s, err := propagateSet([]string{"delta", "r_i", "r_c", "r_o", "E_inner", "nu_inner", "E_outer", "nu_outer"}, []rng{rPos, rPos, rPos, rPos, rPos, rNu, rPos, rNu},
+	set, rerr := propagateSet([]string{"delta", "r_i", "r_c", "r_o", "E_inner", "nu_inner", "E_outer", "nu_outer"}, []rng{rPos, rPos, rPos, rPos, rPos, rNu, rPos, rNu},
 		func(v []float64) (eval, error) { return evFit(v) }, values, stdDevs, correlation)
-	if err != nil {
-		return Propagated{}, err
+	if rerr != nil {
+		return Propagated{}, rerr
 	}
-	return s.first()
+	return set.first()
 }
 
 // ExternalCollapseLong is the plain call. Inputs in the order of the argument list, SI units.
 func ExternalCollapseLong(e, nu, t, d float64) (float64, error) {
 	v := []float64{e, nu, t, d}
-	e, err := evLong(v)
-	if err != nil {
-		return 0, err
+	out, rerr := evLong(v)
+	if rerr != nil {
+		return 0, rerr
 	}
-	return e.v[0], nil
+	return out.v[0], nil
 }
 
 // ExternalCollapseLongU is ExternalCollapseLong with measured inputs.
 func ExternalCollapseLongU(e, nu, t, d Measured) (Uncertain, error) {
 	values, sd := measuredParts([]Measured{e, nu, t, d})
-	p, err := ExternalCollapseLongPropagate(values, sd, nil)
-	return p.Output, err
+	res, rerr := ExternalCollapseLongPropagate(values, sd, nil)
+	return res.Output, rerr
 }
 
 // ExternalCollapseLongPropagate takes values, standard deviations and an optional correlation matrix (nil for none)
 // and gives the output with its gradient.
 func ExternalCollapseLongPropagate(values, stdDevs []float64, correlation [][]float64) (Propagated, error) {
-	s, err := propagateSet([]string{"e", "nu", "t", "d"}, []rng{rPos, rNu, rPos, rPos},
+	set, rerr := propagateSet([]string{"e", "nu", "t", "d"}, []rng{rPos, rNu, rPos, rPos},
 		func(v []float64) (eval, error) { return evLong(v) }, values, stdDevs, correlation)
-	if err != nil {
-		return Propagated{}, err
+	if rerr != nil {
+		return Propagated{}, rerr
 	}
-	return s.first()
+	return set.first()
 }
 
 // ExternalCollapseFinite is the plain call. Inputs in the order of the argument list, SI units.
 func ExternalCollapseFinite(e, nu, t, d, length float64) (float64, error) {
 	v := []float64{e, nu, t, d, length}
-	e, err := evFinite(v)
-	if err != nil {
-		return 0, err
+	out, rerr := evFinite(v)
+	if rerr != nil {
+		return 0, rerr
 	}
-	return e.v[0], nil
+	return out.v[0], nil
 }
 
 // ExternalCollapseFiniteU is ExternalCollapseFinite with measured inputs.
 func ExternalCollapseFiniteU(e, nu, t, d, length Measured) (Uncertain, error) {
 	values, sd := measuredParts([]Measured{e, nu, t, d, length})
-	p, err := ExternalCollapseFinitePropagate(values, sd, nil)
-	return p.Output, err
+	res, rerr := ExternalCollapseFinitePropagate(values, sd, nil)
+	return res.Output, rerr
 }
 
 // ExternalCollapseFinitePropagate takes values, standard deviations and an optional correlation matrix (nil for none)
 // and gives the output with its gradient.
 func ExternalCollapseFinitePropagate(values, stdDevs []float64, correlation [][]float64) (Propagated, error) {
-	s, err := propagateSet([]string{"e", "nu", "t", "d", "length"}, []rng{rPos, rNu, rPos, rPos, rPos},
+	set, rerr := propagateSet([]string{"e", "nu", "t", "d", "length"}, []rng{rPos, rNu, rPos, rPos, rPos},
 		func(v []float64) (eval, error) { return evFinite(v) }, values, stdDevs, correlation)
-	if err != nil {
-		return Propagated{}, err
+	if rerr != nil {
+		return Propagated{}, rerr
 	}
-	return s.first()
+	return set.first()
 }
 
 // ExternalStrainFactor is the plain call. Inputs in the order of the argument list, SI units.
 func ExternalStrainFactor(nu, d, t, length float64) (float64, error) {
 	v := []float64{nu, d, t, length}
-	e, err := evStrain(v, -1)
-	if err != nil {
-		return 0, err
+	out, rerr := evStrain(v, -1)
+	if rerr != nil {
+		return 0, rerr
 	}
-	return e.v[0], nil
+	return out.v[0], nil
 }
 
 // ExternalStrainFactorU is ExternalStrainFactor with measured inputs.
 func ExternalStrainFactorU(nu, d, t, length Measured) (Uncertain, error) {
 	values, sd := measuredParts([]Measured{nu, d, t, length})
-	p, err := ExternalStrainFactorPropagate(values, sd, nil)
-	return p.Output, err
+	res, rerr := ExternalStrainFactorPropagate(values, sd, nil)
+	return res.Output, rerr
 }
 
 // Membrane is the result of ThinWallMembraneStresses in Pa (or the unit of the field).
@@ -204,21 +204,21 @@ type MembraneU struct {
 // ThinWallMembraneStresses is the plain call. Inputs in the order of the argument list, SI units.
 func ThinWallMembraneStresses(p, r, t float64, shape Shape, ends EndCondition) (Membrane, error) {
 	v := []float64{p, r, t}
-	e, err := evMembrane(v, shape, ends)
-	if err != nil {
-		return Membrane{}, err
+	out, rerr := evMembrane(v, shape, ends)
+	if rerr != nil {
+		return Membrane{}, rerr
 	}
-	return Membrane{Hoop: e.v[0], Axial: e.v[1], Radial: e.v[2]}, nil
+	return Membrane{Hoop: out.v[0], Axial: out.v[1], Radial: out.v[2]}, nil
 }
 
 // ThinWallMembraneStressesU is ThinWallMembraneStresses with measured inputs.
 func ThinWallMembraneStressesU(p, r, t Measured, shape Shape, ends EndCondition) (MembraneU, error) {
 	values, sd := measuredParts([]Measured{p, r, t})
-	p, err := ThinWallMembraneStressesPropagate(values, sd, nil, shape, ends)
-	if err != nil {
-		return MembraneU{}, err
+	res, rerr := ThinWallMembraneStressesPropagate(values, sd, nil, shape, ends)
+	if rerr != nil {
+		return MembraneU{}, rerr
 	}
-	return MembraneU{Hoop: p.Outputs[0], Axial: p.Outputs[1], Radial: p.Outputs[2]}, nil
+	return MembraneU{Hoop: res.Outputs[0], Axial: res.Outputs[1], Radial: res.Outputs[2]}, nil
 }
 
 // ThinWallMembraneStressesPropagate takes values, standard deviations and an optional correlation matrix (nil for none).
@@ -251,21 +251,21 @@ type BoreCheckU struct {
 // ThickCylinderBoreCheck is the plain call. Inputs in the order of the argument list, SI units.
 func ThickCylinderBoreCheck(pI, pO, rI, rO, nu, sy float64, ends EndCondition) (BoreCheck, error) {
 	v := []float64{pI, pO, rI, rO, nu, sy}
-	e, err := evBore(v, ends)
-	if err != nil {
-		return BoreCheck{}, err
+	out, rerr := evBore(v, ends)
+	if rerr != nil {
+		return BoreCheck{}, rerr
 	}
-	return BoreCheck{Radial: e.v[0], Hoop: e.v[1], Axial: e.v[2], VonMises: e.v[3], Tresca: e.v[4], SafetyFactor: e.v[5]}, nil
+	return BoreCheck{Radial: out.v[0], Hoop: out.v[1], Axial: out.v[2], VonMises: out.v[3], Tresca: out.v[4], SafetyFactor: out.v[5]}, nil
 }
 
 // ThickCylinderBoreCheckU is ThickCylinderBoreCheck with measured inputs.
 func ThickCylinderBoreCheckU(pI, pO, rI, rO, nu, sy Measured, ends EndCondition) (BoreCheckU, error) {
 	values, sd := measuredParts([]Measured{pI, pO, rI, rO, nu, sy})
-	p, err := ThickCylinderBoreCheckPropagate(values, sd, nil, ends)
-	if err != nil {
-		return BoreCheckU{}, err
+	res, rerr := ThickCylinderBoreCheckPropagate(values, sd, nil, ends)
+	if rerr != nil {
+		return BoreCheckU{}, rerr
 	}
-	return BoreCheckU{Radial: p.Outputs[0], Hoop: p.Outputs[1], Axial: p.Outputs[2], VonMises: p.Outputs[3], Tresca: p.Outputs[4], SafetyFactor: p.Outputs[5]}, nil
+	return BoreCheckU{Radial: res.Outputs[0], Hoop: res.Outputs[1], Axial: res.Outputs[2], VonMises: res.Outputs[3], Tresca: res.Outputs[4], SafetyFactor: res.Outputs[5]}, nil
 }
 
 // ThickCylinderBoreCheckPropagate takes values, standard deviations and an optional correlation matrix (nil for none).
@@ -290,21 +290,21 @@ type CompoundStressesU struct {
 // CompoundCylinderStresses is the plain call. Inputs in the order of the argument list, SI units.
 func CompoundCylinderStresses(delta, pI, pO, rI, rC, rO, eInner, nuInner, eOuter, nuOuter, r float64) (CompoundStresses, error) {
 	v := []float64{delta, pI, pO, rI, rC, rO, eInner, nuInner, eOuter, nuOuter, r}
-	e, err := evCompound(v)
-	if err != nil {
-		return CompoundStresses{}, err
+	out, rerr := evCompound(v)
+	if rerr != nil {
+		return CompoundStresses{}, rerr
 	}
-	return CompoundStresses{Radial: e.v[0], Hoop: e.v[1]}, nil
+	return CompoundStresses{Radial: out.v[0], Hoop: out.v[1]}, nil
 }
 
 // CompoundCylinderStressesU is CompoundCylinderStresses with measured inputs.
 func CompoundCylinderStressesU(delta, pI, pO, rI, rC, rO, eInner, nuInner, eOuter, nuOuter, r Measured) (CompoundStressesU, error) {
 	values, sd := measuredParts([]Measured{delta, pI, pO, rI, rC, rO, eInner, nuInner, eOuter, nuOuter, r})
-	p, err := CompoundCylinderStressesPropagate(values, sd, nil)
-	if err != nil {
-		return CompoundStressesU{}, err
+	res, rerr := CompoundCylinderStressesPropagate(values, sd, nil)
+	if rerr != nil {
+		return CompoundStressesU{}, rerr
 	}
-	return CompoundStressesU{Radial: p.Outputs[0], Hoop: p.Outputs[1]}, nil
+	return CompoundStressesU{Radial: res.Outputs[0], Hoop: res.Outputs[1]}, nil
 }
 
 // CompoundCylinderStressesPropagate takes values, standard deviations and an optional correlation matrix (nil for none).

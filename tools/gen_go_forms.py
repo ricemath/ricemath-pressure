@@ -50,18 +50,18 @@ def single(s):
 // {go} is the plain call. Inputs in the order of the argument list, SI units.
 func {go}({arglist} float64{ex}) (float64, error) {{
 	v := []float64{{{arglist}}}
-	e, err := {ev}({call})
-	if err != nil {{
-		return 0, err
+	out, rerr := {ev}({call})
+	if rerr != nil {{
+		return 0, rerr
 	}}
-	return e.v[0], nil
+	return out.v[0], nil
 }}
 
 // {go}U is {go} with measured inputs.
 func {go}U({arglist} Measured{ex}) (Uncertain, error) {{
 	values, sd := measuredParts([]Measured{{{arglist}}})
-	p, err := {go}Propagate(values, sd, nil{exargs})
-	return p.Output, err
+	res, rerr := {go}Propagate(values, sd, nil{exargs})
+	return res.Output, rerr
 }}
 """
     if not noprop:
@@ -69,12 +69,12 @@ func {go}U({arglist} Measured{ex}) (Uncertain, error) {{
 // {go}Propagate takes values, standard deviations and an optional correlation matrix (nil for none)
 // and gives the output with its gradient.
 func {go}Propagate(values, stdDevs []float64, correlation [][]float64{ex}) (Propagated, error) {{
-	s, err := propagateSet([]string{names}, []rng{ranges},
+	set, rerr := propagateSet([]string{names}, []rng{ranges},
 		func(v []float64) (eval, error) {{ return {ev}({call}) }}, values, stdDevs, correlation)
-	if err != nil {{
-		return Propagated{{}}, err
+	if rerr != nil {{
+		return Propagated{{}}, rerr
 	}}
-	return s.first()
+	return set.first()
 }}
 """
     return t
@@ -86,8 +86,8 @@ def multi(m):
     arglist = lst(i[0] for i in ins)
     fl = "\n".join(f"\t{f} float64" for f in fields)
     fu = "\n".join(f"\t{f} Field" for f in fields)
-    assign = ", ".join(f"{f}: e.v[{k}]" for k, f in enumerate(fields))
-    assignu = ", ".join(f"{f}: p.Outputs[{k}]" for k, f in enumerate(fields))
+    assign = ", ".join(f"{f}: out.v[{k}]" for k, f in enumerate(fields))
+    assignu = ", ".join(f"{f}: res.Outputs[{k}]" for k, f in enumerate(fields))
     return f"""
 // {typ} is the result of {go} in Pa (or the unit of the field).
 type {typ} struct {{
@@ -102,9 +102,9 @@ type {typ}U struct {{
 // {go} is the plain call. Inputs in the order of the argument list, SI units.
 func {go}({arglist} float64{ex}) ({typ}, error) {{
 	v := []float64{{{arglist}}}
-	e, err := {ev}({call})
-	if err != nil {{
-		return {typ}{{}}, err
+	out, rerr := {ev}({call})
+	if rerr != nil {{
+		return {typ}{{}}, rerr
 	}}
 	return {typ}{{{assign}}}, nil
 }}
@@ -112,9 +112,9 @@ func {go}({arglist} float64{ex}) ({typ}, error) {{
 // {go}U is {go} with measured inputs.
 func {go}U({arglist} Measured{ex}) ({typ}U, error) {{
 	values, sd := measuredParts([]Measured{{{arglist}}})
-	p, err := {go}Propagate(values, sd, nil{exargs})
-	if err != nil {{
-		return {typ}U{{}}, err
+	res, rerr := {go}Propagate(values, sd, nil{exargs})
+	if rerr != nil {{
+		return {typ}U{{}}, rerr
 	}}
 	return {typ}U{{{assignu}}}, nil
 }}
