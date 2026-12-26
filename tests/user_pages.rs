@@ -17,7 +17,11 @@ fn repository_pages_pass() {
         return;
     };
     let text = String::from_utf8_lossy(&out.stdout);
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert!(text.starts_with("user pages: ok"), "{text}");
 }
 
@@ -26,14 +30,25 @@ fn page_without_footer_fails_and_is_named() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let dir = std::env::temp_dir().join(format!("user-pages-{}", std::process::id()));
     fs::create_dir_all(dir.join("tools")).expect("make folder");
-    fs::copy(root.join("tools/check_pages.py"), dir.join("tools/check_pages.py")).expect("copy");
-    fs::write(dir.join("README.md"), "# x\n\n**Languages:** none\n\n## Release notes\n").expect("write");
+    fs::copy(
+        root.join("tools/check_pages.py"),
+        dir.join("tools/check_pages.py"),
+    )
+    .expect("copy");
+    fs::write(
+        dir.join("README.md"),
+        "# x\n\n**Languages:** none\n\n## Release notes\n",
+    )
+    .expect("write");
     let Some(out) = run(&dir.join("tools/check_pages.py")) else {
         eprintln!("python3 not found: test skipped");
         return;
     };
     let err = String::from_utf8_lossy(&out.stderr).to_string();
     drop(fs::remove_dir_all(&dir));
-    assert!(!out.status.success(), "the check passed a page without the footer");
+    assert!(
+        !out.status.success(),
+        "the check passed a page without the footer"
+    );
     assert!(err.contains("README.md: missing: justanyone.com"), "{err}");
 }

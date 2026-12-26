@@ -88,7 +88,8 @@ def under_construction() -> str:
     }
     out = ["# Languages under construction", ""]
     for anchor, (name, what, use) in texts.items():
-        out += [f'<a id="{anchor}"></a>', "", f"## {name}", "", f"Under construction. {what} {use}", ""]
+        sentences = f"Under construction. {what} {use}"
+        out += [f'<a id="{anchor}"></a>', "", f"## {name}", "", sentences, ""]
     return "\n".join(out)
 
 
