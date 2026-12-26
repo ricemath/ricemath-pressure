@@ -24,6 +24,10 @@ Excel: the calibration sets are not used by an Excel function in this version. S
 
 The COBOL package (`cobol/README.md`) ships no calibration set.
 
+## Ada
+
+The Ada library (`ada/README.md`) ships no calibration set.
+
 ## Perl
 
 The Perl package lists no calibration set: none is shipped yet (`spec/calibrations/shipped.tsv`).

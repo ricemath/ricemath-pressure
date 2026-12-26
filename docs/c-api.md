@@ -196,6 +196,10 @@ The folder `excel/` is a language binding of this header (Office.js custom funct
 
 COBOL: `cobol/` calls these functions with `CALL "rm_pressure_..."`. COBOL cannot pass a struct by value, so `tools/gen_cobol.py` writes a C wrapper `rmc_<name>_u` for each `_u` function (`cobol/generated/rm_cobol_u.c`).
 
+## Ada
+
+The folder `ada/` is not a binding: it is written in Ada from the formulas. It reads this header only in its test: `ada/tests/src/pressure_tests.adb` reads the header, fails when it finds no function name, and lists the functions that the Ada library does not have yet.
+
 ## Perl
 
 The folder `perl/` binds this header with FFI::Platypus. `tools/gen_perl.py` reads the header and writes `perl/lib/Math/RiceMath/Pressure/Functions.pm`; the test `perl/t/00-coverage.t` reads the header and checks that each function has a Perl wrapper.
