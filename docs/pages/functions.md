@@ -202,3 +202,27 @@ The factors of the two-saddle method for a shell without stiffeners and the stre
 
 A piping system that needs a flexibility analysis and the governing code: the functions check one section from loads that you give, they do not find the loads.
 Also not for a shell that needs the stress at the saddle horn, for a thick wall with `p / s` near 1, or for a safety limit.
+
+## Module `batch`: slices in, a slice out
+
+A batch call takes one slice for each input and writes the results into a slice of the caller, for a table of loads or sizes or a Monte Carlo sample. Element `i` of the result has the same bits as the plain function called with element `i` of each input. The calls allocate no memory. Each returns `Result<Option<ElementError>, BatchError>`: a slice with a length other than that of `out` is a `BatchError::LengthMismatch` and nothing is written; an element with an invalid input gets NaN, the others are still computed, and the first bad index and the error of the plain function come back in `Ok(Some(..))`. `batch_kernel()` returns `"scalar"`. No function uses a setting, so there is no `_with` form.
+
+| Function | Plain function |
+|---|---|
+| `pipe_pressure_thickness_batch(p, d_o, s, out)` | `pipe_pressure_thickness` |
+| `pipe_pressure_thickness_simple_batch(p, d_o, s, out)` | `pipe_pressure_thickness_simple` |
+| `pipe_bending_stress_batch(m_in, m_out, i_in, i_out, z, out)` | `pipe_bending_stress` |
+| `pipe_displacement_stress_batch(s_a, s_b, s_t, out)` | `pipe_displacement_stress` |
+| `saddle_shear_stress_batch(v, r, t, out)` | `saddle_shear_stress` |
+| `saddle_longitudinal_stress_batch(m, r, t, k1, out)` | `saddle_longitudinal_stress` |
+| `cylinder_thickness_hoop_batch(p, r, s, e, out)` | `cylinder_thickness_hoop` |
+| `cylinder_pressure_hoop_batch(t, r, s, e, out)` | `cylinder_pressure_hoop` |
+
+```rust
+use ricemath_pressure::batch::saddle_shear_stress_batch;
+let (v, r, t) = ([5e4, 6e4, 7e4], [1.0; 3], [0.01, 0.01, -1.0]);
+let mut out = [0.0; 3];
+let bad = saddle_shear_stress_batch(&v, &r, &t, &mut out).unwrap().unwrap();
+assert_eq!(bad.index, 2);          // the third wall is invalid
+assert!(out[2].is_nan() && out[0].is_finite());
+```

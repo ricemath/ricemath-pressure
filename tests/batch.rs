@@ -1,10 +1,10 @@
 //! Tests of the module `batch`: each element has the bits of the plain function. Valid inputs come from
 //! the oracle fixtures in tests/data/ (piping.tsv and thickness.tsv).
 
+use ricemath_pressure::Error;
 use ricemath_pressure::batch::*;
 use ricemath_pressure::piping::*;
 use ricemath_pressure::thickness::*;
-use ricemath_pressure::Error;
 
 type Plain = fn(&[f64]) -> Result<f64, Error>;
 type Batch = fn(&[&[f64]], &mut [f64]) -> Result<Option<ElementError>, BatchError>;
@@ -121,12 +121,15 @@ fn lengths_around_the_chunk_have_the_bits_of_the_plain_function() {
             let mut out = vec![1.5; n];
             let r = call(&e, &cols, &mut out).unwrap();
             let mut first = None;
-            for i in 0..n {
+            for (i, o) in out.iter().enumerate() {
                 match (e.plain)(&element(&cols, i)) {
-                    Ok(v) => assert_eq!(out[i].to_bits(), v.to_bits(), "{} n {n} i {i}", e.name),
+                    Ok(v) => assert_eq!(o.to_bits(), v.to_bits(), "{} n {n} i {i}", e.name),
                     Err(err) => {
-                        assert!(out[i].is_nan());
-                        first = first.or(Some(ElementError { index: i, error: err }));
+                        assert!(o.is_nan());
+                        first = first.or(Some(ElementError {
+                            index: i,
+                            error: err,
+                        }));
                     }
                 }
             }
@@ -145,15 +148,30 @@ fn one_bad_element_does_not_change_the_others() {
         let n = 200;
         let clean = columns(&rows, n);
         let mut reference = vec![0.0; n];
-        assert_eq!(call(&e, &clean, &mut reference).unwrap(), None, "{}", e.name);
+        assert_eq!(
+            call(&e, &clean, &mut reference).unwrap(),
+            None,
+            "{}",
+            e.name
+        );
         for index in [0, 63, 64, 65, 199] {
-            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0 - clean[e.bad_arg][index].abs()] {
+            for bad in [
+                f64::NAN,
+                f64::INFINITY,
+                f64::NEG_INFINITY,
+                -1.0 - clean[e.bad_arg][index].abs(),
+            ] {
                 let mut cols = clean.clone();
                 cols[e.bad_arg][index] = bad;
                 let want = (e.plain)(&element(&cols, index)).unwrap_err();
                 let mut out = vec![0.0; n];
                 let r = call(&e, &cols, &mut out).unwrap();
-                assert_eq!(r, Some(ElementError { index, error: want }), "{} {index} {bad}", e.name);
+                assert_eq!(
+                    r,
+                    Some(ElementError { index, error: want }),
+                    "{} {index} {bad}",
+                    e.name
+                );
                 for i in 0..n {
                     if i == index {
                         assert!(out[i].is_nan());
@@ -199,12 +217,20 @@ fn a_wrong_length_is_an_error_and_writes_nothing() {
                 let err = call(&e, &cols, &mut out).unwrap_err();
                 assert_eq!(
                     err,
-                    BatchError::LengthMismatch { argument: e.args[k], expected: n, found },
+                    BatchError::LengthMismatch {
+                        argument: e.args[k],
+                        expected: n,
+                        found
+                    },
                     "{}",
                     e.name
                 );
-                assert!(out.iter().all(|v| *v == 7.0), "{}", e.name);
-                assert!(!err.to_string().is_empty());
+                assert!(
+                    out.iter().all(|v| v.to_bits() == 7.0_f64.to_bits()),
+                    "{}",
+                    e.name
+                );
+                assert_ne!(err.to_string(), "");
             }
         }
         // A result slice of another length is reported on the first input that differs.
@@ -213,7 +239,11 @@ fn a_wrong_length_is_an_error_and_writes_nothing() {
         let err = call(&e, &cols, &mut out).unwrap_err();
         assert_eq!(
             err,
-            BatchError::LengthMismatch { argument: e.args[0], expected: n + 1, found: n }
+            BatchError::LengthMismatch {
+                argument: e.args[0],
+                expected: n + 1,
+                found: n
+            }
         );
     }
 }

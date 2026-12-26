@@ -32,7 +32,11 @@ macro_rules! scalar_kernel {
     };
 }
 
-scalar_kernel!(pipe_pressure_thickness, crate::piping::pipe_pressure_thickness, [p, d_o, s]);
+scalar_kernel!(
+    pipe_pressure_thickness,
+    crate::piping::pipe_pressure_thickness,
+    [p, d_o, s]
+);
 scalar_kernel!(
     pipe_pressure_thickness_simple,
     crate::piping::pipe_pressure_thickness_simple,
@@ -48,7 +52,11 @@ scalar_kernel!(
     crate::piping::pipe_displacement_stress,
     [s_a, s_b, s_t]
 );
-scalar_kernel!(saddle_shear_stress, crate::piping::saddle_shear_stress, [v, r, t]);
+scalar_kernel!(
+    saddle_shear_stress,
+    crate::piping::saddle_shear_stress,
+    [v, r, t]
+);
 scalar_kernel!(
     saddle_longitudinal_stress,
     crate::piping::saddle_longitudinal_stress,
