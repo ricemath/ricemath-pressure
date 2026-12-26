@@ -28,6 +28,10 @@ The library also runs on small processors without an operating system (tested bu
 The library can write its full settings as text, with the citation of each value, and a short fingerprint of
 them. You can print the fingerprint in a paper or attach the text, so that a reader can repeat the calculation.
 
+## WebAssembly
+
+The folder `wasm/` builds the library for web pages: `sh wasm/build.sh` writes `wasm/ricemath_pressure.wasm` with the calls as named exports. See `docs/wasm.md`.
+
 ## When not to use this library
 
 These are calculation aids. They do not show that a vessel or a pipe meets a code: the governing edition of the code and a
