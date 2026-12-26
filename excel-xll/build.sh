@@ -22,11 +22,11 @@ mkdir -p "$OUT"
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-pressure-capi --target x86_64-pc-windows-gnu
 LIB=target/x86_64-pc-windows-gnu/debug/libricemath_pressure_capi.a
 "$CC" -shared -std=c99 -Wall -Wextra -Werror -Icapi/include -Iexcel-xll/src \
-    excel-xll/src/rmx.c excel-xll/src/addin.c "$LIB" -lws2_32 -luserenv -lntdll -lbcrypt -lsynchronization -lkernel32 \
+    excel-xll/src/rmx.c excel-xll/src/rmx_settings.c excel-xll/src/addin.c "$LIB" -lws2_32 -luserenv -lntdll -lbcrypt -lsynchronization -lkernel32 \
     -static-libgcc -o "$OUT/ricemath_pressure.xll"
 # Host test program (same code of the add-in) and its registration text.
 cc -std=c99 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -Icapi/include -Iexcel-xll/src \
-    excel-xll/src/rmx.c excel-xll/tests/replay.c target/debug/libricemath_pressure_capi.a \
+    excel-xll/src/rmx.c excel-xll/src/rmx_settings.c excel-xll/tests/replay.c target/debug/libricemath_pressure_capi.a \
     -lpthread -ldl -lm -o "$OUT/replay"
 "$OUT/replay" . --registration > "$OUT/registration.tsv"
 "$OBJDUMP" -p "$OUT/ricemath_pressure.xll" | awk '/Export Address Table|\[Ordinal\/Name Pointer\]/{on=1} on && $NF ~ /^(rmx_x_|xlAuto)/ {print $NF}' | sort -u > "$OUT/exports.txt"

@@ -564,3 +564,57 @@ RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_saddle_bending_moments_u(LPXLOPER12 a0, LPX
     LPXLOPER12 v[10] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9};
     return rmx_invoke(RMX_ID_saddle_bending_moments_u, v, 10);
 }
+
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_settings_default(void)
+{
+    LPXLOPER12 v[1] = {};
+    return rmx_invoke(RMX_ID_settings_default, v, 0);
+}
+
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_settings_set(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2)
+{
+    LPXLOPER12 v[3] = {a0, a1, a2};
+    return rmx_invoke(RMX_ID_settings_set, v, 3);
+}
+
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_settings_get(LPXLOPER12 a0)
+{
+    LPXLOPER12 v[1] = {a0};
+    return rmx_invoke(RMX_ID_settings_get, v, 1);
+}
+
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_settings_apply_yaml(LPXLOPER12 a0)
+{
+    LPXLOPER12 v[1] = {a0};
+    return rmx_invoke(RMX_ID_settings_apply_yaml, v, 1);
+}
+
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_settings_apply_env_text(LPXLOPER12 a0)
+{
+    LPXLOPER12 v[1] = {a0};
+    return rmx_invoke(RMX_ID_settings_apply_env_text, v, 1);
+}
+
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_settings_from_file(LPXLOPER12 a0)
+{
+    LPXLOPER12 v[1] = {a0};
+    return rmx_invoke(RMX_ID_settings_from_file, v, 1);
+}
+
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_settings_from_env(void)
+{
+    LPXLOPER12 v[1] = {};
+    return rmx_invoke(RMX_ID_settings_from_env, v, 0);
+}
+
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_settings_yaml(void)
+{
+    LPXLOPER12 v[1] = {};
+    return rmx_invoke(RMX_ID_settings_yaml, v, 0);
+}
+
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_settings_describe(void)
+{
+    LPXLOPER12 v[1] = {};
+    return rmx_invoke(RMX_ID_settings_describe, v, 0);
+}

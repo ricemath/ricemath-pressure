@@ -17,12 +17,14 @@ enum rmx_id {
 #include "udf_list.h"
 #include "udf_u_list.h"
 #undef RMX_UDF
-    RMX_NUM_COUNT,
 #define RMX_UDF(n, ...) RMX_ID_##n,
 #include "udf_s_list.h"
 #undef RMX_UDF
     RMX_COUNT
 };
+
+/* The numeric functions come first, then the settings functions. */
+#define RMX_NUM_COUNT RMX_ID_settings_default
 
 #define RMX_MAX_ARGS 32
 #define RMX_MAX_OUT 16
