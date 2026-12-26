@@ -104,3 +104,18 @@ The functions of `cylinder` use no setting. No key was added.
 The modules `external` and `limit` use no setting.
 
 The module `piping` uses no setting.
+
+## Python
+
+The package `pyrmathpressure` has the same three ways. The file and the environment are read by Python; the C library parses the text.
+
+```python
+import pyrmathpressure as rm
+
+s = rm.Settings.from_file("ricemath.yml")           # also Settings(), Settings.from_env(), rm.load_env_file(".env")
+s.constants__speed_of_light = (3e8, 1.0)            # value and standard deviation; `.` of a key is `__`
+s.set("constants.gravitational_constant", "codata2022")   # a named set
+print(s.describe())                                 # or s.describe(as_dict=True)
+```
+
+`describe()` gives, for each key, the value, the standard deviation, the unit, the citation and where the value came from: `default`, `file <path> line <n>`, `environment variable <name>` or `program`. A value that a program or a file sets for one key has no citation. Use it to say in a paper which numbers were used. One call can take `settings=`; see `python/README.md`.
