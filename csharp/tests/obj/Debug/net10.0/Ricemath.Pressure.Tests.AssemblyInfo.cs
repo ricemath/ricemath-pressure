@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Ricemath.Pressure.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5cca982bdf7096894ba9ab1ea664e850d70d334b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d789e26c31cf50b5f7a60da469d637b1d2fa5cd1")]
 [assembly: System.Reflection.AssemblyProductAttribute("Ricemath.Pressure.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Ricemath.Pressure.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
