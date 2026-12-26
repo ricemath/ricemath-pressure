@@ -6,6 +6,7 @@ Usage: python3 -I tools/gen_capi.py          write the header
 import os
 import re
 import sys
+from pathlib import Path
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SRC = os.path.join(ROOT, "capi", "src", "lib.rs")
@@ -26,36 +27,74 @@ def ctype(rust):
 
 def declare(rust_type, name):
     m = re.fullmatch(r"\[(\w+);\s*(\d+)\]", rust_type.strip())
-    if m:
+    if m is not None:
         return f"{ctype(m.group(1))} {name}[{m.group(2)}]"
     t = ctype(rust_type)
     return f"{t}{name}" if t.endswith("*") else f"{t} {name}"
 
 
 def comment(lines, indent=""):
-    out = []
-    for line in lines:
-        out.append(f"{indent}/* {line} */" if len(lines) == 1 else f"{indent} * {line}")
-    if len(lines) > 1:
-        out = [f"{indent}/*"] + out + [f"{indent} */"]
-    return out
+    if len(lines) == 1:
+        return [f"{indent}/* {lines[0]} */"]
+    return [f"{indent}/*", *[f"{indent} * {x}" for x in lines], f"{indent} */"]
 
 
-def main():
-    text = open(SRC, encoding="utf-8").read().splitlines()
-    out = [
-        "/* ricemath_pressure.h: written by tools/gen_capi.py from capi/src/lib.rs. Do not edit. */",
-        "#ifndef RICEMATH_PRESSURE_H",
-        "#define RICEMATH_PRESSURE_H",
-        "",
-        "#include <stddef.h>",
-        "#include <stdint.h>",
-        "",
-        "#ifdef __cplusplus",
-        'extern "C" {',
-        "#endif",
-        "",
-    ]
+PREFIX = [
+    "/* ricemath_pressure.h: written by tools/gen_capi.py from capi/src/lib.rs. Do not edit. */",
+    "#ifndef RICEMATH_PRESSURE_H",
+    "#define RICEMATH_PRESSURE_H",
+    "",
+    "#include <stddef.h>",
+    "#include <stdint.h>",
+    "",
+    "#ifdef __cplusplus",
+    'extern "C" {',
+    "#endif",
+    "",
+]
+SUFFIX = ["#ifdef __cplusplus", "}", "#endif", "", "#endif", ""]
+FN = re.compile(r'pub unsafe extern "C" fn (\w+)\((.*)\) -> (\w+) \{')
+CONST = re.compile(r"pub const (RM_PRESSURE_\w+): i32 = (-?\d+);")
+FIELD = re.compile(r"\s*pub (\w+): (.+),$")
+
+
+def first_paragraph(docs):
+    first = []
+    for d in docs:
+        if not d:
+            break
+        first.append(d)
+    return first
+
+
+def read_struct(text, i, name):
+    fields = []
+    i += 1
+    while text[i].strip() != "}":
+        f = FIELD.match(text[i])
+        if f:
+            fields.append(f"    {declare(f.group(2), f.group(1))};")
+        i += 1
+    return i, [f"typedef struct {name} {{", *fields, f"}} {name};", ""]
+
+
+def read_fn(text, i):
+    sig = text[i].rstrip()
+    while not sig.rstrip().endswith("{"):
+        i += 1
+        sig += " " + text[i].strip()
+    m = FN.match(sig)
+    if m is None:
+        raise SystemExit(f"capi header: cannot parse {sig}")
+    args = []
+    for a in [x for x in m.group(2).split(",") if x.strip()]:
+        n, t = a.split(":", 1)
+        args.append(declare(t, n.strip()))
+    return i, [f"{ctype(m.group(3))} {m.group(1)}({', '.join(args) or 'void'});", ""]
+
+
+def build(text):
+    out = list(PREFIX)
     docs = []
     i = 0
     while i < len(text):
@@ -67,50 +106,32 @@ def main():
         if line.startswith("#["):
             i += 1
             continue
-        first = []
-        for d in docs:
-            if not d:
-                break
-            first.append(d)
-        m = re.match(r"pub const (RM_PRESSURE_\w+): i32 = (-?\d+);", line)
+        first = comment(first_paragraph(docs))
+        m = CONST.match(line)
         if m:
-            out += comment(first) + [f"#define {m.group(1)} {m.group(2)}", ""]
+            out += first + [f"#define {m.group(1)} {m.group(2)}", ""]
         elif line.startswith("pub struct rm_pressure_"):
-            name = line.split()[2]
-            fields = []
-            i += 1
-            while text[i].strip() != "}":
-                f = re.match(r"\s*pub (\w+): (.+),$", text[i])
-                if f:
-                    fields.append(f"    {declare(f.group(2), f.group(1))};")
-                i += 1
-            out += comment(first) + [f"typedef struct {name} {{"] + fields + [f"}} {name};", ""]
+            i, body = read_struct(text, i, line.split()[2])
+            out += first + body
         elif line.startswith('pub unsafe extern "C" fn rm_pressure_'):
-            sig = line
-            while not sig.rstrip().endswith("{"):
-                i += 1
-                sig += " " + text[i].strip()
-            m = re.match(r'pub unsafe extern "C" fn (\w+)\((.*)\) -> (\w+) \{', sig)
-            args = []
-            for a in [x for x in m.group(2).split(",") if x.strip()]:
-                n, t = a.split(":", 1)
-                args.append(declare(t, n.strip()))
-            out += comment(first) + [f"{ctype(m.group(3))} {m.group(1)}({', '.join(args) or 'void'});", ""]
+            i, body = read_fn(text, i)
+            out += first + body
         docs = []
         i += 1
-    out += ["#ifdef __cplusplus", "}", "#endif", "", "#endif", ""]
-    body = "\n".join(out)
+    return "\n".join(out + SUFFIX)
+
+
+def main():
+    body = build(Path(SRC).read_text(encoding="utf-8").splitlines())
+    header = Path(HEADER)
     if "--check" in sys.argv:
-        try:
-            current = open(HEADER, encoding="utf-8").read()
-        except OSError:
-            current = None
+        current = header.read_text(encoding="utf-8") if header.exists() else None
         if current != body:
             sys.exit("capi header: capi/include/ricemath_pressure.h differs; run tools/gen_capi.py")
         print("capi header: up to date")
     else:
-        os.makedirs(os.path.dirname(HEADER), exist_ok=True)
-        open(HEADER, "w", encoding="utf-8").write(body)
+        header.parent.mkdir(parents=True, exist_ok=True)
+        header.write_text(body, encoding="utf-8")
 
 
 main()
