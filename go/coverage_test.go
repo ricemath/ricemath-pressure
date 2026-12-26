@@ -40,7 +40,7 @@ func baseNames(t *testing.T) []string {
 
 // openModules lists the modules of src/ that the Go port has not finished. Remove a module from the
 // list when its last function is ported: the test fails when a complete module is still listed.
-var openModules = []string{"thickness"}
+var openModules = []string{}
 
 // moduleOf gives the module (file of src/) of each public function.
 func moduleOf(t *testing.T) map[string]string {

@@ -543,5 +543,6 @@ func Implemented() []string {
 		"pipe_torsion_stress", "pipe_displacement_stress", "pipe_sustained_stress",
 		"pipe_sustained_check", "saddle_bending_moments", "saddle_longitudinal_stress",
 		"saddle_shear_stress",
+		"cylinder_thickness_hoop", "cylinder_pressure_hoop", "cylinder_thickness_axial", "cylinder_pressure_axial", "sphere_thickness", "sphere_pressure", "ellipsoidal_head_stresses", "ellipsoidal_head_thickness", "ellipsoidal_head_pressure", "conical_shell_stresses", "conical_shell_thickness", "conical_shell_pressure", "flat_circular_cover_thickness", "flat_circular_cover_pressure", "opening_area_balance", "flange_bolt_loads",
 	}
 }

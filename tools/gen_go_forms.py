@@ -11,7 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "go" / "forms_gen.go"
 
 # name, Go name, inputs (Go name, name in errors, range), extra params, eval call, outputs (None = one value)
-EXT = {"ends": "EndCondition", "shape": "Shape", "criterion": "Criterion"}
+EXT = {"ends": "EndCondition", "shape": "Shape", "criterion": "Criterion", "edge": "CoverEdge"}
 SINGLE = [
     ("ThickCylinderAxialStress", [("pI", "p_i", "rAny"), ("pO", "p_o", "rAny"), ("rI", "r_i", "rPos"), ("rO", "r_o", "rPos"), ("nu", "nu", "rNu")], ["ends"], "evAxial", "v, ends"),
     ("LameRadialDisplacement", [("pI", "p_i", "rAny"), ("pO", "p_o", "rAny"), ("rI", "r_i", "rPos"), ("rO", "r_o", "rPos"), ("r", "r", "rPos"), ("eModulus", "E", "rPos"), ("nu", "nu", "rNu")], ["ends"], "evDisp", "v, ends"),
@@ -43,6 +43,31 @@ MULTI = [
     ("SaddleBendingMoments", "SaddleMoments", ["Midspan", "Saddle"], [("q", "q", "rPos"), ("l", "l", "rPos"), ("r", "r", "rPos"), ("h", "h", "rPos"), ("a", "a", "rPos")], [], "evSaddleMoments", "v"),
     # The plain and U calls of the residual stresses are written by hand in go/limit.go (the criterion goes before r).
     ("AutofrettageResidualStresses", "RadialHoop", ["Radial", "Hoop"], [("rI", "r_i", "rPos"), ("rO", "r_o", "rPos"), ("c", "c", "rPos"), ("sy", "sy", "rPos"), ("r", "r", "rPos")], ["criterion"], "evResidual", "v, criterion", "propagate-only"),
+]
+
+PRSE = [("p", "p", "rNn"), ("r", "r", "rPos"), ("s", "s", "rPos"), ("e", "e", "rEff")]
+TRSE = [("t", "t", "rNn")] + PRSE[1:]
+HEAD = [("a", "a", "rPos"), ("b", "b", "rPos"), ("s", "s", "rPos"), ("e", "e", "rEff")]
+THICK = [
+    ("CylinderThicknessHoop", PRSE, [], "evCylHoopT", "v"),
+    ("CylinderPressureHoop", TRSE, [], "evCylHoopP", "v"),
+    ("CylinderThicknessAxial", PRSE, [], "evCylAxialT", "v"),
+    ("CylinderPressureAxial", TRSE, [], "evCylAxialP", "v"),
+    ("SphereThickness", PRSE, [], "evSphereT", "v"),
+    ("SpherePressure", TRSE, [], "evSphereP", "v"),
+    ("EllipsoidalHeadThickness", PRSE[:1] + HEAD, [], "evEllT", "v"),
+    ("EllipsoidalHeadPressure", TRSE[:1] + HEAD, [], "evEllP", "v"),
+    ("ConicalShellThickness", PRSE + [("alpha", "alpha", "rAngle")], [], "evConeT", "v"),
+    ("ConicalShellPressure", TRSE + [("alpha", "alpha", "rAngle")], [], "evConeP", "v"),
+    ("FlatCircularCoverThickness", [("p", "p", "rPos"), ("a", "a", "rPos"), ("s", "s", "rPos"), ("e", "e", "rEff"), ("nu", "nu", "rNu")], ["edge"], "evCoverT", "v, edge"),
+    ("FlatCircularCoverPressure", [("t", "t", "rNn"), ("a", "a", "rPos"), ("s", "s", "rPos"), ("e", "e", "rEff"), ("nu", "nu", "rNu")], ["edge"], "evCoverP", "v, edge"),
+]
+SINGLE += THICK
+MULTI += [
+    ("EllipsoidalHeadStresses", "EllipsoidalHeadResult", ["Crown", "EquatorMeridian", "EquatorHoop"], [("p", "p", "rNn"), ("a", "a", "rPos"), ("b", "b", "rPos"), ("t", "t", "rPos")], [], "evEllStress", "v"),
+    ("ConicalShellStresses", "ConicalShellResult", ["Hoop", "Meridian"], [("p", "p", "rNn"), ("r", "r", "rPos"), ("t", "t", "rPos"), ("alpha", "alpha", "rAngle")], [], "evConeStress", "v"),
+    ("OpeningAreaBalance", "OpeningBalance", ["Removed", "Shell", "Nozzle", "Extra", "Spare", "Difference"], [("d", "d", "rPos"), ("tR", "t_r", "rNn"), ("t", "t", "rPos"), ("width", "width", "rPos"), ("tN", "t_n", "rNn"), ("tRN", "t_rn", "rNn"), ("height", "height", "rNn"), ("extra", "extra", "rNn")], [], "evOpening", "v"),
+    ("FlangeBoltLoads", "FlangeBoltResult", ["Operating", "Seating", "Governing", "BoltArea"], [("g", "g", "rPos"), ("b", "b", "rPos"), ("p", "p", "rNn"), ("gasketStressOperation", "gasket_stress_operation", "rNn"), ("gasketStressSeating", "gasket_stress_seating", "rNn"), ("boltStress", "bolt_stress", "rPos")], [], "evBolts", "v"),
 ]
 
 
