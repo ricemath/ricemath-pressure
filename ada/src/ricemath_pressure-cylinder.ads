@@ -90,12 +90,12 @@ package Ricemath_Pressure.Cylinder is
      (Values, Std_Devs : Real_Array; Wall : Shape;
       Correlation : Matrix := No_Correlation) return Propagated_Result;
 
-   --  Contact pressure in Pa of a shrink fit. Inputs: Delta, R_I, R_C, R_O, E_Inner,
+   --  Contact pressure in Pa of a shrink fit. Inputs: Interference, R_I, R_C, R_O, E_Inner,
    --  Nu_Inner, E_Outer, Nu_Outer.
    function Compound_Cylinder_Interface_Pressure
-     (Delta, R_I, R_C, R_O, E_Inner, Nu_Inner, E_Outer, Nu_Outer : Real) return Real_Result;
+     (Interference, R_I, R_C, R_O, E_Inner, Nu_Inner, E_Outer, Nu_Outer : Real) return Real_Result;
    function Compound_Cylinder_Interface_Pressure_U
-     (Delta, R_I, R_C, R_O, E_Inner, Nu_Inner, E_Outer, Nu_Outer : Measured)
+     (Interference, R_I, R_C, R_O, E_Inner, Nu_Inner, E_Outer, Nu_Outer : Measured)
       return Uncertain_Result;
    function Compound_Cylinder_Interface_Pressure_Propagate
      (Values, Std_Devs : Real_Array; Correlation : Matrix := No_Correlation)
@@ -122,13 +122,13 @@ package Ricemath_Pressure.Cylinder is
       Correlation : Matrix := No_Correlation) return Propagated_Set;
 
    --  Radial and hoop stress of a shrink-fitted cylinder (open ends, one material when a
-   --  pressure is given). Inputs: Delta, P_I, P_O, R_I, R_C, R_O, E_Inner, Nu_Inner,
+   --  pressure is given). Inputs: Interference, P_I, P_O, R_I, R_C, R_O, E_Inner, Nu_Inner,
    --  E_Outer, Nu_Outer, R. Outputs: 1 radial, 2 hoop.
    function Compound_Cylinder_Stresses
-     (Delta, P_I, P_O, R_I, R_C, R_O, E_Inner, Nu_Inner, E_Outer, Nu_Outer, R : Real)
+     (Interference, P_I, P_O, R_I, R_C, R_O, E_Inner, Nu_Inner, E_Outer, Nu_Outer, R : Real)
       return Compound_Result;
    function Compound_Cylinder_Stresses_U
-     (Delta, P_I, P_O, R_I, R_C, R_O, E_Inner, Nu_Inner, E_Outer, Nu_Outer, R : Measured)
+     (Interference, P_I, P_O, R_I, R_C, R_O, E_Inner, Nu_Inner, E_Outer, Nu_Outer, R : Measured)
       return Propagated_Set;
    function Compound_Cylinder_Stresses_Propagate
      (Values, Std_Devs : Real_Array; Correlation : Matrix := No_Correlation)
