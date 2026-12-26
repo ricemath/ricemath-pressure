@@ -1,0 +1,16 @@
+Package: ricemathpressure
+Type: Package
+Title: Formulas for Vessels and Pipes Under Pressure
+Version: 0.1.0
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "kevin@example.invalid")
+Description: Thin and thick cylinders, shrink fits, code-type thickness formulas,
+    external pressure, autofrettage, burst, thermal stress, pipe stress and saddle
+    supports, over the C library of ricemath-pressure. Each function takes vectors
+    in SI units and gives an uncertain result when 'std_dev' is given. The
+    settings are read by the parser of the C library.
+License: MIT + file LICENSE | Apache License (>= 2.0)
+Encoding: UTF-8
+Depends: R (>= 4.0.0)
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+NeedsCompilation: yes
