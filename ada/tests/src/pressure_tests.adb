@@ -7,7 +7,6 @@ with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Ada.Text_IO.Unbounded_IO;
 with AUnit.Assertions;
-with Ricemath_Pressure.Catalog;
 with Ricemath_Pressure.Cylinder;
 with Ricemath_Pressure.External;
 with Ricemath_Pressure.Settings;
@@ -863,13 +862,11 @@ package body Pressure_Tests is
                         Base : constant String := Line (Start + Prefix'Length .. Last);
                         Len  : Natural := Base'Length;
                      begin
-                        for K in 1 .. 3 loop
+                        --  Only the _batch forms are left out. A _u or a _propagate form is a
+                        --  function of its own and has to be there (the full name is compared).
+                        for K in 1 .. 1 loop
                            declare
-                              Suffix : constant String :=
-                                (case K is
-                                   when 1 => "_propagate",
-                                   when 2 => "_batch",
-                                   when others => "_u");
+                              Suffix : constant String := "_batch";
                            begin
                               if Len > Suffix'Length
                                 and then Base (Base'First + Len - Suffix'Length .. Base'First + Len - 1)
@@ -932,11 +929,59 @@ package body Pressure_Tests is
       return Ada.Strings.Unbounded.To_String (Found);
    end Module_Of;
 
+   --  The name of a function without its _u or _propagate ending (the Rust source has the
+   --  forms in a macro, so the module is found by the plain name).
+   function Stem_Of (Name : String) return String is
+     (if Name'Length > 10 and then Name (Name'Last - 9 .. Name'Last) = "_propagate"
+      then Name (Name'First .. Name'Last - 10)
+      elsif Name'Length > 2 and then Name (Name'Last - 1 .. Name'Last) = "_u"
+      then Name (Name'First .. Name'Last - 2)
+      else Name);
+
+   --  The functions that the Ada package specifications declare (lower case names).
+   function Ada_Names return String_Sets.Set is
+      Result : String_Sets.Set;
+      Search : Ada.Directories.Search_Type;
+      Dir    : Ada.Directories.Directory_Entry_Type;
+   begin
+      Ada.Directories.Start_Search (Search, "src", "*.ads");
+      while Ada.Directories.More_Entries (Search) loop
+         Ada.Directories.Get_Next_Entry (Search, Dir);
+         declare
+            File : Ada.Text_IO.File_Type;
+         begin
+            Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Ada.Directories.Full_Name (Dir));
+            while not Ada.Text_IO.End_Of_File (File) loop
+               declare
+                  Line  : constant String :=
+                    Ada.Strings.Fixed.Trim
+                      (Ada.Strings.Unbounded.To_String (Ada.Text_IO.Unbounded_IO.Get_Line (File)),
+                       Ada.Strings.Left);
+                  Start : constant Positive := Line'First + 9;
+                  Last  : Natural := Start - 1;
+               begin
+                  if Line'Length > 9 and then Line (Line'First .. Line'First + 8) = "function " then
+                     while Last < Line'Last
+                       and then Line (Last + 1) in 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_'
+                     loop
+                        Last := Last + 1;
+                     end loop;
+                     Result.Include (Ada.Characters.Handling.To_Lower (Line (Start .. Last)));
+                  end if;
+               end;
+            end loop;
+            Ada.Text_IO.Close (File);
+         end;
+      end loop;
+      Ada.Directories.End_Search (Search);
+      return Result;
+   end Ada_Names;
+
    function Modules_Of (Names : String_Sets.Set) return String_Sets.Set is
       Result : String_Sets.Set;
    begin
       for Item of Names loop
-         Result.Include (Module_Of (Item));
+         Result.Include (Module_Of (Stem_Of (Item)));
       end loop;
       return Result;
    end Modules_Of;
@@ -944,14 +989,11 @@ package body Pressure_Tests is
    procedure Coverage (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Wanted : constant String_Sets.Set := Header_Names;
-      Have   : constant String_Vectors.Vector := Split (Catalog.Implemented, ' ');
+      Have   : constant String_Sets.Set := Ada_Names;
       Open   : Ada.Strings.Unbounded.Unbounded_String;
       Open_N : Natural := 0;
    begin
       Assert (not Wanted.Is_Empty, "no function found in the C header");
-      for Item of Have loop
-         Assert (Wanted.Contains (Item), Item & " is not in the C header");
-      end loop;
       for Item of Wanted loop
          if not Have.Contains (Item) then
             Open_N := Open_N + 1;
@@ -974,7 +1016,7 @@ package body Pressure_Tests is
                Absent  : Natural := 0;
             begin
                for Item of Wanted loop
-                  if Module_Of (Item) = Module and then not Have.Contains (Item) then
+                  if Module_Of (Stem_Of (Item)) = Module and then not Have.Contains (Item) then
                      Absent := Absent + 1;
                      if not Is_Open then
                         Ada.Strings.Unbounded.Append (Missing, " " & Item);
