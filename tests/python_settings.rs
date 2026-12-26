@@ -8,7 +8,15 @@ fn python_package_settings_cases() {
     let root = env!("CARGO_MANIFEST_DIR");
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
     let built = Command::new(cargo)
-        .args(["build", "--offline", "--locked", "-j", "2", "-p", "ricemath-pressure-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-j",
+            "2",
+            "-p",
+            "ricemath-pressure-capi",
+        ])
         .current_dir(root)
         .status()
         .expect("run cargo");
