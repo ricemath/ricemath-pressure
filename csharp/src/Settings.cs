@@ -240,7 +240,16 @@ public sealed unsafe class Settings
         {
             nuint index = i;
             string key = Info(index, 0);
-            Measured m = Get(key);
+            Measured m;
+            try
+            {
+                m = Get(key);
+            }
+            catch (PressureException e) when (e.Kind == "UnknownKey")
+            {
+                continue; // The name of a set, not a number.
+            }
+
             list.Add(new SettingInfo(key, m.Value, m.StdDev, Info(index, 1), Info(index, 2)));
         }
 
