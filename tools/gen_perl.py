@@ -83,6 +83,18 @@ def read_funcs(text):
     return funcs, props
 
 
+def read_settings():
+    rows = []
+    path = os.path.join(ROOT, "spec", "constants.tsv")
+    with open(path, encoding="utf-8") as f:
+        lines = [x.rstrip("\n").split("\t") for x in f if x.strip() and not x.startswith("#")]
+    first = lines[1][0]
+    for set_name, field, _v, _sd, unit, source, locator, *_note in lines[1:]:
+        if set_name == first:
+            rows.append(("constants." + field, unit, f"{source}, {locator}" if locator else source))
+    return rows
+
+
 def q(text):
     return "'" + text.replace("\\", "\\\\").replace("'", "\\'") + "'"
 
@@ -113,6 +125,9 @@ def generate():
         u = props.get(name)
         us = "undef" if u is None else "[%s]" % ", ".join(q(x) for x in u)
         o.append("    %s => { doc => %s, args => [%s], %s, uncertain => %s }," % (name, q(doc), al, outs, us))
+    o += [");", "", "# key, unit, citation of each setting of the default set (spec/constants.tsv)", "our @SETTINGS = ("]
+    for key, unit, cite in read_settings():
+        o.append("    [%s, %s, %s]," % (q(key), q(unit), q(cite)))
     o += [");", ""]
     for name in funcs:
         o.append("sub %s { return Math::RiceMath::Pressure::call_function( %s, @_ ); }" % (name, q(name)))

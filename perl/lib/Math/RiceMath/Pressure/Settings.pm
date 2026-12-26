@@ -37,11 +37,11 @@ sub _bytes {
 sub new {
     my ($class) = @_;
     my ( $size, $align ) = _size_align();
-    my $raw = "\0" x ( $size + $align );
-    my ($ptr) = scalar_to_buffer($raw);
-    my $self = bless { size => $size, raw => $raw, block => $ptr + ( -$ptr % $align ), origin => {} }, $class;
+    my $self = bless { size => $size, raw => "\0" x ( $size + $align ), origin => {} }, $class;
+    my ($ptr) = scalar_to_buffer( $self->{raw} );
+    $self->{block} = $ptr + ( -$ptr % $align );
     $self->_check( _call( 'settings_default', [ 'opaque', 'size_t' ], $self->{block}, $size ) );
-    $self->{keys} = [ $self->keys_list ];
+    $self->{keys} = [ map { $_->[0] } @Math::RiceMath::Pressure::Functions::SETTINGS ];
     $self->{origin}{$_} = 'default' for @{ $self->{keys} };
     return $self;
 }
@@ -69,23 +69,6 @@ sub _text_field {
         $self->_check( $code, $detail ) if $code != 102;
         $cap = ( unpack 'Q', $needed ) + 1;
     }
-}
-
-sub _info_count {
-    my $buffer = "\0" x 8;
-    my ($ptr) = scalar_to_buffer($buffer);
-    Math::RiceMath::Pressure::_ffi()->function( 'rm_pressure_settings_info_count' => ['opaque'] => 'sint32' )->($ptr);
-    return unpack 'Q', $buffer;
-}
-
-sub _info {
-    my ( $self, $index, $field ) = @_;
-    return $self->_text_field( 'settings_info', [ 'size_t', 'sint32', 'opaque', 'size_t', 'opaque' ], $index, $field );
-}
-
-sub keys_list {
-    my ($self) = @_;
-    return map { $self->_info( $_, 0 ) } 0 .. _info_count() - 1;
 }
 
 sub _apply_text {
@@ -271,8 +254,8 @@ sub describe {
         $table{$key} = {
             value    => $m->{value},
             std_dev  => $m->{std_dev},
-            unit     => $self->_info( $i, 1 ),
-            citation => $self->_info( $i, 2 ),
+            unit     => $Math::RiceMath::Pressure::Functions::SETTINGS[$i][1],
+            citation => $Math::RiceMath::Pressure::Functions::SETTINGS[$i][2],
             source   => $self->{origin}{$key},
         };
     }

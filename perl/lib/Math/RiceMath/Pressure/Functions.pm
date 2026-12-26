@@ -83,6 +83,16 @@ our %FUNCTIONS = (
     saddle_shear_stress => { doc => 'Shear stress in Pa at a saddle: `v` in N, `r` and `t` in m.', args => [['v', 'd'], ['r', 'd'], ['t', 'd']], out => 'double', uncertain => [] },
 );
 
+# key, unit, citation of each setting of the default set (spec/constants.tsv)
+our @SETTINGS = (
+    ['constants.gravitational_constant', 'm^3 kg^-1 s^-2', 'CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII'],
+    ['constants.speed_of_light', 'm s^-1', 'CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII'],
+    ['constants.planck_constant', 'J s', 'CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII'],
+    ['constants.boltzmann_constant', 'J K^-1', 'CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII'],
+    ['constants.elementary_charge', 'C', 'CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII'],
+    ['constants.stefan_boltzmann_constant', 'W m^-2 K^-4', 'CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII'],
+);
+
 sub thin_wall_membrane_stresses { return Math::RiceMath::Pressure::call_function( 'thin_wall_membrane_stresses', @_ ); }
 sub thin_wall_required_thickness { return Math::RiceMath::Pressure::call_function( 'thin_wall_required_thickness', @_ ); }
 sub lame_radial_stress { return Math::RiceMath::Pressure::call_function( 'lame_radial_stress', @_ ); }
