@@ -14,6 +14,8 @@ The module `piping` uses no calibration set and no setting.
 
 The Ada crate uses no calibration set.
 
+Excel: the calibration sets are not used by an Excel function in this version. See `excel/README.md`.
+
 The COBOL package (`cobol/README.md`) ships no calibration set.
 
 ## Perl

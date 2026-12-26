@@ -184,6 +184,10 @@ each has its own settings block and gets the result of the single thread.
 
 Ada has its own code in `ada/`, not a binding to this API. The AUnit test of `ada/` reads the header `capi/include/ricemath_pressure.h` for the function names.
 
+## Excel (Office.js)
+
+The folder `excel/` is a language binding of this header (Office.js custom functions, namespace `RICEMATH.PRESSURE`). `tools/gen_excel.py` reads this header and writes `excel/generated/`; a test fails when a function of the header has no Excel function. A name `rm_pressure_<name>` is `RICEMATH.PRESSURE.<NAME>`; the forms `_u` and `_propagate` are `<NAME>_U`.
+
 COBOL: `cobol/` calls these functions with `CALL "rm_pressure_..."`. COBOL cannot pass a struct by value, so `tools/gen_cobol.py` writes a C wrapper `rmc_<name>_u` for each `_u` function (`cobol/generated/rm_cobol_u.c`).
 
 ## Perl

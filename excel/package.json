@@ -1,0 +1,12 @@
+{
+  "name": "@ricemath/pressure-excel",
+  "version": "0.1.0",
+  "description": "Pressure vessel and piping functions for Excel (Office.js custom functions, namespace RICEMATH.PRESSURE).",
+  "type": "module",
+  "license": "MIT OR Apache-2.0",
+  "private": true,
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "node --test test/"
+  }
+}
