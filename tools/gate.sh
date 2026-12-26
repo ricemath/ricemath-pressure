@@ -95,13 +95,18 @@ tsc -p wasm/js
 node --test wasm/js/test/package.test.mjs
 node wasm/js/test/readme.mjs
 echo "== Ada: build with warnings as errors, AUnit tests (replay, invalid input, header coverage)"
-for tool in gprbuild gnatmake go golangci-lint; do
+echo "== Excel XLL: generated files, Windows build (mingw), exports, registration text, host replay of the reference data"
+for tool in gprbuild gnatmake x86_64-w64-mingw32-gcc x86_64-w64-mingw32-objdump go golangci-lint; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "gate: missing tool: $tool" >&2
         exit 1
     fi
 done
 sh ada/gate.sh
+python3 -I tools/gen_excel_xll.py --check
+sh excel-xll/build.sh
+target/excel-xll/replay .
+python3 -I tools/check_excel_xll_readme.py
 echo "== Go library: gofmt, go vet, golangci-lint, go test -race"
 if [ -n "$(gofmt -l go)" ]; then
     echo "gate: gofmt differs in go/" >&2

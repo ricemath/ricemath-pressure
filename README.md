@@ -36,6 +36,12 @@ The folder `wasm/` builds the library for web pages: `sh wasm/build.sh` writes `
 
 The folder `ada/` is the Alire crate `ricemath_pressure`, written in Ada. It has the thickness and pressure of cylinders and spheres so far. See `ada/README.md`.
 
+## Excel
+
+The folder `excel-xll/` builds an Excel add-in (`.xll`, 64-bit Windows): `sh excel-xll/build.sh`. Each function is `PRESSURE_<FUNCTION>`; see `excel-xll/README.md`.
+
+## Go
+
 The folder `go/` holds a pure Go version of the library (module `github.com/ricemath/ricemath-pressure/go`). It has the thick-wall Lame functions so far; see `go/README.md`.
 
 ## When not to use this library
