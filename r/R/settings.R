@@ -27,8 +27,6 @@
   new
 }
 
-#' The default settings: the file of `RICEMATH_CONFIG` and the variables `RICEMATH_PRESSURE_*` that were read
-#' when the package was loaded, or the factory defaults with `builtin = TRUE`.
 settings <- function(builtin = FALSE) {
   if (builtin || is.null(.rm_state$default)) .rm_wrap(.Call(C_rm_settings_new)) else .rm_state$default
 }
