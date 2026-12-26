@@ -5,7 +5,6 @@ A -gnat2022
 A -gnatwa
 A -gnatwJ
 A -gnatwe
-A -gnatVa
 A -gnato
 A -g
 A -mtune=generic
@@ -37,8 +36,6 @@ D ricemath_pressure.ads	20261226041019 edf790a7 ricemath_pressure%s
 D ricemath_pressure-catalog.ads  20261226041218 38804458 ricemath_pressure.catalog%s
 D system.ads		20250523110204 14286b0f system%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
-D s-fatgen.ads		20250523110204 d28c6cfe system.fat_gen%s
-D s-fatlfl.ads		20250523110204 378cba9f system.fat_lflt%s
 D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
 D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
 D s-soflin.ads		20250523110204 df77073e system.soft_links%s

@@ -5,7 +5,6 @@ A -gnat2022
 A -gnatwa
 A -gnatwJ
 A -gnatwe
-A -gnatVa
 A -gnato
 A -g
 A -mtune=generic
@@ -23,7 +22,6 @@ RV NO_ELABORATION_CODE
 
 U ricemath_pressure%b	ricemath_pressure.adb	3fb52870 NE OO PK
 Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
-Z system.fat_lflt%s	s-fatlfl.ads		s-fatlfl.ali
 Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
 
 U ricemath_pressure%s	ricemath_pressure.ads	9d93d2e9 EE OO PK
@@ -31,7 +29,6 @@ W ada%s			ada.ads			ada.ali
 W ada.strings%s		a-string.ads		a-string.ali
 W ada.strings.bounded%s	a-strbou.adb		a-strbou.ali
 Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
-Z system.fat_lflt%s	s-fatlfl.ads		s-fatlfl.ali
 Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
 
 D ada.ads		20250523110204 76789da1 ada%s
@@ -53,8 +50,6 @@ D ricemath_pressure.ads	20261226041019 edf790a7 ricemath_pressure%s
 D ricemath_pressure.adb	20261226041026 d242b8d7 ricemath_pressure%b
 D system.ads		20250523110204 14286b0f system%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
-D s-fatgen.ads		20250523110204 d28c6cfe system.fat_gen%s
-D s-fatlfl.ads		20250523110204 378cba9f system.fat_lflt%s
 D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
 D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
 D s-soflin.ads		20250523110204 df77073e system.soft_links%s

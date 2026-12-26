@@ -11,7 +11,7 @@ project Ricemath_Pressure_Tests is
 
    package Compiler is
       for Default_Switches ("Ada") use
-        ("-gnat2022", "-gnatwa", "-gnatwJ", "-gnatwe", "-gnatVa", "-gnato", "-O1", "-g");
+        ("-gnat2022", "-gnatwa", "-gnatwJ", "-gnatwe", "-gnato", "-O1", "-g");
    end Compiler;
 
 end Ricemath_Pressure_Tests;
