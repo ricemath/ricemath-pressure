@@ -13,7 +13,7 @@ include = [
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     # Tests of the repository (they read spec/ or tools/); not in the package.
-    "!/tests/settings_data.rs", "!/tests/exact_numbers.rs",
+    "!/tests/settings_data.rs", "!/tests/exact_numbers.rs", "!/tests/python_settings.rs",
 ]
 publish = false
 
