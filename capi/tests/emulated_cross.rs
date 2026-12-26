@@ -2,6 +2,12 @@
 //! powerpc64le tests natively through the QEMU handlers of the runner, not the QEMU 5.1.0 of
 //! the cross image. This test reads .github/cross.toml and .github/workflows/platform-tests.yml.
 
+#![expect(
+    clippy::panic,
+    clippy::expect_used,
+    reason = "a test of the repository: its helpers stop the test with a message"
+)]
+
 use std::fs;
 use std::path::Path;
 

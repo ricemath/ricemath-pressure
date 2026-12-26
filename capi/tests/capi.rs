@@ -3,7 +3,9 @@
     clippy::pedantic,
     unsafe_code,
     clippy::undocumented_unsafe_blocks,
-    clippy::indexing_slicing,
+    clippy::cognitive_complexity,
+    clippy::panic,
+    trivial_numeric_casts,
     clippy::multiple_unsafe_ops_per_block,
     reason = "a test of the C boundary: it calls the exports through raw pointers"
 )]

@@ -4,13 +4,14 @@
 
 #![expect(
     clippy::too_many_lines,
-    clippy::many_single_char_names,
-    reason = "numeric and C-boundary code: the rule does not fit here"
+    clippy::indexing_slicing,
+    clippy::undocumented_unsafe_blocks,
+    reason = "a host test: the rows are read in order, and each unsafe call is a plain export call"
 )]
 
+use core::fmt::Write as _;
 use core::ptr::null_mut;
 use ricemath_pressure_wasm::*;
-use std::fmt::Write as _;
 use std::fs;
 
 /// The number of outputs and the status of one native call.
