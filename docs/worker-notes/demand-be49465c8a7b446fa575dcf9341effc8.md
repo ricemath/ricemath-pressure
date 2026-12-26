@@ -6,3 +6,4 @@ header generator done; clippy clean; next capi/tests/replay_u.rs (table test, re
 - 2026-12-26T00:46:00Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: capi/include/ricemath_pressure.h, capi/src/calls.rs, capi/src/calls_other.rs, capi/src/calls_u.rs, capi/src/lib.rs, docs/worker-notes/demand-be49465c8a7b446fa575dcf9341effc8.md, tools/gen_capi.py.
 wrote capi/tests/replay_u.rs; running
 tests pass; doing docs/changelog/smoke + gate
+gate green; committing; final.
