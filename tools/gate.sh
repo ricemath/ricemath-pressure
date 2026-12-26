@@ -111,6 +111,17 @@ tsc -p excel --typeRoots "$JS_TOOLS/node_modules/@types"
 eslint -c excel/eslint.config.mjs excel/src excel/generated excel/test
 node --test excel/test/excel.test.ts
 node excel/test/readme.ts
+echo "== Excel XLL: generated files, Windows build (mingw), exports, registration text, host replay of the reference data"
+for tool in x86_64-w64-mingw32-gcc x86_64-w64-mingw32-objdump; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+python3 -I tools/gen_excel_xll.py --check
+sh excel-xll/build.sh
+target/excel-xll/replay .
+python3 -I tools/check_excel_xll_readme.py
 echo "== Go library: gofmt, go vet, golangci-lint, go test -race"
 for tool in go golangci-lint; do
     if ! command -v "$tool" >/dev/null 2>&1; then

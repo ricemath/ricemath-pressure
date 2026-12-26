@@ -177,4 +177,10 @@ Pass a `Settings` with `settings=` to one call. An enum argument is a member (`S
 | `cylinder_pressure_hoop_batch(t, r, s, e)` | t m, r m, s Pa, e joint factor -> Pa |
 <!-- functions:end -->
 
+<<<<<<< HEAD
 The same functions are in other languages: C (`docs/c-api.md`), JavaScript (`wasm/js/`) and Excel (`excel/`, `RICEMATH.PRESSURE.<NAME>`).
+=======
+## Excel
+
+The same functions are in Excel as the add-in `excel-xll/` (names `PRESSURE_<FUNCTION>`, with the ending `_U` for an uncertain number); see `excel-xll/README.md`.
+>>>>>>> origin/dev-001
