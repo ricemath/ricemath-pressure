@@ -43,14 +43,14 @@
   }
   raw <- .Call(C_rm_call, name, unname(nums), unname(ints), if (is.null(sds)) NULL else unname(sds), correlation)
   outputs <- attr(raw, "outputs")
+  scalar <- isTRUE(attr(raw, "scalar"))
   if (is.null(sds)) {
     attributes(raw) <- list(names = names(raw))
-    if (isTRUE(attr(raw, "scalar"))) return(raw[[1L]])
-    return(raw)
+    return(if (scalar) raw[[1L]] else raw)
   }
   one <- function(j) structure(list(value = raw[[3L * j - 2L]], std_dev = raw[[3L * j - 1L]], warning = raw[[3L * j]]),
                                class = "ricemath_pressure_uncertain")
-  if (isTRUE(attr(raw, "scalar"))) return(one(1L))
+  if (scalar) return(one(1L))
   stats::setNames(lapply(seq_along(outputs), one), outputs)
 }
 
