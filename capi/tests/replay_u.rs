@@ -335,3 +335,106 @@ fn the_table_has_a_row_for_each_public_form_of_the_crate() {
     let reference: std::collections::BTreeSet<String> = reference_rows().into_iter().map(|r| r.0).collect();
     assert_eq!(table(), reference, "each row has reference data");
 }
+
+fn m(value: f64, std_dev: f64) -> rm_pressure_measured {
+    rm_pressure_measured { value, std_dev }
+}
+
+#[test]
+fn a_u_call_with_exact_inputs_gives_the_value_of_the_plain_call() {
+    let (mut plain, mut o, mut d) = (0.0, blank_u(), blank_detail());
+    // SAFETY: all pointers point to live values.
+    unsafe {
+        assert_eq!(
+            calls_other::rm_pressure_pipe_pressure_thickness(5e6, 0.2191, 138e6, &raw mut plain, &raw mut d),
+            0
+        );
+        assert_eq!(
+            calls_u::pipe_pressure_thickness::u(m(5e6, 0.0), m(0.2191, 0.0), m(138e6, 0.0), &raw mut o, &raw mut d),
+            0
+        );
+    }
+    assert_eq!(o.value.to_bits(), plain.to_bits());
+    assert_eq!(o.std_dev, 0.0);
+    // The `_u` form with a standard deviation has the bits of the Rust `_u` call.
+    let want = piping::pipe_pressure_thickness_u(
+        ricemath_pressure::Measured::new(5e6, 1e4).unwrap(),
+        ricemath_pressure::Measured::new(0.2191, 1e-4).unwrap(),
+        ricemath_pressure::Measured::new(138e6, 1e6).unwrap(),
+    )
+    .unwrap();
+    // SAFETY: all pointers point to live values.
+    let st = unsafe {
+        calls_u::pipe_pressure_thickness::u(m(5e6, 1e4), m(0.2191, 1e-4), m(138e6, 1e6), &raw mut o, &raw mut d)
+    };
+    assert_eq!(st, 0);
+    assert_eq!(o.value.to_bits(), want.value.to_bits());
+    assert_eq!(o.std_dev.to_bits(), want.std_dev.to_bits());
+}
+
+#[test]
+fn a_warning_is_a_field_of_the_result_and_not_an_error() {
+    let mut o = blank_u();
+    let mut d = blank_detail();
+    // p = 1 MPa +/- 1 MPa: two standard deviations leave the range of `p` (0 and above).
+    // SAFETY: all pointers point to live values.
+    let st = unsafe {
+        calls_u::pipe_pressure_thickness::u(m(1e6, 1e6), m(0.2191, 0.0), m(138e6, 0.0), &raw mut o, &raw mut d)
+    };
+    assert_eq!(st, 0);
+    assert_eq!(o.warning_kind, RM_PRESSURE_WARN_NEAR_LIMIT);
+    assert_eq!(text(&o.warning_input), "p");
+    assert_eq!(d.kind, 0);
+}
+
+#[test]
+fn an_output_that_is_not_available_has_its_own_status_and_a_reason_in_the_detail() {
+    // No pressure: every stress is 0, so the von Mises stress has no derivative.
+    let v = [0.0, 0.0, 0.05, 0.1, 0.3, 400e6];
+    let s = [0.0, 0.0, 0.0, 0.0, 0.0, 1e6];
+    let mut o = [blank_field(); 6];
+    let mut g = [0.0; 36];
+    let mut d = blank_detail();
+    // SAFETY: all pointers point to live values.
+    let st = unsafe {
+        calls_u::thick_cylinder_bore_check::propagate(
+            v.as_ptr(), s.as_ptr(), null(), RM_PRESSURE_ENDS_CLOSED, o.as_mut_ptr(), g.as_mut_ptr(), &raw mut d,
+        )
+    };
+    assert_eq!(st, 0, "an unavailable output is not an error");
+    let first = o.iter().position(|f| f.status == RM_PRESSURE_ERR_UNAVAILABLE).expect("one output is unavailable");
+    assert_eq!(d.kind, RM_PRESSURE_ERR_UNAVAILABLE);
+    assert_eq!(text(&d.argument), ["radial", "hoop", "axial", "von_mises", "tresca", "safety_factor"][first]);
+    assert!(!text(&d.reason).is_empty());
+}
+
+#[test]
+fn bad_inputs_give_their_status_and_leave_the_outputs() {
+    let v = [5e6, 0.2191, 138e6];
+    let mut o = blank_u();
+    let mut g = [7.0; 3];
+    let mut d = blank_detail();
+    let bad = [-1.0, 0.0, 0.0];
+    // SAFETY: all pointers point to live values.
+    unsafe {
+        let st = calls_u::pipe_pressure_thickness::propagate(v.as_ptr(), bad.as_ptr(), null(), &raw mut o, g.as_mut_ptr(), &raw mut d);
+        assert_eq!((st, d.kind), (RM_PRESSURE_ERR_BAD_STD_DEV, RM_PRESSURE_ERR_BAD_STD_DEV));
+        let sd = [1.0, 0.0, 0.0];
+        let skew = [1.0, 0.5, 0.0, 0.1, 1.0, 0.0, 0.0, 0.0, 1.0];
+        let st = calls_u::pipe_pressure_thickness::propagate(v.as_ptr(), sd.as_ptr(), skew.as_ptr(), &raw mut o, g.as_mut_ptr(), &raw mut d);
+        assert_eq!(st, RM_PRESSURE_ERR_BAD_CORRELATION);
+        let st = calls_u::pipe_pressure_thickness::propagate(null(), sd.as_ptr(), null(), &raw mut o, g.as_mut_ptr(), &raw mut d);
+        assert_eq!(st, RM_PRESSURE_ERR_NULL_POINTER);
+        let st = calls_u::pipe_pressure_thickness::propagate(v.as_ptr(), sd.as_ptr(), null(), null_mut_u(), g.as_mut_ptr(), &raw mut d);
+        assert_eq!(st, RM_PRESSURE_ERR_NULL_POINTER);
+        let st = calls_u::lame_hoop_stress::u(m(1.0, 0.0), m(0.0, 0.0), m(0.05, 0.0), m(0.1, 0.0), m(0.07, 0.0), &raw mut o, &raw mut d);
+        assert_eq!(st, 0);
+        let st = calls_u::thick_cylinder_axial_stress::u(m(1.0, 0.0), m(0.0, 0.0), m(0.05, 0.0), m(0.1, 0.0), m(0.3, 0.0), 99, &raw mut o, &raw mut d);
+        assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
+    }
+    assert_eq!(g, [7.0; 3]);
+}
+
+fn null_mut_u() -> *mut rm_pressure_uncertain {
+    core::ptr::null_mut()
+}
