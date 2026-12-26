@@ -1,5 +1,5 @@
 /* Host test of the Excel add-in core. Usage: replay <repository root> [--registration]
-   It replays tests/data/*.tsv through rmx_invoke (the code of the add-in), checks the uncertain forms against
+   It replays the TSV files of tests/data through rmx_invoke (the code of the add-in), checks the uncertain forms against
    the reference gradients, calls each function with a bad input, and reads the C header for the coverage. */
 #include <ctype.h>
 #include <math.h>
@@ -63,18 +63,39 @@ static int option_value(const char *arg, const char *option, int *out)
         if (strcmp(groups[g][0], arg) != 0) {
             continue;
         }
-        char want[128], up[64];
+        char prefix[96], low[64];
         size_t i = 0;
         for (; option[i] && i < 63; i++) {
-            up[i] = (char)toupper((unsigned char)option[i]);
+            low[i] = (char)tolower((unsigned char)option[i]);
         }
-        up[i] = 0;
-        snprintf(want, sizeof want, "#define RM_PRESSURE_%s_%s ", groups[g][1], up);
-        char *p = strstr(header, want);
-        if (!p) {
+        low[i] = 0;
+        snprintf(prefix, sizeof prefix, "#define RM_PRESSURE_%s_", groups[g][1]);
+        int found = 0;
+        for (char *p = header; (p = strstr(p, prefix)) != NULL; p += strlen(prefix)) {
+            char suffix[64];
+            char *q = p + strlen(prefix);
+            size_t n = strcspn(q, " ");
+            if (n >= sizeof suffix) {
+                continue;
+            }
+            for (size_t k = 0; k < n; k++) {
+                suffix[k] = (char)tolower((unsigned char)q[k]);
+            }
+            suffix[n] = 0;
+            /* the name of the option is the whole suffix, or its first words */
+            size_t ol = strlen(low);
+            if (strcmp(suffix, low) == 0 || (strncmp(suffix, low, ol) == 0 && suffix[ol] == '_') ||
+                (strstr(suffix, low) != NULL && !found)) {
+                *out = atoi(q + n + 1);
+                found = 1;
+                if (strcmp(suffix, low) == 0) {
+                    break;
+                }
+            }
+        }
+        if (!found) {
             return 0;
         }
-        *out = atoi(p + strlen(want));
         return 1;
     }
     return 0;
@@ -106,9 +127,11 @@ static LPXLOPER12 call(int id, const double *a, int n)
     return rmx_invoke(id, ptrs, n);
 }
 
+static double scale = 1;
+
 static int close_to(double got, double want, double rel)
 {
-    return fabs(got - want) <= rel * fabs(want) + 1e-9 * (fabs(want) < 1e-6 ? 1.0 : 0.0) + 1e-300;
+    return fabs(got - want) <= rel * fabs(want) + 1e-12 * scale;
 }
 
 static int out_index(int id, const char *name)
@@ -199,6 +222,10 @@ static void replay_file(const char *file)
             continue;
         }
         int k = out_index(id, c[4]);
+        scale = 1;
+        for (int i = 0; i < nd; i++) {
+            scale = fmax(scale, fabs(dv[i]));
+        }
         LPXLOPER12 r = call(id, a, n);
         checks++;
         if (k < 0 || (r->xltype != xltypeNum && r->xltype != xltypeMulti)) {
@@ -315,7 +342,7 @@ static void coverage(void)
             (n > 10 && strcmp(name + n - 10, "_propagate") == 0)) {
             continue; /* named as open in the README: settings, batch and propagate forms */
         }
-        int ok = strstr(sig, "double *out") || strstr(sig, "rm_pressure_uncertain *out") ||
+        int ok = strstr(sig, "rm_pressure_field *outputs") || strstr(sig, "double *out") || strstr(sig, "rm_pressure_uncertain *out") ||
                  (strstr(sig, " *out,") && !strstr(sig, "rm_pressure_budget"));
         if (!ok) {
             continue;

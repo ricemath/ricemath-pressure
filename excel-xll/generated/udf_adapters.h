@@ -634,12 +634,25 @@ static int32_t rmx_f_thin_wall_membrane_stresses_u(const double *a, double *o, r
     rm_pressure_measured m_p = {a[0], a[1]};
     rm_pressure_measured m_r = {a[2], a[3]};
     rm_pressure_measured m_t = {a[4], a[5]};
-    rm_pressure_uncertain r;
-    memset(&r, 0, sizeof r);
-    int32_t st = rm_pressure_thin_wall_membrane_stresses_u(m_p, m_r, m_t, (int32_t)a[6], (int32_t)a[7], a[8], a[9], a[10], &r, d);
+    rm_pressure_field r[3];
+    memset(r, 0, sizeof r);
+    int32_t st = rm_pressure_thin_wall_membrane_stresses_u(m_p, m_r, m_t, (int32_t)a[6], (int32_t)a[7], r, d);
     if (st == RM_PRESSURE_OK) {
-    o[0] = r.value;
-    o[1] = r.std_dev;
+    if (r[0].status != RM_PRESSURE_OK) {
+        return r[0].status;
+    }
+    o[0] = r[0].value;
+    o[1] = r[0].std_dev;
+    if (r[1].status != RM_PRESSURE_OK) {
+        return r[1].status;
+    }
+    o[2] = r[1].value;
+    o[3] = r[1].std_dev;
+    if (r[2].status != RM_PRESSURE_OK) {
+        return r[2].status;
+    }
+    o[4] = r[2].value;
+    o[5] = r[2].std_dev;
     }
     return st;
 }
@@ -651,12 +664,20 @@ static int32_t rmx_f_thick_sphere_stresses_u(const double *a, double *o, rm_pres
     rm_pressure_measured m_r_i = {a[4], a[5]};
     rm_pressure_measured m_r_o = {a[6], a[7]};
     rm_pressure_measured m_r = {a[8], a[9]};
-    rm_pressure_uncertain r;
-    memset(&r, 0, sizeof r);
-    int32_t st = rm_pressure_thick_sphere_stresses_u(m_p_i, m_p_o, m_r_i, m_r_o, m_r, a[10], a[11], &r, d);
+    rm_pressure_field r[2];
+    memset(r, 0, sizeof r);
+    int32_t st = rm_pressure_thick_sphere_stresses_u(m_p_i, m_p_o, m_r_i, m_r_o, m_r, r, d);
     if (st == RM_PRESSURE_OK) {
-    o[0] = r.value;
-    o[1] = r.std_dev;
+    if (r[0].status != RM_PRESSURE_OK) {
+        return r[0].status;
+    }
+    o[0] = r[0].value;
+    o[1] = r[0].std_dev;
+    if (r[1].status != RM_PRESSURE_OK) {
+        return r[1].status;
+    }
+    o[2] = r[1].value;
+    o[3] = r[1].std_dev;
     }
     return st;
 }
@@ -669,12 +690,40 @@ static int32_t rmx_f_thick_cylinder_bore_check_u(const double *a, double *o, rm_
     rm_pressure_measured m_r_o = {a[6], a[7]};
     rm_pressure_measured m_nu = {a[8], a[9]};
     rm_pressure_measured m_sy = {a[10], a[11]};
-    rm_pressure_uncertain r;
-    memset(&r, 0, sizeof r);
-    int32_t st = rm_pressure_thick_cylinder_bore_check_u(m_p_i, m_p_o, m_r_i, m_r_o, m_nu, m_sy, (int32_t)a[12], a[13], a[14], a[15], a[16], a[17], a[18], &r, d);
+    rm_pressure_field r[6];
+    memset(r, 0, sizeof r);
+    int32_t st = rm_pressure_thick_cylinder_bore_check_u(m_p_i, m_p_o, m_r_i, m_r_o, m_nu, m_sy, (int32_t)a[12], r, d);
     if (st == RM_PRESSURE_OK) {
-    o[0] = r.value;
-    o[1] = r.std_dev;
+    if (r[0].status != RM_PRESSURE_OK) {
+        return r[0].status;
+    }
+    o[0] = r[0].value;
+    o[1] = r[0].std_dev;
+    if (r[1].status != RM_PRESSURE_OK) {
+        return r[1].status;
+    }
+    o[2] = r[1].value;
+    o[3] = r[1].std_dev;
+    if (r[2].status != RM_PRESSURE_OK) {
+        return r[2].status;
+    }
+    o[4] = r[2].value;
+    o[5] = r[2].std_dev;
+    if (r[3].status != RM_PRESSURE_OK) {
+        return r[3].status;
+    }
+    o[6] = r[3].value;
+    o[7] = r[3].std_dev;
+    if (r[4].status != RM_PRESSURE_OK) {
+        return r[4].status;
+    }
+    o[8] = r[4].value;
+    o[9] = r[4].std_dev;
+    if (r[5].status != RM_PRESSURE_OK) {
+        return r[5].status;
+    }
+    o[10] = r[5].value;
+    o[11] = r[5].std_dev;
     }
     return st;
 }
@@ -692,12 +741,20 @@ static int32_t rmx_f_compound_cylinder_stresses_u(const double *a, double *o, rm
     rm_pressure_measured m_e_outer = {a[16], a[17]};
     rm_pressure_measured m_nu_outer = {a[18], a[19]};
     rm_pressure_measured m_r = {a[20], a[21]};
-    rm_pressure_uncertain r;
-    memset(&r, 0, sizeof r);
-    int32_t st = rm_pressure_compound_cylinder_stresses_u(m_delta, m_p_i, m_p_o, m_r_i, m_r_c, m_r_o, m_e_inner, m_nu_inner, m_e_outer, m_nu_outer, m_r, a[22], a[23], &r, d);
+    rm_pressure_field r[2];
+    memset(r, 0, sizeof r);
+    int32_t st = rm_pressure_compound_cylinder_stresses_u(m_delta, m_p_i, m_p_o, m_r_i, m_r_c, m_r_o, m_e_inner, m_nu_inner, m_e_outer, m_nu_outer, m_r, r, d);
     if (st == RM_PRESSURE_OK) {
-    o[0] = r.value;
-    o[1] = r.std_dev;
+    if (r[0].status != RM_PRESSURE_OK) {
+        return r[0].status;
+    }
+    o[0] = r[0].value;
+    o[1] = r[0].std_dev;
+    if (r[1].status != RM_PRESSURE_OK) {
+        return r[1].status;
+    }
+    o[2] = r[1].value;
+    o[3] = r[1].std_dev;
     }
     return st;
 }
@@ -906,12 +963,25 @@ static int32_t rmx_f_ellipsoidal_head_stresses_u(const double *a, double *o, rm_
     rm_pressure_measured m_a = {a[2], a[3]};
     rm_pressure_measured m_b = {a[4], a[5]};
     rm_pressure_measured m_t = {a[6], a[7]};
-    rm_pressure_uncertain r;
-    memset(&r, 0, sizeof r);
-    int32_t st = rm_pressure_ellipsoidal_head_stresses_u(m_p, m_a, m_b, m_t, a[8], a[9], a[10], &r, d);
+    rm_pressure_field r[3];
+    memset(r, 0, sizeof r);
+    int32_t st = rm_pressure_ellipsoidal_head_stresses_u(m_p, m_a, m_b, m_t, r, d);
     if (st == RM_PRESSURE_OK) {
-    o[0] = r.value;
-    o[1] = r.std_dev;
+    if (r[0].status != RM_PRESSURE_OK) {
+        return r[0].status;
+    }
+    o[0] = r[0].value;
+    o[1] = r[0].std_dev;
+    if (r[1].status != RM_PRESSURE_OK) {
+        return r[1].status;
+    }
+    o[2] = r[1].value;
+    o[3] = r[1].std_dev;
+    if (r[2].status != RM_PRESSURE_OK) {
+        return r[2].status;
+    }
+    o[4] = r[2].value;
+    o[5] = r[2].std_dev;
     }
     return st;
 }
@@ -922,12 +992,20 @@ static int32_t rmx_f_conical_shell_stresses_u(const double *a, double *o, rm_pre
     rm_pressure_measured m_r = {a[2], a[3]};
     rm_pressure_measured m_t = {a[4], a[5]};
     rm_pressure_measured m_alpha = {a[6], a[7]};
-    rm_pressure_uncertain r;
-    memset(&r, 0, sizeof r);
-    int32_t st = rm_pressure_conical_shell_stresses_u(m_p, m_r, m_t, m_alpha, a[8], a[9], &r, d);
+    rm_pressure_field r[2];
+    memset(r, 0, sizeof r);
+    int32_t st = rm_pressure_conical_shell_stresses_u(m_p, m_r, m_t, m_alpha, r, d);
     if (st == RM_PRESSURE_OK) {
-    o[0] = r.value;
-    o[1] = r.std_dev;
+    if (r[0].status != RM_PRESSURE_OK) {
+        return r[0].status;
+    }
+    o[0] = r[0].value;
+    o[1] = r[0].std_dev;
+    if (r[1].status != RM_PRESSURE_OK) {
+        return r[1].status;
+    }
+    o[2] = r[1].value;
+    o[3] = r[1].std_dev;
     }
     return st;
 }
@@ -942,12 +1020,40 @@ static int32_t rmx_f_opening_area_balance_u(const double *a, double *o, rm_press
     rm_pressure_measured m_t_rn = {a[10], a[11]};
     rm_pressure_measured m_height = {a[12], a[13]};
     rm_pressure_measured m_extra = {a[14], a[15]};
-    rm_pressure_uncertain r;
-    memset(&r, 0, sizeof r);
-    int32_t st = rm_pressure_opening_area_balance_u(m_d, m_t_r, m_t, m_width, m_t_n, m_t_rn, m_height, m_extra, a[16], a[17], a[18], a[19], a[20], a[21], &r, d);
+    rm_pressure_field r[6];
+    memset(r, 0, sizeof r);
+    int32_t st = rm_pressure_opening_area_balance_u(m_d, m_t_r, m_t, m_width, m_t_n, m_t_rn, m_height, m_extra, r, d);
     if (st == RM_PRESSURE_OK) {
-    o[0] = r.value;
-    o[1] = r.std_dev;
+    if (r[0].status != RM_PRESSURE_OK) {
+        return r[0].status;
+    }
+    o[0] = r[0].value;
+    o[1] = r[0].std_dev;
+    if (r[1].status != RM_PRESSURE_OK) {
+        return r[1].status;
+    }
+    o[2] = r[1].value;
+    o[3] = r[1].std_dev;
+    if (r[2].status != RM_PRESSURE_OK) {
+        return r[2].status;
+    }
+    o[4] = r[2].value;
+    o[5] = r[2].std_dev;
+    if (r[3].status != RM_PRESSURE_OK) {
+        return r[3].status;
+    }
+    o[6] = r[3].value;
+    o[7] = r[3].std_dev;
+    if (r[4].status != RM_PRESSURE_OK) {
+        return r[4].status;
+    }
+    o[8] = r[4].value;
+    o[9] = r[4].std_dev;
+    if (r[5].status != RM_PRESSURE_OK) {
+        return r[5].status;
+    }
+    o[10] = r[5].value;
+    o[11] = r[5].std_dev;
     }
     return st;
 }
@@ -960,12 +1066,30 @@ static int32_t rmx_f_flange_bolt_loads_u(const double *a, double *o, rm_pressure
     rm_pressure_measured m_gasket_stress_operation = {a[6], a[7]};
     rm_pressure_measured m_gasket_stress_seating = {a[8], a[9]};
     rm_pressure_measured m_bolt_stress = {a[10], a[11]};
-    rm_pressure_uncertain r;
-    memset(&r, 0, sizeof r);
-    int32_t st = rm_pressure_flange_bolt_loads_u(m_g, m_b, m_p, m_gasket_stress_operation, m_gasket_stress_seating, m_bolt_stress, a[12], a[13], a[14], a[15], &r, d);
+    rm_pressure_field r[4];
+    memset(r, 0, sizeof r);
+    int32_t st = rm_pressure_flange_bolt_loads_u(m_g, m_b, m_p, m_gasket_stress_operation, m_gasket_stress_seating, m_bolt_stress, r, d);
     if (st == RM_PRESSURE_OK) {
-    o[0] = r.value;
-    o[1] = r.std_dev;
+    if (r[0].status != RM_PRESSURE_OK) {
+        return r[0].status;
+    }
+    o[0] = r[0].value;
+    o[1] = r[0].std_dev;
+    if (r[1].status != RM_PRESSURE_OK) {
+        return r[1].status;
+    }
+    o[2] = r[1].value;
+    o[3] = r[1].std_dev;
+    if (r[2].status != RM_PRESSURE_OK) {
+        return r[2].status;
+    }
+    o[4] = r[2].value;
+    o[5] = r[2].std_dev;
+    if (r[3].status != RM_PRESSURE_OK) {
+        return r[3].status;
+    }
+    o[6] = r[3].value;
+    o[7] = r[3].std_dev;
     }
     return st;
 }
@@ -1057,12 +1181,20 @@ static int32_t rmx_f_autofrettage_residual_stresses_u(const double *a, double *o
     rm_pressure_measured m_c = {a[4], a[5]};
     rm_pressure_measured m_sy = {a[6], a[7]};
     rm_pressure_measured m_r = {a[9], a[10]};
-    rm_pressure_uncertain r;
-    memset(&r, 0, sizeof r);
-    int32_t st = rm_pressure_autofrettage_residual_stresses_u(m_r_i, m_r_o, m_c, m_sy, (int32_t)a[8], m_r, a[11], a[12], &r, d);
+    rm_pressure_field r[2];
+    memset(r, 0, sizeof r);
+    int32_t st = rm_pressure_autofrettage_residual_stresses_u(m_r_i, m_r_o, m_c, m_sy, (int32_t)a[8], m_r, r, d);
     if (st == RM_PRESSURE_OK) {
-    o[0] = r.value;
-    o[1] = r.std_dev;
+    if (r[0].status != RM_PRESSURE_OK) {
+        return r[0].status;
+    }
+    o[0] = r[0].value;
+    o[1] = r[0].std_dev;
+    if (r[1].status != RM_PRESSURE_OK) {
+        return r[1].status;
+    }
+    o[2] = r[1].value;
+    o[3] = r[1].std_dev;
     }
     return st;
 }
@@ -1076,12 +1208,25 @@ static int32_t rmx_f_thick_cylinder_thermal_stress_u(const double *a, double *o,
     rm_pressure_measured m_r_o = {a[8], a[9]};
     rm_pressure_measured m_dt = {a[10], a[11]};
     rm_pressure_measured m_r = {a[12], a[13]};
-    rm_pressure_uncertain r;
-    memset(&r, 0, sizeof r);
-    int32_t st = rm_pressure_thick_cylinder_thermal_stress_u(m_e, m_alpha, m_nu, m_r_i, m_r_o, m_dt, m_r, a[14], a[15], a[16], &r, d);
+    rm_pressure_field r[3];
+    memset(r, 0, sizeof r);
+    int32_t st = rm_pressure_thick_cylinder_thermal_stress_u(m_e, m_alpha, m_nu, m_r_i, m_r_o, m_dt, m_r, r, d);
     if (st == RM_PRESSURE_OK) {
-    o[0] = r.value;
-    o[1] = r.std_dev;
+    if (r[0].status != RM_PRESSURE_OK) {
+        return r[0].status;
+    }
+    o[0] = r[0].value;
+    o[1] = r[0].std_dev;
+    if (r[1].status != RM_PRESSURE_OK) {
+        return r[1].status;
+    }
+    o[2] = r[1].value;
+    o[3] = r[1].std_dev;
+    if (r[2].status != RM_PRESSURE_OK) {
+        return r[2].status;
+    }
+    o[4] = r[2].value;
+    o[5] = r[2].std_dev;
     }
     return st;
 }
@@ -1263,12 +1408,20 @@ static int32_t rmx_f_pipe_sustained_check_u(const double *a, double *o, rm_press
 {
     rm_pressure_measured m_s_l = {a[0], a[1]};
     rm_pressure_measured m_s_h = {a[2], a[3]};
-    rm_pressure_uncertain r;
-    memset(&r, 0, sizeof r);
-    int32_t st = rm_pressure_pipe_sustained_check_u(m_s_l, m_s_h, a[4], a[5], &r, d);
+    rm_pressure_field r[2];
+    memset(r, 0, sizeof r);
+    int32_t st = rm_pressure_pipe_sustained_check_u(m_s_l, m_s_h, r, d);
     if (st == RM_PRESSURE_OK) {
-    o[0] = r.value;
-    o[1] = r.std_dev;
+    if (r[0].status != RM_PRESSURE_OK) {
+        return r[0].status;
+    }
+    o[0] = r[0].value;
+    o[1] = r[0].std_dev;
+    if (r[1].status != RM_PRESSURE_OK) {
+        return r[1].status;
+    }
+    o[2] = r[1].value;
+    o[3] = r[1].std_dev;
     }
     return st;
 }
@@ -1280,12 +1433,20 @@ static int32_t rmx_f_saddle_bending_moments_u(const double *a, double *o, rm_pre
     rm_pressure_measured m_r = {a[4], a[5]};
     rm_pressure_measured m_h = {a[6], a[7]};
     rm_pressure_measured m_a = {a[8], a[9]};
-    rm_pressure_uncertain r;
-    memset(&r, 0, sizeof r);
-    int32_t st = rm_pressure_saddle_bending_moments_u(m_q, m_l, m_r, m_h, m_a, a[10], a[11], &r, d);
+    rm_pressure_field r[2];
+    memset(r, 0, sizeof r);
+    int32_t st = rm_pressure_saddle_bending_moments_u(m_q, m_l, m_r, m_h, m_a, r, d);
     if (st == RM_PRESSURE_OK) {
-    o[0] = r.value;
-    o[1] = r.std_dev;
+    if (r[0].status != RM_PRESSURE_OK) {
+        return r[0].status;
+    }
+    o[0] = r[0].value;
+    o[1] = r[0].std_dev;
+    if (r[1].status != RM_PRESSURE_OK) {
+        return r[1].status;
+    }
+    o[2] = r[1].value;
+    o[3] = r[1].std_dev;
     }
     return st;
 }

@@ -40,7 +40,7 @@ def read_funcs(text, structs):
         fm = re.search(r"/\* \d+ fields: ([a-z_, ]+) \*/", m.group(2))
         if fm:
             fields = [x.strip() for x in fm.group(1).split(",")]
-        for part in re.sub(r"/\*.*?\*/", "", m.group(2)).replace("  ", " ").split(", "):
+        for part in (p.strip() for p in re.sub(r"/\*.*?\*/", "", m.group(2)).replace("  ", " ").strip().split(", ")):
             t, _, n = part.rpartition(" ")
             n = n.lstrip("*")
             if n == "outputs":

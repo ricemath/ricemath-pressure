@@ -325,28 +325,28 @@ RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_compound_cylinder_interface_pressure_u(LPXL
     return rmx_invoke(RMX_ID_compound_cylinder_interface_pressure_u, v, 16);
 }
 
-RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_thin_wall_membrane_stresses_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7, LPXLOPER12 a8, LPXLOPER12 a9, LPXLOPER12 a10)
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_thin_wall_membrane_stresses_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7)
 {
-    LPXLOPER12 v[11] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10};
-    return rmx_invoke(RMX_ID_thin_wall_membrane_stresses_u, v, 11);
+    LPXLOPER12 v[8] = {a0, a1, a2, a3, a4, a5, a6, a7};
+    return rmx_invoke(RMX_ID_thin_wall_membrane_stresses_u, v, 8);
 }
 
-RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_thick_sphere_stresses_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7, LPXLOPER12 a8, LPXLOPER12 a9, LPXLOPER12 a10, LPXLOPER12 a11)
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_thick_sphere_stresses_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7, LPXLOPER12 a8, LPXLOPER12 a9)
 {
-    LPXLOPER12 v[12] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11};
-    return rmx_invoke(RMX_ID_thick_sphere_stresses_u, v, 12);
+    LPXLOPER12 v[10] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9};
+    return rmx_invoke(RMX_ID_thick_sphere_stresses_u, v, 10);
 }
 
-RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_thick_cylinder_bore_check_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7, LPXLOPER12 a8, LPXLOPER12 a9, LPXLOPER12 a10, LPXLOPER12 a11, LPXLOPER12 a12, LPXLOPER12 a13, LPXLOPER12 a14, LPXLOPER12 a15, LPXLOPER12 a16, LPXLOPER12 a17, LPXLOPER12 a18)
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_thick_cylinder_bore_check_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7, LPXLOPER12 a8, LPXLOPER12 a9, LPXLOPER12 a10, LPXLOPER12 a11, LPXLOPER12 a12)
 {
-    LPXLOPER12 v[19] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18};
-    return rmx_invoke(RMX_ID_thick_cylinder_bore_check_u, v, 19);
+    LPXLOPER12 v[13] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12};
+    return rmx_invoke(RMX_ID_thick_cylinder_bore_check_u, v, 13);
 }
 
-RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_compound_cylinder_stresses_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7, LPXLOPER12 a8, LPXLOPER12 a9, LPXLOPER12 a10, LPXLOPER12 a11, LPXLOPER12 a12, LPXLOPER12 a13, LPXLOPER12 a14, LPXLOPER12 a15, LPXLOPER12 a16, LPXLOPER12 a17, LPXLOPER12 a18, LPXLOPER12 a19, LPXLOPER12 a20, LPXLOPER12 a21, LPXLOPER12 a22, LPXLOPER12 a23)
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_compound_cylinder_stresses_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7, LPXLOPER12 a8, LPXLOPER12 a9, LPXLOPER12 a10, LPXLOPER12 a11, LPXLOPER12 a12, LPXLOPER12 a13, LPXLOPER12 a14, LPXLOPER12 a15, LPXLOPER12 a16, LPXLOPER12 a17, LPXLOPER12 a18, LPXLOPER12 a19, LPXLOPER12 a20, LPXLOPER12 a21)
 {
-    LPXLOPER12 v[24] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23};
-    return rmx_invoke(RMX_ID_compound_cylinder_stresses_u, v, 24);
+    LPXLOPER12 v[22] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21};
+    return rmx_invoke(RMX_ID_compound_cylinder_stresses_u, v, 22);
 }
 
 RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_cylinder_thickness_hoop_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7)
@@ -421,28 +421,28 @@ RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_flat_circular_cover_pressure_u(LPXLOPER12 a
     return rmx_invoke(RMX_ID_flat_circular_cover_pressure_u, v, 11);
 }
 
-RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_ellipsoidal_head_stresses_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7, LPXLOPER12 a8, LPXLOPER12 a9, LPXLOPER12 a10)
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_ellipsoidal_head_stresses_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7)
 {
-    LPXLOPER12 v[11] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10};
-    return rmx_invoke(RMX_ID_ellipsoidal_head_stresses_u, v, 11);
+    LPXLOPER12 v[8] = {a0, a1, a2, a3, a4, a5, a6, a7};
+    return rmx_invoke(RMX_ID_ellipsoidal_head_stresses_u, v, 8);
 }
 
-RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_conical_shell_stresses_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7, LPXLOPER12 a8, LPXLOPER12 a9)
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_conical_shell_stresses_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7)
 {
-    LPXLOPER12 v[10] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9};
-    return rmx_invoke(RMX_ID_conical_shell_stresses_u, v, 10);
+    LPXLOPER12 v[8] = {a0, a1, a2, a3, a4, a5, a6, a7};
+    return rmx_invoke(RMX_ID_conical_shell_stresses_u, v, 8);
 }
 
-RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_opening_area_balance_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7, LPXLOPER12 a8, LPXLOPER12 a9, LPXLOPER12 a10, LPXLOPER12 a11, LPXLOPER12 a12, LPXLOPER12 a13, LPXLOPER12 a14, LPXLOPER12 a15, LPXLOPER12 a16, LPXLOPER12 a17, LPXLOPER12 a18, LPXLOPER12 a19, LPXLOPER12 a20, LPXLOPER12 a21)
-{
-    LPXLOPER12 v[22] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21};
-    return rmx_invoke(RMX_ID_opening_area_balance_u, v, 22);
-}
-
-RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_flange_bolt_loads_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7, LPXLOPER12 a8, LPXLOPER12 a9, LPXLOPER12 a10, LPXLOPER12 a11, LPXLOPER12 a12, LPXLOPER12 a13, LPXLOPER12 a14, LPXLOPER12 a15)
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_opening_area_balance_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7, LPXLOPER12 a8, LPXLOPER12 a9, LPXLOPER12 a10, LPXLOPER12 a11, LPXLOPER12 a12, LPXLOPER12 a13, LPXLOPER12 a14, LPXLOPER12 a15)
 {
     LPXLOPER12 v[16] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15};
-    return rmx_invoke(RMX_ID_flange_bolt_loads_u, v, 16);
+    return rmx_invoke(RMX_ID_opening_area_balance_u, v, 16);
+}
+
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_flange_bolt_loads_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7, LPXLOPER12 a8, LPXLOPER12 a9, LPXLOPER12 a10, LPXLOPER12 a11)
+{
+    LPXLOPER12 v[12] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11};
+    return rmx_invoke(RMX_ID_flange_bolt_loads_u, v, 12);
 }
 
 RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_external_collapse_long_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7)
@@ -475,16 +475,16 @@ RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_full_yield_pressure_u(LPXLOPER12 a0, LPXLOP
     return rmx_invoke(RMX_ID_full_yield_pressure_u, v, 7);
 }
 
-RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_autofrettage_residual_stresses_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7, LPXLOPER12 a8, LPXLOPER12 a9, LPXLOPER12 a10, LPXLOPER12 a11, LPXLOPER12 a12)
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_autofrettage_residual_stresses_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7, LPXLOPER12 a8, LPXLOPER12 a9, LPXLOPER12 a10)
 {
-    LPXLOPER12 v[13] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12};
-    return rmx_invoke(RMX_ID_autofrettage_residual_stresses_u, v, 13);
+    LPXLOPER12 v[11] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10};
+    return rmx_invoke(RMX_ID_autofrettage_residual_stresses_u, v, 11);
 }
 
-RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_thick_cylinder_thermal_stress_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7, LPXLOPER12 a8, LPXLOPER12 a9, LPXLOPER12 a10, LPXLOPER12 a11, LPXLOPER12 a12, LPXLOPER12 a13, LPXLOPER12 a14, LPXLOPER12 a15, LPXLOPER12 a16)
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_thick_cylinder_thermal_stress_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7, LPXLOPER12 a8, LPXLOPER12 a9, LPXLOPER12 a10, LPXLOPER12 a11, LPXLOPER12 a12, LPXLOPER12 a13)
 {
-    LPXLOPER12 v[17] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16};
-    return rmx_invoke(RMX_ID_thick_cylinder_thermal_stress_u, v, 17);
+    LPXLOPER12 v[14] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13};
+    return rmx_invoke(RMX_ID_thick_cylinder_thermal_stress_u, v, 14);
 }
 
 RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_pipe_pressure_thickness_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5)
@@ -553,14 +553,14 @@ RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_saddle_shear_stress_u(LPXLOPER12 a0, LPXLOP
     return rmx_invoke(RMX_ID_saddle_shear_stress_u, v, 6);
 }
 
-RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_pipe_sustained_check_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5)
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_pipe_sustained_check_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3)
 {
-    LPXLOPER12 v[6] = {a0, a1, a2, a3, a4, a5};
-    return rmx_invoke(RMX_ID_pipe_sustained_check_u, v, 6);
+    LPXLOPER12 v[4] = {a0, a1, a2, a3};
+    return rmx_invoke(RMX_ID_pipe_sustained_check_u, v, 4);
 }
 
-RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_saddle_bending_moments_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7, LPXLOPER12 a8, LPXLOPER12 a9, LPXLOPER12 a10, LPXLOPER12 a11)
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_saddle_bending_moments_u(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4, LPXLOPER12 a5, LPXLOPER12 a6, LPXLOPER12 a7, LPXLOPER12 a8, LPXLOPER12 a9)
 {
-    LPXLOPER12 v[12] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11};
-    return rmx_invoke(RMX_ID_saddle_bending_moments_u, v, 12);
+    LPXLOPER12 v[10] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9};
+    return rmx_invoke(RMX_ID_saddle_bending_moments_u, v, 10);
 }
