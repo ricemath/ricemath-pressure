@@ -37,4 +37,39 @@ thread can have its own.
 
 `tests/python_settings.rs` runs `tools/check_python_settings.py`: each case of `spec/config_cases.tsv`, the
 order of the sources, a wrong key, `RICEMATH_CONFIG` in a new process and 4 threads with their own `Settings`.
-The wrappers of the calculation functions are not written yet; `effective` is the hook for `settings=`.
+
+## Functions
+
+Every public function of the crate has a wrapper with its Rust name and the keyword names of the Rust
+arguments (`rm.lame_radial_stress(p_i=..., p_o=..., r_i=..., r_o=..., r=...)`). The wrappers are in
+`python/pyrmathpressure/_functions.py`, written by `tools/gen_python_functions.py` from
+`capi/include/ricemath_pressure.h`, `spec/functions/` and the reference rows; the gate fails when the file differs.
+Each has type hints and a docstring with formula, units, range, source and one example.
+
+```python
+import pyrmathpressure as rm
+
+rm.thin_wall_membrane_stresses(2e6, 0.4, 0.008, rm.Shape.CYLINDER, rm.Ends.OPEN).hoop      # float
+rm.sphere_thickness(rm.Measured(1e6, 1e4), 1.0, 1.4e8, 1.0)   # Uncertain(value, std_dev, warning)
+rm.sphere_thickness(rm.Measured(1e6, 1e4), rm.Measured(1.0, 0.01), 1.4e8, 1.0)
+```
+
+- A plain number gives a `float` (or a named tuple of floats for a function with several outputs). When one
+  argument is a `Measured` (value and standard deviation) or an `Uncertain`, the same name gives an `Uncertain`
+  (or a named tuple of `Uncertain`). `correlation=` takes the matrix, one row for each uncertain-capable number
+  in the order of the arguments (enum arguments are not in it).
+- Enums are `IntEnum` (`Shape`, `Ends`, `CoverEdge`, `Criterion`, `CollapseFormula`, `LengthLimitKind`,
+  `WarningKind`); a call also accepts the lower-case member name as a `str`.
+- A wrong input raises `CallError` (a `ValueError`) with `kind` (`OutOfRange`, `NotFinite`, `BadStdDev`,
+  `BadCorrelation`, `Unavailable`) and the argument in `key`.
+- `settings=` is accepted by each function and checked for its type. No formula reads a setting yet
+  (`settings: none` in `spec/functions/`), so it changes no result.
+- `calibrations()` gives the keys of the shipped calibration sets with their citation. No set is shipped yet,
+  so it is an empty `dict`.
+- Not in the package yet, because the C library has no such call: `budget=True` and the `_budget` functions
+  (the crate has none), and the uncertain form of `external_collapse` and `largest_unsupported_length`
+  (they raise `CallError` kind `Unavailable`).
+
+`tests/python_functions.rs` runs `tools/check_python_functions.py`: each reference row of `tests/data/*.tsv`
+(the result has the bits of the C call), an exact input gives the plain value, an uncertain input gives a
+standard deviation, and one invalid input for each function.

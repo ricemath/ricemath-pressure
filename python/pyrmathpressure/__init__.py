@@ -9,7 +9,10 @@ from __future__ import annotations
 
 import os
 
-from .errors import ConfigError, RicemathError, SettingsError
+from . import _functions
+from ._call import Uncertain, Warning
+from ._functions import *
+from .errors import CallError, ConfigError, RicemathError, SettingsError
 from .settings import Measured, Settings, load_env_file
 
 __version__ = "0.1.0"
@@ -33,12 +36,16 @@ def effective(settings: Settings | None = None) -> Settings:
 
 
 __all__ = [
+    "CallError",
     "ConfigError",
     "Measured",
     "RicemathError",
     "Settings",
     "SettingsError",
+    "Uncertain",
+    "Warning",
     "effective",
     "load_env_file",
     "settings",
 ]
+__all__ += _functions.__all__

@@ -7,6 +7,10 @@ _KIND_BY_CODE = {
     1: "OutOfRange",
     2: "NotFinite",
     3: "BadSetting",
+    10: "BadStdDev",
+    11: "BadCorrelation",
+    12: "Unavailable",
+    13: "LengthMismatch",
     20: "UnknownKey",
     21: "UnknownSet",
     22: "BadNumber",
@@ -98,3 +102,13 @@ def from_status(
     if config:
         return ConfigError(kind, line, key, reason, path)
     return SettingsError(kind, line, key, reason, path)
+
+
+class CallError(RicemathError):
+    """A formula call failed: wrong input (kind OutOfRange, NotFinite), a wrong standard deviation or
+    correlation, or no uncertain form. Field `key` names the argument."""
+
+
+def call_error(code: int, key: str, reason: str) -> CallError:
+    """Build the error for a non-zero status of a formula call."""
+    return CallError(_KIND_BY_CODE.get(code, f"Status{code}"), 0, key, reason)
