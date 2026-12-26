@@ -20,6 +20,8 @@ pub mod config;
 pub mod cylinder;
 pub mod error;
 pub mod exact;
+pub mod external;
+pub mod limit;
 pub mod settings;
 pub mod thickness;
 pub mod uncertain;

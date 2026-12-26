@@ -1,0 +1,9 @@
+name: autofrettage_pressure
+signature: "fn autofrettage_pressure(r_i: f64, r_o: f64, c: f64, sy: f64, criterion: Criterion) -> Result<f64, Error>"
+formula: "p = k Sy (1 - c^2/r_o^2 + 2 ln(c/r_i)), k = 1/2 (Tresca) or 1/sqrt(3) (von Mises, wall does not get longer)"
+units: "radii m; Sy, p Pa"
+range: "0<r_i<r_o, r_i<=c<=r_o, sy>0"
+errors: "OutOfRange{r_i|r_o|c|sy}, NotFinite"
+settings: "none (no `_with` form)"
+derivatives: "exact partial derivatives for r_i, r_o, c, sy"
+citation: "derived from the Lame solution and a yield criterion; no source document was read; see docs/expansion/external-pressure-yield-and-burst-rs.md"

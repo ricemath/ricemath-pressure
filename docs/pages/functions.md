@@ -104,3 +104,58 @@ assert!((u.std_dev - 0.434e-3).abs() < 1e-6);
 ### When not to use this
 
 Do not use these functions as proof that a vessel meets a code, for external pressure, or for a vessel with fatigue load. Bending near the joint of a head or cone and the effect of a nozzle load are not in them.
+
+## Module `external`: collapse of a shell under external pressure
+
+These functions give the elastic collapse pressure of a long or a finite cylindrical shell under external
+pressure, and the hoop strain at that pressure. A student or an engineer uses them to compare a tube with its
+buckling limit before looking at a full analysis. Units are SI (Pa, m); `d` is the diameter to the neutral
+axis. No function uses a setting, so there are no `_with` forms. Each real function has the plain call, `_u`
+and `_propagate`; `external_collapse` returns a value and the formula that governs, so it has the plain call only.
+
+| Function | Gives |
+|---|---|
+| `external_collapse_long(e, nu, t, d)` | `2 E/(1 - nu^2) (t/D)^3` in Pa |
+| `external_collapse_finite(e, nu, t, d, length)` | formula [9] of report 385 (Windenburg and Trilling 1934) in Pa |
+| `external_collapse(e, nu, t, d, length)` | the larger of the two, and `CollapseMode` (`LongTube` or `FiniteLength`) |
+| `external_strain_factor(nu, d, t, length)` | `p_cr D/(2 t E)`, derived; it is not a value of a code chart |
+
+```rust
+use ricemath_pressure::external::{external_collapse_long, external_collapse_long_u};
+use ricemath_pressure::Measured;
+let p = external_collapse_long(200e9, 0.3, 0.01, 1.0).unwrap();
+assert!((p - 439_560.44).abs() < 0.01);
+let m = |v, s| Measured::new(v, s).unwrap();
+let u = external_collapse_long_u(m(200e9, 0.0), m(0.3, 0.0), m(0.01, 1e-4), m(1.0, 2e-3)).unwrap();
+assert!((u.std_dev - 13_448.0).abs() < 1.0); // 439 560 Pa, standard deviation 13 450 Pa
+```
+
+When not to use this: a dent, an out-of-round shell, a shell that yields before it buckles, a real safety limit
+(the formulas give an elastic limit of a perfect shell), or a stiffened shell without tests.
+
+## Module `limit`: length limit, autofrettage, full yield and thermal stress
+
+These functions give the longest unsupported length for an external pressure, the pressure and the residual
+stresses of autofrettage of a thick cylinder, the pressure of full yield, and the thermal stress of a thick
+cylinder. A designer of a high-pressure vessel uses them for a first estimate. `Criterion` is `Tresca` or
+`VonMisesClosedEnds` (a wall that does not get longer). The material is elastic and perfectly plastic.
+
+| Function | Gives |
+|---|---|
+| `largest_unsupported_length(p, e, nu, t, d, design_factor)` | `LengthLimit::Length(m)` or `AnyLength`; plain call only |
+| `autofrettage_pressure(r_i, r_o, c, sy, criterion)` | pressure that brings the plastic zone to radius `c` |
+| `autofrettage_residual_stresses(r_i, r_o, c, sy, criterion, r)` | residual radial and hoop stress; `bore_reyields` flag |
+| `full_yield_pressure(r_i, r_o, sy, criterion)` | `2 k Sy ln(r_o/r_i)`; it is **not** a burst pressure |
+| `thick_cylinder_thermal_stress(e, alpha, nu, r_i, r_o, dt, r)` | radial, hoop and axial stress |
+
+```rust
+use ricemath_pressure::limit::{autofrettage_pressure_u, Criterion};
+use ricemath_pressure::Measured;
+let m = |v, s| Measured::new(v, s).unwrap();
+let u = autofrettage_pressure_u(m(0.1, 0.0), m(0.2, 0.0), m(0.15, 0.002), m(700e6, 20e6), Criterion::Tresca).unwrap();
+assert!(u.value > 0.0 && u.std_dev > 0.0);
+```
+
+When not to use this: a real safety limit, a gun or a high-pressure vessel without tests, a dent or an out-of-round
+shell, a material that hardens or has the Bauschinger effect (the residual stress is then different), or a burst
+estimate of a real metal (no formula is given).

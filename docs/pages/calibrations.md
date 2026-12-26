@@ -7,3 +7,5 @@ Rule: a set is shipped only when its source was read and the reading agrees with
 make a set of their own with a struct expression or by changing a copy of a named set; it has the key that the user gives it.
 
 The module `cylinder` uses no calibration set.
+
+The modules `external` and `limit` use no calibration set. The coefficients 2.42 and 0.45 are part of the printed form of formula [9] and are named in its documentation.

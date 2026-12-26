@@ -1,0 +1,9 @@
+name: external_collapse
+signature: "fn external_collapse(e: f64, nu: f64, t: f64, d: f64, length: f64) -> Result<ExternalCollapse, Error>"
+formula: "p = max(long tube, finite length); governing says which"
+units: "E Pa; lengths m; result Pa and CollapseMode"
+range: "as the finite-length formula; a short tube gives the long-tube value"
+errors: "OutOfRange{e|nu|t|d|length}"
+settings: "none (no `_with` form)"
+derivatives: "none (the result has a mode; use the two formulas for the forms with uncertainty)"
+citation: "long-tube formula [A] and finite-length formula [9] of report 385 of the U.S. Experimental Model Basin (1934), page 3 of the report, read on the page image; see docs/expansion/external-pressure-yield-and-burst-rs.md"
