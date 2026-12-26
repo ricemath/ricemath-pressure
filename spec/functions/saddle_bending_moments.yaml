@@ -1,0 +1,9 @@
+name: saddle_bending_moments
+signature: "fn saddle_bending_moments(q: f64, l: f64, r: f64, h: f64, a: f64) -> Result<SaddleMoments<f64>, Error>"
+formula: "D = 1 + 4 h / (3 l), w = r^2 - h^2; midspan Q L / 4 ((1 + 2 w / L^2) / D - 4 A / L); saddle Q (-A + (A - A^2 / L + w / (2 L)) / D)"
+units: "q N; lengths m; moments N m"
+range: "q >= 0, l > 0, r, h >= 0, 0 <= a <= l / 2"
+errors: "OutOfRange{q|l|r|h|a}"
+settings: "none (no `_with` form)"
+derivatives: "exact"
+citation: "derived from mechanics (Lame solution, stress state, statics of a beam, thin tube theory); no source document was read; see docs/expansion/piping-and-saddle-supports-rs.md"

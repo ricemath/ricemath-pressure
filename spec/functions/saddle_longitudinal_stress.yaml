@@ -1,0 +1,9 @@
+name: saddle_longitudinal_stress
+signature: "fn saddle_longitudinal_stress(m: f64, r: f64, t: f64, k1: f64) -> Result<f64, Error>"
+formula: "M / (K1 pi R^2 t)"
+units: "N m; m; Pa"
+range: "m finite, r, t, k1 > 0"
+errors: "OutOfRange{m|r|t|k1}"
+settings: "none (no `_with` form)"
+derivatives: "exact"
+citation: "derived from mechanics (Lame solution, stress state, statics of a beam, thin tube theory); no source document was read; see docs/expansion/piping-and-saddle-supports-rs.md"

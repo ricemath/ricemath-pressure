@@ -1,0 +1,9 @@
+name: pipe_sustained_stress
+signature: "fn pipe_sustained_stress(p: f64, d: f64, t: f64, f_axial: f64, m_in: f64, m_out: f64, m_t: f64, i_in: f64, i_out: f64, area: f64, z: f64) -> Result<f64, Error>"
+formula: "S_a = (F_a + P pi d_i^2 / 4) / A with d_i = d - 2 t; then sqrt((|S_a| + S_b)^2 + 4 S_t^2) with S_b and S_t as in the bending and torsion functions"
+units: "p Pa; d, t m; f_axial N; moments N m; area m^2; z m^3"
+range: "p >= 0, d > 2 t > 0, area > 0, z > 0, factors >= 0"
+errors: "OutOfRange{p|d|t|f_axial|m_in|m_out|m_t|i_in|i_out|area|z}"
+settings: "none (no `_with` form)"
+derivatives: "exact; Unavailable where s_a = 0 or a root is 0"
+citation: "derived from mechanics (Lame solution, stress state, statics of a beam, thin tube theory); no source document was read; see docs/expansion/piping-and-saddle-supports-rs.md"

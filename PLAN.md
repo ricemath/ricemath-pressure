@@ -37,7 +37,7 @@ SI everywhere: m, kg, s, N, Pa, rad, K. Another unit is in the name of the argum
 | `PRESS-CYLINDERS-UNDER-PRESSURE-RS` (done) | thin and thick cylinders, spheres and shrink-fitted cylinders |
 | `PRESS-VESSEL-CODE-THICKNESS-FORMULAS-RS` (done) | thickness formulas for shells, heads, covers, openings and bolts, derived from mechanics |
 | `PRESS-EXTERNAL-PRESSURE-YIELD-AND-BURST-RS` (done) | collapse under external pressure, autofrettage, burst and thermal stress |
-| `PRESS-PIPING-AND-SADDLE-SUPPORTS-RS` | pipe wall thickness, pipe stresses and vessels on two saddles |
+| `PRESS-PIPING-AND-SADDLE-SUPPORTS-RS` (done) | pipe wall thickness, pipe stresses and vessels on two saddles |
 
 After the chain: the batch calls, then the other languages (C, Python and JavaScript first) and the user pages with worked examples.
 
