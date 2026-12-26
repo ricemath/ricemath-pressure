@@ -155,8 +155,10 @@ test("settings: default, set, yaml, describe; config cases of spec/config_cases.
 test("register: an error becomes a CustomFunctions error", () => {
   const got: Record<string, (...a: Arg[]) => unknown> = {};
   class HostError extends Error {
-    constructor(readonly code: string, message: string) {
+    readonly code: string;
+    constructor(code: string, message: string) {
       super(message);
+      this.code = code;
     }
   }
   register({ associate: (id, f) => void (got[id] = f), Error: HostError, ErrorCode: { invalidValue: "#VALUE!", invalidNumber: "#NUM!" } });
