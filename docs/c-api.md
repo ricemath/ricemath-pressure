@@ -184,6 +184,10 @@ each has its own settings block and gets the result of the single thread.
 
 Ada has its own code in `ada/`, not a binding to this API. The AUnit test of `ada/` reads the header `capi/include/ricemath_pressure.h` for the function names.
 
+## Perl
+
+The folder `perl/` binds this header with FFI::Platypus. `tools/gen_perl.py` reads the header and writes `perl/lib/Math/RiceMath/Pressure/Functions.pm`; the test `perl/t/00-coverage.t` reads the header and checks that each function has a Perl wrapper.
+
 ## Excel add-in
 
 The folder `excel-xll/` uses this header. `tools/gen_excel_xll.py` reads `capi/include/ricemath_pressure.h` and writes the list of functions (`excel-xll/src/udf_list.h`, `udf_u_list.h`) and the call code (`excel-xll/generated/`). The plain call and the `_u` call of each function are in the add-in; the `settings_` calls are used by the `PRESSURE_SETTINGS_*` functions; the `_propagate` and `_batch` calls are not yet.
