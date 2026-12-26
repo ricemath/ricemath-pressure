@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The package is tested as the user gets it: the gate and the platform runs unpack the `.crate` file and run `cargo test` there; tests of the repository (`ci_gate_triggers`, `ci_workflows`, `exact_numbers`, `python_functions`, `python_settings`, `python_user`, `settings_data`) stay out of the package and run in the gate.
 - Go library (`go/`): all functions of the modules `limit` and `piping` with `U` and `Propagate` forms, replay tests of `tests/data/external.tsv` and `tests/data/piping.tsv`, and an updated user page.
 - Go library (`go/`): all functions of the module `thickness` with `U` and `Propagate` forms (`go/thickness.go`, forms from `tools/gen_go_forms.py`), replay tests of `tests/data/thickness.tsv`, and the module is off the open list of `TestCoverage`.
 - Go library (`go/`): all functions of the modules `cylinder` and `external` with `U` and `Propagate` forms (written by `tools/gen_go_forms.py`), replay tests, and a coverage test that fails for a missing function of a module that is not on its open list.
