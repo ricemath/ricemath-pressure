@@ -108,6 +108,17 @@ ROOT=$(pwd)
 (cd "$MEXDIR" && mkoctfile --mex -Wall -I"$ROOT/capi/include" "$ROOT/matlab/src/ricemath_pressure_mex.c" "$ROOT/target/debug/libricemath_pressure_capi.a" -lpthread -ldl -lm -o "$MEXDIR/ricemath_pressure_mex.mex")
 octave --no-gui --norc --eval "addpath('$MEXDIR'); addpath('$ROOT/matlab'); addpath('$ROOT/matlab/tests'); run_tests"
 octave --no-gui --norc --eval "addpath('$MEXDIR'); addpath('$ROOT/matlab'); run('$ROOT/matlab/tests/readme_example.m')" | diff - matlab/tests/readme_example.expected
+echo "== Excel XLL: generated files, Windows build (mingw), exports, registration text, host replay of the reference data"
+for tool in x86_64-w64-mingw32-gcc x86_64-w64-mingw32-objdump; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+python3 -I tools/gen_excel_xll.py --check
+sh excel-xll/build.sh
+target/excel-xll/replay .
+python3 -I tools/check_excel_xll_readme.py
 echo "== Go library: gofmt, go vet, golangci-lint, go test -race"
 for tool in go golangci-lint; do
     if ! command -v "$tool" >/dev/null 2>&1; then

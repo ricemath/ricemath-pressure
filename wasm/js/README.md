@@ -80,3 +80,7 @@ The same library is also available for MATLAB and GNU Octave (`matlab/README.md`
 ## Licence
 
 MIT OR Apache-2.0.
+
+## Excel
+
+The same functions are in Excel as the add-in `excel-xll/` (names `PRESSURE_<FUNCTION>`, with the ending `_U` for an uncertain number); see `excel-xll/README.md`.
