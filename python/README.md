@@ -177,9 +177,7 @@ Pass a `Settings` with `settings=` to one call. An enum argument is a member (`S
 | `cylinder_pressure_hoop_batch(t, r, s, e)` | t m, r m, s Pa, e joint factor -> Pa |
 <!-- functions:end -->
 
-The same library is also available for Java (`java/README.md`) and for JavaScript (`wasm/js/README.md`).
-
-The same library is available for Perl: see `perl/README.md`.
+The same library is available for Fortran in `fortran/` (see `fortran/README.md`), for Java (`java/README.md`), for Perl in `perl/` (see `perl/README.md`) and for JavaScript in `wasm/js/`.
 
 The same functions are in other languages: C (`docs/c-api.md`), JavaScript (`wasm/js/`) and Excel (`excel/`, `RICEMATH.PRESSURE.<NAME>`).
 

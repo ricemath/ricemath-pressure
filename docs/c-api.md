@@ -186,6 +186,10 @@ for example `tar -xzf ricemath-pressure-capi-<version>-x86_64-unknown-linux-gnu.
 The test `four_threads_with_own_settings_get_the_single_thread_result` (`capi/tests/batch.rs`) runs 4 threads;
 each has its own settings block and gets the result of the single thread.
 
+## Fortran
+
+The folder `fortran/` binds this header with `iso_c_binding`. `tools/gen_fortran.py` reads the header and writes `fortran/src/ricemath_pressure.f90`; the gate fails when a committed file differs. A function with a `_u` or `_propagate` form in the header has the same forms in Fortran. See `fortran/README.md`.
+
 ## Java
 
 The folder `java/` binds this C library with the Foreign Function and Memory API of Java 22 or later. `tools/gen_java.py` reads `capi/include/ricemath_pressure.h` and writes `java/generated/`; the gate fails when a committed file differs. `java/test/` has a coverage test that reads the same header.

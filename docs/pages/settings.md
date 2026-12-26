@@ -120,6 +120,10 @@ print(s.describe())                                 # or s.describe(as_dict=True
 
 `describe()` gives, for each key, the value, the standard deviation, the unit, the citation and where the value came from: `default`, `file <path> line <n>`, `environment variable <name>` or `program`. A value that a program or a file sets for one key has no citation. Use it to say in a paper which numbers were used. One call can take `settings=`; see `python/README.md`.
 
+## Fortran
+
+The type `settings_t` of the Fortran module gives the same calls: `settings_default`, `settings_get`, `settings_set`, `settings_apply_yaml`, `settings_apply_file`, `settings_apply_env`, `settings_to_yaml` and `settings_describe`. See `fortran/README.md`.
+
 ## Java
 
 The class `com.ricemath.pressure.Settings` has the same three ways: `Settings.fromFile(path)`, `Settings.fromEnv()` and `Settings.setDefault(settings)`. It also has `yaml()` and `describe()`. Java reads the file and the environment; the C library parses the text. See `java/README.md`.

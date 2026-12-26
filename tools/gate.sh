@@ -154,13 +154,16 @@ for t in replay settings uncertain invalid coverage; do
         target/debug/libricemath_pressure_capi.a -lpthread -ldl -lm
     "$COBOL_OUT/test_$t"
 done
-echo "== Perl package: tools, perlcritic, perltidy, prove"
-for tool in perl prove perlcritic perltidy; do
+echo "== Fortran package: generated files, build with -std=f2018 -Wall -Wextra -Werror, tests"
+for tool in gfortran fpm perl prove perlcritic perltidy; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "gate: missing tool: $tool" >&2
         exit 1
     fi
 done
+python3 -I tools/gen_fortran.py --check
+(cd fortran && fpm test --flag "-std=f2018 -Wall -Wextra -Werror" --link-flag "-L$PWD/../target/debug -Wl,-rpath,$PWD/../target/debug")
+echo "== Perl package: tools, perlcritic, perltidy, prove"
 if ! perl -MFFI::Platypus -MTest2::V0 -e1 2>/dev/null; then
     echo "gate: missing Perl module: FFI::Platypus or Test2::V0" >&2
     exit 1
