@@ -122,16 +122,21 @@ jobs:
               apk add --no-cache build-base
               cargo fetch --locked
               # Split optional flags into arguments without evaluating shell code or globs.
+              # Globbing is off only for this split; it is on for the star patterns below.
               set -f
               set -- $EXTRA_ARGS
+              set +f
               cargo package --no-verify --allow-dirty --locked
               pkg_root="${CARGO_TARGET_DIR:-target}/package"
               set -- "$pkg_root"/"$CRATE_NAME"-*.crate
-              if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "expected exactly one .crate file"; exit 1; fi
+              if [ "$#" -ne 1 ]; then echo "expected exactly one .crate file in $pkg_root for $CRATE_NAME, found $# match(es)"; exit 1; fi
+              if [ ! -f "$1" ]; then echo "expected exactly one .crate file, but $1 is not a regular file"; exit 1; fi
               mkdir -p /tmp/unpacked
               tar -xzf "$1" -C /tmp/unpacked
               (cd /tmp/unpacked/"$CRATE_NAME"-* && CARGO_TARGET_DIR=/work/target/package-test cargo test --release)
+              set -f
               set -- $EXTRA_ARGS
+              set +f
               cargo test --release --locked -j 2 --workspace --exclude "$CRATE_NAME" --exclude "$WASM_PACKAGE" "$@"
               cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
               library="target/release/lib$(printf "%s" "$C_LIBRARY_PACKAGE" | tr - _).a"
@@ -156,6 +161,15 @@ jobs:
           tool: cross
       - name: Install QEMU handlers and cross
         run: docker run --privileged --rm tonistiigi/binfmt --install all
+      - name: Check the QEMU handler version (s390x and powerpc64le)
+        if: matrix.target == 's390x-unknown-linux-gnu' || matrix.target == 'powerpc64le-unknown-linux-gnu'
+        shell: bash
+        run: |
+          version_text="$(docker run --rm --privileged tonistiigi/binfmt --version 2>&1)" || { echo "binfmt --version failed: $version_text"; exit 1; }
+          major="$(printf '%s\n' "$version_text" | grep -Eo '[0-9]+\.[0-9]+' | head -n 1 | cut -d. -f1)"
+          if [ -z "$major" ]; then echo "no QEMU version number found in: $version_text"; exit 1; fi
+          if [ "$major" -lt 8 ]; then echo "QEMU major version $major is below 8"; exit 1; fi
+          echo "QEMU handlers registered, major version $major"
       - run: cargo fetch --locked
       - name: Test root package under cross and QEMU
         shell: bash
