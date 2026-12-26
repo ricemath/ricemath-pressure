@@ -94,6 +94,10 @@ The same calls exist in Excel as `RICEMATH.PRESSURE.<NAME>` (see `excel/README.m
 
 The COBOL programs call the same C library: see `cobol/README.md`.
 
+## Ada
+
+The Ada library in `ada/` has the same function names, units and errors for the Lame functions of the module `cylinder` (plain, `_U` and `_Propagate` forms); see `ada/README.md`.
+
 ## Perl
 
 The Perl package in `perl/` has the same function names, settings calls and errors as this package; see `perl/README.md`.

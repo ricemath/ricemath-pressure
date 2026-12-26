@@ -181,7 +181,7 @@ The same library is available for Fortran in `fortran/` (see `fortran/README.md`
 
 The same functions are in other languages: C (`docs/c-api.md`), JavaScript (`wasm/js/`) and Excel (`excel/`, `RICEMATH.PRESSURE.<NAME>`).
 
-The same library is also available for C# (`csharp/README.md`), COBOL (`cobol/README.md`), JavaScript (`wasm/js/README.md`), MATLAB and GNU Octave (`matlab/README.md`) and Perl (`perl/README.md`), with the same function names, settings and errors.
+The same library is also available for Ada (`ada/README.md`), C# (`csharp/README.md`), COBOL (`cobol/README.md`), JavaScript (`wasm/js/README.md`), MATLAB and GNU Octave (`matlab/README.md`) and Perl (`perl/README.md`), with the same function names, settings and errors.
 
 ## Excel add-in
 

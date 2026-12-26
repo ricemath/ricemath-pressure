@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ada library `ada/` (Alire crate `ricemath_pressure`, not published): result records with a status, uncertain numbers, the Lame functions of `cylinder` with plain, `_U` and `_Propagate` forms, AUnit tests (replay, invalid input, uncertain numbers, coverage of the C header), `ada/gate.sh`, a gate step and a user page `ada/README.md`; the other modules and the settings calls are open.
 - Fortran module `ricemath_pressure` (`fortran/`, fpm): all functions of the C header, `measured` and `_propagate` forms, `settings_t`, the calls on arrays; `tools/gen_fortran.py` writes the code and the gate builds it with `-std=f2018 -Wall -Wextra -Werror` and runs the tests.
 - Java package `java/` (`com.ricemath.pressure`, not published): the Foreign Function and Memory API over the C library, `tools/gen_java.py`, `Settings`, uncertain forms, replay, coverage, error and thread tests, the user page `java/README.md`, and the gate steps.
 - The gate workflow `ci.yml` starts for pushes to `main`, `dev-*`, `release/**` and tags, and for pull requests; a push of a task branch starts no run. A newer run of a development branch cancels the older one; a release branch or a tag run is never cancelled. The test `tests/ci_gate_triggers.rs`.

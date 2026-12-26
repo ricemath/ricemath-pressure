@@ -1,0 +1,6 @@
+name = "ricemath_pressure"
+description = "Formulas for vessels and pipes under pressure, with uncertain numbers"
+version = "0.1.0"
+licenses = "MIT OR Apache-2.0"
+authors = ["Kevin J. Rice"]
+tags = ["engineering", "pressure-vessel", "uncertainty"]

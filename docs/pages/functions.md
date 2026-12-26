@@ -245,6 +245,10 @@ Each function of this page is also in the MATLAB and GNU Octave package `matlab/
 
 Each function of this page is available in COBOL under its C name `rm_pressure_<name>`; the list with the arguments is in `cobol/README.md`.
 
+## Ada
+
+The Ada library (`ada/`) has `lame_radial_stress`, `lame_hoop_stress` and `thick_sphere_stresses` of this page as `Lame_Radial_Stress`, `Lame_Hoop_Stress` and `Thick_Sphere_Stresses` in the package `Ricemath_Pressure.Cylinder`, each with the plain, `_U` and `_Propagate` forms, and the same inputs, units and results. A call gives a result record with a status, not an exception. See `ada/README.md`.
+
 ## Perl
 
 The Perl package (`perl/`) has each function of this page under the same name. A call returns a number, or a hash for several results; the option `std_dev` gives an uncertain result. Inputs, units and results are in `perl/README.md`.
