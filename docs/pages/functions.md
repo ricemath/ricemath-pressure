@@ -226,3 +226,7 @@ let bad = saddle_shear_stress_batch(&v, &r, &t, &mut out).unwrap().unwrap();
 assert_eq!(bad.index, 2);          // the third wall is invalid
 assert!(out[2].is_nan() && out[0].is_finite());
 ```
+
+## Excel
+
+Each function of this page is an Excel function `RICEMATH.PRESSURE.<NAME>` with the name in capitals, for example `RICEMATH.PRESSURE.LAME_HOOP_STRESS`. A range for an input gives an array. A function with a `_u` or `_propagate` form also has `<NAME>_U` (inputs, one standard deviation for each number, optional correlation matrix; the result is value, std_dev and note). An error gives `#VALUE!` or `#NUM!` with the argument name. See `excel/README.md`.

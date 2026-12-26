@@ -119,3 +119,7 @@ print(s.describe())                                 # or s.describe(as_dict=True
 ```
 
 `describe()` gives, for each key, the value, the standard deviation, the unit, the citation and where the value came from: `default`, `file <path> line <n>`, `environment variable <name>` or `program`. A value that a program or a file sets for one key has no citation. Use it to say in a paper which numbers were used. One call can take `settings=`; see `python/README.md`.
+
+## Excel
+
+Excel keeps one set of default settings. `SETTINGS_RESET`, `SETTINGS_FROM_YAML(text)`, `SETTINGS_FROM_ENV(text)`, `SETTINGS_SET(key, value, std_dev)`, `SETTINGS_GET(key)`, `SETTINGS_YAML()` and `SETTINGS_DESCRIBE()` use the config parser of the C library. Excel cannot read a file, so the text of the file is given in a cell. See `excel/README.md`.

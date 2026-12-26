@@ -79,3 +79,5 @@ const fromEnv = new Settings().applyEnv(process.env);
 ## Licence
 
 MIT OR Apache-2.0.
+
+Excel: the folder `excel/` uses this package for the custom functions of the namespace `RICEMATH.PRESSURE`; see `excel/README.md`.

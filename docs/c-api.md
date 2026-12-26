@@ -173,3 +173,7 @@ NULL input status: 100 (null pointer is 100)
 
 The test `four_threads_with_own_settings_get_the_single_thread_result` (`capi/tests/batch.rs`) runs 4 threads;
 each has its own settings block and gets the result of the single thread.
+
+## Excel
+
+The folder `excel/` is a language binding of this header (Office.js custom functions, namespace `RICEMATH.PRESSURE`). `tools/gen_excel.py` reads this header and writes `excel/generated/`; a test fails when a function of the header has no Excel function. A name `rm_pressure_<name>` is `RICEMATH.PRESSURE.<NAME>`; the forms `_u` and `_propagate` are `<NAME>_U`.
