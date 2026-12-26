@@ -1,0 +1,22 @@
+{
+  "name": "@ricemath/pressure",
+  "version": "0.1.0",
+  "description": "Pressure vessel and piping formulas with settings and uncertain numbers (WebAssembly).",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    "./ricemath_pressure.wasm": "./ricemath_pressure.wasm"
+  },
+  "license": "MIT OR Apache-2.0",
+  "sideEffects": false,
+  "private": true,
+  "files": [
+    "index.js", "index.d.ts", "runtime.js", "settings.js", "functions.js", "functions.d.ts",
+    "types.d.ts", "ricemath_pressure.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE"
+  ],
+  "scripts": {
+    "test": "node --test test/"
+  }
+}

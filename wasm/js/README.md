@@ -1,0 +1,81 @@
+<!-- user-page -->
+# @ricemath/pressure
+
+Formulas for pressure vessels, thick cylinders and process piping, for web pages and Node. You give
+plain numbers and get plain numbers. A value with a standard deviation gives a result with a standard
+deviation. Units are SI (Pa, m); angles are in radians. This is a calculation aid, not a code check.
+
+```sh
+npm install @ricemath/pressure   # not published yet; the package files are in wasm/js/
+```
+
+## Use
+
+Call `init` once with the bytes of the `.wasm` file (the package reads no file and no environment by itself).
+Then each function takes an object with the Rust argument names (or plain arguments).
+
+```js
+import { readFileSync } from "node:fs";
+import { init, lameHoopStress, thickCylinderBoreCheck, Settings, PressureError } from "@ricemath/pressure";
+
+await init(readFileSync(new URL("ricemath_pressure.wasm", import.meta.resolve("@ricemath/pressure"))));
+
+// A number gives a number: hoop stress at the bore in Pa.
+console.log(lameHoopStress({ p_i: 50e6, p_o: 0, r_i: 0.05, r_o: 0.1, r: 0.05 }));
+
+// An argument {value, stdDev} gives an uncertain result.
+const u = lameHoopStress({ p_i: { value: 50e6, stdDev: 1e6 }, p_o: 0, r_i: 0.05, r_o: 0.1, r: 0.05 });
+console.log(u.value, u.stdDev);
+
+// A function with several outputs gives an object; the end condition may be a name.
+const bore = thickCylinderBoreCheck({ p_i: 50e6, p_o: 0, r_i: 0.05, r_o: 0.1, nu: 0.3, sy: 400e6, ends: "closed" });
+console.log(bore.vonMises, bore.safetyFactor);
+
+// An error is a PressureError with kind, argument and reason.
+try {
+  lameHoopStress({ p_i: 1, p_o: 0, r_i: 0.1, r_o: 0.05, r: 0.05 });
+} catch (e) {
+  if (e instanceof PressureError) console.log(e.kind, e.argument);
+}
+
+// Settings: get, set, setNamed, fromYaml, fromEnvText, yaml and fingerprint.
+const s = new Settings().set("constants.speed_of_light", 3e8);
+console.log(s.get("constants.speed_of_light").value, s.fingerprint() !== new Settings().fingerprint());
+```
+
+Output of this example (the gate compares it):
+
+```text
+83333333.33333333
+83333333.33333333 1666666.6666666667
+115470053.83792515 3.464101615137755
+OutOfRange r_o
+300000000 true
+```
+
+## Function names
+
+`lameHoopStress` is the camelCase of `lame_hoop_stress`. For each Rust function:
+
+| Name | Gives |
+|---|---|
+| `name(args)` | the plain call; an argument `{value, stdDev}` gives `{value, stdDev, warning}` |
+| `namePropagate(args)` | `{result, gradient}`; `args.correlation` is an optional matrix |
+| `nameBatch({...arrays})` | a `Float64Array`; an error has `index` of the first bad row |
+
+Enums are numbers or names: `shape` (`"cylinder"`, `"sphere"`), `ends` (`"open"`, `"closed"`,
+`"planeStrain"`), `edge` (`"clamped"`, `"freeTurning"`), `criterion` (`"tresca"`, `"vonMisesClosedEnds"`).
+The call gives the memory back after each call, also after an error.
+
+## Settings from a file or the environment (Node)
+
+```js
+const fromFile = Settings.fromYaml(readFileSync("pressure.yml", "utf8"));
+const fromEnv = new Settings().applyEnv(process.env);
+```
+
+`Settings.fromEnvText(text)` reads the text of a `.env` file. `settings.yaml()` writes the settings back as text.
+
+## Licence
+
+MIT OR Apache-2.0.
