@@ -94,5 +94,14 @@ cmp LICENSE-APACHE wasm/js/LICENSE-APACHE
 tsc -p wasm/js
 node --test wasm/js/test/package.test.mjs
 node wasm/js/test/readme.mjs
+echo "== Fortran package: generated files, build with -std=f2018 -Wall -Wextra -Werror, tests"
+for tool in gfortran fpm; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+python3 -I tools/gen_fortran.py --check
+(cd fortran && fpm test --flag "-std=f2018 -Wall -Wextra -Werror" --link-flag "-L$PWD/../target/debug -Wl,-rpath,$PWD/../target/debug")
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'
