@@ -185,3 +185,7 @@ each has its own settings block and gets the result of the single thread.
 ## Fortran
 
 The folder `fortran/` binds this header with `iso_c_binding`. `tools/gen_fortran.py` reads the header and writes `fortran/src/ricemath_pressure.f90`; the gate fails when a committed file differs. A function with a `_u` or `_propagate` form in the header has the same forms in Fortran. See `fortran/README.md`.
+
+## Excel add-in
+
+The folder `excel-xll/` uses this header. `tools/gen_excel_xll.py` reads `capi/include/ricemath_pressure.h` and writes the list of functions (`excel-xll/src/udf_list.h`, `udf_u_list.h`) and the call code (`excel-xll/generated/`). The plain call and the `_u` call of each function are in the add-in; the `settings_` calls are used by the `PRESSURE_SETTINGS_*` functions; the `_propagate` and `_batch` calls are not yet.

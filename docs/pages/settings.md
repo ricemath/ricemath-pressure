@@ -123,3 +123,7 @@ print(s.describe())                                 # or s.describe(as_dict=True
 ## Fortran
 
 The type `settings_t` of the Fortran module gives the same calls: `settings_default`, `settings_get`, `settings_set`, `settings_apply_yaml`, `settings_apply_file`, `settings_apply_env`, `settings_to_yaml` and `settings_describe`. See `fortran/README.md`.
+
+## Excel
+
+The Excel add-in `excel-xll/` gives the settings calls `PRESSURE_SETTINGS_*` (default, set, get, YAML text, file, variables `RICEMATH_PRESSURE_*`, describe); see `excel-xll/README.md`.

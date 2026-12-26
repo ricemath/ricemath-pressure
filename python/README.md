@@ -178,3 +178,7 @@ Pass a `Settings` with `settings=` to one call. An enum argument is a member (`S
 <!-- functions:end -->
 
 The same library is available for Fortran in `fortran/` (see `fortran/README.md`) and for JavaScript in `wasm/js/`.
+
+## Excel
+
+The same functions are in Excel as the add-in `excel-xll/` (names `PRESSURE_<FUNCTION>`, with the ending `_U` for an uncertain number); see `excel-xll/README.md`.
