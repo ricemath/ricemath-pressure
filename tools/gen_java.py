@@ -135,7 +135,7 @@ def generate():
             params.append(f"     * @param {lower_camel(f)} the value `{f}` of the result")
         o += [f"    /** {jd(sdoc)}", *[p.replace("`", "") for p in params], "     */",
               f"    public record {cls}({', '.join(comps)}) {{", "    }", ""]
-        unc = next((props[n] for n, (a, out, d) in funcs.items() if out == sname and props.get(n)), None)
+        unc = next((props[n] for n, (_a, out, _d) in funcs.items() if out == sname and props.get(n)), None)
         if unc is None:
             unc = [f for f, k in fields if k == "d"]
         o += [f"    /** Uncertain form of {{@link {cls}}}: each output is an {{@link Uncertain}}.",
@@ -146,7 +146,6 @@ def generate():
         spec = read_spec(name)
         jname = lower_camel(name)
         scalar = out == "double"
-        floats = [(arg_name(n)) for n, k in args if k == "float"]
         pl = [(f"double {arg_name(n)}" if k == "float" else f"{ARG_ENUM[n]} {arg_name(n)}") for n, k in args]
         um = [(f"Measured {arg_name(n)}" if k == "float" else f"{ARG_ENUM[n]} {arg_name(n)}") for n, k in args]
         call = ", ".join(arg_name(n) if k == "float" else f"{arg_name(n)}.code" for n, k in args)
@@ -173,15 +172,15 @@ def generate():
             o += [f'        return Native.scalar("{name}"{", " + call if call else ""});']
         else:
             cls, layout, fields, unc = recs[out]
-            o += [f'        double[] r = Native.record("{name}", "{layout}"{", " + call if call else ""});']
+            o += [f'        double[] out = Native.record("{name}", "{layout}"{", " + call if call else ""});']
             conv = []
             for i, (f, k) in enumerate(fields):
                 if k == "d":
-                    conv.append(f"r[{i}]")
+                    conv.append(f"out[{i}]")
                 elif FIELD_ENUM.get((out, f)):
-                    conv.append(f"{FIELD_ENUM[(out, f)]}.fromCode((int) r[{i}])")
+                    conv.append(f"{FIELD_ENUM[(out, f)]}.fromCode((int) out[{i}])")
                 else:
-                    conv.append(f"r[{i}] != 0")
+                    conv.append(f"out[{i}] != 0")
             o += [f"        return new {cls}({', '.join(conv)});"]
         o += ["    }", ""]
         o += pdoc("This call takes the settings that the caller chose. No formula reads a setting yet.", "s")

@@ -416,8 +416,8 @@ public final class Pressure {
      * @throws PressureException when an input is not valid
      */
     public static Membrane thinWallMembraneStresses(double p, double r, double t, Shape shape, Ends ends) {
-        double[] r = Native.record("thin_wall_membrane_stresses", "ddd", p, r, t, shape.code, ends.code);
-        return new Membrane(r[0], r[1], r[2]);
+        double[] out = Native.record("thin_wall_membrane_stresses", "ddd", p, r, t, shape.code, ends.code);
+        return new Membrane(out[0], out[1], out[2]);
     }
 
     /** Thin-wall membrane stresses: p in Pa, r and t in m..
@@ -850,8 +850,8 @@ public final class Pressure {
      * @throws PressureException when an input is not valid
      */
     public static BoreCheck thickCylinderBoreCheck(double pI, double pO, double rI, double rO, double nu, double sy, Ends ends) {
-        double[] r = Native.record("thick_cylinder_bore_check", "dddddd", pI, pO, rI, rO, nu, sy, ends.code);
-        return new BoreCheck(r[0], r[1], r[2], r[3], r[4], r[5]);
+        double[] out = Native.record("thick_cylinder_bore_check", "dddddd", pI, pO, rI, rO, nu, sy, ends.code);
+        return new BoreCheck(out[0], out[1], out[2], out[3], out[4], out[5]);
     }
 
     /** Stresses at the bore of a thick cylinder; sy in Pa..
@@ -927,8 +927,8 @@ public final class Pressure {
      * @throws PressureException when an input is not valid
      */
     public static ThickSphere thickSphereStresses(double pI, double pO, double rI, double rO, double r) {
-        double[] r = Native.record("thick_sphere_stresses", "dd", pI, pO, rI, rO, r);
-        return new ThickSphere(r[0], r[1]);
+        double[] out = Native.record("thick_sphere_stresses", "dd", pI, pO, rI, rO, r);
+        return new ThickSphere(out[0], out[1]);
     }
 
     /** Stresses of a thick sphere at radius r in m..
@@ -1085,8 +1085,8 @@ public final class Pressure {
      * @throws PressureException when an input is not valid
      */
     public static CompoundStresses compoundCylinderStresses(double delta, double pI, double pO, double rI, double rC, double rO, double eInner, double nuInner, double eOuter, double nuOuter, double r) {
-        double[] r = Native.record("compound_cylinder_stresses", "dd", delta, pI, pO, rI, rC, rO, eInner, nuInner, eOuter, nuOuter, r);
-        return new CompoundStresses(r[0], r[1]);
+        double[] out = Native.record("compound_cylinder_stresses", "dd", delta, pI, pO, rI, rC, rO, eInner, nuInner, eOuter, nuOuter, r);
+        return new CompoundStresses(out[0], out[1]);
     }
 
     /** Stresses of a compound cylinder at radius r in m..
@@ -1563,8 +1563,8 @@ public final class Pressure {
      * @throws PressureException when an input is not valid
      */
     public static HeadStresses ellipsoidalHeadStresses(double p, double a, double b, double t) {
-        double[] r = Native.record("ellipsoidal_head_stresses", "ddd", p, a, b, t);
-        return new HeadStresses(r[0], r[1], r[2]);
+        double[] out = Native.record("ellipsoidal_head_stresses", "ddd", p, a, b, t);
+        return new HeadStresses(out[0], out[1], out[2]);
     }
 
     /** Membrane stresses of an ellipsoidal head; a and b in m..
@@ -1768,8 +1768,8 @@ public final class Pressure {
      * @throws PressureException when an input is not valid
      */
     public static ConeStresses conicalShellStresses(double p, double r, double t, double alpha) {
-        double[] r = Native.record("conical_shell_stresses", "dd", p, r, t, alpha);
-        return new ConeStresses(r[0], r[1]);
+        double[] out = Native.record("conical_shell_stresses", "dd", p, r, t, alpha);
+        return new ConeStresses(out[0], out[1]);
     }
 
     /** Stresses of a cone; alpha in rad..
@@ -2123,8 +2123,8 @@ public final class Pressure {
      * @throws PressureException when an input is not valid
      */
     public static OpeningBalance openingAreaBalance(double d, double tR, double t, double width, double tN, double tRn, double height, double extra) {
-        double[] r = Native.record("opening_area_balance", "dddddd", d, tR, t, width, tN, tRn, height, extra);
-        return new OpeningBalance(r[0], r[1], r[2], r[3], r[4], r[5]);
+        double[] out = Native.record("opening_area_balance", "dddddd", d, tR, t, width, tN, tRn, height, extra);
+        return new OpeningBalance(out[0], out[1], out[2], out[3], out[4], out[5]);
     }
 
     /** Area balance of an opening in m^2..
@@ -2204,8 +2204,8 @@ public final class Pressure {
      * @throws PressureException when an input is not valid
      */
     public static BoltLoads flangeBoltLoads(double g, double b, double p, double gasketStressOperation, double gasketStressSeating, double boltStress) {
-        double[] r = Native.record("flange_bolt_loads", "dddd", g, b, p, gasketStressOperation, gasketStressSeating, boltStress);
-        return new BoltLoads(r[0], r[1], r[2], r[3]);
+        double[] out = Native.record("flange_bolt_loads", "dddd", g, b, p, gasketStressOperation, gasketStressSeating, boltStress);
+        return new BoltLoads(out[0], out[1], out[2], out[3]);
     }
 
     /** Flange bolt loads in N and the bolt area in m^2..
@@ -2412,8 +2412,8 @@ public final class Pressure {
      * @throws PressureException when an input is not valid
      */
     public static CollapseResult externalCollapse(double e, double nu, double t, double d, double length) {
-        double[] r = Native.record("external_collapse", "di", e, nu, t, d, length);
-        return new CollapseResult(r[0], CollapseFormula.fromCode((int) r[1]));
+        double[] out = Native.record("external_collapse", "di", e, nu, t, d, length);
+        return new CollapseResult(out[0], CollapseFormula.fromCode((int) out[1]));
     }
 
     /** The larger of the two collapse pressures in Pa, and the formula that governs..
@@ -2515,8 +2515,8 @@ public final class Pressure {
      * @throws PressureException when an input is not valid
      */
     public static LengthLimit largestUnsupportedLength(double p, double e, double nu, double t, double d, double designFactor) {
-        double[] r = Native.record("largest_unsupported_length", "id", p, e, nu, t, d, designFactor);
-        return new LengthLimit(LengthLimitKind.fromCode((int) r[0]), r[1]);
+        double[] out = Native.record("largest_unsupported_length", "id", p, e, nu, t, d, designFactor);
+        return new LengthLimit(LengthLimitKind.fromCode((int) out[0]), out[1]);
     }
 
     /** Longest unsupported length in m for the external pressure p in Pa and a design factor..
@@ -2623,8 +2623,8 @@ public final class Pressure {
      * @throws PressureException when an input is not valid
      */
     public static AutofrettageResidual autofrettageResidualStresses(double rI, double rO, double c, double sy, Criterion criterion, double r) {
-        double[] r = Native.record("autofrettage_residual_stresses", "ddi", rI, rO, c, sy, criterion.code, r);
-        return new AutofrettageResidual(r[0], r[1], r[2] != 0);
+        double[] out = Native.record("autofrettage_residual_stresses", "ddi", rI, rO, c, sy, criterion.code, r);
+        return new AutofrettageResidual(out[0], out[1], out[2] != 0);
     }
 
     /** Residual stresses in Pa at radius r in m after autofrettage..
@@ -2764,8 +2764,8 @@ public final class Pressure {
      * @throws PressureException when an input is not valid
      */
     public static ThermalStresses thickCylinderThermalStress(double e, double alpha, double nu, double rI, double rO, double dt, double r) {
-        double[] r = Native.record("thick_cylinder_thermal_stress", "ddd", e, alpha, nu, rI, rO, dt, r);
-        return new ThermalStresses(r[0], r[1], r[2]);
+        double[] out = Native.record("thick_cylinder_thermal_stress", "ddd", e, alpha, nu, rI, rO, dt, r);
+        return new ThermalStresses(out[0], out[1], out[2]);
     }
 
     /** Thermal stresses in Pa of a thick cylinder: dt in K, radii in m..
@@ -3415,8 +3415,8 @@ public final class Pressure {
      * @throws PressureException when an input is not valid
      */
     public static SustainedCheck pipeSustainedCheck(double sL, double sH) {
-        double[] r = Native.record("pipe_sustained_check", "dd", sL, sH);
-        return new SustainedCheck(r[0], r[1]);
+        double[] out = Native.record("pipe_sustained_check", "dd", sL, sH);
+        return new SustainedCheck(out[0], out[1]);
     }
 
     /** Ratio and margin of the sustained stress s_l against the permitted stress s_h (Pa)..
@@ -3477,8 +3477,8 @@ public final class Pressure {
      * @throws PressureException when an input is not valid
      */
     public static SaddleMoments saddleBendingMoments(double q, double l, double r, double h, double a) {
-        double[] r = Native.record("saddle_bending_moments", "dd", q, l, r, h, a);
-        return new SaddleMoments(r[0], r[1]);
+        double[] out = Native.record("saddle_bending_moments", "dd", q, l, r, h, a);
+        return new SaddleMoments(out[0], out[1]);
     }
 
     /** Bending moments in N m of a vessel on two saddles: q in N, lengths in m..

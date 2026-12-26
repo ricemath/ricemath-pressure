@@ -25,6 +25,7 @@ final class Native {
     private Native() {
     }
 
+    @SuppressWarnings("restricted")
     private static SymbolLookup open() {
         String name = System.mapLibraryName("ricemath_pressure_capi");
         String given = System.getProperty("ricemath.pressure.lib", System.getenv("RICEMATH_PRESSURE_LIB"));
@@ -48,6 +49,7 @@ final class Native {
         return SymbolLookup.libraryLookup(Path.of(given), Arena.global());
     }
 
+    @SuppressWarnings("restricted")
     static MethodHandle handle(String name, FunctionDescriptor descriptor) {
         return HANDLES.computeIfAbsent(name + descriptor, k -> LOOKUP.find("rm_pressure_" + name)
             .map(s -> Linker.nativeLinker().downcallHandle(s, descriptor))
