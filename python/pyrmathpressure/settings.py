@@ -10,7 +10,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import NamedTuple
 
-from . import _ffi
+from . import _describe_data, _ffi
 from .errors import RicemathError, from_status
 
 ENV_PREFIX = "RICEMATH_PRESSURE_"
@@ -35,6 +35,64 @@ def _size_align() -> tuple[int, int]:
 
 
 _SIZE, _ALIGN = _size_align()
+_DEFAULT_SET = "codata2022"
+_KEYS = tuple(_describe_data.SETS[_DEFAULT_SET])
+_GROUPS = frozenset(k.split(".")[0] for k in _KEYS)
+_NO_CITATION = "none: the value was set directly"
+
+
+def _unquote(raw: str) -> str:
+    raw = raw.strip()
+    if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in "'\"":
+        return raw[1:-1]
+    return raw
+
+
+def _yaml_assignments(text: str) -> list[tuple[int, str, str]]:
+    """(line, key, raw value) of each `key: value` line in the section `pressure`. A light scan for the
+    origin of a value only; the C library parses the text."""
+    found: list[tuple[int, str, str]] = []
+    stack: list[tuple[int, str]] = []
+    for number, line in enumerate(text.splitlines(), 1):
+        body = line.split("#", 1)[0].rstrip()
+        if not body.strip() or ":" not in body:
+            continue
+        indent = len(body) - len(body.lstrip())
+        name, _, raw = body.strip().partition(":")
+        while stack and stack[-1][0] >= indent:
+            stack.pop()
+        path = [n for _, n in stack]
+        if not path:
+            if indent == 0:
+                stack.append((indent, name.strip()))
+            continue
+        if path[0] != "pressure":
+            continue
+        parent = ".".join(path[1:])
+        key = parent if name.strip() == "set" and parent else ".".join([*path[1:], name.strip()])
+        if raw.strip():
+            found.append((number, key, raw.strip()))
+        else:
+            stack.append((indent, name.strip()))
+    return found
+
+
+def _env_assignments(text: str) -> list[tuple[int, str, str, str]]:
+    """(line, key, raw value, variable name) of each `RICEMATH_PRESSURE_*=value` line."""
+    found = []
+    for number, line in enumerate(text.splitlines(), 1):
+        body = line.strip()
+        if body.startswith("export "):
+            body = body[7:].strip()
+        name, eq, raw = body.partition("=")
+        name = name.strip()
+        if eq and name.startswith(ENV_PREFIX):
+            found.append((number, _env_key(name), raw.strip(), name))
+    return found
+
+
+def _env_key(name: str) -> str:
+    return name[len(ENV_PREFIX) :].lower().replace("__", ".")
 
 
 def _key(name: str) -> str:
@@ -47,9 +105,12 @@ class Settings:
     `Measured` when the standard deviation is not 0). The key `k` is also set with `s.set("k", v)`;
     `k_sd` sets the standard deviation. A `str` selects a named set; a `Fraction` stays exact."""
 
-    __slots__ = ("_block", "_raw")
+    __slots__ = ("_block", "_raw", "_origin")
 
     def __init__(self) -> None:
+        self._origin: dict[str, tuple[str, str | None]] = dict.fromkeys(
+            _KEYS, ("default", _DEFAULT_SET)
+        )
         self._raw = ctypes.create_string_buffer(_SIZE + _ALIGN)
         offset = (-ctypes.addressof(self._raw)) % _ALIGN
         self._block = ctypes.c_void_p(ctypes.addressof(self._raw) + offset)
@@ -83,6 +144,27 @@ class Settings:
         self._call(fn, text, len(text), ctypes.byref(applied), config=True, path=path)
         return applied.value
 
+    def _track(self, items: list[tuple[str, str, str]]) -> None:
+        """Record the origin of each assignment (label, key, raw value) that the C library accepted.
+        A named set goes first, then the single keys, as the C library applies them."""
+        for label, key, raw in items:
+            if key in _GROUPS:
+                for k in _KEYS:
+                    if k.startswith(key + "."):
+                        self._origin[k] = (label, _unquote(raw))
+        for label, key, _raw in items:
+            base = key[:-3] if key.endswith("_sd") else key
+            if base in self._origin:
+                self._origin[base] = (label, None)
+
+    def _track_yaml(self, text: bytes, where: str) -> None:
+        body = text.decode("utf-8", "replace")
+        self._track([(f"{where} line {n}", k, r) for n, k, r in _yaml_assignments(body)])
+
+    def _track_env_text(self, text: bytes, where: str) -> None:
+        body = text.decode("utf-8", "replace")
+        self._track([(f"{where} line {n}", k, r) for n, k, r, _ in _env_assignments(body)])
+
     # -- public ------------------------------------------------------------------------------
     @classmethod
     def from_file(cls, path: str | os.PathLike[str]) -> Settings:
@@ -101,17 +183,23 @@ class Settings:
     def apply_file(self, path: str | os.PathLike[str]) -> int:
         """Apply a `.yml` file. The settings stay unchanged on an error."""
         text = Path(path).read_bytes()
-        return self._apply_text("settings_apply_yaml", text, os.fspath(path))
+        count = self._apply_text("settings_apply_yaml", text, os.fspath(path))
+        self._track_yaml(text, f"file {os.fspath(path)}")
+        return count
 
     def apply_yaml(self, text: str | bytes) -> int:
         """Apply `.yml` text."""
         data = text.encode("utf-8") if isinstance(text, str) else text
-        return self._apply_text("settings_apply_yaml", data, None)
+        count = self._apply_text("settings_apply_yaml", data, None)
+        self._track_yaml(data, "yaml text")
+        return count
 
     def apply_env_text(self, text: str | bytes) -> int:
         """Apply the text of a `.env` file."""
         data = text.encode("utf-8") if isinstance(text, str) else text
-        return self._apply_text("settings_apply_env_text", data, None)
+        count = self._apply_text("settings_apply_env_text", data, None)
+        self._track_env_text(data, "env text")
+        return count
 
     def apply_env(self, environ: Mapping[str, str] | None = None) -> int:
         """Apply each variable `RICEMATH_PRESSURE_*`, in the order of their names."""
@@ -130,7 +218,9 @@ class Settings:
                 config=True,
                 key=name,
             )
-            count += 1 if flag.value else 0
+            if flag.value:
+                count += 1
+                self._track([(f"environment variable {name}", _env_key(name), env[name])])
         return count
 
     def get(self, key: str) -> Measured:
@@ -142,6 +232,14 @@ class Settings:
 
     def set(self, key: str, value: Value) -> None:
         """Set a key. `value`: number, `Fraction`, `(value, std_dev)` or a set name."""
+        self._set(key, value)
+        self._track([("program", key, value if isinstance(value, str) else "")])
+        if isinstance(value, str) and key in _GROUPS:
+            for k in _KEYS:
+                if k.startswith(key + "."):
+                    self._origin[k] = ("program", value)
+
+    def _set(self, key: str, value: Value) -> None:
         raw = key.encode()
         if isinstance(value, str):
             name = value.encode()
@@ -197,7 +295,40 @@ class Settings:
         """An independent copy."""
         other = Settings()
         ctypes.memmove(other._block, self._block, _SIZE)
+        other._origin = dict(self._origin)
         return other
+
+    def describe(self, as_dict: bool = False) -> str | dict[str, dict[str, object]]:
+        """Which numbers are used: for each key the value, the standard deviation, the unit, the citation
+        and the source of the value (default, file with its line, environment variable, program). Text,
+        or with `as_dict=True` a dictionary of key to a dictionary."""
+        table: dict[str, dict[str, object]] = {}
+        for key in _KEYS:
+            measured = self.get(key)
+            origin, set_name = self._origin[key]
+            unit, citation = "", _NO_CITATION
+            if set_name in _describe_data.SETS:
+                unit, citation = _describe_data.SETS[set_name][key]
+            else:
+                unit = _describe_data.SETS[_DEFAULT_SET][key][0]
+            entry: dict[str, object] = {
+                "value": measured.value,
+                "std_dev": measured.std_dev,
+                "unit": unit,
+                "citation": citation,
+                "source": origin,
+            }
+            if set_name:
+                entry["set"] = set_name
+            table[key] = entry
+        if as_dict:
+            return table
+        lines = []
+        for key, e in table.items():
+            lines.append(f"{key} = {e['value']!r} (standard deviation {e['std_dev']!r}) {e['unit']}")
+            lines.append(f"  citation: {e['citation']}")
+            lines.append(f"  from: {e['source']}")
+        return "\n".join(lines) + "\n"
 
     def __eq__(self, other: object) -> bool:
         return isinstance(other, Settings) and self.yaml() == other.yaml()
@@ -228,4 +359,5 @@ def load_env_file(path: str | os.PathLike[str]) -> Settings:
     text = Path(path).read_bytes()
     s = Settings()
     s._apply_text("settings_apply_env_text", text, os.fspath(path))
+    s._track_env_text(text, f"file {os.fspath(path)}")
     return s

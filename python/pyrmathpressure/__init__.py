@@ -36,6 +36,11 @@ def effective(settings: Settings | None = None) -> Settings:
     return globals()["settings"] if settings is None else settings
 
 
+def describe(settings: Settings | None = None, as_dict: bool = False) -> str | dict[str, dict[str, object]]:
+    """`Settings.describe` of the `Settings` for one call (see `effective`)."""
+    return effective(settings).describe(as_dict=as_dict)
+
+
 __all__ = [
     "CallError",
     "ConfigError",
@@ -45,6 +50,7 @@ __all__ = [
     "SettingsError",
     "Uncertain",
     "Warning",
+    "describe",
     "effective",
     "load_env_file",
     "settings",
