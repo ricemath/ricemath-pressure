@@ -21,6 +21,8 @@ use ricemath_pressure::settings::Settings;
 use ricemath_pressure::uncertain::{Measured, UncertainError, WarningKind};
 use std::panic::catch_unwind;
 
+pub mod calls;
+
 /// Success.
 pub const RM_PRESSURE_OK: i32 = 0;
 /// `Error::OutOfRange`.
