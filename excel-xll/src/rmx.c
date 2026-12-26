@@ -10,7 +10,7 @@
 
 typedef int32_t (*rmx_adapter)(const double *a, double *o, rm_pressure_detail *d);
 
-static const rmx_adapter rmx_adapters[RMX_COUNT] = {
+static const rmx_adapter rmx_adapters[RMX_NUM_COUNT] = {
 #define RMX_UDF(n, ...) rmx_f_##n,
 #include "udf_list.h"
 #include "udf_u_list.h"
@@ -21,6 +21,7 @@ const rmx_udf rmx_table[RMX_COUNT] = {
 #define RMX_UDF(n, xl, na, kinds, no, an, on) {#n, xl, na, kinds, no, an, on},
 #include "udf_list.h"
 #include "udf_u_list.h"
+#include "udf_s_list.h"
 #undef RMX_UDF
 };
 
@@ -61,6 +62,9 @@ LPXLOPER12 rmx_invoke(int id, LPXLOPER12 *args, int n)
 {
     if (id < 0 || id >= RMX_COUNT) {
         return rmx_error(xlerrValue);
+    }
+    if (id >= RMX_NUM_COUNT) {
+        return rmx_settings_invoke(id, args, n);
     }
     const rmx_udf *u = &rmx_table[id];
     double a[RMX_MAX_ARGS];

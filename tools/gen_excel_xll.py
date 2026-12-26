@@ -122,6 +122,13 @@ def render(text):
                         f"{{\n    LPXLOPER12 v[{max(len(kinds), 1)}] = {{{vals}}};\n"
                         f"    return rmx_invoke(RMX_ID_{name}{suffix}, v, {len(kinds)});\n}}\n")
         lists[key] = "\n".join(lines) + "\n"
+    for name, nargs in re.findall(r"RMX_UDF\((\w+), \"\w+\", (\d+),", Path(ROOT, "excel-xll", "src", "udf_s_list.h").read_text(encoding="utf-8")):
+        n = int(nargs)
+        params = ", ".join(f"LPXLOPER12 a{i}" for i in range(n)) or "void"
+        vals = ", ".join(f"a{i}" for i in range(n))
+        wrap.append(f"RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_{name}({params})\n"
+                    f"{{\n    LPXLOPER12 v[{max(n, 1)}] = {{{vals}}};\n"
+                    f"    return rmx_invoke(RMX_ID_{name}, v, {n});\n}}\n")
     lists["wrap"] = "\n".join(wrap)
     lists["adapt"] = "\n".join(adapt)
     return lists
