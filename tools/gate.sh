@@ -62,6 +62,47 @@ if size > LIMIT:
     sys.exit(f"crates.io package: archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, {size} bytes")
 EOF
+echo "== crates.io package: tests run in the unpacked package (no python3, node or git)"
+python3 -I - <<'EOF2'
+import glob, os, re, shutil, subprocess, sys, tarfile, tempfile
+root = os.getcwd()
+run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"], capture_output=True, text=True)
+if run.returncode != 0:
+    sys.exit("package test: cargo package failed:\n" + run.stderr)
+crates = glob.glob(os.path.join(root, "target", "package", "ricemath-pressure-*.crate"))
+if len(crates) != 1:
+    sys.exit("package test: expected exactly one .crate file, found %d" % len(crates))
+work = tempfile.mkdtemp(prefix="pkgtest-")
+try:
+    unpack = os.path.join(work, "unpacked")
+    bindir = os.path.join(work, "bin")
+    os.makedirs(unpack)
+    os.makedirs(bindir)
+    with tarfile.open(crates[0]) as tar:
+        tar.extractall(unpack, filter="data")
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found:
+            os.symlink(found, os.path.join(bindir, tool))
+    for tool in ("python3", "node", "git"):
+        path = os.path.join(bindir, tool)
+        with open(path, "w") as f:
+            f.write("#!/bin/sh\necho '%s is not available in the package test' >&2\nexit 127\n" % tool)
+        os.chmod(path, 0o755)
+    env = dict(os.environ, PATH=bindir, CARGO_TARGET_DIR=os.path.join(root, "target", "package-test"))
+    folder = glob.glob(os.path.join(unpack, "ricemath-pressure-*"))[0]
+    test = subprocess.run([shutil.which("cargo"), "test", "--offline"], cwd=folder, env=env, capture_output=True, text=True)
+    if test.returncode != 0:
+        print(test.stdout)
+        print(test.stderr)
+        sys.exit("package test: cargo test failed in the unpacked package")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", test.stdout))
+    print("package test: %d tests passed" % total)
+    if total == 0:
+        sys.exit("package test: no test ran")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+EOF2
 nice -n 10 cargo fmt --all --check
 nice -n 10 cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings
 nice -n 10 cargo test --offline --locked -j 2 --workspace
