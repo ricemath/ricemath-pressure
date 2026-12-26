@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- MATLAB and GNU Octave package `matlab/` (`ricemath.pressure`, not published): one `.m` file for each function over one MEX gateway, written by `tools/gen_matlab.py`; arrays, uncertain numbers, settings, Octave tests and the user page `matlab/README.md`.
 - Excel package `excel/` (Office.js custom functions `RICEMATH.PRESSURE.*` over `wasm/js/`): `_U` forms, settings functions, `tools/gen_excel.py`, Node tests and the user page `excel/README.md`.
 - COBOL package `cobol/` (not published): copybooks, GnuCOBOL tests that replay the reference data and `spec/config_cases.tsv`, the generator `tools/gen_cobol.py`, gate steps and a user page `cobol/README.md`.
 - Perl package `Math::RiceMath::Pressure` (`perl/`): FFI::Platypus over the C library, settings, uncertain forms, replay tests, `tools/gen_perl.py` and gate steps (perlcritic, perltidy, prove); see `perl/README.md`.

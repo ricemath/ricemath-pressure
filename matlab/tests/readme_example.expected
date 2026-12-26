@@ -1,0 +1,4 @@
+wall thickness: 0.021469 m
+with uncertainty: 0.021469 m, standard deviation 0.000439 m
+ricemath:pressure:out_of_range
+p: argument `p` is outside its range
