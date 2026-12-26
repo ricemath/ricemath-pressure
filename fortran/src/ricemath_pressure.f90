@@ -2309,7 +2309,7 @@ module ricemath_pressure
       real(c_double), intent(in) :: d_o(*)
       real(c_double), intent(in) :: s(*)
       integer(c_size_t), value :: n
-      real(c_double), intent(out) :: out
+      real(c_double), intent(out) :: out(*)
       integer(c_size_t), intent(out) :: bad_index
       type(detail_t), intent(out) :: detail
       integer(c_int32_t) :: c_pipe_pressure_thickness_batch
@@ -2322,7 +2322,7 @@ module ricemath_pressure
       real(c_double), intent(in) :: d_o(*)
       real(c_double), intent(in) :: s(*)
       integer(c_size_t), value :: n
-      real(c_double), intent(out) :: out
+      real(c_double), intent(out) :: out(*)
       integer(c_size_t), intent(out) :: bad_index
       type(detail_t), intent(out) :: detail
       integer(c_int32_t) :: c_pipe_pressure_thickness_simple_batch
@@ -2337,7 +2337,7 @@ module ricemath_pressure
       real(c_double), intent(in) :: i_out(*)
       real(c_double), intent(in) :: z(*)
       integer(c_size_t), value :: n
-      real(c_double), intent(out) :: out
+      real(c_double), intent(out) :: out(*)
       integer(c_size_t), intent(out) :: bad_index
       type(detail_t), intent(out) :: detail
       integer(c_int32_t) :: c_pipe_bending_stress_batch
@@ -2350,7 +2350,7 @@ module ricemath_pressure
       real(c_double), intent(in) :: s_b(*)
       real(c_double), intent(in) :: s_t(*)
       integer(c_size_t), value :: n
-      real(c_double), intent(out) :: out
+      real(c_double), intent(out) :: out(*)
       integer(c_size_t), intent(out) :: bad_index
       type(detail_t), intent(out) :: detail
       integer(c_int32_t) :: c_pipe_displacement_stress_batch
@@ -2363,7 +2363,7 @@ module ricemath_pressure
       real(c_double), intent(in) :: r(*)
       real(c_double), intent(in) :: t(*)
       integer(c_size_t), value :: n
-      real(c_double), intent(out) :: out
+      real(c_double), intent(out) :: out(*)
       integer(c_size_t), intent(out) :: bad_index
       type(detail_t), intent(out) :: detail
       integer(c_int32_t) :: c_saddle_shear_stress_batch
@@ -2377,7 +2377,7 @@ module ricemath_pressure
       real(c_double), intent(in) :: t(*)
       real(c_double), intent(in) :: k1(*)
       integer(c_size_t), value :: n
-      real(c_double), intent(out) :: out
+      real(c_double), intent(out) :: out(*)
       integer(c_size_t), intent(out) :: bad_index
       type(detail_t), intent(out) :: detail
       integer(c_int32_t) :: c_saddle_longitudinal_stress_batch
@@ -2391,7 +2391,7 @@ module ricemath_pressure
       real(c_double), intent(in) :: s(*)
       real(c_double), intent(in) :: e(*)
       integer(c_size_t), value :: n
-      real(c_double), intent(out) :: out
+      real(c_double), intent(out) :: out(*)
       integer(c_size_t), intent(out) :: bad_index
       type(detail_t), intent(out) :: detail
       integer(c_int32_t) :: c_cylinder_thickness_hoop_batch
@@ -2405,7 +2405,7 @@ module ricemath_pressure
       real(c_double), intent(in) :: s(*)
       real(c_double), intent(in) :: e(*)
       integer(c_size_t), value :: n
-      real(c_double), intent(out) :: out
+      real(c_double), intent(out) :: out(*)
       integer(c_size_t), intent(out) :: bad_index
       type(detail_t), intent(out) :: detail
       integer(c_int32_t) :: c_cylinder_pressure_hoop_batch
@@ -2543,12 +2543,13 @@ module ricemath_pressure
 
 contains
 
-  function c_string(text) result(a)
+  function c_string(text, n) result(a)
     character(len=*), intent(in) :: text
-    character(kind=c_char) :: a(48)
+    integer, intent(in) :: n
+    character(kind=c_char) :: a(n)
     integer :: i
     a = c_null_char
-    do i = 1, min(len(text), 47)
+    do i = 1, min(len(text), n - 1)
       a(i) = text(i:i)
     end do
   end function c_string
@@ -5197,8 +5198,8 @@ contains
     integer(c_int32_t) :: status
     integer(c_size_t) :: bad
     if (size(p) /= size(out) .or. size(d_o) /= size(out) .or. size(s) /= size(out)) then
-      detail%argument = c_string('out')
-      detail%reason = c_string('length mismatch')
+      detail%argument = c_string('out', 48)
+      detail%reason = c_string('length mismatch', 64)
       call finish(RM_PRESSURE_ERR_LENGTH_MISMATCH, detail, stat, errmsg)
       return
     end if
@@ -5223,8 +5224,8 @@ contains
     integer(c_int32_t) :: status
     integer(c_size_t) :: bad
     if (size(p) /= size(out) .or. size(d_o) /= size(out) .or. size(s) /= size(out)) then
-      detail%argument = c_string('out')
-      detail%reason = c_string('length mismatch')
+      detail%argument = c_string('out', 48)
+      detail%reason = c_string('length mismatch', 64)
       call finish(RM_PRESSURE_ERR_LENGTH_MISMATCH, detail, stat, errmsg)
       return
     end if
@@ -5250,9 +5251,10 @@ contains
     type(detail_t) :: detail
     integer(c_int32_t) :: status
     integer(c_size_t) :: bad
-    if (size(m_in) /= size(out) .or. size(m_out) /= size(out) .or. size(i_in) /= size(out) .or. size(i_out) /= size(out) .or. size(z) /= size(out)) then
-      detail%argument = c_string('out')
-      detail%reason = c_string('length mismatch')
+    if (size(m_in) /= size(out) .or. size(m_out) /= size(out) .or. size(i_in) /= size(out) .or. &
+        size(i_out) /= size(out) .or. size(z) /= size(out)) then
+      detail%argument = c_string('out', 48)
+      detail%reason = c_string('length mismatch', 64)
       call finish(RM_PRESSURE_ERR_LENGTH_MISMATCH, detail, stat, errmsg)
       return
     end if
@@ -5277,8 +5279,8 @@ contains
     integer(c_int32_t) :: status
     integer(c_size_t) :: bad
     if (size(s_a) /= size(out) .or. size(s_b) /= size(out) .or. size(s_t) /= size(out)) then
-      detail%argument = c_string('out')
-      detail%reason = c_string('length mismatch')
+      detail%argument = c_string('out', 48)
+      detail%reason = c_string('length mismatch', 64)
       call finish(RM_PRESSURE_ERR_LENGTH_MISMATCH, detail, stat, errmsg)
       return
     end if
@@ -5303,8 +5305,8 @@ contains
     integer(c_int32_t) :: status
     integer(c_size_t) :: bad
     if (size(v) /= size(out) .or. size(r) /= size(out) .or. size(t) /= size(out)) then
-      detail%argument = c_string('out')
-      detail%reason = c_string('length mismatch')
+      detail%argument = c_string('out', 48)
+      detail%reason = c_string('length mismatch', 64)
       call finish(RM_PRESSURE_ERR_LENGTH_MISMATCH, detail, stat, errmsg)
       return
     end if
@@ -5329,8 +5331,8 @@ contains
     integer(c_int32_t) :: status
     integer(c_size_t) :: bad
     if (size(m) /= size(out) .or. size(r) /= size(out) .or. size(t) /= size(out) .or. size(k1) /= size(out)) then
-      detail%argument = c_string('out')
-      detail%reason = c_string('length mismatch')
+      detail%argument = c_string('out', 48)
+      detail%reason = c_string('length mismatch', 64)
       call finish(RM_PRESSURE_ERR_LENGTH_MISMATCH, detail, stat, errmsg)
       return
     end if
@@ -5356,8 +5358,8 @@ contains
     integer(c_int32_t) :: status
     integer(c_size_t) :: bad
     if (size(p) /= size(out) .or. size(r) /= size(out) .or. size(s) /= size(out) .or. size(e) /= size(out)) then
-      detail%argument = c_string('out')
-      detail%reason = c_string('length mismatch')
+      detail%argument = c_string('out', 48)
+      detail%reason = c_string('length mismatch', 64)
       call finish(RM_PRESSURE_ERR_LENGTH_MISMATCH, detail, stat, errmsg)
       return
     end if
@@ -5383,8 +5385,8 @@ contains
     integer(c_int32_t) :: status
     integer(c_size_t) :: bad
     if (size(t) /= size(out) .or. size(r) /= size(out) .or. size(s) /= size(out) .or. size(e) /= size(out)) then
-      detail%argument = c_string('out')
-      detail%reason = c_string('length mismatch')
+      detail%argument = c_string('out', 48)
+      detail%reason = c_string('length mismatch', 64)
       call finish(RM_PRESSURE_ERR_LENGTH_MISMATCH, detail, stat, errmsg)
       return
     end if
@@ -5402,8 +5404,8 @@ contains
     type(detail_t), intent(out) :: detail
     integer(c_int32_t), intent(out) :: status
     detail%kind = 0
-    detail%argument = c_string('settings')
-    detail%reason = c_string('call settings_default first')
+    detail%argument = c_string('settings', 48)
+    detail%reason = c_string('call settings_default first', 64)
     detail%line = 0
     detail%start = 0
     detail%end = 0
@@ -5557,12 +5559,13 @@ contains
     character(len=:), allocatable :: text
     character(kind=c_char) :: tiny(1)
     character(kind=c_char), allocatable :: buf(:)
-    integer(c_size_t) :: needed
+    integer(c_size_t) :: needed, cap
     text = ''
     status = c_settings_info(int(index - 1, c_size_t), int(field, c_int32_t), tiny, 1_c_size_t, needed, detail)
     if (status == RM_PRESSURE_ERR_BUFFER_TOO_SMALL .or. status == RM_PRESSURE_OK) then
       allocate (buf(needed))
-      status = c_settings_info(int(index - 1, c_size_t), int(field, c_int32_t), buf, needed, needed, detail)
+      cap = needed
+      status = c_settings_info(int(index - 1, c_size_t), int(field, c_int32_t), buf, cap, needed, detail)
       if (status == RM_PRESSURE_OK) text = to_string(buf)
     end if
   end function info_text
@@ -5716,7 +5719,7 @@ contains
     character(len=*), intent(out), optional :: errmsg
     character(kind=c_char) :: tiny(1)
     character(kind=c_char), allocatable :: buf(:)
-    integer(c_size_t) :: needed
+    integer(c_size_t) :: needed, cap
     type(detail_t) :: detail
     integer(c_int32_t) :: status
     text = ''
@@ -5725,7 +5728,8 @@ contains
       status = c_settings_yaml(s%block, tiny, 1_c_size_t, needed, detail)
       if (status == RM_PRESSURE_ERR_BUFFER_TOO_SMALL .or. status == RM_PRESSURE_OK) then
         allocate (buf(needed))
-        status = c_settings_yaml(s%block, buf, needed, needed, detail)
+      cap = needed
+        status = c_settings_yaml(s%block, buf, cap, needed, detail)
         if (status == RM_PRESSURE_OK) text = to_string(buf)
       end if
     end if

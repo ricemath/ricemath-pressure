@@ -130,7 +130,8 @@ def iface(name, params, comments):
             out.append(f"      real(c_double), intent(in) :: {n}(*)")
         elif t == "double *":
             kind = "out" if n == "out" else "out"
-            out.append(f"      real(c_double), intent({kind}) :: {n}" + ("(*)" if n == "gradient" else ""))
+            arr = n == "gradient" or (n == "out" and any(nn == "bad_index" for _, nn in params))
+            out.append(f"      real(c_double), intent({kind}) :: {n}" + ("(*)" if arr else ""))
         elif t.startswith("rm_pressure_") and t.endswith(" *"):
             arr = "(*)" if n == "outputs" else ""
             out.append(f"      type({ftype_name(struct_of(t))}), intent(out) :: {n}{arr}")
@@ -228,7 +229,8 @@ def gen_batch(name, v):
     s += ["    integer, intent(out), optional :: stat", "    character(len=*), intent(out), optional :: errmsg",
           "    type(detail_t) :: detail", "    integer(c_int32_t) :: status", "    integer(c_size_t) :: bad"]
     cond = " .or. ".join([f"size({n}) /= size(out)" for n in ins])
-    s += [f"    if ({cond}) then", "      detail%argument = c_string('out')", "      detail%reason = c_string('length mismatch')",
+    cond_lines = wrap("    if (", [f"size({n}) /= size(out)" for n in ins], ") then", indent=0).replace(", &\n", " .or. &\n").replace(", size(", " .or. size(")
+    s += [cond_lines, "      detail%argument = c_string('out', 48)", "      detail%reason = c_string('length mismatch', 64)",
           "      call finish(RM_PRESSURE_ERR_LENGTH_MISMATCH, detail, stat, errmsg)", "      return", "    end if",
           "    bad = 0_c_size_t"]
     cargs = ins + ["int(size(out), c_size_t)", "out", "bad", "detail"]
@@ -640,12 +642,13 @@ def gen_dispatch(defines, structs, funcs):
     return "\n".join(o) + "\n"
 
 
-COMMON = r'''  function c_string(text) result(a)
+COMMON = r'''  function c_string(text, n) result(a)
     character(len=*), intent(in) :: text
-    character(kind=c_char) :: a(48)
+    integer, intent(in) :: n
+    character(kind=c_char) :: a(n)
     integer :: i
     a = c_null_char
-    do i = 1, min(len(text), 47)
+    do i = 1, min(len(text), n - 1)
       a(i) = text(i:i)
     end do
   end function c_string
@@ -845,8 +848,8 @@ SETTINGS_CODE = r'''  ! ---- Settings. The block is owned by the Fortran value; 
     type(detail_t), intent(out) :: detail
     integer(c_int32_t), intent(out) :: status
     detail%kind = 0
-    detail%argument = c_string('settings')
-    detail%reason = c_string('call settings_default first')
+    detail%argument = c_string('settings', 48)
+    detail%reason = c_string('call settings_default first', 64)
     detail%line = 0
     detail%start = 0
     detail%end = 0
@@ -1000,12 +1003,13 @@ SETTINGS_CODE = r'''  ! ---- Settings. The block is owned by the Fortran value; 
     character(len=:), allocatable :: text
     character(kind=c_char) :: tiny(1)
     character(kind=c_char), allocatable :: buf(:)
-    integer(c_size_t) :: needed
+    integer(c_size_t) :: needed, cap
     text = ''
     status = c_settings_info(int(index - 1, c_size_t), int(field, c_int32_t), tiny, 1_c_size_t, needed, detail)
     if (status == RM_PRESSURE_ERR_BUFFER_TOO_SMALL .or. status == RM_PRESSURE_OK) then
       allocate (buf(needed))
-      status = c_settings_info(int(index - 1, c_size_t), int(field, c_int32_t), buf, needed, needed, detail)
+      cap = needed
+      status = c_settings_info(int(index - 1, c_size_t), int(field, c_int32_t), buf, cap, needed, detail)
       if (status == RM_PRESSURE_OK) text = to_string(buf)
     end if
   end function info_text
@@ -1159,7 +1163,7 @@ SETTINGS_CODE = r'''  ! ---- Settings. The block is owned by the Fortran value; 
     character(len=*), intent(out), optional :: errmsg
     character(kind=c_char) :: tiny(1)
     character(kind=c_char), allocatable :: buf(:)
-    integer(c_size_t) :: needed
+    integer(c_size_t) :: needed, cap
     type(detail_t) :: detail
     integer(c_int32_t) :: status
     text = ''
@@ -1168,7 +1172,8 @@ SETTINGS_CODE = r'''  ! ---- Settings. The block is owned by the Fortran value; 
       status = c_settings_yaml(s%block, tiny, 1_c_size_t, needed, detail)
       if (status == RM_PRESSURE_ERR_BUFFER_TOO_SMALL .or. status == RM_PRESSURE_OK) then
         allocate (buf(needed))
-        status = c_settings_yaml(s%block, buf, needed, needed, detail)
+      cap = needed
+        status = c_settings_yaml(s%block, buf, cap, needed, detail)
         if (status == RM_PRESSURE_OK) text = to_string(buf)
       end if
     end if

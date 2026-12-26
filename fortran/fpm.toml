@@ -13,3 +13,4 @@ source-form = "free"
 auto-executables = false
 auto-tests = true
 auto-examples = false
+link = ["ricemath_pressure_capi", "pthread", "dl", "m"]
