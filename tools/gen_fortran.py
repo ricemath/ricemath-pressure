@@ -43,7 +43,8 @@ def wrap(head, items, tail="", indent=4, width=96):
 
 
 def read_header():
-    text = open(HEADER, encoding="utf-8").read()
+    with open(HEADER, encoding="utf-8") as fh:
+        text = fh.read()
     defines = [(m.group(1), int(m.group(2))) for m in re.finditer(r"#define RM_PRESSURE_(\w+) (\d+)", text)]
     structs = {}
     for m in re.finditer(r"typedef struct rm_pressure_(\w+) \{(.*?)\} rm_pressure_\1;", text, re.DOTALL):
@@ -130,9 +131,8 @@ def iface(name, params, comments):
         elif t == "const double *":
             out.append(f"      real(c_double), intent(in) :: {n}(*)")
         elif t == "double *":
-            kind = "out" if n == "out" else "out"
             arr = n == "gradient" or (n == "out" and any(nn == "bad_index" for _, nn in params))
-            out.append(f"      real(c_double), intent({kind}) :: {n}" + ("(*)" if arr else ""))
+            out.append(f"      real(c_double), intent(out) :: {n}" + ("(*)" if arr else ""))
         elif t.startswith("rm_pressure_") and t.endswith(" *"):
             arr = "(*)" if n == "outputs" else ""
             out.append(f"      type({ftype_name(struct_of(t))}), intent(out) :: {n}{arr}")
@@ -184,9 +184,7 @@ def gen_u(name, v):
     dummies, decls = [], []
     for t, n in args:
         dummies.append(n)
-        if t == "rm_pressure_measured":
-            decls.append(type_decl(t, "in", n))
-        elif t == "int32_t":
+        if t == "rm_pressure_measured" or t == "int32_t":
             decls.append(type_decl(t, "in", n))
         elif n == "out":
             decls.append("type(uncertain), intent(out) :: out")
@@ -229,7 +227,6 @@ def gen_batch(name, v):
     s += ["    " + d for d in decls]
     s += ["    integer, intent(out), optional :: stat", "    character(len=*), intent(out), optional :: errmsg",
           "    type(detail_t) :: detail", "    integer(c_int32_t) :: status", "    integer(c_size_t) :: bad"]
-    cond = " .or. ".join([f"size({n}) /= size(out)" for n in ins])
     cond_lines = wrap("    if (", [f"size({n}) /= size(out)" for n in ins], ") then", indent=0).replace(", &\n", " .or. &\n").replace(", size(", " .or. size(")
     s += [cond_lines, "      detail%argument = c_string('out', 48)", "      detail%reason = c_string('length mismatch', 64)",
           "      call finish(RM_PRESSURE_ERR_LENGTH_MISMATCH, detail, stat, errmsg)", "      return", "    end if",
@@ -261,9 +258,7 @@ def gen_module(defines, structs, funcs):
         for t, n, size in fields:
             if t == "double":
                 o.append(f"    real(c_double) :: {n}")
-            elif t == "int32_t":
-                o.append(f"    integer(c_int32_t) :: {n}")
-            elif t == "uint32_t":
+            elif t == "int32_t" or t == "uint32_t":
                 o.append(f"    integer(c_int32_t) :: {n}")
             else:
                 o.append(f"    character(kind=c_char) :: {n}({size})")
@@ -351,12 +346,8 @@ def enum_resolver(defines):
     return lines
 
 
-def gen_dispatch(defines, structs, funcs):
-    plain, u, prop, batch = classify(funcs)
-    o = [FIRST, "module gen_dispatch", "  use, intrinsic :: iso_c_binding",
-         "  use, intrinsic :: ieee_arithmetic", "  use ricemath_pressure", "  implicit none", "  private",
-         "  public :: call_plain, call_u, call_propagate, enum_value, invalid_input_all, cfg_code, function_names",
-         "", "contains", ""]
+
+def dp_names(o, defines, structs, plain, u, prop):
     # function_names
     names = list(plain)
     o.append("  function function_names() result(names)")
@@ -365,6 +356,10 @@ def gen_dispatch(defines, structs, funcs):
         o.append(f"    names({i + 1}) = '{n}'")
     o.append("  end function function_names")
     o.append("")
+
+
+
+def dp_enum(o, defines, structs, plain, u, prop):
     # enum_value
     o.append("  ! Label of the reference data -> C define. A label is a define suffix or its first word.")
     o.append("  subroutine enum_value(arg, label, v, ok)")
@@ -394,6 +389,10 @@ def gen_dispatch(defines, structs, funcs):
     o.append("    end select")
     o.append("  end subroutine enum_value")
     o.append("")
+
+
+
+def dp_cfg(o, defines, structs, plain, u, prop):
     # cfg_code
     o.append("  function cfg_code(kind) result(c)")
     o.append("    character(len=*), intent(in) :: kind")
@@ -409,6 +408,10 @@ def gen_dispatch(defines, structs, funcs):
     o.append("    end select")
     o.append("  end function cfg_code")
     o.append("")
+
+
+
+def dp_plain(o, defines, structs, plain, u, prop):
     # call_plain
     o.append("  ! Calls one function by name with the real inputs and the labels of its enum arguments.")
     o.append("  subroutine call_plain(name, inputs, labels, outname, res, stat, found)")
@@ -452,7 +455,6 @@ def gen_dispatch(defines, structs, funcs):
             o.append("        found = .false.")
             o.append("        return")
             o.append("      end if")
-        args = [f"inputs({i + 1})" for i in range(len(reals))]
         # enums in signature order interleaved with reals
         seq, ri, ei = [], 0, 0
         for t, n in params:
@@ -483,6 +485,10 @@ def gen_dispatch(defines, structs, funcs):
     o.append("    if (.false.) x = real(len(outname), c_double)")
     o.append("  end subroutine call_plain")
     o.append("")
+
+
+
+def dp_u(o, defines, structs, plain, u, prop):
     # call_u: single double output functions; all measured inputs get the given relative std dev
     single = [n for n in u if any(t == "rm_pressure_uncertain *" for t, _ in u[n][0])]
     o.append("  ! The `_u` form of a function with one result: value and standard deviation.")
@@ -537,6 +543,10 @@ def gen_dispatch(defines, structs, funcs):
     o.append("    if (.not. ok) found = .false.")
     o.append("  end subroutine call_u")
     o.append("")
+
+
+
+def dp_prop(o, defines, structs, plain, u, prop):
     # call_propagate: single result functions, std devs 0.01*|x|, gives the gradient
     singlep = [n for n in prop if any(n_ == "out" for _, n_ in prop[n][0])]
     o.append("  ! The `_propagate` form of a function with one result: the gradient for the given inputs.")
@@ -588,6 +598,10 @@ def gen_dispatch(defines, structs, funcs):
     o.append("    if (.not. ok) found = .false.")
     o.append("  end subroutine call_propagate")
     o.append("")
+
+
+
+def dp_invalid(o, defines, structs, plain, u, prop):
     # invalid input for each function
     o.append("  ! Calls each function (plain and `_u` form) with a NaN input. Returns the number of failures:")
     o.append("  ! each call must give the status OUT_OF_RANGE or NOT_FINITE and a message.")
@@ -642,6 +656,21 @@ def gen_dispatch(defines, structs, funcs):
             o.append(f"      names_failed = trim(names_failed) // ' {name}_u:' // trim(code)")
             o.append("    end if")
     o.append("  end subroutine invalid_input_all")
+
+
+def gen_dispatch(defines, structs, funcs):
+    plain, u, prop, _batch = classify(funcs)
+    o = [FIRST, "module gen_dispatch", "  use, intrinsic :: iso_c_binding",
+         "  use, intrinsic :: ieee_arithmetic", "  use ricemath_pressure", "  implicit none", "  private",
+         "  public :: call_plain, call_u, call_propagate, enum_value, invalid_input_all, cfg_code, function_names",
+         "", "contains", ""]
+    dp_names(o, defines, structs, plain, u, prop)
+    dp_enum(o, defines, structs, plain, u, prop)
+    dp_cfg(o, defines, structs, plain, u, prop)
+    dp_plain(o, defines, structs, plain, u, prop)
+    dp_u(o, defines, structs, plain, u, prop)
+    dp_prop(o, defines, structs, plain, u, prop)
+    dp_invalid(o, defines, structs, plain, u, prop)
     o.append("end module gen_dispatch")
     return "\n".join(o) + "\n"
 
@@ -790,600 +819,11 @@ The calls on arrays are @@BATCH@@.
   the calls on arrays and the settings. The module is not in a package registry; build it from the source folder.
 '''
 
-COMMON = r'''  function c_string(text, n) result(a)
-    character(len=*), intent(in) :: text
-    integer, intent(in) :: n
-    character(kind=c_char) :: a(n)
-    integer :: i
-    a = c_null_char
-    do i = 1, min(len(text), n - 1)
-      a(i) = text(i:i)
-    end do
-  end function c_string
+COMMON = [r'  function c_string(text, n) result(a)', r'    character(len=*), intent(in) :: text', r'    integer, intent(in) :: n', r'    character(kind=c_char) :: a(n)', r'    integer :: i', r'    a = c_null_char', r'    do i = 1, min(len(text), n - 1)', r'      a(i) = text(i:i)', r'    end do', r'  end function c_string', r'', r'  function to_string(a) result(s)', r'    character(kind=c_char), intent(in) :: a(:)', r'    character(len=:), allocatable :: s', r'    integer :: n', r'    n = 0', r'    do while (n < size(a))', r'      if (a(n + 1) == c_null_char) exit', r'      n = n + 1', r'    end do', r'    allocate (character(len=n) :: s)', r'    s = transfer(a(1:n), s)', r'  end function to_string', r'', r'  ! The input that caused the warning of an uncertain result or a field ("" when none).', r'  function warning_input_text(a) result(s)', r'    character(kind=c_char), intent(in) :: a(:)', r'    character(len=:), allocatable :: s', r'    s = to_string(a)', r'  end function warning_input_text', r'', r'  function itoa(i) result(s)', r'    integer(c_int32_t), intent(in) :: i', r'    character(len=:), allocatable :: s', r'    character(len=16) :: buf', r"    write (buf, '(i0)') i", r'    s = trim(buf)', r'  end function itoa', r'', r'  ! The message of an error: status, argument and reason.', r'  function ricemath_message(status, detail) result(msg)', r'    integer(c_int32_t), intent(in) :: status', r'    type(detail_t), intent(in) :: detail', r'    character(len=:), allocatable :: msg', r"    msg = 'ricemath_pressure error ' // itoa(status)", r"    if (len(to_string(detail%argument)) > 0) msg = msg // ' (' // to_string(detail%argument) // ')'", r"    if (len(to_string(detail%reason)) > 0) msg = msg // ': ' // to_string(detail%reason)", r"    if (detail%line > 0) msg = msg // ' at line ' // itoa(detail%line)", r'  end function ricemath_message', r'', r'  ! Without `stat` an error stops the program with the message; with `stat` the caller reads it.', r'  subroutine finish(status, detail, stat, errmsg)', r'    integer(c_int32_t), intent(in) :: status', r'    type(detail_t), intent(in) :: detail', r'    integer, intent(out), optional :: stat', r'    character(len=*), intent(out), optional :: errmsg', r'    if (status == RM_PRESSURE_OK) then', r'      if (present(stat)) stat = 0', r"      if (present(errmsg)) errmsg = ''", r'      return', r'    end if', r'    if (present(errmsg)) errmsg = ricemath_message(status, detail)', r'    if (present(stat)) then', r'      stat = int(status)', r'    else', r'      error stop ricemath_message(status, detail)', r'    end if', r'  end subroutine finish']
 
-  function to_string(a) result(s)
-    character(kind=c_char), intent(in) :: a(:)
-    character(len=:), allocatable :: s
-    integer :: n
-    n = 0
-    do while (n < size(a))
-      if (a(n + 1) == c_null_char) exit
-      n = n + 1
-    end do
-    allocate (character(len=n) :: s)
-    s = transfer(a(1:n), s)
-  end function to_string
+SETTINGS_IFACE = [r'    function c_settings_size(out) bind(C, name="rm_pressure_settings_size")', r'      import', r'      implicit none', r'      integer(c_size_t), intent(out) :: out', r'      integer(c_int32_t) :: c_settings_size', r'    end function c_settings_size', r'    function c_settings_align(out) bind(C, name="rm_pressure_settings_align")', r'      import', r'      implicit none', r'      integer(c_size_t), intent(out) :: out', r'      integer(c_int32_t) :: c_settings_align', r'    end function c_settings_align', r'    function c_settings_default(settings, size, detail) bind(C, name="rm_pressure_settings_default")', r'      import', r'      implicit none', r'      real(c_double), intent(out) :: settings(*)', r'      integer(c_size_t), value :: size', r'      type(detail_t), intent(out) :: detail', r'      integer(c_int32_t) :: c_settings_default', r'    end function c_settings_default', r'    function c_settings_get(settings, key, key_len, result, detail) bind(C, name="rm_pressure_settings_get")', r'      import', r'      implicit none', r'      real(c_double), intent(in) :: settings(*)', r'      character(kind=c_char), intent(in) :: key(*)', r'      integer(c_size_t), value :: key_len', r'      type(measured), intent(out) :: result', r'      type(detail_t), intent(out) :: detail', r'      integer(c_int32_t) :: c_settings_get', r'    end function c_settings_get', r'    function c_settings_set(settings, key, key_len, val, sd, detail) bind(C, name="rm_pressure_settings_set")', r'      import', r'      implicit none', r'      real(c_double), intent(inout) :: settings(*)', r'      character(kind=c_char), intent(in) :: key(*)', r'      integer(c_size_t), value :: key_len', r'      real(c_double), value :: val, sd', r'      type(detail_t), intent(out) :: detail', r'      integer(c_int32_t) :: c_settings_set', r'    end function c_settings_set', r'    function c_settings_set_fraction(settings, key, key_len, num, den, detail) &', r'        bind(C, name="rm_pressure_settings_set_fraction")', r'      import', r'      implicit none', r'      real(c_double), intent(inout) :: settings(*)', r'      character(kind=c_char), intent(in) :: key(*)', r'      integer(c_size_t), value :: key_len', r'      integer(c_int64_t), value :: num, den', r'      type(detail_t), intent(out) :: detail', r'      integer(c_int32_t) :: c_settings_set_fraction', r'    end function c_settings_set_fraction', r'    function c_settings_set_named(settings, key, key_len, set_key, set_key_len, detail) &', r'        bind(C, name="rm_pressure_settings_set_named")', r'      import', r'      implicit none', r'      real(c_double), intent(inout) :: settings(*)', r'      character(kind=c_char), intent(in) :: key(*), set_key(*)', r'      integer(c_size_t), value :: key_len, set_key_len', r'      type(detail_t), intent(out) :: detail', r'      integer(c_int32_t) :: c_settings_set_named', r'    end function c_settings_set_named', r'    function c_settings_apply_yaml(settings, text, text_len, applied, detail) &', r'        bind(C, name="rm_pressure_settings_apply_yaml")', r'      import', r'      implicit none', r'      real(c_double), intent(inout) :: settings(*)', r'      character(kind=c_char), intent(in) :: text(*)', r'      integer(c_size_t), value :: text_len', r'      integer(c_size_t), intent(out) :: applied', r'      type(detail_t), intent(out) :: detail', r'      integer(c_int32_t) :: c_settings_apply_yaml', r'    end function c_settings_apply_yaml', r'    function c_settings_apply_env_text(settings, text, text_len, applied, detail) &', r'        bind(C, name="rm_pressure_settings_apply_env_text")', r'      import', r'      implicit none', r'      real(c_double), intent(inout) :: settings(*)', r'      character(kind=c_char), intent(in) :: text(*)', r'      integer(c_size_t), value :: text_len', r'      integer(c_size_t), intent(out) :: applied', r'      type(detail_t), intent(out) :: detail', r'      integer(c_int32_t) :: c_settings_apply_env_text', r'    end function c_settings_apply_env_text', r'    function c_settings_apply_env_var(settings, name, name_len, val, val_len, applied, detail) &', r'        bind(C, name="rm_pressure_settings_apply_env_var")', r'      import', r'      implicit none', r'      real(c_double), intent(inout) :: settings(*)', r'      character(kind=c_char), intent(in) :: name(*), val(*)', r'      integer(c_size_t), value :: name_len, val_len', r'      integer(c_int32_t), intent(out) :: applied', r'      type(detail_t), intent(out) :: detail', r'      integer(c_int32_t) :: c_settings_apply_env_var', r'    end function c_settings_apply_env_var', r'    function c_settings_yaml(settings, buf, cap, needed, detail) bind(C, name="rm_pressure_settings_yaml")', r'      import', r'      implicit none', r'      real(c_double), intent(in) :: settings(*)', r'      character(kind=c_char), intent(out) :: buf(*)', r'      integer(c_size_t), value :: cap', r'      integer(c_size_t), intent(out) :: needed', r'      type(detail_t), intent(out) :: detail', r'      integer(c_int32_t) :: c_settings_yaml', r'    end function c_settings_yaml', r'    function c_settings_fingerprint(settings, result, detail) bind(C, name="rm_pressure_settings_fingerprint")', r'      import', r'      implicit none', r'      real(c_double), intent(in) :: settings(*)', r'      integer(c_int64_t), intent(out) :: result', r'      type(detail_t), intent(out) :: detail', r'      integer(c_int32_t) :: c_settings_fingerprint', r'    end function c_settings_fingerprint', r'    function c_settings_validate(settings, detail) bind(C, name="rm_pressure_settings_validate")', r'      import', r'      implicit none', r'      real(c_double), intent(in) :: settings(*)', r'      type(detail_t), intent(out) :: detail', r'      integer(c_int32_t) :: c_settings_validate', r'    end function c_settings_validate', r'    function c_settings_info_count(out) bind(C, name="rm_pressure_settings_info_count")', r'      import', r'      implicit none', r'      integer(c_size_t), intent(out) :: out', r'      integer(c_int32_t) :: c_settings_info_count', r'    end function c_settings_info_count', r'    function c_settings_info(index, field, buf, cap, needed, detail) bind(C, name="rm_pressure_settings_info")', r'      import', r'      implicit none', r'      integer(c_size_t), value :: index, cap', r'      integer(c_int32_t), value :: field', r'      character(kind=c_char), intent(out) :: buf(*)', r'      integer(c_size_t), intent(out) :: needed', r'      type(detail_t), intent(out) :: detail', r'      integer(c_int32_t) :: c_settings_info', r'    end function c_settings_info']
 
-  ! The input that caused the warning of an uncertain result or a field ("" when none).
-  function warning_input_text(a) result(s)
-    character(kind=c_char), intent(in) :: a(:)
-    character(len=:), allocatable :: s
-    s = to_string(a)
-  end function warning_input_text
-
-  function itoa(i) result(s)
-    integer(c_int32_t), intent(in) :: i
-    character(len=:), allocatable :: s
-    character(len=16) :: buf
-    write (buf, '(i0)') i
-    s = trim(buf)
-  end function itoa
-
-  ! The message of an error: status, argument and reason.
-  function ricemath_message(status, detail) result(msg)
-    integer(c_int32_t), intent(in) :: status
-    type(detail_t), intent(in) :: detail
-    character(len=:), allocatable :: msg
-    msg = 'ricemath_pressure error ' // itoa(status)
-    if (len(to_string(detail%argument)) > 0) msg = msg // ' (' // to_string(detail%argument) // ')'
-    if (len(to_string(detail%reason)) > 0) msg = msg // ': ' // to_string(detail%reason)
-    if (detail%line > 0) msg = msg // ' at line ' // itoa(detail%line)
-  end function ricemath_message
-
-  ! Without `stat` an error stops the program with the message; with `stat` the caller reads it.
-  subroutine finish(status, detail, stat, errmsg)
-    integer(c_int32_t), intent(in) :: status
-    type(detail_t), intent(in) :: detail
-    integer, intent(out), optional :: stat
-    character(len=*), intent(out), optional :: errmsg
-    if (status == RM_PRESSURE_OK) then
-      if (present(stat)) stat = 0
-      if (present(errmsg)) errmsg = ''
-      return
-    end if
-    if (present(errmsg)) errmsg = ricemath_message(status, detail)
-    if (present(stat)) then
-      stat = int(status)
-    else
-      error stop ricemath_message(status, detail)
-    end if
-  end subroutine finish'''.split("\n")
-
-SETTINGS_IFACE = r'''    function c_settings_size(out) bind(C, name="rm_pressure_settings_size")
-      import
-      implicit none
-      integer(c_size_t), intent(out) :: out
-      integer(c_int32_t) :: c_settings_size
-    end function c_settings_size
-    function c_settings_align(out) bind(C, name="rm_pressure_settings_align")
-      import
-      implicit none
-      integer(c_size_t), intent(out) :: out
-      integer(c_int32_t) :: c_settings_align
-    end function c_settings_align
-    function c_settings_default(settings, size, detail) bind(C, name="rm_pressure_settings_default")
-      import
-      implicit none
-      real(c_double), intent(out) :: settings(*)
-      integer(c_size_t), value :: size
-      type(detail_t), intent(out) :: detail
-      integer(c_int32_t) :: c_settings_default
-    end function c_settings_default
-    function c_settings_get(settings, key, key_len, result, detail) bind(C, name="rm_pressure_settings_get")
-      import
-      implicit none
-      real(c_double), intent(in) :: settings(*)
-      character(kind=c_char), intent(in) :: key(*)
-      integer(c_size_t), value :: key_len
-      type(measured), intent(out) :: result
-      type(detail_t), intent(out) :: detail
-      integer(c_int32_t) :: c_settings_get
-    end function c_settings_get
-    function c_settings_set(settings, key, key_len, val, sd, detail) bind(C, name="rm_pressure_settings_set")
-      import
-      implicit none
-      real(c_double), intent(inout) :: settings(*)
-      character(kind=c_char), intent(in) :: key(*)
-      integer(c_size_t), value :: key_len
-      real(c_double), value :: val, sd
-      type(detail_t), intent(out) :: detail
-      integer(c_int32_t) :: c_settings_set
-    end function c_settings_set
-    function c_settings_set_fraction(settings, key, key_len, num, den, detail) &
-        bind(C, name="rm_pressure_settings_set_fraction")
-      import
-      implicit none
-      real(c_double), intent(inout) :: settings(*)
-      character(kind=c_char), intent(in) :: key(*)
-      integer(c_size_t), value :: key_len
-      integer(c_int64_t), value :: num, den
-      type(detail_t), intent(out) :: detail
-      integer(c_int32_t) :: c_settings_set_fraction
-    end function c_settings_set_fraction
-    function c_settings_set_named(settings, key, key_len, set_key, set_key_len, detail) &
-        bind(C, name="rm_pressure_settings_set_named")
-      import
-      implicit none
-      real(c_double), intent(inout) :: settings(*)
-      character(kind=c_char), intent(in) :: key(*), set_key(*)
-      integer(c_size_t), value :: key_len, set_key_len
-      type(detail_t), intent(out) :: detail
-      integer(c_int32_t) :: c_settings_set_named
-    end function c_settings_set_named
-    function c_settings_apply_yaml(settings, text, text_len, applied, detail) &
-        bind(C, name="rm_pressure_settings_apply_yaml")
-      import
-      implicit none
-      real(c_double), intent(inout) :: settings(*)
-      character(kind=c_char), intent(in) :: text(*)
-      integer(c_size_t), value :: text_len
-      integer(c_size_t), intent(out) :: applied
-      type(detail_t), intent(out) :: detail
-      integer(c_int32_t) :: c_settings_apply_yaml
-    end function c_settings_apply_yaml
-    function c_settings_apply_env_text(settings, text, text_len, applied, detail) &
-        bind(C, name="rm_pressure_settings_apply_env_text")
-      import
-      implicit none
-      real(c_double), intent(inout) :: settings(*)
-      character(kind=c_char), intent(in) :: text(*)
-      integer(c_size_t), value :: text_len
-      integer(c_size_t), intent(out) :: applied
-      type(detail_t), intent(out) :: detail
-      integer(c_int32_t) :: c_settings_apply_env_text
-    end function c_settings_apply_env_text
-    function c_settings_apply_env_var(settings, name, name_len, val, val_len, applied, detail) &
-        bind(C, name="rm_pressure_settings_apply_env_var")
-      import
-      implicit none
-      real(c_double), intent(inout) :: settings(*)
-      character(kind=c_char), intent(in) :: name(*), val(*)
-      integer(c_size_t), value :: name_len, val_len
-      integer(c_int32_t), intent(out) :: applied
-      type(detail_t), intent(out) :: detail
-      integer(c_int32_t) :: c_settings_apply_env_var
-    end function c_settings_apply_env_var
-    function c_settings_yaml(settings, buf, cap, needed, detail) bind(C, name="rm_pressure_settings_yaml")
-      import
-      implicit none
-      real(c_double), intent(in) :: settings(*)
-      character(kind=c_char), intent(out) :: buf(*)
-      integer(c_size_t), value :: cap
-      integer(c_size_t), intent(out) :: needed
-      type(detail_t), intent(out) :: detail
-      integer(c_int32_t) :: c_settings_yaml
-    end function c_settings_yaml
-    function c_settings_fingerprint(settings, result, detail) bind(C, name="rm_pressure_settings_fingerprint")
-      import
-      implicit none
-      real(c_double), intent(in) :: settings(*)
-      integer(c_int64_t), intent(out) :: result
-      type(detail_t), intent(out) :: detail
-      integer(c_int32_t) :: c_settings_fingerprint
-    end function c_settings_fingerprint
-    function c_settings_validate(settings, detail) bind(C, name="rm_pressure_settings_validate")
-      import
-      implicit none
-      real(c_double), intent(in) :: settings(*)
-      type(detail_t), intent(out) :: detail
-      integer(c_int32_t) :: c_settings_validate
-    end function c_settings_validate
-    function c_settings_info_count(out) bind(C, name="rm_pressure_settings_info_count")
-      import
-      implicit none
-      integer(c_size_t), intent(out) :: out
-      integer(c_int32_t) :: c_settings_info_count
-    end function c_settings_info_count
-    function c_settings_info(index, field, buf, cap, needed, detail) bind(C, name="rm_pressure_settings_info")
-      import
-      implicit none
-      integer(c_size_t), value :: index, cap
-      integer(c_int32_t), value :: field
-      character(kind=c_char), intent(out) :: buf(*)
-      integer(c_size_t), intent(out) :: needed
-      type(detail_t), intent(out) :: detail
-      integer(c_int32_t) :: c_settings_info
-    end function c_settings_info'''.split("\n")
-
-SETTINGS_CODE = r'''  ! ---- Settings. The block is owned by the Fortran value; the C library fills and reads it. ----
-
-  subroutine require_ready(s, detail, status)
-    type(settings_t), intent(in) :: s
-    type(detail_t), intent(out) :: detail
-    integer(c_int32_t), intent(out) :: status
-    detail%kind = 0
-    detail%argument = c_string('settings', 48)
-    detail%reason = c_string('call settings_default first', 64)
-    detail%line = 0
-    detail%start = 0
-    detail%end = 0
-    status = RM_PRESSURE_OK
-    if (.not. allocated(s%block)) status = RM_PRESSURE_ERR_NULL_POINTER
-  end subroutine require_ready
-
-  ! Fills `s` with the default settings.
-  subroutine settings_default(s, stat, errmsg)
-    type(settings_t), intent(inout) :: s
-    integer, intent(out), optional :: stat
-    character(len=*), intent(out), optional :: errmsg
-    type(detail_t) :: detail
-    integer(c_int32_t) :: status
-    integer(c_size_t) :: n, align
-    status = c_settings_size(n)
-    status = c_settings_align(align)
-    if (align > 8_c_size_t) then
-      detail%argument = c_string('settings', 48)
-      detail%reason = c_string('alignment above 8 bytes', 64)
-      call finish(RM_PRESSURE_ERR_INTERNAL, detail, stat, errmsg)
-      return
-    end if
-    if (.not. allocated(s%block)) allocate (s%block((n + 7_c_size_t) / 8_c_size_t))
-    status = c_settings_default(s%block, int(size(s%block), c_size_t) * 8_c_size_t, detail)
-    call finish(status, detail, stat, errmsg)
-  end subroutine settings_default
-
-  ! The value and the standard deviation of a setting.
-  subroutine settings_get(s, key, value, std_dev, stat, errmsg)
-    type(settings_t), intent(in) :: s
-    character(len=*), intent(in) :: key
-    real(c_double), intent(out) :: value
-    real(c_double), intent(out), optional :: std_dev
-    integer, intent(out), optional :: stat
-    character(len=*), intent(out), optional :: errmsg
-    type(detail_t) :: detail
-    integer(c_int32_t) :: status
-    type(measured) :: m
-    m = measured(0.0_c_double, 0.0_c_double)
-    value = 0.0_c_double
-    call require_ready(s, detail, status)
-    if (status == RM_PRESSURE_OK) status = c_settings_get(s%block, key, int(len(key), c_size_t), m, detail)
-    value = m%value
-    if (present(std_dev)) std_dev = m%std_dev
-    call finish(status, detail, stat, errmsg)
-  end subroutine settings_get
-
-  subroutine settings_set(s, key, value, std_dev, stat, errmsg)
-    type(settings_t), intent(inout) :: s
-    character(len=*), intent(in) :: key
-    real(c_double), intent(in) :: value
-    real(c_double), intent(in), optional :: std_dev
-    integer, intent(out), optional :: stat
-    character(len=*), intent(out), optional :: errmsg
-    type(detail_t) :: detail
-    integer(c_int32_t) :: status
-    real(c_double) :: sd
-    sd = 0.0_c_double
-    if (present(std_dev)) sd = std_dev
-    call require_ready(s, detail, status)
-    if (status == RM_PRESSURE_OK) &
-      status = c_settings_set(s%block, key, int(len(key), c_size_t), value, sd, detail)
-    call finish(status, detail, stat, errmsg)
-  end subroutine settings_set
-
-  subroutine settings_set_fraction(s, key, numerator, denominator, stat, errmsg)
-    type(settings_t), intent(inout) :: s
-    character(len=*), intent(in) :: key
-    integer(c_int64_t), intent(in) :: numerator, denominator
-    integer, intent(out), optional :: stat
-    character(len=*), intent(out), optional :: errmsg
-    type(detail_t) :: detail
-    integer(c_int32_t) :: status
-    call require_ready(s, detail, status)
-    if (status == RM_PRESSURE_OK) &
-      status = c_settings_set_fraction(s%block, key, int(len(key), c_size_t), numerator, denominator, detail)
-    call finish(status, detail, stat, errmsg)
-  end subroutine settings_set_fraction
-
-  ! Chooses a named set (for example `constants` = `codata2022`).
-  subroutine settings_set_named(s, key, set_key, stat, errmsg)
-    type(settings_t), intent(inout) :: s
-    character(len=*), intent(in) :: key, set_key
-    integer, intent(out), optional :: stat
-    character(len=*), intent(out), optional :: errmsg
-    type(detail_t) :: detail
-    integer(c_int32_t) :: status
-    call require_ready(s, detail, status)
-    if (status == RM_PRESSURE_OK) &
-      status = c_settings_set_named(s%block, key, int(len(key), c_size_t), set_key, &
-                                    int(len(set_key), c_size_t), detail)
-    call finish(status, detail, stat, errmsg)
-  end subroutine settings_set_named
-
-  ! Applies config text in the YAML form. `applied` is the number of values set; `line` the line of an error.
-  subroutine settings_apply_yaml(s, text, applied, stat, errmsg, line)
-    type(settings_t), intent(inout) :: s
-    character(len=*), intent(in) :: text
-    integer, intent(out), optional :: applied
-    integer, intent(out), optional :: stat
-    character(len=*), intent(out), optional :: errmsg
-    integer, intent(out), optional :: line
-    type(detail_t) :: detail
-    integer(c_int32_t) :: status
-    integer(c_size_t) :: n
-    n = 0
-    call require_ready(s, detail, status)
-    if (status == RM_PRESSURE_OK) &
-      status = c_settings_apply_yaml(s%block, text, int(len(text), c_size_t), n, detail)
-    if (present(applied)) applied = int(n)
-    if (present(line)) line = int(detail%line)
-    call finish(status, detail, stat, errmsg)
-  end subroutine settings_apply_yaml
-
-  ! Applies text of lines `NAME=value` (the form of an environment).
-  subroutine settings_apply_env_text(s, text, applied, stat, errmsg, line)
-    type(settings_t), intent(inout) :: s
-    character(len=*), intent(in) :: text
-    integer, intent(out), optional :: applied
-    integer, intent(out), optional :: stat
-    character(len=*), intent(out), optional :: errmsg
-    integer, intent(out), optional :: line
-    type(detail_t) :: detail
-    integer(c_int32_t) :: status
-    integer(c_size_t) :: n
-    n = 0
-    call require_ready(s, detail, status)
-    if (status == RM_PRESSURE_OK) &
-      status = c_settings_apply_env_text(s%block, text, int(len(text), c_size_t), n, detail)
-    if (present(applied)) applied = int(n)
-    if (present(line)) line = int(detail%line)
-    call finish(status, detail, stat, errmsg)
-  end subroutine settings_apply_env_text
-
-  ! Applies one variable. `applied` is 0 when the name is not for this library.
-  subroutine settings_apply_env_var(s, name, value, applied, stat, errmsg)
-    type(settings_t), intent(inout) :: s
-    character(len=*), intent(in) :: name, value
-    integer, intent(out), optional :: applied
-    integer, intent(out), optional :: stat
-    character(len=*), intent(out), optional :: errmsg
-    type(detail_t) :: detail
-    integer(c_int32_t) :: status, n
-    n = 0
-    call require_ready(s, detail, status)
-    if (status == RM_PRESSURE_OK) &
-      status = c_settings_apply_env_var(s%block, name, int(len(name), c_size_t), value, &
-                                        int(len(value), c_size_t), n, detail)
-    if (present(applied)) applied = int(n)
-    call finish(status, detail, stat, errmsg)
-  end subroutine settings_apply_env_var
-
-  function info_text(index, field, status, detail) result(text)
-    integer, intent(in) :: index, field
-    integer(c_int32_t), intent(out) :: status
-    type(detail_t), intent(out) :: detail
-    character(len=:), allocatable :: text
-    character(kind=c_char) :: tiny(1)
-    character(kind=c_char), allocatable :: buf(:)
-    integer(c_size_t) :: needed, cap
-    text = ''
-    status = c_settings_info(int(index - 1, c_size_t), int(field, c_int32_t), tiny, 1_c_size_t, needed, detail)
-    if (status == RM_PRESSURE_ERR_BUFFER_TOO_SMALL .or. status == RM_PRESSURE_OK) then
-      allocate (buf(needed))
-      cap = needed
-      status = c_settings_info(int(index - 1, c_size_t), int(field, c_int32_t), buf, cap, needed, detail)
-      if (status == RM_PRESSURE_OK) text = to_string(buf)
-    end if
-  end function info_text
-
-  ! The number of entries of the table of settings.
-  function settings_count() result(n)
-    integer :: n
-    integer(c_size_t) :: c
-    integer(c_int32_t) :: status
-    status = c_settings_info_count(c)
-    n = int(c)
-    if (status /= RM_PRESSURE_OK) n = 0
-  end function settings_count
-
-  ! One field of one entry (index 1..settings_count()): RM_PRESSURE_INFO_KEY, _UNIT, _CITATION, _LOCATOR, _TEXT.
-  subroutine settings_describe(index, field, text, stat, errmsg)
-    integer, intent(in) :: index, field
-    character(len=:), allocatable, intent(out) :: text
-    integer, intent(out), optional :: stat
-    character(len=*), intent(out), optional :: errmsg
-    type(detail_t) :: detail
-    integer(c_int32_t) :: status
-    text = info_text(index, field, status, detail)
-    call finish(status, detail, stat, errmsg)
-  end subroutine settings_describe
-
-  ! Applies each variable `RICEMATH_PRESSURE_<KEY>` of the environment (and `<KEY>_SD`) for each entry of the table.
-  subroutine settings_apply_env(s, applied, stat, errmsg)
-    type(settings_t), intent(inout) :: s
-    integer, intent(out), optional :: applied
-    integer, intent(out), optional :: stat
-    character(len=*), intent(out), optional :: errmsg
-    integer :: i, k, total, vlen, st, sfx
-    integer(c_int32_t) :: one
-    character(len=:), allocatable :: key, name, vname
-    character(len=4096) :: val
-    type(detail_t) :: detail
-    integer(c_int32_t) :: status
-    total = 0
-    status = RM_PRESSURE_OK
-    call require_ready(s, detail, status)
-    entries: do i = 1, settings_count()
-      if (status /= RM_PRESSURE_OK) exit entries
-      key = info_text(i, RM_PRESSURE_INFO_KEY, status, detail)
-      if (status /= RM_PRESSURE_OK) exit entries
-      name = 'RICEMATH_PRESSURE_'
-      do k = 1, len(key)
-        select case (key(k:k))
-        case ('.')
-          name = name // '__'
-        case ('a':'z')
-          name = name // achar(iachar(key(k:k)) - 32)
-        case default
-          name = name // key(k:k)
-        end select
-      end do
-      do sfx = 1, 2
-        if (sfx == 1) then
-          vname = name
-        else
-          vname = name // '_SD'
-        end if
-        call get_environment_variable(vname, val, vlen, st)
-        if (st /= 0) cycle
-        status = c_settings_apply_env_var(s%block, vname, int(len(vname), c_size_t), val, &
-                                          int(vlen, c_size_t), one, detail)
-        if (status /= RM_PRESSURE_OK) exit entries
-        total = total + int(one)
-      end do
-    end do entries
-    if (present(applied)) applied = total
-    call finish(status, detail, stat, errmsg)
-  end subroutine settings_apply_env
-
-  ! Reads a whole file as text. `ok` is false when it cannot be read.
-  subroutine read_text_file(path, text, ok)
-    character(len=*), intent(in) :: path
-    character(len=:), allocatable, intent(out) :: text
-    logical, intent(out) :: ok
-    integer :: unit, ios
-    integer(8) :: n
-    text = ''
-    ok = .false.
-    open (newunit=unit, file=path, access='stream', form='unformatted', status='old', action='read', iostat=ios)
-    if (ios /= 0) return
-    inquire (unit=unit, size=n)
-    allocate (character(len=n) :: text)
-    read (unit, iostat=ios) text
-    close (unit)
-    ok = (ios == 0)
-  end subroutine read_text_file
-
-  ! Applies the YAML text of a file.
-  subroutine settings_apply_file(s, path, applied, stat, errmsg, line)
-    type(settings_t), intent(inout) :: s
-    character(len=*), intent(in) :: path
-    integer, intent(out), optional :: applied
-    integer, intent(out), optional :: stat
-    character(len=*), intent(out), optional :: errmsg
-    integer, intent(out), optional :: line
-    character(len=:), allocatable :: text
-    logical :: ok
-    call read_text_file(path, text, ok)
-    if (.not. ok) then
-      if (present(applied)) applied = 0
-      if (present(line)) line = 0
-      if (present(errmsg)) errmsg = 'cannot read the file ' // path
-      if (present(stat)) then
-        stat = int(RM_PRESSURE_ERR_BAD_SETTING)
-        return
-      end if
-      error stop 'cannot read the file ' // path
-    end if
-    call settings_apply_yaml(s, text, applied, stat, errmsg, line)
-  end subroutine settings_apply_file
-
-  ! The default settings changed by the YAML text of a file.
-  subroutine settings_from_file(s, path, stat, errmsg)
-    type(settings_t), intent(inout) :: s
-    character(len=*), intent(in) :: path
-    integer, intent(out), optional :: stat
-    character(len=*), intent(out), optional :: errmsg
-    integer :: st
-    call settings_default(s, stat, errmsg)
-    if (present(stat)) then
-      if (stat /= 0) return
-    end if
-    call settings_apply_file(s, path, stat=st, errmsg=errmsg)
-    if (present(stat)) stat = st
-  end subroutine settings_from_file
-
-  ! The default settings changed by the variables `RICEMATH_PRESSURE_*`.
-  subroutine settings_from_env(s, stat, errmsg)
-    type(settings_t), intent(inout) :: s
-    integer, intent(out), optional :: stat
-    character(len=*), intent(out), optional :: errmsg
-    integer :: st
-    call settings_default(s, stat, errmsg)
-    if (present(stat)) then
-      if (stat /= 0) return
-    end if
-    call settings_apply_env(s, stat=st, errmsg=errmsg)
-    if (present(stat)) stat = st
-  end subroutine settings_from_env
-
-  ! The settings as YAML text.
-  subroutine settings_to_yaml(s, text, stat, errmsg)
-    type(settings_t), intent(in) :: s
-    character(len=:), allocatable, intent(out) :: text
-    integer, intent(out), optional :: stat
-    character(len=*), intent(out), optional :: errmsg
-    character(kind=c_char) :: tiny(1)
-    character(kind=c_char), allocatable :: buf(:)
-    integer(c_size_t) :: needed, cap
-    type(detail_t) :: detail
-    integer(c_int32_t) :: status
-    text = ''
-    call require_ready(s, detail, status)
-    if (status == RM_PRESSURE_OK) then
-      status = c_settings_yaml(s%block, tiny, 1_c_size_t, needed, detail)
-      if (status == RM_PRESSURE_ERR_BUFFER_TOO_SMALL .or. status == RM_PRESSURE_OK) then
-        allocate (buf(needed))
-      cap = needed
-        status = c_settings_yaml(s%block, buf, cap, needed, detail)
-        if (status == RM_PRESSURE_OK) text = to_string(buf)
-      end if
-    end if
-    call finish(status, detail, stat, errmsg)
-  end subroutine settings_to_yaml
-
-  subroutine settings_fingerprint(s, fingerprint, stat, errmsg)
-    type(settings_t), intent(in) :: s
-    integer(c_int64_t), intent(out) :: fingerprint
-    integer, intent(out), optional :: stat
-    character(len=*), intent(out), optional :: errmsg
-    type(detail_t) :: detail
-    integer(c_int32_t) :: status
-    fingerprint = 0_c_int64_t
-    call require_ready(s, detail, status)
-    if (status == RM_PRESSURE_OK) status = c_settings_fingerprint(s%block, fingerprint, detail)
-    call finish(status, detail, stat, errmsg)
-  end subroutine settings_fingerprint
-
-  subroutine settings_validate(s, stat, errmsg)
-    type(settings_t), intent(in) :: s
-    integer, intent(out), optional :: stat
-    character(len=*), intent(out), optional :: errmsg
-    type(detail_t) :: detail
-    integer(c_int32_t) :: status
-    call require_ready(s, detail, status)
-    if (status == RM_PRESSURE_OK) status = c_settings_validate(s%block, detail)
-    call finish(status, detail, stat, errmsg)
-  end subroutine settings_validate
-
-  ! The settings that a program uses when it gives no settings of its own.
-  subroutine set_default_settings(s)
-    type(settings_t), intent(in) :: s
-    default_settings%block = s%block
-  end subroutine set_default_settings
-
-  subroutine get_default_settings(s, stat, errmsg)
-    type(settings_t), intent(inout) :: s
-    integer, intent(out), optional :: stat
-    character(len=*), intent(out), optional :: errmsg
-    if (allocated(default_settings%block)) then
-      s%block = default_settings%block
-      if (present(stat)) stat = 0
-      if (present(errmsg)) errmsg = ''
-    else
-      call settings_default(s, stat, errmsg)
-    end if
-  end subroutine get_default_settings
-'''.split("\n")
+SETTINGS_CODE = [r'  ! ---- Settings. The block is owned by the Fortran value; the C library fills and reads it. ----', r'', r'  subroutine require_ready(s, detail, status)', r'    type(settings_t), intent(in) :: s', r'    type(detail_t), intent(out) :: detail', r'    integer(c_int32_t), intent(out) :: status', r'    detail%kind = 0', r"    detail%argument = c_string('settings', 48)", r"    detail%reason = c_string('call settings_default first', 64)", r'    detail%line = 0', r'    detail%start = 0', r'    detail%end = 0', r'    status = RM_PRESSURE_OK', r'    if (.not. allocated(s%block)) status = RM_PRESSURE_ERR_NULL_POINTER', r'  end subroutine require_ready', r'', r'  ! Fills `s` with the default settings.', r'  subroutine settings_default(s, stat, errmsg)', r'    type(settings_t), intent(inout) :: s', r'    integer, intent(out), optional :: stat', r'    character(len=*), intent(out), optional :: errmsg', r'    type(detail_t) :: detail', r'    integer(c_int32_t) :: status', r'    integer(c_size_t) :: n, align', r'    status = c_settings_size(n)', r'    status = c_settings_align(align)', r'    if (align > 8_c_size_t) then', r"      detail%argument = c_string('settings', 48)", r"      detail%reason = c_string('alignment above 8 bytes', 64)", r'      call finish(RM_PRESSURE_ERR_INTERNAL, detail, stat, errmsg)', r'      return', r'    end if', r'    if (.not. allocated(s%block)) allocate (s%block((n + 7_c_size_t) / 8_c_size_t))', r'    status = c_settings_default(s%block, int(size(s%block), c_size_t) * 8_c_size_t, detail)', r'    call finish(status, detail, stat, errmsg)', r'  end subroutine settings_default', r'', r'  ! The value and the standard deviation of a setting.', r'  subroutine settings_get(s, key, value, std_dev, stat, errmsg)', r'    type(settings_t), intent(in) :: s', r'    character(len=*), intent(in) :: key', r'    real(c_double), intent(out) :: value', r'    real(c_double), intent(out), optional :: std_dev', r'    integer, intent(out), optional :: stat', r'    character(len=*), intent(out), optional :: errmsg', r'    type(detail_t) :: detail', r'    integer(c_int32_t) :: status', r'    type(measured) :: m', r'    m = measured(0.0_c_double, 0.0_c_double)', r'    value = 0.0_c_double', r'    call require_ready(s, detail, status)', r'    if (status == RM_PRESSURE_OK) status = c_settings_get(s%block, key, int(len(key), c_size_t), m, detail)', r'    value = m%value', r'    if (present(std_dev)) std_dev = m%std_dev', r'    call finish(status, detail, stat, errmsg)', r'  end subroutine settings_get', r'', r'  subroutine settings_set(s, key, value, std_dev, stat, errmsg)', r'    type(settings_t), intent(inout) :: s', r'    character(len=*), intent(in) :: key', r'    real(c_double), intent(in) :: value', r'    real(c_double), intent(in), optional :: std_dev', r'    integer, intent(out), optional :: stat', r'    character(len=*), intent(out), optional :: errmsg', r'    type(detail_t) :: detail', r'    integer(c_int32_t) :: status', r'    real(c_double) :: sd', r'    sd = 0.0_c_double', r'    if (present(std_dev)) sd = std_dev', r'    call require_ready(s, detail, status)', r'    if (status == RM_PRESSURE_OK) &', r'      status = c_settings_set(s%block, key, int(len(key), c_size_t), value, sd, detail)', r'    call finish(status, detail, stat, errmsg)', r'  end subroutine settings_set', r'', r'  subroutine settings_set_fraction(s, key, numerator, denominator, stat, errmsg)', r'    type(settings_t), intent(inout) :: s', r'    character(len=*), intent(in) :: key', r'    integer(c_int64_t), intent(in) :: numerator, denominator', r'    integer, intent(out), optional :: stat', r'    character(len=*), intent(out), optional :: errmsg', r'    type(detail_t) :: detail', r'    integer(c_int32_t) :: status', r'    call require_ready(s, detail, status)', r'    if (status == RM_PRESSURE_OK) &', r'      status = c_settings_set_fraction(s%block, key, int(len(key), c_size_t), numerator, denominator, detail)', r'    call finish(status, detail, stat, errmsg)', r'  end subroutine settings_set_fraction', r'', r'  ! Chooses a named set (for example `constants` = `codata2022`).', r'  subroutine settings_set_named(s, key, set_key, stat, errmsg)', r'    type(settings_t), intent(inout) :: s', r'    character(len=*), intent(in) :: key, set_key', r'    integer, intent(out), optional :: stat', r'    character(len=*), intent(out), optional :: errmsg', r'    type(detail_t) :: detail', r'    integer(c_int32_t) :: status', r'    call require_ready(s, detail, status)', r'    if (status == RM_PRESSURE_OK) &', r'      status = c_settings_set_named(s%block, key, int(len(key), c_size_t), set_key, &', r'                                    int(len(set_key), c_size_t), detail)', r'    call finish(status, detail, stat, errmsg)', r'  end subroutine settings_set_named', r'', r'  ! Applies config text in the YAML form. `applied` is the number of values set; `line` the line of an error.', r'  subroutine settings_apply_yaml(s, text, applied, stat, errmsg, line)', r'    type(settings_t), intent(inout) :: s', r'    character(len=*), intent(in) :: text', r'    integer, intent(out), optional :: applied', r'    integer, intent(out), optional :: stat', r'    character(len=*), intent(out), optional :: errmsg', r'    integer, intent(out), optional :: line', r'    type(detail_t) :: detail', r'    integer(c_int32_t) :: status', r'    integer(c_size_t) :: n', r'    n = 0', r'    call require_ready(s, detail, status)', r'    if (status == RM_PRESSURE_OK) &', r'      status = c_settings_apply_yaml(s%block, text, int(len(text), c_size_t), n, detail)', r'    if (present(applied)) applied = int(n)', r'    if (present(line)) line = int(detail%line)', r'    call finish(status, detail, stat, errmsg)', r'  end subroutine settings_apply_yaml', r'', r'  ! Applies text of lines `NAME=value` (the form of an environment).', r'  subroutine settings_apply_env_text(s, text, applied, stat, errmsg, line)', r'    type(settings_t), intent(inout) :: s', r'    character(len=*), intent(in) :: text', r'    integer, intent(out), optional :: applied', r'    integer, intent(out), optional :: stat', r'    character(len=*), intent(out), optional :: errmsg', r'    integer, intent(out), optional :: line', r'    type(detail_t) :: detail', r'    integer(c_int32_t) :: status', r'    integer(c_size_t) :: n', r'    n = 0', r'    call require_ready(s, detail, status)', r'    if (status == RM_PRESSURE_OK) &', r'      status = c_settings_apply_env_text(s%block, text, int(len(text), c_size_t), n, detail)', r'    if (present(applied)) applied = int(n)', r'    if (present(line)) line = int(detail%line)', r'    call finish(status, detail, stat, errmsg)', r'  end subroutine settings_apply_env_text', r'', r'  ! Applies one variable. `applied` is 0 when the name is not for this library.', r'  subroutine settings_apply_env_var(s, name, value, applied, stat, errmsg)', r'    type(settings_t), intent(inout) :: s', r'    character(len=*), intent(in) :: name, value', r'    integer, intent(out), optional :: applied', r'    integer, intent(out), optional :: stat', r'    character(len=*), intent(out), optional :: errmsg', r'    type(detail_t) :: detail', r'    integer(c_int32_t) :: status, n', r'    n = 0', r'    call require_ready(s, detail, status)', r'    if (status == RM_PRESSURE_OK) &', r'      status = c_settings_apply_env_var(s%block, name, int(len(name), c_size_t), value, &', r'                                        int(len(value), c_size_t), n, detail)', r'    if (present(applied)) applied = int(n)', r'    call finish(status, detail, stat, errmsg)', r'  end subroutine settings_apply_env_var', r'', r'  function info_text(index, field, status, detail) result(text)', r'    integer, intent(in) :: index, field', r'    integer(c_int32_t), intent(out) :: status', r'    type(detail_t), intent(out) :: detail', r'    character(len=:), allocatable :: text', r'    character(kind=c_char) :: tiny(1)', r'    character(kind=c_char), allocatable :: buf(:)', r'    integer(c_size_t) :: needed, cap', r"    text = ''", r'    status = c_settings_info(int(index - 1, c_size_t), int(field, c_int32_t), tiny, 1_c_size_t, needed, detail)', r'    if (status == RM_PRESSURE_ERR_BUFFER_TOO_SMALL .or. status == RM_PRESSURE_OK) then', r'      allocate (buf(needed))', r'      cap = needed', r'      status = c_settings_info(int(index - 1, c_size_t), int(field, c_int32_t), buf, cap, needed, detail)', r'      if (status == RM_PRESSURE_OK) text = to_string(buf)', r'    end if', r'  end function info_text', r'', r'  ! The number of entries of the table of settings.', r'  function settings_count() result(n)', r'    integer :: n', r'    integer(c_size_t) :: c', r'    integer(c_int32_t) :: status', r'    status = c_settings_info_count(c)', r'    n = int(c)', r'    if (status /= RM_PRESSURE_OK) n = 0', r'  end function settings_count', r'', r'  ! One field of one entry (index 1..settings_count()): RM_PRESSURE_INFO_KEY, _UNIT, _CITATION, _LOCATOR, _TEXT.', r'  subroutine settings_describe(index, field, text, stat, errmsg)', r'    integer, intent(in) :: index, field', r'    character(len=:), allocatable, intent(out) :: text', r'    integer, intent(out), optional :: stat', r'    character(len=*), intent(out), optional :: errmsg', r'    type(detail_t) :: detail', r'    integer(c_int32_t) :: status', r'    text = info_text(index, field, status, detail)', r'    call finish(status, detail, stat, errmsg)', r'  end subroutine settings_describe', r'', r'  ! Applies each variable `RICEMATH_PRESSURE_<KEY>` of the environment (and `<KEY>_SD`) for each entry of the table.', r'  subroutine settings_apply_env(s, applied, stat, errmsg)', r'    type(settings_t), intent(inout) :: s', r'    integer, intent(out), optional :: applied', r'    integer, intent(out), optional :: stat', r'    character(len=*), intent(out), optional :: errmsg', r'    integer :: i, k, total, vlen, st, sfx', r'    integer(c_int32_t) :: one', r'    character(len=:), allocatable :: key, name, vname', r'    character(len=4096) :: val', r'    type(detail_t) :: detail', r'    integer(c_int32_t) :: status', r'    total = 0', r'    status = RM_PRESSURE_OK', r'    call require_ready(s, detail, status)', r'    entries: do i = 1, settings_count()', r'      if (status /= RM_PRESSURE_OK) exit entries', r'      key = info_text(i, RM_PRESSURE_INFO_KEY, status, detail)', r'      if (status /= RM_PRESSURE_OK) exit entries', r"      name = 'RICEMATH_PRESSURE_'", r'      do k = 1, len(key)', r'        select case (key(k:k))', r"        case ('.')", r"          name = name // '__'", r"        case ('a':'z')", r'          name = name // achar(iachar(key(k:k)) - 32)', r'        case default', r'          name = name // key(k:k)', r'        end select', r'      end do', r'      do sfx = 1, 2', r'        if (sfx == 1) then', r'          vname = name', r'        else', r"          vname = name // '_SD'", r'        end if', r'        call get_environment_variable(vname, val, vlen, st)', r'        if (st /= 0) cycle', r'        status = c_settings_apply_env_var(s%block, vname, int(len(vname), c_size_t), val, &', r'                                          int(vlen, c_size_t), one, detail)', r'        if (status /= RM_PRESSURE_OK) exit entries', r'        total = total + int(one)', r'      end do', r'    end do entries', r'    if (present(applied)) applied = total', r'    call finish(status, detail, stat, errmsg)', r'  end subroutine settings_apply_env', r'', r'  ! Reads a whole file as text. `ok` is false when it cannot be read.', r'  subroutine read_text_file(path, text, ok)', r'    character(len=*), intent(in) :: path', r'    character(len=:), allocatable, intent(out) :: text', r'    logical, intent(out) :: ok', r'    integer :: unit, ios', r'    integer(8) :: n', r"    text = ''", r'    ok = .false.', r"    open (newunit=unit, file=path, access='stream', form='unformatted', status='old', action='read', iostat=ios)", r'    if (ios /= 0) return', r'    inquire (unit=unit, size=n)', r'    allocate (character(len=n) :: text)', r'    read (unit, iostat=ios) text', r'    close (unit)', r'    ok = (ios == 0)', r'  end subroutine read_text_file', r'', r'  ! Applies the YAML text of a file.', r'  subroutine settings_apply_file(s, path, applied, stat, errmsg, line)', r'    type(settings_t), intent(inout) :: s', r'    character(len=*), intent(in) :: path', r'    integer, intent(out), optional :: applied', r'    integer, intent(out), optional :: stat', r'    character(len=*), intent(out), optional :: errmsg', r'    integer, intent(out), optional :: line', r'    character(len=:), allocatable :: text', r'    logical :: ok', r'    call read_text_file(path, text, ok)', r'    if (.not. ok) then', r'      if (present(applied)) applied = 0', r'      if (present(line)) line = 0', r"      if (present(errmsg)) errmsg = 'cannot read the file ' // path", r'      if (present(stat)) then', r'        stat = int(RM_PRESSURE_ERR_BAD_SETTING)', r'        return', r'      end if', r"      error stop 'cannot read the file ' // path", r'    end if', r'    call settings_apply_yaml(s, text, applied, stat, errmsg, line)', r'  end subroutine settings_apply_file', r'', r'  ! The default settings changed by the YAML text of a file.', r'  subroutine settings_from_file(s, path, stat, errmsg)', r'    type(settings_t), intent(inout) :: s', r'    character(len=*), intent(in) :: path', r'    integer, intent(out), optional :: stat', r'    character(len=*), intent(out), optional :: errmsg', r'    integer :: st', r'    call settings_default(s, stat, errmsg)', r'    if (present(stat)) then', r'      if (stat /= 0) return', r'    end if', r'    call settings_apply_file(s, path, stat=st, errmsg=errmsg)', r'    if (present(stat)) stat = st', r'  end subroutine settings_from_file', r'', r'  ! The default settings changed by the variables `RICEMATH_PRESSURE_*`.', r'  subroutine settings_from_env(s, stat, errmsg)', r'    type(settings_t), intent(inout) :: s', r'    integer, intent(out), optional :: stat', r'    character(len=*), intent(out), optional :: errmsg', r'    integer :: st', r'    call settings_default(s, stat, errmsg)', r'    if (present(stat)) then', r'      if (stat /= 0) return', r'    end if', r'    call settings_apply_env(s, stat=st, errmsg=errmsg)', r'    if (present(stat)) stat = st', r'  end subroutine settings_from_env', r'', r'  ! The settings as YAML text.', r'  subroutine settings_to_yaml(s, text, stat, errmsg)', r'    type(settings_t), intent(in) :: s', r'    character(len=:), allocatable, intent(out) :: text', r'    integer, intent(out), optional :: stat', r'    character(len=*), intent(out), optional :: errmsg', r'    character(kind=c_char) :: tiny(1)', r'    character(kind=c_char), allocatable :: buf(:)', r'    integer(c_size_t) :: needed, cap', r'    type(detail_t) :: detail', r'    integer(c_int32_t) :: status', r"    text = ''", r'    call require_ready(s, detail, status)', r'    if (status == RM_PRESSURE_OK) then', r'      status = c_settings_yaml(s%block, tiny, 1_c_size_t, needed, detail)', r'      if (status == RM_PRESSURE_ERR_BUFFER_TOO_SMALL .or. status == RM_PRESSURE_OK) then', r'        allocate (buf(needed))', r'      cap = needed', r'        status = c_settings_yaml(s%block, buf, cap, needed, detail)', r'        if (status == RM_PRESSURE_OK) text = to_string(buf)', r'      end if', r'    end if', r'    call finish(status, detail, stat, errmsg)', r'  end subroutine settings_to_yaml', r'', r'  subroutine settings_fingerprint(s, fingerprint, stat, errmsg)', r'    type(settings_t), intent(in) :: s', r'    integer(c_int64_t), intent(out) :: fingerprint', r'    integer, intent(out), optional :: stat', r'    character(len=*), intent(out), optional :: errmsg', r'    type(detail_t) :: detail', r'    integer(c_int32_t) :: status', r'    fingerprint = 0_c_int64_t', r'    call require_ready(s, detail, status)', r'    if (status == RM_PRESSURE_OK) status = c_settings_fingerprint(s%block, fingerprint, detail)', r'    call finish(status, detail, stat, errmsg)', r'  end subroutine settings_fingerprint', r'', r'  subroutine settings_validate(s, stat, errmsg)', r'    type(settings_t), intent(in) :: s', r'    integer, intent(out), optional :: stat', r'    character(len=*), intent(out), optional :: errmsg', r'    type(detail_t) :: detail', r'    integer(c_int32_t) :: status', r'    call require_ready(s, detail, status)', r'    if (status == RM_PRESSURE_OK) status = c_settings_validate(s%block, detail)', r'    call finish(status, detail, stat, errmsg)', r'  end subroutine settings_validate', r'', r'  ! The settings that a program uses when it gives no settings of its own.', r'  subroutine set_default_settings(s)', r'    type(settings_t), intent(in) :: s', r'    default_settings%block = s%block', r'  end subroutine set_default_settings', r'', r'  subroutine get_default_settings(s, stat, errmsg)', r'    type(settings_t), intent(inout) :: s', r'    integer, intent(out), optional :: stat', r'    character(len=*), intent(out), optional :: errmsg', r'    if (allocated(default_settings%block)) then', r'      s%block = default_settings%block', r'      if (present(stat)) stat = 0', r"      if (present(errmsg)) errmsg = ''", r'    else', r'      call settings_default(s, stat, errmsg)', r'    end if', r'  end subroutine get_default_settings', r'']
 
 
 def gen_readme(funcs):
