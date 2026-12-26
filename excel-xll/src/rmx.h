@@ -1,0 +1,44 @@
+/* The core of the add-in: it converts Excel values, calls the C library and builds the result. */
+#ifndef RMX_H
+#define RMX_H
+
+#include "xlcall.h"
+
+#if defined(_WIN32)
+#define RMX_EXPORT __declspec(dllexport)
+#define RMX_CALL __stdcall
+#else
+#define RMX_EXPORT
+#define RMX_CALL
+#endif
+
+enum rmx_id {
+#define RMX_UDF(n, ...) RMX_ID_##n,
+#include "udf_list.h"
+#include "udf_u_list.h"
+#undef RMX_UDF
+    RMX_COUNT
+};
+
+#define RMX_MAX_ARGS 32
+#define RMX_MAX_OUT 16
+
+typedef struct rmx_udf {
+    const char *c_name;
+    const char *excel_name;
+    int nargs;
+    const char *kinds;
+    int nout;
+    const char *arg_names;
+    const char *out_names;
+} rmx_udf;
+
+extern const rmx_udf rmx_table[RMX_COUNT];
+
+/* Calls function `id` with `n` Excel values. The result stays valid until the next call. */
+LPXLOPER12 rmx_invoke(int id, LPXLOPER12 *args, int n);
+
+/* Writes the type text of the registration of function `id` (one Q for the result and one for each argument). */
+void rmx_type_text(int id, char *buf, size_t cap);
+
+#endif
