@@ -14,6 +14,8 @@ The module `piping` uses no calibration set and no setting.
 
 The Ada crate uses no calibration set.
 
+The COBOL package (`cobol/README.md`) ships no calibration set.
+
 ## Perl
 
 The Perl package lists no calibration set: none is shipped yet (`spec/calibrations/shipped.tsv`).

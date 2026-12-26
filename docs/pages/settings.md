@@ -122,6 +122,8 @@ print(s.describe())                                 # or s.describe(as_dict=True
 
 The Ada crate has no settings yet; its functions use none.
 
+In COBOL the settings are the calls `rm_pressure_settings_*` of the C library; see `cobol/README.md`.
+
 ## Perl
 
 The package `Math::RiceMath::Pressure` in `perl/` has the same three ways: `Settings->from_file`, `Settings->from_env` and `apply_yaml`, with `set`, `yaml`, `describe` and `set_default_settings`. Perl reads files and the environment; the C library parses the text. The tests replay `spec/config_cases.tsv`.

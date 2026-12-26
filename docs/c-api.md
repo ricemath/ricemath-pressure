@@ -184,6 +184,8 @@ each has its own settings block and gets the result of the single thread.
 
 Ada has its own code in `ada/`, not a binding to this API. The AUnit test of `ada/` reads the header `capi/include/ricemath_pressure.h` for the function names.
 
+COBOL: `cobol/` calls these functions with `CALL "rm_pressure_..."`. COBOL cannot pass a struct by value, so `tools/gen_cobol.py` writes a C wrapper `rmc_<name>_u` for each `_u` function (`cobol/generated/rm_cobol_u.c`).
+
 ## Perl
 
 The folder `perl/` binds this header with FFI::Platypus. `tools/gen_perl.py` reads the header and writes `perl/lib/Math/RiceMath/Pressure/Functions.pm`; the test `perl/t/00-coverage.t` reads the header and checks that each function has a Perl wrapper.
