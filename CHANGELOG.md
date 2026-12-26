@@ -12,3 +12,5 @@
 - The C library `capi/` (crate `ricemath-pressure-capi`, header `capi/include/ricemath_pressure.h`): status codes for each error kind, and the settings record with its get, set, config text, fingerprint, validate and info calls.
 
 - C library: plain calls of the modules `cylinder` and `thickness` (`rm_pressure_<function>`), with enums as `int32_t` constants and result structs. These modules use no settings, so there are no `_with` calls.
+- The module `batch`: eight batch calls (slices in, a slice out, typed length errors) for pipe, saddle and cylinder-thickness functions, with scalar kernels that give the bits of the plain functions.
+- The gate builds the library for a microcontroller (Rust target `thumbv7em-none-eabihf`, without the standard library, with and without the `simd` feature).

@@ -1,0 +1,9 @@
+name: cylinder_thickness_hoop_batch
+signature: "fn cylinder_thickness_hoop_batch(p: &[f64], r: &[f64], s: &[f64], e: &[f64], out: &mut [f64]) -> Result<Option<ElementError>, BatchError>"
+formula: "out[i] = cylinder_thickness_hoop(p[i], r[i], s[i], e[i]), same bits"
+units: "Pa; m; Pa; 1; result m"
+range: "each slice has the length of out; each element in the range of the plain function"
+errors: "BatchError::LengthMismatch{argument}; Ok(Some(ElementError{index, error})) for the first invalid element, whose result is NaN"
+settings: "none (no `_with` form)"
+derivatives: "none"
+citation: "no source; batch form of cylinder_thickness_hoop, see docs/expansion/batch-calls-rs.md"
