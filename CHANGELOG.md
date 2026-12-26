@@ -3,6 +3,7 @@
 ## Unreleased
 
 - MATLAB and GNU Octave package `matlab/` (`ricemath.pressure`, not published): one `.m` file for each function over one MEX gateway, written by `tools/gen_matlab.py`; arrays, uncertain numbers, settings, Octave tests and the user page `matlab/README.md`.
+- R package `ricemathpressure` (`r/`): the functions over the C library with vectors, `std_dev=` for uncertain results, `settings()` and the settings calls, errors of class `ricemath_pressure_error`, and the user page `r/README.md`; the gate installs it into a temporary library and runs testthat (`tools/check_r_package.sh`).
 - Workflow files for tests on more platforms, Python wheels and C archives (`platform-tests.yml`, `platform-wheels.yml`, `c-release.yml`, with the callers `release-ci.yml` and `wheels.yml`); the test `tests/ci_workflows.rs`.
 - Go library (`go/`): errors, uncertain numbers, `internal/fixture`, the Lame functions of `cylinder`, a replay test, a coverage test of the C header and a gate step; other modules are open.
 - Python package: `Settings.describe()` (value, standard deviation, unit, citation and source of each key), the eight `_batch` calls on lists, `array.array` and buffers, the wheel contract test, and the user page `python/README.md` with checked examples.
