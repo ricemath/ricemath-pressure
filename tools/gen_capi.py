@@ -16,7 +16,7 @@ SCALAR = {"i32": "int32_t", "u32": "uint32_t", "i64": "int64_t", "u64": "uint64_
           "usize": "size_t", "f64": "double", "c_char": "char", "c_void": "void", "u8": "char"}
 
 
-def ctype(rust):
+def ctype(rust: str) -> str:
     rust = rust.strip()
     m = re.fullmatch(r"\*(const|mut)\s+(.+)", rust)
     if m:
@@ -25,7 +25,7 @@ def ctype(rust):
     return SCALAR.get(rust, rust)
 
 
-def declare(rust_type, name):
+def declare(rust_type: str, name: str) -> str:
     m = re.fullmatch(r"\[(\w+);\s*(\d+)\]", rust_type.strip())
     if m is not None:
         return f"{ctype(m.group(1))} {name}[{m.group(2)}]"
