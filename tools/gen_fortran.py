@@ -380,7 +380,7 @@ def gen_dispatch(defines, structs, funcs):
         for n, val in defines:
             if n.startswith(group + "_"):
                 suffix = n[len(group) + 1:].lower()
-                for lab in (suffix, suffix.split("_")[0]):
+                for lab in [suffix] + suffix.split("_"):
                     if lab not in seen:
                         seen.add(lab)
                         o.append(f"      case ('{lab}')")
@@ -595,6 +595,7 @@ def gen_dispatch(defines, structs, funcs):
     o.append("    character(len=*), intent(out) :: names_failed")
     o.append("    integer :: stat")
     o.append("    character(len=200) :: msg")
+    o.append("    character(len=12) :: code")
     o.append("    real(c_double) :: nan, r1")
     o.append("    type(measured) :: mnan")
     o.append("    type(uncertain) :: ur")
@@ -625,7 +626,8 @@ def gen_dispatch(defines, structs, funcs):
         o.append(wrap(f"    call {name}(", seq + [res, "stat=stat", "errmsg=msg"], ")", indent=0))
         o.append("    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then")
         o.append("      failures = failures + 1")
-        o.append(f"      names_failed = trim(names_failed) // ' {name}'")
+        o.append("      write (code, '(i0)') stat")
+        o.append(f"      names_failed = trim(names_failed) // ' {name}:' // trim(code)")
         o.append("    end if")
         if name in u:
             multi = any(n == "outputs" for _, n in u[name][0])
@@ -635,7 +637,8 @@ def gen_dispatch(defines, structs, funcs):
             o.append(wrap(f"    call {name}(", seq_u + [ures, "stat=stat", "errmsg=msg"], ")", indent=0))
             o.append("    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then")
             o.append("      failures = failures + 1")
-            o.append(f"      names_failed = trim(names_failed) // ' {name}_u'")
+            o.append("      write (code, '(i0)') stat")
+            o.append(f"      names_failed = trim(names_failed) // ' {name}_u:' // trim(code)")
             o.append("    end if")
     o.append("  end subroutine invalid_input_all")
     o.append("end module gen_dispatch")
