@@ -4,6 +4,9 @@ set -eu
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$PATH"
+export RICEMATH_JS_TOOLS="$JS_TOOLS"
 export PATH="$HOME/.cargo/bin:$PATH"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export PATH="$HOME/perl5/bin:$PATH"
@@ -13,6 +16,7 @@ python3 -I tools/check_exact_numbers.py
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_python_functions.py --check
 python3 -I tools/gen_python_describe.py --check
+python3 -I tools/gen_excel.py --check
 python3 -I tools/gen_perl.py --check
 python3 -I tools/gen_r_functions.py --check
 echo "== crates.io package: file list and size"
@@ -114,6 +118,19 @@ ROOT=$(pwd)
 (cd "$MEXDIR" && mkoctfile --mex -Wall -I"$ROOT/capi/include" "$ROOT/matlab/src/ricemath_pressure_mex.c" "$ROOT/target/debug/libricemath_pressure_capi.a" -lpthread -ldl -lm -o "$MEXDIR/ricemath_pressure_mex.mex")
 octave --no-gui --norc --eval "addpath('$MEXDIR'); addpath('$ROOT/matlab'); addpath('$ROOT/matlab/tests'); run_tests"
 octave --no-gui --norc --eval "addpath('$MEXDIR'); addpath('$ROOT/matlab'); run('$ROOT/matlab/tests/readme_example.m')" | diff - matlab/tests/readme_example.expected
+echo "== Excel (Office.js) package: generated files, tsc strict, eslint, Node tests"
+for tool in tsc eslint; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+cmp LICENSE-MIT excel/LICENSE-MIT
+cmp LICENSE-APACHE excel/LICENSE-APACHE
+tsc -p excel --typeRoots "$JS_TOOLS/node_modules/@types"
+eslint -c excel/eslint.config.mjs excel/src excel/generated excel/test
+node --test excel/test/excel.test.ts
+node excel/test/readme.ts
 echo "== COBOL: generated files, GnuCOBOL tests (replay, settings, uncertain, invalid input, coverage)"
 if ! command -v cobc >/dev/null 2>&1; then
     echo "gate: missing tool: cobc" >&2
