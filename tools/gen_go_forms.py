@@ -33,19 +33,18 @@ def lst(items):
     return ", ".join(items)
 
 
-def common(go, ins, extras, ev, call, names_var):
-    n = len(ins)
+def common(ins, extras):
     ex = "".join(f", {e} {EXT[e]}" for e in extras)
     exargs = "".join(f", {e}" for e in extras)
     names = "{" + lst(f'"{i[1]}"' for i in ins) + "}"
     ranges = "{" + lst(i[2] for i in ins) + "}"
-    return n, ex, exargs, names, ranges
+    return ex, exargs, names, ranges
 
 
 def single(s):
     go, ins, extras, ev, call = s[:5]
     noprop = len(s) > 5
-    n, ex, exargs, names, ranges = common(go, ins, extras, ev, call, None)
+    ex, exargs, names, ranges = common(ins, extras)
     arglist = lst(i[0] for i in ins)
     t = f"""
 // {go} is the plain call. Inputs in the order of the argument list, SI units.
@@ -83,7 +82,7 @@ func {go}Propagate(values, stdDevs []float64, correlation [][]float64{ex}) (Prop
 
 def multi(m):
     go, typ, fields, ins, extras, ev, call = m
-    n, ex, exargs, names, ranges = common(go, ins, extras, ev, call, None)
+    ex, exargs, names, ranges = common(ins, extras)
     arglist = lst(i[0] for i in ins)
     fl = "\n".join(f"\t{f} float64" for f in fields)
     fu = "\n".join(f"\t{f} Field" for f in fields)
