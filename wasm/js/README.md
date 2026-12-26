@@ -80,7 +80,7 @@ const fromEnv = new Settings().applyEnv(process.env);
 
 MIT OR Apache-2.0.
 
-The same library is available for Python in `python/` and for Fortran in `fortran/` (see `fortran/README.md`).
+The same library is available for Python in `python/`, for Fortran in `fortran/` (see `fortran/README.md`) and for Perl in `perl/` (see `perl/README.md`).
 
 ## Excel
 

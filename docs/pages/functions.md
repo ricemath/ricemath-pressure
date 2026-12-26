@@ -231,6 +231,10 @@ assert!(out[2].is_nan() && out[0].is_finite());
 
 Each function above is a subroutine of the Fortran module `ricemath_pressure` with the same name. The generic name takes `real(c_double)` arguments or `measured` arguments. See `fortran/README.md`.
 
+## Perl
+
+The Perl package (`perl/`) has each function of this page under the same name. A call returns a number, or a hash for several results; the option `std_dev` gives an uncertain result. Inputs, units and results are in `perl/README.md`.
+
 ## Excel
 
 In Excel each function above is `PRESSURE_<NAME>` and the `_u` form is `PRESSURE_<NAME>_U`, with a standard deviation after each number. See `excel-xll/README.md`.

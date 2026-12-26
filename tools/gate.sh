@@ -5,12 +5,15 @@ cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
 export PATH="$HOME/.cargo/bin:$PATH"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+export PATH="$HOME/perl5/bin:$PATH"
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_python_functions.py --check
 python3 -I tools/gen_python_describe.py --check
+python3 -I tools/gen_perl.py --check
 python3 -I tools/gen_r_functions.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
@@ -98,7 +101,7 @@ tsc -p wasm/js
 node --test wasm/js/test/package.test.mjs
 node wasm/js/test/readme.mjs
 echo "== Fortran package: generated files, build with -std=f2018 -Wall -Wextra -Werror, tests"
-for tool in gfortran fpm; do
+for tool in gfortran fpm perl prove perlcritic perltidy; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "gate: missing tool: $tool" >&2
         exit 1
@@ -106,6 +109,22 @@ for tool in gfortran fpm; do
 done
 python3 -I tools/gen_fortran.py --check
 (cd fortran && fpm test --flag "-std=f2018 -Wall -Wextra -Werror" --link-flag "-L$PWD/../target/debug -Wl,-rpath,$PWD/../target/debug")
+echo "== Perl package: tools, perlcritic, perltidy, prove"
+if ! perl -MFFI::Platypus -MTest2::V0 -e1 2>/dev/null; then
+    echo "gate: missing Perl module: FFI::Platypus or Test2::V0" >&2
+    exit 1
+fi
+(
+    cd perl
+    perlcritic --profile .perlcriticrc lib t/lib Makefile.PL
+    perlcritic --profile .perlcriticrc --exclude Modules:: t/*.t
+    # The generated file is not formatted by hand; the other files must equal their perltidy output.
+    for f in lib/Math/RiceMath/Pressure.pm lib/Math/RiceMath/Pressure/Error.pm lib/Math/RiceMath/Pressure/Settings.pm \
+        t/*.t t/lib/PressureTest.pm Makefile.PL; do
+        perltidy --profile=.perltidyrc -st "$f" | cmp -s - "$f" || { echo "gate: perltidy differs: perl/$f" >&2; exit 1; }
+    done
+    prove -l t
+)
 echo "== Excel XLL: generated files, Windows build (mingw), exports, registration text, host replay of the reference data"
 for tool in x86_64-w64-mingw32-gcc x86_64-w64-mingw32-objdump; do
     if ! command -v "$tool" >/dev/null 2>&1; then
