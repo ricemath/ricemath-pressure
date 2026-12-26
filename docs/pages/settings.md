@@ -124,6 +124,10 @@ print(s.describe())                                 # or s.describe(as_dict=True
 
 The type `settings_t` of the Fortran module gives the same calls: `settings_default`, `settings_get`, `settings_set`, `settings_apply_yaml`, `settings_apply_file`, `settings_apply_env`, `settings_to_yaml` and `settings_describe`. See `fortran/README.md`.
 
+## Java
+
+The class `com.ricemath.pressure.Settings` has the same three ways: `Settings.fromFile(path)`, `Settings.fromEnv()` and `Settings.setDefault(settings)`. It also has `yaml()` and `describe()`. Java reads the file and the environment; the C library parses the text. See `java/README.md`.
+
 ## C#
 
 `Settings` in `csharp/` has the same calls: defaults, `FromFile`, `FromEnv`, `SetDefault`, `Yaml` and `Describe` (see `csharp/README.md`). The parser is the one of the C library.

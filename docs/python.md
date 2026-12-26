@@ -80,6 +80,8 @@ standard deviation, and one invalid input for each function.
 
 The Fortran module `ricemath_pressure` (`fortran/`) has the same function names, settings and errors as this package; see `fortran/README.md`.
 
+The Java package `com.ricemath.pressure` (folder `java/`) has the same function names (in camel case), the same settings and the same errors; see `java/README.md`.
+
 ## C#
 
 C# has the same functions, settings and errors as this package: see `csharp/README.md`.

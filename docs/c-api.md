@@ -190,6 +190,10 @@ each has its own settings block and gets the result of the single thread.
 
 The folder `fortran/` binds this header with `iso_c_binding`. `tools/gen_fortran.py` reads the header and writes `fortran/src/ricemath_pressure.f90`; the gate fails when a committed file differs. A function with a `_u` or `_propagate` form in the header has the same forms in Fortran. See `fortran/README.md`.
 
+## Java
+
+The folder `java/` binds this C library with the Foreign Function and Memory API of Java 22 or later. `tools/gen_java.py` reads `capi/include/ricemath_pressure.h` and writes `java/generated/`; the gate fails when a committed file differs. `java/test/` has a coverage test that reads the same header.
+
 ## C#
 
 The assembly `Ricemath.Pressure` (`csharp/`) calls this C library with `LibraryImport`. `tools/gen_csharp.py` reads the header and writes `csharp/generated/`; `csharp/tests` has a test that reads the header and fails when a function has no C# method.
