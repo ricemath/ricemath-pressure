@@ -108,5 +108,17 @@ ROOT=$(pwd)
 (cd "$MEXDIR" && mkoctfile --mex -Wall -I"$ROOT/capi/include" "$ROOT/matlab/src/ricemath_pressure_mex.c" "$ROOT/target/debug/libricemath_pressure_capi.a" -lpthread -ldl -lm -o "$MEXDIR/ricemath_pressure_mex.mex")
 octave --no-gui --norc --eval "addpath('$MEXDIR'); addpath('$ROOT/matlab'); addpath('$ROOT/matlab/tests'); run_tests"
 octave --no-gui --norc --eval "addpath('$MEXDIR'); addpath('$ROOT/matlab'); run('$ROOT/matlab/tests/readme_example.m')" | diff - matlab/tests/readme_example.expected
+echo "== Go library: gofmt, go vet, golangci-lint, go test -race"
+for tool in go golangci-lint; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+if [ -n "$(gofmt -l go)" ]; then
+    echo "gate: gofmt differs in go/" >&2
+    exit 1
+fi
+(cd go && go vet ./... && golangci-lint run --config .golangci.yml ./... && go test -race -count=1 ./...)
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'
