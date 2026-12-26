@@ -162,7 +162,10 @@ impl Write for Slice<'_> {
 /// Writes `value` into a NUL-terminated field, cut when too long.
 fn put_text(field: &mut [u8], value: &dyn Display) {
     let room = field.len() - 1;
-    let mut w = Slice { buf: &mut field[..room], len: 0 };
+    let mut w = Slice {
+        buf: &mut field[..room],
+        len: 0,
+    };
     let _ = write!(w, "{value}");
     let end = w.len.min(room);
     field[end] = 0;
@@ -201,7 +204,9 @@ fn from_error(e: &Error) -> Fail {
 #[allow(dead_code)]
 fn from_uncertain(e: &UncertainError) -> Fail {
     match e {
-        UncertainError::BadStdDev { input } => fail(RM_PRESSURE_ERR_BAD_STD_DEV, input, e, (0, 0, 0)),
+        UncertainError::BadStdDev { input } => {
+            fail(RM_PRESSURE_ERR_BAD_STD_DEV, input, e, (0, 0, 0))
+        }
         UncertainError::BadCorrelation { .. } => {
             fail(RM_PRESSURE_ERR_BAD_CORRELATION, "", e, (0, 0, 0))
         }
@@ -229,13 +234,24 @@ fn from_config(e: &ConfigError) -> Fail {
 }
 
 fn null(argument: &str) -> Fail {
-    fail(RM_PRESSURE_ERR_NULL_POINTER, argument, &"pointer is NULL", (0, 0, 0))
+    fail(
+        RM_PRESSURE_ERR_NULL_POINTER,
+        argument,
+        &"pointer is NULL",
+        (0, 0, 0),
+    )
 }
 
 /// Runs `f`, stops a panic, and writes the details. Returns the status.
 unsafe fn run(detail: *mut rm_pressure_detail, f: impl FnOnce() -> Result<(), Fail>) -> i32 {
-    let result = catch_unwind(AssertUnwindSafe(f))
-        .unwrap_or_else(|_| Err(fail(RM_PRESSURE_ERR_INTERNAL, "", &"internal error", (0, 0, 0))));
+    let result = catch_unwind(AssertUnwindSafe(f)).unwrap_or_else(|_| {
+        Err(fail(
+            RM_PRESSURE_ERR_INTERNAL,
+            "",
+            &"internal error",
+            (0, 0, 0),
+        ))
+    });
     let (code, d) = match result {
         Ok(()) => (RM_PRESSURE_OK, None),
         Err(fl) => (fl.code, Some(fl.detail)),
@@ -255,8 +271,14 @@ unsafe fn text<'a>(ptr: *const c_char, len: usize, name: &str) -> Result<&'a str
     }
     // SAFETY: the caller promises that `ptr` points to `len` readable bytes.
     let bytes = unsafe { core::slice::from_raw_parts(ptr.cast::<u8>(), len) };
-    core::str::from_utf8(bytes)
-        .map_err(|_| fail(RM_PRESSURE_CFG_BAD_SYNTAX, name, &"text is not UTF-8", (0, 0, 0)))
+    core::str::from_utf8(bytes).map_err(|_| {
+        fail(
+            RM_PRESSURE_CFG_BAD_SYNTAX,
+            name,
+            &"text is not UTF-8",
+            (0, 0, 0),
+        )
+    })
 }
 
 /// A checked pointer to a settings block.
@@ -265,29 +287,51 @@ fn block(ptr: *const c_void) -> Result<*mut Settings, Fail> {
         return Err(null("settings"));
     }
     if (ptr as usize) % align_of::<Settings>() != 0 {
-        return Err(fail(RM_PRESSURE_ERR_INTERNAL, "settings", &"block is not aligned", (0, 0, 0)));
+        return Err(fail(
+            RM_PRESSURE_ERR_INTERNAL,
+            "settings",
+            &"block is not aligned",
+            (0, 0, 0),
+        ));
     }
     Ok(ptr.cast::<Settings>().cast_mut())
 }
 
 /// A checked output pointer.
 fn out<T>(ptr: *mut T, name: &str) -> Result<*mut T, Fail> {
-    if ptr.is_null() { Err(null(name)) } else { Ok(ptr) }
+    if ptr.is_null() {
+        Err(null(name))
+    } else {
+        Ok(ptr)
+    }
 }
 
 /// Gives a text to a caller buffer. Writes nothing when it does not fit; `needed` is always set.
-unsafe fn give(value: &dyn Display, buf: *mut c_char, cap: usize, needed: *mut usize) -> Result<(), Fail> {
+unsafe fn give(
+    value: &dyn Display,
+    buf: *mut c_char,
+    cap: usize,
+    needed: *mut usize,
+) -> Result<(), Fail> {
     let needed = out(needed, "needed")?;
     if buf.is_null() && cap > 0 {
         return Err(null("buf"));
     }
-    let mut count = Slice { buf: &mut [], len: 0 };
+    let mut count = Slice {
+        buf: &mut [],
+        len: 0,
+    };
     let _ = write!(count, "{value}");
     let total = count.len + 1;
     // SAFETY: `needed` is not NULL and the caller promises it is writable.
     unsafe { needed.write(total) };
     if cap < total {
-        return Err(fail(RM_PRESSURE_ERR_BUFFER_TOO_SMALL, "buf", &"buffer is too small", (0, 0, 0)));
+        return Err(fail(
+            RM_PRESSURE_ERR_BUFFER_TOO_SMALL,
+            "buf",
+            &"buffer is too small",
+            (0, 0, 0),
+        ));
     }
     // SAFETY: `buf` is not NULL here (`cap >= total >= 1`) and the caller promises `cap` writable bytes.
     let dst = unsafe { core::slice::from_raw_parts_mut(buf.cast::<u8>(), total) };
@@ -320,7 +364,11 @@ pub unsafe extern "C" fn rm_pressure_settings_size(out: *mut usize) -> i32 {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_pressure_settings_align(out: *mut usize) -> i32 {
     // SAFETY: `run` accepts a NULL detail; the closure writes only to a checked pointer.
-    unsafe { run(core::ptr::null_mut(), || out_write(out, align_of::<Settings>())) }
+    unsafe {
+        run(core::ptr::null_mut(), || {
+            out_write(out, align_of::<Settings>())
+        })
+    }
 }
 
 fn out_write<T>(ptr: *mut T, value: T) -> Result<(), Fail> {
@@ -346,7 +394,12 @@ pub unsafe extern "C" fn rm_pressure_settings_default(
         run(detail, || {
             let p = block(settings)?;
             if size < size_of::<Settings>() {
-                return Err(fail(RM_PRESSURE_ERR_OUT_OF_RANGE, "size", &"block is too small", (0, 0, 0)));
+                return Err(fail(
+                    RM_PRESSURE_ERR_OUT_OF_RANGE,
+                    "size",
+                    &"block is too small",
+                    (0, 0, 0),
+                ));
             }
             // SAFETY: `p` is not NULL, aligned, and the block has at least `size_of::<Settings>()` bytes.
             p.write(Settings::DEFAULT);
@@ -374,9 +427,17 @@ pub unsafe extern "C" fn rm_pressure_settings_get(
             let key = text(key, key_len, "key")?;
             let result = out(result, "result")?;
             let m = s.get(key).ok_or_else(|| {
-                from_config(&ConfigError { kind: ConfigErrorKind::UnknownKey, line: 0, start: 0, end: 0 })
+                from_config(&ConfigError {
+                    kind: ConfigErrorKind::UnknownKey,
+                    line: 0,
+                    start: 0,
+                    end: 0,
+                })
             })?;
-            result.write(rm_pressure_measured { value: m.value(), std_dev: m.std_dev() });
+            result.write(rm_pressure_measured {
+                value: m.value(),
+                std_dev: m.std_dev(),
+            });
             Ok(())
         })
     }
@@ -522,7 +583,9 @@ pub unsafe extern "C" fn rm_pressure_settings_apply_env_var(
             let name = text(name, name_len, "name")?;
             let value = text(value, value_len, "value")?;
             let applied = out(applied, "applied")?;
-            applied.write(i32::from(s.apply_env_var(name, value).map_err(|e| from_config(&e))?));
+            applied.write(i32::from(
+                s.apply_env_var(name, value).map_err(|e| from_config(&e))?,
+            ));
             Ok(())
         })
     }
@@ -594,7 +657,11 @@ pub unsafe extern "C" fn rm_pressure_settings_validate(
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_pressure_settings_info_count(out: *mut usize) -> i32 {
     // SAFETY: `run` accepts a NULL detail; the closure writes only to a checked pointer.
-    unsafe { run(core::ptr::null_mut(), || out_write(out, Settings::info().len())) }
+    unsafe {
+        run(core::ptr::null_mut(), || {
+            out_write(out, Settings::info().len())
+        })
+    }
 }
 
 /// Gives one field (`RM_PRESSURE_INFO_*`) of one entry of the table of settings as text, like `rm_pressure_settings_yaml`.
@@ -613,7 +680,14 @@ pub unsafe extern "C" fn rm_pressure_settings_info(
     // SAFETY: the caller keeps the promises of this function.
     unsafe {
         run(detail, || {
-            let range = |argument| fail(RM_PRESSURE_ERR_OUT_OF_RANGE, argument, &"outside its range", (0, 0, 0));
+            let range = |argument| {
+                fail(
+                    RM_PRESSURE_ERR_OUT_OF_RANGE,
+                    argument,
+                    &"outside its range",
+                    (0, 0, 0),
+                )
+            };
             let i = Settings::info().get(index).ok_or_else(|| range("index"))?;
             let value = match field {
                 RM_PRESSURE_INFO_KEY => i.key,
@@ -630,8 +704,17 @@ pub unsafe extern "C" fn rm_pressure_settings_info(
 
 /// Makes an uncertain result for the C structs (used by later calls).
 #[must_use]
-pub fn uncertain_parts(value: f64, std_dev: f64, warning: Option<ricemath_pressure::uncertain::Warning>) -> rm_pressure_uncertain {
-    let mut u = rm_pressure_uncertain { value, std_dev, warning_kind: RM_PRESSURE_WARN_NONE, warning_input: [0; 48] };
+pub fn uncertain_parts(
+    value: f64,
+    std_dev: f64,
+    warning: Option<ricemath_pressure::uncertain::Warning>,
+) -> rm_pressure_uncertain {
+    let mut u = rm_pressure_uncertain {
+        value,
+        std_dev,
+        warning_kind: RM_PRESSURE_WARN_NONE,
+        warning_input: [0; 48],
+    };
     if let Some(w) = warning {
         u.warning_kind = match w.kind {
             WarningKind::NearLimit => RM_PRESSURE_WARN_NEAR_LIMIT,
