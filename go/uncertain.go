@@ -21,6 +21,8 @@ func Exact(value float64) Measured { return Measured{Value: value} }
 // Uncertain is a result with its standard deviation.
 type Uncertain struct {
 	Value, StdDev float64
+	// Warning is empty, or "near_limit:<input>" when an input is within 2 standard deviations of its limit.
+	Warning string
 }
 
 // Propagated is the result of a Propagate function: the output and its full gradient.
@@ -33,6 +35,8 @@ type Propagated struct {
 type eval struct {
 	v []float64
 	g [][]float64
+	// na is empty, or one reason for each output that has no derivative.
+	na []string
 }
 
 func finiteEval(e eval, arg string) (eval, error) {

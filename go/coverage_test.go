@@ -2,6 +2,7 @@ package pressure_test
 
 import (
 	"os"
+	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
@@ -37,13 +38,41 @@ func baseNames(t *testing.T) []string {
 	return out
 }
 
-// TestCoverage reads the header. It fails when no name is found or when the port has a name that the
-// header lacks. It fails for a missing function when RICEMATH_GO_STRICT=1 (the port is not complete yet).
+// openModules lists the modules of src/ that the Go port has not finished. Remove a module from the
+// list when its last function is ported: the test fails when a complete module is still listed.
+var openModules = []string{}
+
+// moduleOf gives the module (file of src/) of each public function.
+func moduleOf(t *testing.T) map[string]string {
+	t.Helper()
+	files, err := filepath.Glob("../src/*.rs")
+	if err != nil || len(files) == 0 {
+		t.Fatalf("no source files in ../src: %v", err)
+	}
+	re := regexp.MustCompile(`(?m)^pub fn ([a-z_0-9]+)[(<]`)
+	out := map[string]string{}
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		mod := strings.TrimSuffix(filepath.Base(f), ".rs")
+		for _, m := range re.FindAllStringSubmatch(string(b), -1) {
+			out[m[1]] = mod
+		}
+	}
+	return out
+}
+
+// TestCoverage reads the C header and the module of each function in src/. It fails when the port has
+// a name that the header lacks, when a function of a module that is not on the open list is missing,
+// and when a module on the open list has all its functions.
 func TestCoverage(t *testing.T) {
 	names := baseNames(t)
 	if len(names) == 0 {
 		t.Fatal("no function found in the C header")
 	}
+	modules := moduleOf(t)
 	inHeader := map[string]bool{}
 	for _, n := range names {
 		inHeader[n] = true
@@ -55,14 +84,35 @@ func TestCoverage(t *testing.T) {
 		}
 		have[n] = true
 	}
-	var missing []string
+	open := map[string]bool{}
+	for _, m := range openModules {
+		open[m] = true
+	}
+	missingIn := map[string][]string{}
+	total := map[string]int{}
 	for _, n := range names {
+		mod, ok := modules[n]
+		if !ok {
+			t.Errorf("%s is in the C header but no module of src/ has a function of this name", n)
+			continue
+		}
+		total[mod]++
 		if !have[n] {
-			missing = append(missing, n)
+			missingIn[mod] = append(missingIn[mod], n)
 		}
 	}
-	t.Logf("%d of %d functions ported; open: %s", len(have), len(names), strings.Join(missing, " "))
-	if len(missing) > 0 && os.Getenv("RICEMATH_GO_STRICT") == "1" {
-		t.Errorf("not ported: %s", strings.Join(missing, " "))
+	for mod, miss := range missingIn {
+		if !open[mod] {
+			t.Errorf("module %s is not on the open list; not ported: %s", mod, strings.Join(miss, " "))
+		}
 	}
+	for _, mod := range openModules {
+		if total[mod] > 0 && len(missingIn[mod]) == 0 {
+			t.Errorf("module %s is complete: remove it from the open list", mod)
+		}
+		if total[mod] == 0 {
+			t.Errorf("module %s on the open list has no function in the C header", mod)
+		}
+	}
+	t.Logf("%d of %d functions ported; open modules: %s", len(have), len(names), strings.Join(openModules, " "))
 }

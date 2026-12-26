@@ -207,6 +207,7 @@ for tool in go golangci-lint; do
         exit 1
     fi
 done
+python3 -I tools/gen_go_forms.py --check
 if [ -n "$(gofmt -l go)" ]; then
     echo "gate: gofmt differs in go/" >&2
     exit 1
