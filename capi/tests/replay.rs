@@ -1,0 +1,674 @@
+//! Replays tests/data/cylinder.tsv and tests/data/thickness.tsv through the C exports. Each export
+//! must give the same bits as the Rust call, and the same status for an invalid input. The
+//! modules `cylinder` and `thickness` have no `_with` calls: no function takes a settings block.
+
+#![allow(clippy::too_many_lines, clippy::float_cmp, clippy::type_complexity)]
+
+use core::ptr::null_mut;
+use ricemath_pressure::Error;
+use ricemath_pressure::cylinder::{self, EndCondition, Shape};
+use ricemath_pressure::thickness::{self, CoverEdge};
+use ricemath_pressure_capi::calls::*;
+use ricemath_pressure_capi::*;
+
+fn ends_of(s: &str) -> (i32, EndCondition) {
+    match s {
+        "open" => (RM_PRESSURE_ENDS_OPEN, EndCondition::Open),
+        "closed" => (RM_PRESSURE_ENDS_CLOSED, EndCondition::Closed),
+        _ => (RM_PRESSURE_ENDS_PLANE_STRAIN, EndCondition::PlaneStrain),
+    }
+}
+
+fn shape_of(s: &str) -> (i32, Shape) {
+    if s == "sphere" {
+        (RM_PRESSURE_SHAPE_SPHERE, Shape::Sphere)
+    } else {
+        (RM_PRESSURE_SHAPE_CYLINDER, Shape::Cylinder)
+    }
+}
+
+fn edge_of(s: &str) -> (i32, CoverEdge) {
+    if s == "free" {
+        (RM_PRESSURE_COVER_EDGE_FREE_TURNING, CoverEdge::FreeTurning)
+    } else {
+        (RM_PRESSURE_COVER_EDGE_CLAMPED, CoverEdge::Clamped)
+    }
+}
+
+fn code(e: &Error) -> i32 {
+    match e {
+        Error::OutOfRange { .. } => RM_PRESSURE_ERR_OUT_OF_RANGE,
+        Error::NotFinite { .. } => RM_PRESSURE_ERR_NOT_FINITE,
+        _ => RM_PRESSURE_ERR_BAD_SETTING,
+    }
+}
+
+/// The status and the output of the C export, and the result of the Rust call.
+type Pair = (i32, Vec<f64>, Result<Vec<f64>, Error>);
+
+fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let _ = (ends_of, shape_of, edge_of);
+    match function {
+        "thin_wall_membrane_stresses" => {
+            let (sh, en) = opt.split_once(':').unwrap();
+            let (cs, rs) = shape_of(sh);
+            let (ce, re) = ends_of(en);
+            let mut o = rm_pressure_membrane {
+                hoop: 0.0,
+                axial: 0.0,
+                radial: 0.0,
+            };
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_thin_wall_membrane_stresses(
+                    x[0],
+                    x[1],
+                    x[2],
+                    cs,
+                    ce,
+                    &mut o,
+                    null_mut(),
+                )
+            };
+            let r = cylinder::thin_wall_membrane_stresses(x[0], x[1], x[2], rs, re)
+                .map(|s| vec![s.hoop, s.axial, s.radial]);
+            (
+                ["hoop", "axial", "radial"].to_vec(),
+                (st, vec![o.hoop, o.axial, o.radial], r),
+            )
+        }
+        "thin_wall_required_thickness" => {
+            let (cs, rs) = shape_of(opt);
+            let mut o = 0.0;
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_thin_wall_required_thickness(
+                    x[0],
+                    x[1],
+                    x[2],
+                    x[3],
+                    cs,
+                    &mut o,
+                    null_mut(),
+                )
+            };
+            let r =
+                cylinder::thin_wall_required_thickness(x[0], x[1], x[2], x[3], rs).map(|s| vec![s]);
+            (["value"].to_vec(), (st, vec![o], r))
+        }
+        "lame_radial_stress" => {
+            let mut o = 0.0;
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_lame_radial_stress(x[0], x[1], x[2], x[3], x[4], &mut o, null_mut())
+            };
+            let r = cylinder::lame_radial_stress(x[0], x[1], x[2], x[3], x[4]).map(|s| vec![s]);
+            (["value"].to_vec(), (st, vec![o], r))
+        }
+        "lame_hoop_stress" => {
+            let mut o = 0.0;
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_lame_hoop_stress(x[0], x[1], x[2], x[3], x[4], &mut o, null_mut())
+            };
+            let r = cylinder::lame_hoop_stress(x[0], x[1], x[2], x[3], x[4]).map(|s| vec![s]);
+            (["value"].to_vec(), (st, vec![o], r))
+        }
+        "thick_cylinder_axial_stress" => {
+            let (cs, rs) = ends_of(opt);
+            let mut o = 0.0;
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_thick_cylinder_axial_stress(
+                    x[0],
+                    x[1],
+                    x[2],
+                    x[3],
+                    x[4],
+                    cs,
+                    &mut o,
+                    null_mut(),
+                )
+            };
+            let r = cylinder::thick_cylinder_axial_stress(x[0], x[1], x[2], x[3], x[4], rs)
+                .map(|s| vec![s]);
+            (["value"].to_vec(), (st, vec![o], r))
+        }
+        "lame_radial_displacement" => {
+            let (cs, rs) = ends_of(opt);
+            let mut o = 0.0;
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_lame_radial_displacement(
+                    x[0],
+                    x[1],
+                    x[2],
+                    x[3],
+                    x[4],
+                    x[5],
+                    x[6],
+                    cs,
+                    &mut o,
+                    null_mut(),
+                )
+            };
+            let r =
+                cylinder::lame_radial_displacement(x[0], x[1], x[2], x[3], x[4], x[5], x[6], rs)
+                    .map(|s| vec![s]);
+            (["value"].to_vec(), (st, vec![o], r))
+        }
+        "thick_cylinder_bore_check" => {
+            let (cs, rs) = ends_of(opt);
+            let mut o = rm_pressure_bore_check {
+                radial: 0.0,
+                hoop: 0.0,
+                axial: 0.0,
+                von_mises: 0.0,
+                tresca: 0.0,
+                safety_factor: 0.0,
+            };
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_thick_cylinder_bore_check(
+                    x[0],
+                    x[1],
+                    x[2],
+                    x[3],
+                    x[4],
+                    x[5],
+                    cs,
+                    &mut o,
+                    null_mut(),
+                )
+            };
+            let r = cylinder::thick_cylinder_bore_check(x[0], x[1], x[2], x[3], x[4], x[5], rs)
+                .map(|s| {
+                    vec![
+                        s.radial,
+                        s.hoop,
+                        s.axial,
+                        s.von_mises,
+                        s.tresca,
+                        s.safety_factor,
+                    ]
+                });
+            (
+                [
+                    "radial",
+                    "hoop",
+                    "axial",
+                    "von_mises",
+                    "tresca",
+                    "safety_factor",
+                ]
+                .to_vec(),
+                (
+                    st,
+                    vec![
+                        o.radial,
+                        o.hoop,
+                        o.axial,
+                        o.von_mises,
+                        o.tresca,
+                        o.safety_factor,
+                    ],
+                    r,
+                ),
+            )
+        }
+        "thick_sphere_stresses" => {
+            let mut o = rm_pressure_thick_sphere {
+                radial: 0.0,
+                hoop: 0.0,
+            };
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_thick_sphere_stresses(x[0], x[1], x[2], x[3], x[4], &mut o, null_mut())
+            };
+            let r = cylinder::thick_sphere_stresses(x[0], x[1], x[2], x[3], x[4])
+                .map(|s| vec![s.radial, s.hoop]);
+            (["radial", "hoop"].to_vec(), (st, vec![o.radial, o.hoop], r))
+        }
+        "compound_cylinder_interface_pressure" => {
+            let mut o = 0.0;
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_compound_cylinder_interface_pressure(
+                    x[0],
+                    x[1],
+                    x[2],
+                    x[3],
+                    x[4],
+                    x[5],
+                    x[6],
+                    x[7],
+                    &mut o,
+                    null_mut(),
+                )
+            };
+            let r = cylinder::compound_cylinder_interface_pressure(
+                x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7],
+            )
+            .map(|s| vec![s]);
+            (["value"].to_vec(), (st, vec![o], r))
+        }
+        "compound_cylinder_stresses" => {
+            let mut o = rm_pressure_compound_stresses {
+                radial: 0.0,
+                hoop: 0.0,
+            };
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_compound_cylinder_stresses(
+                    x[0],
+                    x[1],
+                    x[2],
+                    x[3],
+                    x[4],
+                    x[5],
+                    x[6],
+                    x[7],
+                    x[8],
+                    x[9],
+                    x[10],
+                    &mut o,
+                    null_mut(),
+                )
+            };
+            let r = cylinder::compound_cylinder_stresses(
+                x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10],
+            )
+            .map(|s| vec![s.radial, s.hoop]);
+            (["radial", "hoop"].to_vec(), (st, vec![o.radial, o.hoop], r))
+        }
+        "cylinder_thickness_hoop" => {
+            let mut o = 0.0;
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_cylinder_thickness_hoop(x[0], x[1], x[2], x[3], &mut o, null_mut())
+            };
+            let r = thickness::cylinder_thickness_hoop(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
+            (["value"].to_vec(), (st, vec![o], r))
+        }
+        "cylinder_pressure_hoop" => {
+            let mut o = 0.0;
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_cylinder_pressure_hoop(x[0], x[1], x[2], x[3], &mut o, null_mut())
+            };
+            let r = thickness::cylinder_pressure_hoop(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
+            (["value"].to_vec(), (st, vec![o], r))
+        }
+        "cylinder_thickness_axial" => {
+            let mut o = 0.0;
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_cylinder_thickness_axial(x[0], x[1], x[2], x[3], &mut o, null_mut())
+            };
+            let r = thickness::cylinder_thickness_axial(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
+            (["value"].to_vec(), (st, vec![o], r))
+        }
+        "cylinder_pressure_axial" => {
+            let mut o = 0.0;
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_cylinder_pressure_axial(x[0], x[1], x[2], x[3], &mut o, null_mut())
+            };
+            let r = thickness::cylinder_pressure_axial(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
+            (["value"].to_vec(), (st, vec![o], r))
+        }
+        "sphere_thickness" => {
+            let mut o = 0.0;
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st =
+                unsafe { rm_pressure_sphere_thickness(x[0], x[1], x[2], x[3], &mut o, null_mut()) };
+            let r = thickness::sphere_thickness(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
+            (["value"].to_vec(), (st, vec![o], r))
+        }
+        "sphere_pressure" => {
+            let mut o = 0.0;
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st =
+                unsafe { rm_pressure_sphere_pressure(x[0], x[1], x[2], x[3], &mut o, null_mut()) };
+            let r = thickness::sphere_pressure(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
+            (["value"].to_vec(), (st, vec![o], r))
+        }
+        "ellipsoidal_head_stresses" => {
+            let mut o = rm_pressure_ellipsoidal_head_stresses {
+                crown: 0.0,
+                equator_meridian: 0.0,
+                equator_hoop: 0.0,
+            };
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_ellipsoidal_head_stresses(x[0], x[1], x[2], x[3], &mut o, null_mut())
+            };
+            let r = thickness::ellipsoidal_head_stresses(x[0], x[1], x[2], x[3])
+                .map(|s| vec![s.crown, s.equator_meridian, s.equator_hoop]);
+            (
+                ["crown", "equator_meridian", "equator_hoop"].to_vec(),
+                (st, vec![o.crown, o.equator_meridian, o.equator_hoop], r),
+            )
+        }
+        "ellipsoidal_head_thickness" => {
+            let mut o = 0.0;
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_ellipsoidal_head_thickness(
+                    x[0],
+                    x[1],
+                    x[2],
+                    x[3],
+                    x[4],
+                    &mut o,
+                    null_mut(),
+                )
+            };
+            let r = thickness::ellipsoidal_head_thickness(x[0], x[1], x[2], x[3], x[4])
+                .map(|s| vec![s]);
+            (["value"].to_vec(), (st, vec![o], r))
+        }
+        "ellipsoidal_head_pressure" => {
+            let mut o = 0.0;
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_ellipsoidal_head_pressure(
+                    x[0],
+                    x[1],
+                    x[2],
+                    x[3],
+                    x[4],
+                    &mut o,
+                    null_mut(),
+                )
+            };
+            let r =
+                thickness::ellipsoidal_head_pressure(x[0], x[1], x[2], x[3], x[4]).map(|s| vec![s]);
+            (["value"].to_vec(), (st, vec![o], r))
+        }
+        "conical_shell_stresses" => {
+            let mut o = rm_pressure_conical_shell_stresses {
+                hoop: 0.0,
+                meridian: 0.0,
+            };
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_conical_shell_stresses(x[0], x[1], x[2], x[3], &mut o, null_mut())
+            };
+            let r = thickness::conical_shell_stresses(x[0], x[1], x[2], x[3])
+                .map(|s| vec![s.hoop, s.meridian]);
+            (
+                ["hoop", "meridian"].to_vec(),
+                (st, vec![o.hoop, o.meridian], r),
+            )
+        }
+        "conical_shell_thickness" => {
+            let mut o = 0.0;
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_conical_shell_thickness(
+                    x[0],
+                    x[1],
+                    x[2],
+                    x[3],
+                    x[4],
+                    &mut o,
+                    null_mut(),
+                )
+            };
+            let r =
+                thickness::conical_shell_thickness(x[0], x[1], x[2], x[3], x[4]).map(|s| vec![s]);
+            (["value"].to_vec(), (st, vec![o], r))
+        }
+        "conical_shell_pressure" => {
+            let mut o = 0.0;
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_conical_shell_pressure(x[0], x[1], x[2], x[3], x[4], &mut o, null_mut())
+            };
+            let r =
+                thickness::conical_shell_pressure(x[0], x[1], x[2], x[3], x[4]).map(|s| vec![s]);
+            (["value"].to_vec(), (st, vec![o], r))
+        }
+        "flat_circular_cover_thickness" => {
+            let (cs, rs) = edge_of(opt);
+            let mut o = 0.0;
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_flat_circular_cover_thickness(
+                    x[0],
+                    x[1],
+                    x[2],
+                    x[3],
+                    x[4],
+                    cs,
+                    &mut o,
+                    null_mut(),
+                )
+            };
+            let r = thickness::flat_circular_cover_thickness(x[0], x[1], x[2], x[3], x[4], rs)
+                .map(|s| vec![s]);
+            (["value"].to_vec(), (st, vec![o], r))
+        }
+        "flat_circular_cover_pressure" => {
+            let (cs, rs) = edge_of(opt);
+            let mut o = 0.0;
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_flat_circular_cover_pressure(
+                    x[0],
+                    x[1],
+                    x[2],
+                    x[3],
+                    x[4],
+                    cs,
+                    &mut o,
+                    null_mut(),
+                )
+            };
+            let r = thickness::flat_circular_cover_pressure(x[0], x[1], x[2], x[3], x[4], rs)
+                .map(|s| vec![s]);
+            (["value"].to_vec(), (st, vec![o], r))
+        }
+        "opening_area_balance" => {
+            let mut o = rm_pressure_opening_balance {
+                removed: 0.0,
+                shell: 0.0,
+                nozzle: 0.0,
+                extra: 0.0,
+                spare: 0.0,
+                difference: 0.0,
+            };
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_opening_area_balance(
+                    x[0],
+                    x[1],
+                    x[2],
+                    x[3],
+                    x[4],
+                    x[5],
+                    x[6],
+                    x[7],
+                    &mut o,
+                    null_mut(),
+                )
+            };
+            let r = thickness::opening_area_balance(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7])
+                .map(|s| vec![s.removed, s.shell, s.nozzle, s.extra, s.spare, s.difference]);
+            (
+                ["removed", "shell", "nozzle", "extra", "spare", "difference"].to_vec(),
+                (
+                    st,
+                    vec![o.removed, o.shell, o.nozzle, o.extra, o.spare, o.difference],
+                    r,
+                ),
+            )
+        }
+        "flange_bolt_loads" => {
+            let mut o = rm_pressure_flange_bolt_loads {
+                operating: 0.0,
+                seating: 0.0,
+                governing: 0.0,
+                bolt_area: 0.0,
+            };
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_flange_bolt_loads(
+                    x[0],
+                    x[1],
+                    x[2],
+                    x[3],
+                    x[4],
+                    x[5],
+                    &mut o,
+                    null_mut(),
+                )
+            };
+            let r = thickness::flange_bolt_loads(x[0], x[1], x[2], x[3], x[4], x[5])
+                .map(|s| vec![s.operating, s.seating, s.governing, s.bolt_area]);
+            (
+                ["operating", "seating", "governing", "bolt_area"].to_vec(),
+                (
+                    st,
+                    vec![o.operating, o.seating, o.governing, o.bolt_area],
+                    r,
+                ),
+            )
+        }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+const FILES: [&str; 2] = ["tests/data/cylinder.tsv", "tests/data/thickness.tsv"];
+
+/// Rows of the reference files: function, option, inputs, then (output name, value) pairs.
+fn rows(path: &str) -> Vec<(String, String, Vec<f64>, Vec<(String, f64)>)> {
+    let text =
+        std::fs::read_to_string(format!("{}/../{path}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let mut cases: Vec<(String, String, String, Vec<f64>, Vec<(String, f64)>)> = vec![];
+    for line in text.lines().skip(1) {
+        let c: Vec<&str> = line.split('\t').collect();
+        let x: Vec<f64> = c[3].split(';').map(|v| v.parse().unwrap()).collect();
+        let key = format!("{}|{}|{}", c[0], c[1], c[2]);
+        let row = (c[4].to_string(), c[5].parse().unwrap());
+        if let Some(last) = cases.last_mut() {
+            if last.0 == key {
+                last.4.push(row);
+                continue;
+            }
+        }
+        cases.push((key, c[0].to_string(), c[2].to_string(), x, vec![row]));
+    }
+    cases.into_iter().map(|c| (c.1, c.2, c.3, c.4)).collect()
+}
+
+#[test]
+fn the_exports_replay_the_reference_files_with_the_bits_of_the_rust_call() {
+    let mut seen = std::collections::BTreeSet::new();
+    for path in FILES {
+        let all = rows(path);
+        assert!(all.len() > 40, "{path}");
+        for (function, opt, x, refs) in all {
+            let (names, (st, got, want)) = call(&function, &opt, &x);
+            assert_eq!(st, 0, "{function} {opt}");
+            let want = want.unwrap();
+            for (g, w) in got.iter().zip(&want) {
+                assert_eq!(g.to_bits(), w.to_bits(), "{function} {opt}");
+            }
+            for (name, value) in refs {
+                let k = if names.len() == 1 {
+                    0
+                } else {
+                    names.iter().position(|n| *n == name).unwrap()
+                };
+                let floor = if value.abs() < 1e-30 { 1e-6 } else { 0.0 };
+                assert!(
+                    (got[k] - value).abs() <= 1e-9 * value.abs() + floor,
+                    "{function} {name}: {} vs {value}",
+                    got[k]
+                );
+            }
+            seen.insert(function);
+        }
+    }
+    assert_eq!(seen.len(), 26);
+}
+
+#[test]
+fn each_function_gives_the_status_of_the_rust_error_and_leaves_the_output() {
+    for path in FILES {
+        let mut done = std::collections::BTreeSet::new();
+        for (function, opt, x, _) in rows(path) {
+            if !done.insert(function.clone()) {
+                continue;
+            }
+            for bad in [f64::NAN, -1e300] {
+                let mut y = x.clone();
+                y[0] = bad;
+                let (_, (st, got, want)) = call(&function, &opt, &y);
+                match want {
+                    Err(e) => {
+                        assert_eq!(st, code(&e), "{function}");
+                        assert!(
+                            got.iter().all(|v| v.to_bits() == 0),
+                            "{function} output changed"
+                        );
+                    }
+                    Ok(w) => {
+                        assert_eq!(st, 0, "{function}");
+                        assert_eq!(got.len(), w.len());
+                    }
+                }
+            }
+            let mut y = x.clone();
+            y[0] = f64::NAN;
+            assert_ne!(call(&function, &opt, &y).1.0, 0, "{function} accepts NaN");
+        }
+    }
+}
+
+#[test]
+fn an_unnamed_enum_value_and_a_null_output_are_errors() {
+    let mut d = core::mem::MaybeUninit::<rm_pressure_detail>::zeroed();
+    let mut o = 0.0;
+    // SAFETY: `o` and `d` are writable.
+    unsafe {
+        let st = rm_pressure_thin_wall_required_thickness(
+            1e6,
+            0.5,
+            100e6,
+            1.0,
+            7,
+            &mut o,
+            d.as_mut_ptr(),
+        );
+        assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
+        assert_eq!(d.assume_init().argument[..5], *b"shape");
+        let st = rm_pressure_thick_cylinder_axial_stress(
+            1e6,
+            0.0,
+            0.5,
+            1.0,
+            0.3,
+            -1,
+            &mut o,
+            null_mut(),
+        );
+        assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
+        let st = rm_pressure_flat_circular_cover_thickness(
+            1e6,
+            0.3,
+            100e6,
+            1.0,
+            0.3,
+            2,
+            &mut o,
+            null_mut(),
+        );
+        assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
+        let st = rm_pressure_lame_hoop_stress(1e6, 0.0, 0.5, 1.0, 0.7, null_mut(), d.as_mut_ptr());
+        assert_eq!(st, RM_PRESSURE_ERR_NULL_POINTER);
+    }
+    assert_eq!(o.to_bits(), 0);
+}
