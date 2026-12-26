@@ -3,7 +3,7 @@
 
 This library calculates stresses in pressure vessels. It is a Go port of the Rust crate `ricemath-pressure`. It uses only the Go standard library.
 
-This version has the thick-wall functions `LameRadialStress`, `LameHoopStress` and `ThickSphereStresses`. Other functions are not yet in the Go library.
+This version has all functions of the modules `cylinder` and `external`. The functions of the modules for wall thickness, piping and limits are not yet in the Go library.
 
 ## Install
 
@@ -51,16 +51,34 @@ Each function has a form that ends in `U` and a form that ends in `Propagate`. M
 
 ## Settings
 
-The functions in this version use no constant of a paper, so they take no settings.
+The functions in this version use no constant of a paper, so they take no settings (no `_with` forms).
 
 ## Functions
 
-All values are in SI units: pressure in Pa, length in m.
+All values are in SI units: pressure in Pa, length in m. Each function has the plain call, the `U` form and the `Propagate` form, except `ExternalCollapse` (plain call only). The array calls (`_batch`) are not in Go: use a loop. `EndCondition` is `EndOpen`, `EndClosed` or `EndPlaneStrain`. `Shape` is `ShapeCylinder` or `ShapeSphere`. A function with several outputs gives a struct (for example `BoreCheck`); its `U` form gives a struct of `Field` values (a value with a standard deviation, or `Err` where there is no standard deviation), and its `Propagate` form gives `PropagatedSet` with one gradient row for each output, in the order of the fields.
 
+Thin walls and thick cylinders (`cylinder`):
+
+- `ThinWallMembraneStresses(p, r, t, shape, ends)`: hoop, axial and mean radial stress of a thin wall in Pa. Inputs: pressure (Pa), radius (m), thickness (m).
+- `ThinWallRequiredThickness(p, r, sigmaAllow, jointEfficiency, shape)`: required thickness in m, `p r / (eff s)` or `p r / (2 eff s)`. `sigmaAllow` in Pa, `jointEfficiency` in (0, 1].
 - `LameRadialStress(pI, pO, rI, rO, r)`: radial stress in Pa at radius `r` of a thick cylinder. Inputs: inner and outer pressure (Pa), inner and outer radius (m), radius (m). It needs `0 < rI < rO` and `rI <= r <= rO`.
 - `LameHoopStress(pI, pO, rI, rO, r)`: hoop stress in Pa. Same inputs.
-- `ThickSphereStresses(pI, pO, rI, rO, r)`: radial and hoop stress in Pa of a thick sphere. Same inputs.
+- `ThickCylinderAxialStress(pI, pO, rI, rO, nu, ends)`: axial stress in Pa for each end condition. `nu` is Poisson's ratio in [-1, 0.5].
+- `LameRadialDisplacement(pI, pO, rI, rO, r, eModulus, nu, ends)`: radial movement `u` in m. `eModulus` in Pa.
+- `ThickCylinderBoreCheck(pI, pO, rI, rO, nu, sy, ends)`: radial, hoop and axial stress at the bore (Pa), von Mises and Tresca stress (Pa), and the safety factor `Sy / von Mises`. `sy` is the yield stress in Pa.
+- `ThickSphereStresses(pI, pO, rI, rO, r)`: radial and hoop stress in Pa of a thick sphere. Same inputs as `LameRadialStress`.
+- `CompoundCylinderInterfacePressure(delta, rI, rC, rO, eInner, nuInner, eOuter, nuOuter)`: contact pressure in Pa of a shrink fit with open ends. `delta` is the interference in m.
+- `CompoundCylinderStresses(delta, pI, pO, rI, rC, rO, eInner, nuInner, eOuter, nuOuter, r)`: radial and hoop stress in Pa of a shrink fit plus the stress of `pI` and `pO`; use one material when a pressure is not 0.
+
+External pressure (`external`):
+
+- `ExternalCollapseLong(e, nu, t, d)`: collapse pressure in Pa of a long tube, `2 E/(1 - nu^2) (t/D)^3`. `e` in Pa, `t` and `d` in m (`d` is the diameter to the neutral axis).
+- `ExternalCollapseFinite(e, nu, t, d, length)`: collapse pressure in Pa of a tube of finite `length` (m), formula [9] of report 385.
+- `ExternalCollapse(e, nu, t, d, length)`: the larger of the two, with `Governing` (`LongTube` or `FiniteLength`).
+- `ExternalStrainFactor(nu, d, t, length)`: `p_cr D/(2 t E)`, derived; it is not a value of a code chart.
+
+Not in Go: use a loop. All `_batch` calls.
 
 ## Release notes
 
-- First version: the three functions above, with the `U` and `Propagate` forms.
+- The modules `cylinder` and `external` are complete.
