@@ -7,12 +7,12 @@ with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Ada.Text_IO.Unbounded_IO;
 with AUnit.Assertions;
-with Ricemath_Pressure.Catalog;
 with Ricemath_Pressure.Cylinder;
 with Ricemath_Pressure.External;
 with Ricemath_Pressure.Limit;
 with Ricemath_Pressure.Piping;
 with Ricemath_Pressure.Settings;
+with Ricemath_Pressure.Thickness;
 
 package body Pressure_Tests is
 
@@ -436,6 +436,200 @@ package body Pressure_Tests is
    end Replay_Rest;
 
    ---------------------------------------------------------------------------
+   --  Replay of tests/data/thickness.tsv, and one invalid input for each function
+
+   package TH renames Ricemath_Pressure.Thickness;
+
+   function Output_Index (Output : String) return Positive is
+     (if Output = "crown" or else Output = "hoop" or else Output = "removed"
+        or else Output = "operating" then 1
+      elsif Output = "equator_meridian" or else Output = "meridian" or else Output = "shell"
+        or else Output = "seating" then 2
+      elsif Output = "equator_hoop" or else Output = "nozzle" or else Output = "governing" then 3
+      elsif Output = "extra" or else Output = "bolt_area" then 4
+      elsif Output = "spare" then 5
+      elsif Output = "difference" then 6
+      else 1);
+
+   procedure Replay_Thickness (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      File  : Ada.Text_IO.File_Type;
+      First : Boolean := True;
+      Count : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "../tests/data/thickness.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line   : constant String :=
+              Ada.Strings.Unbounded.To_String (Ada.Text_IO.Unbounded_IO.Get_Line (File));
+            Fields : constant String_Vectors.Vector := Split (Line, ASCII.HT);
+         begin
+            if First then
+               First := False;
+            elsif Natural (Fields.Length) >= 7 then
+               declare
+                  Fn     : constant String := Fields (1);
+                  Opt    : constant String := Fields (3);
+                  Output : constant String := Fields (5);
+                  X      : constant Real_Array := Numbers (Fields (4));
+                  Want   : constant Real := Real'Value (Fields (6));
+                  Want_G : constant Real_Array := Numbers (Fields (7));
+                  Zeros  : constant Real_Array (X'Range) := (others => 0.0);
+                  Where  : constant String := Fn & " " & Fields (2) & " " & Output;
+                  K      : constant Positive := Output_Index (Output);
+                  Edge   : constant TH.Cover_Edge :=
+                    (if Opt = "clamped" then TH.Clamped else TH.Free_Turning);
+                  Got    : Real := 0.0;
+                  Got_G  : Real_Array (1 .. 8) := (others => 0.0);
+                  Known  : Boolean := True;
+                  Scale  : Real := 0.0;
+                  procedure Take_Set (S : Propagated_Set; V : Real; Status : Outcome) is
+                  begin
+                     Assert (Status.Status = Ok, Where & ": " & Image (Status));
+                     Assert (S.Status.Status = Ok, Where & ": " & Image (S.Status));
+                     Got := V;
+                     for I in X'Range loop
+                        Got_G (I) := S.Gradient (K, I);
+                     end loop;
+                  end Take_Set;
+                  procedure Take_One (P : Propagated_Result; V : Real_Result) is
+                  begin
+                     Assert (V.Status.Status = Ok, Where & ": " & Image (V.Status));
+                     Assert (P.Status.Status = Ok, Where & ": " & Image (P.Status));
+                     Got := V.Value;
+                     for I in X'Range loop
+                        Got_G (I) := P.Gradient (I);
+                     end loop;
+                  end Take_One;
+               begin
+                  if Fn = "cylinder_thickness_hoop" then
+                     Take_One (TH.Cylinder_Thickness_Hoop_Propagate (X, Zeros),
+                               TH.Cylinder_Thickness_Hoop (X (1), X (2), X (3), X (4)));
+                  elsif Fn = "cylinder_pressure_hoop" then
+                     Take_One (TH.Cylinder_Pressure_Hoop_Propagate (X, Zeros),
+                               TH.Cylinder_Pressure_Hoop (X (1), X (2), X (3), X (4)));
+                  elsif Fn = "cylinder_thickness_axial" then
+                     Take_One (TH.Cylinder_Thickness_Axial_Propagate (X, Zeros),
+                               TH.Cylinder_Thickness_Axial (X (1), X (2), X (3), X (4)));
+                  elsif Fn = "cylinder_pressure_axial" then
+                     Take_One (TH.Cylinder_Pressure_Axial_Propagate (X, Zeros),
+                               TH.Cylinder_Pressure_Axial (X (1), X (2), X (3), X (4)));
+                  elsif Fn = "sphere_thickness" then
+                     Take_One (TH.Sphere_Thickness_Propagate (X, Zeros),
+                               TH.Sphere_Thickness (X (1), X (2), X (3), X (4)));
+                  elsif Fn = "sphere_pressure" then
+                     Take_One (TH.Sphere_Pressure_Propagate (X, Zeros),
+                               TH.Sphere_Pressure (X (1), X (2), X (3), X (4)));
+                  elsif Fn = "ellipsoidal_head_thickness" then
+                     Take_One (TH.Ellipsoidal_Head_Thickness_Propagate (X, Zeros),
+                               TH.Ellipsoidal_Head_Thickness (X (1), X (2), X (3), X (4), X (5)));
+                  elsif Fn = "ellipsoidal_head_pressure" then
+                     Take_One (TH.Ellipsoidal_Head_Pressure_Propagate (X, Zeros),
+                               TH.Ellipsoidal_Head_Pressure (X (1), X (2), X (3), X (4), X (5)));
+                  elsif Fn = "conical_shell_thickness" then
+                     Take_One (TH.Conical_Shell_Thickness_Propagate (X, Zeros),
+                               TH.Conical_Shell_Thickness (X (1), X (2), X (3), X (4), X (5)));
+                  elsif Fn = "conical_shell_pressure" then
+                     Take_One (TH.Conical_Shell_Pressure_Propagate (X, Zeros),
+                               TH.Conical_Shell_Pressure (X (1), X (2), X (3), X (4), X (5)));
+                  elsif Fn = "flat_circular_cover_thickness" then
+                     Take_One (TH.Flat_Circular_Cover_Thickness_Propagate (X, Zeros, Edge),
+                               TH.Flat_Circular_Cover_Thickness (X (1), X (2), X (3), X (4), X (5), Edge));
+                  elsif Fn = "flat_circular_cover_pressure" then
+                     Take_One (TH.Flat_Circular_Cover_Pressure_Propagate (X, Zeros, Edge),
+                               TH.Flat_Circular_Cover_Pressure (X (1), X (2), X (3), X (4), X (5), Edge));
+                  elsif Fn = "ellipsoidal_head_stresses" then
+                     declare
+                        R : constant TH.Head_Stresses_Result :=
+                          TH.Ellipsoidal_Head_Stresses (X (1), X (2), X (3), X (4));
+                     begin
+                        Take_Set (TH.Ellipsoidal_Head_Stresses_Propagate (X, Zeros),
+                                  (case K is when 1 => R.Crown, when 2 => R.Equator_Meridian,
+                                     when others => R.Equator_Hoop), R.Status);
+                     end;
+                  elsif Fn = "conical_shell_stresses" then
+                     declare
+                        R : constant TH.Cone_Stresses_Result :=
+                          TH.Conical_Shell_Stresses (X (1), X (2), X (3), X (4));
+                     begin
+                        Take_Set (TH.Conical_Shell_Stresses_Propagate (X, Zeros),
+                                  (if K = 1 then R.Hoop else R.Meridian), R.Status);
+                     end;
+                  elsif Fn = "opening_area_balance" then
+                     declare
+                        R : constant TH.Opening_Result :=
+                          TH.Opening_Area_Balance
+                            (X (1), X (2), X (3), X (4), X (5), X (6), X (7), X (8));
+                     begin
+                        Take_Set (TH.Opening_Area_Balance_Propagate (X, Zeros),
+                                  (case K is when 1 => R.Removed, when 2 => R.Shell,
+                                     when 3 => R.Nozzle, when 4 => R.Extra, when 5 => R.Spare,
+                                     when others => R.Difference), R.Status);
+                     end;
+                  elsif Fn = "flange_bolt_loads" then
+                     declare
+                        R : constant TH.Bolt_Result :=
+                          TH.Flange_Bolt_Loads (X (1), X (2), X (3), X (4), X (5), X (6));
+                     begin
+                        Take_Set (TH.Flange_Bolt_Loads_Propagate (X, Zeros),
+                                  (case K is when 1 => R.Operating, when 2 => R.Seating,
+                                     when 3 => R.Governing, when others => R.Bolt_Area), R.Status);
+                     end;
+                  else
+                     Known := False;
+                  end if;
+                  Assert (Known, Where & ": function not known to the replay");
+                  Count := Count + 1;
+                  Assert (Close (Got, Want), Where & ": value differs from the reference");
+                  for I in Want_G'Range loop
+                     Scale := Real'Max (Scale, abs Want_G (I));
+                  end loop;
+                  for I in Want_G'Range loop
+                     Assert
+                       (Close (Got_G (I), Want_G (I))
+                        or else abs (Got_G (I) - Want_G (I)) <= 1.0e-9 * Scale,
+                        Where & ": gradient entry" & I'Image & " differs from the reference");
+                  end loop;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Count >= 70, "too few rows replayed:" & Count'Image);
+   end Replay_Thickness;
+
+   procedure Thickness_Invalid (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      procedure Named (Status : Outcome; Argument : String; Where : String) is
+      begin
+         Assert (Status.Status = Out_Of_Range, Where & ": want Out_Of_Range, got " & Image (Status));
+         Assert (Names.To_String (Status.Argument) = Argument,
+                 Where & ": argument is " & Names.To_String (Status.Argument));
+      end Named;
+      use TH;
+   begin
+      Named (Cylinder_Thickness_Hoop (1.0, 0.5, 100.0, 1.5).Status, "e", "hoop thickness");
+      Named (Cylinder_Thickness_Hoop (200.0, 0.5, 100.0, 1.0).Status, "p", "hoop impossible");
+      Named (Cylinder_Pressure_Hoop (0.1, 0.0, 100.0, 1.0).Status, "r", "hoop pressure");
+      Named (Cylinder_Thickness_Axial (-1.0, 0.5, 100.0, 1.0).Status, "p", "axial thickness");
+      Named (Cylinder_Pressure_Axial (0.1, 0.5, 0.0, 1.0).Status, "s", "axial pressure");
+      Named (Sphere_Thickness (300.0, 0.5, 100.0, 1.0).Status, "p", "sphere thickness");
+      Named (Sphere_Pressure (0.1, 0.5, 100.0, 0.0).Status, "e", "sphere pressure");
+      Named (Ellipsoidal_Head_Stresses (1.0, 0.5, 0.0, 0.01).Status, "b", "head stresses");
+      Named (Ellipsoidal_Head_Thickness (1.0, 0.5, 0.25, 0.0, 1.0).Status, "s", "head thickness");
+      Named (Ellipsoidal_Head_Pressure (-0.1, 0.5, 0.25, 100.0, 1.0).Status, "t", "head pressure");
+      Named (Conical_Shell_Stresses (1.0, 0.5, 0.01, 1.6).Status, "alpha", "cone stresses");
+      Named (Conical_Shell_Thickness (1.0, 0.5, 100.0, 1.0, -0.1).Status, "alpha", "cone thickness");
+      Named (Conical_Shell_Pressure (0.01, 0.0, 100.0, 1.0, 0.3).Status, "r", "cone pressure");
+      Named (Flat_Circular_Cover_Thickness (0.0, 0.3, 100.0, 1.0, 0.3, Clamped).Status, "p", "cover thickness");
+      Named (Flat_Circular_Cover_Pressure (0.01, 0.3, 100.0, 1.0, 0.9, Free_Turning).Status, "nu", "cover pressure");
+      Named (Opening_Area_Balance (0.1, 0.0, 0.01, 0.05, 0.0, 0.0, 0.0, 0.0).Status, "width", "opening");
+      Named (Flange_Bolt_Loads (0.5, 0.0, 1.0, 1.0, 1.0, 1.0).Status, "b", "bolts");
+      Named (Cylinder_Thickness_Hoop_Propagate ([1.0, 0.5, 100.0, 1.5], [0.0, 0.0, 0.0, 0.0]).Status, "e", "propagate");
+      Named (Cylinder_Thickness_Hoop_U (Exact (1.0), Exact (0.5), Exact (100.0), Exact (1.5)).Status, "e", "u form");
+   end Thickness_Invalid;
+
+   ---------------------------------------------------------------------------
    --  One invalid input for each function
 
    procedure Invalid_Input (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -794,7 +988,7 @@ package body Pressure_Tests is
 
    --  The modules of src/ that the port has not reached yet (one list; remove a module here
    --  when its last function is ported).
-   Open_Modules : constant String := " thickness ";
+   Open_Modules : constant String := " ";
 
    --  The module of a function: the file of src/ that has "pub fn <name>(".
    function Module_Of (Full_Name : String) return String is
@@ -832,11 +1026,59 @@ package body Pressure_Tests is
       return Ada.Strings.Unbounded.To_String (Found);
    end Module_Of;
 
+   --  The name of a function without its _u or _propagate ending (the Rust source has the
+   --  forms in a macro, so the module is found by the plain name).
+   function Stem_Of (Name : String) return String is
+     (if Name'Length > 10 and then Name (Name'Last - 9 .. Name'Last) = "_propagate"
+      then Name (Name'First .. Name'Last - 10)
+      elsif Name'Length > 2 and then Name (Name'Last - 1 .. Name'Last) = "_u"
+      then Name (Name'First .. Name'Last - 2)
+      else Name);
+
+   --  The functions that the Ada package specifications declare (lower case names).
+   function Ada_Names return String_Sets.Set is
+      Result : String_Sets.Set;
+      Search : Ada.Directories.Search_Type;
+      Dir    : Ada.Directories.Directory_Entry_Type;
+   begin
+      Ada.Directories.Start_Search (Search, "src", "*.ads");
+      while Ada.Directories.More_Entries (Search) loop
+         Ada.Directories.Get_Next_Entry (Search, Dir);
+         declare
+            File : Ada.Text_IO.File_Type;
+         begin
+            Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Ada.Directories.Full_Name (Dir));
+            while not Ada.Text_IO.End_Of_File (File) loop
+               declare
+                  Line  : constant String :=
+                    Ada.Strings.Fixed.Trim
+                      (Ada.Strings.Unbounded.To_String (Ada.Text_IO.Unbounded_IO.Get_Line (File)),
+                       Ada.Strings.Left);
+                  Start : constant Positive := Line'First + 9;
+                  Last  : Natural := Start - 1;
+               begin
+                  if Line'Length > 9 and then Line (Line'First .. Line'First + 8) = "function " then
+                     while Last < Line'Last
+                       and then Line (Last + 1) in 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_'
+                     loop
+                        Last := Last + 1;
+                     end loop;
+                     Result.Include (Ada.Characters.Handling.To_Lower (Line (Start .. Last)));
+                  end if;
+               end;
+            end loop;
+            Ada.Text_IO.Close (File);
+         end;
+      end loop;
+      Ada.Directories.End_Search (Search);
+      return Result;
+   end Ada_Names;
+
    function Modules_Of (Names : String_Sets.Set) return String_Sets.Set is
       Result : String_Sets.Set;
    begin
       for Item of Names loop
-         Result.Include (Module_Of (Item));
+         Result.Include (Module_Of (Stem_Of (Item)));
       end loop;
       return Result;
    end Modules_Of;
@@ -844,14 +1086,11 @@ package body Pressure_Tests is
    procedure Coverage (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Wanted : constant String_Sets.Set := Header_Names;
-      Have   : constant String_Vectors.Vector := Split (Catalog.Implemented, ' ');
+      Have   : constant String_Sets.Set := Ada_Names;
       Open   : Ada.Strings.Unbounded.Unbounded_String;
       Open_N : Natural := 0;
    begin
       Assert (not Wanted.Is_Empty, "no function found in the C header");
-      for Item of Have loop
-         Assert (Wanted.Contains (Item), Item & " is not in the C header");
-      end loop;
       for Item of Wanted loop
          if not Have.Contains (Item) then
             Open_N := Open_N + 1;
@@ -874,7 +1113,7 @@ package body Pressure_Tests is
                Absent  : Natural := 0;
             begin
                for Item of Wanted loop
-                  if Module_Of (Item) = Module and then not Have.Contains (Item) then
+                  if Module_Of (Stem_Of (Item)) = Module and then not Have.Contains (Item) then
                      Absent := Absent + 1;
                      if not Is_Open then
                         Ada.Strings.Unbounded.Append (Missing, " " & Item);
@@ -990,6 +1229,8 @@ package body Pressure_Tests is
    begin
       Register_Routine (T, Replay_Cylinder'Access, "replay of tests/data/cylinder.tsv");
       Register_Routine (T, Replay_Rest'Access, "replay of the other cylinder and external rows");
+      Register_Routine (T, Replay_Thickness'Access, "replay of tests/data/thickness.tsv");
+      Register_Routine (T, Thickness_Invalid'Access, "invalid input of each thickness function");
       Register_Routine (T, Invalid_Input'Access, "invalid input of each function");
       Register_Routine (T, Invalid_Limit_Piping'Access, "invalid input of limit and piping");
       Register_Routine (T, Length_Limit'Access, "largest unsupported length");

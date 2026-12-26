@@ -8,6 +8,7 @@ language packages of ricemath-pressure.
 ## What it does
 
 - It gives the stress in the wall of a thick cylinder or a thick sphere that has an inner and an outer pressure (Lame).
+- It gives the wall thickness and the pressure of cylinders, spheres, ellipsoidal heads, conical shells and flat covers, the area balance of an opening and the loads of flange bolts.
 - Each function has three forms:
   - the plain call: numbers in, one number (or one record) out;
   - the `_U` call: each input has a standard deviation, and the result has a standard deviation;
@@ -114,7 +115,7 @@ When it is not `Ok`, the value is 0 and you must not use it. Call `Image (Status
 
 ## Settings
 
-The functions of `cylinder` and `external` use no constant of a paper, so they take no settings argument. The package
+The functions of `cylinder`, `external` and `thickness` use no constant of a paper, so they take no settings argument. The package
 `Ricemath_Pressure.Settings` holds the settings for the other functions. `Settings` has the field `Constants` (the
 physical constants of CODATA 2022, each with a standard deviation). `Defaults` gives the built-in values.
 
@@ -168,6 +169,31 @@ and `Length` in m.
 | `External_Collapse` (plain only) | `E, Nu, T, D, Length` | `Collapse_Result`: `Pressure` in Pa and `Governing` (`Long_Tube` or `Finite_Length`) |
 | `External_Strain_Factor` | `Nu, D, T, Length` | hoop strain at collapse for `E = 1` (no unit) |
 
+The package `Ricemath_Pressure.Thickness` has the wall thickness and the pressure of shells. These are calculation aids: they do
+not show that a vessel meets a code, and the corrosion allowance is not added. `P` is the pressure in Pa, `T` the wall thickness
+in m, `R` the inner radius in m, `S` the allowable stress in Pa, `E` the joint efficiency in `(0, 1]` (no unit). Every function
+has the plain, `_U` and `_Propagate` forms, with the inputs in the order of the table. The type `Cover_Edge` is `Clamped` or
+`Free_Turning`; the cover functions take `Edge` last in a plain and a `_U` call, and after `Std_Devs` in a `_Propagate` call.
+
+| Function | Inputs | Gives |
+|---|---|---|
+| `Cylinder_Thickness_Hoop` | `P, R, S, E` | wall thickness in m so that the hoop stress of Lame at the bore is `S E` (`P < S E`) |
+| `Cylinder_Pressure_Hoop` | `T, R, S, E` | pressure in Pa for the wall `T`, hoop stress |
+| `Cylinder_Thickness_Axial` | `P, R, S, E` | wall thickness in m of a closed-end cylinder, axial stress |
+| `Cylinder_Pressure_Axial` | `T, R, S, E` | pressure in Pa for the wall `T`, axial stress |
+| `Sphere_Thickness` | `P, R, S, E` | wall thickness in m of a sphere or hemispherical head (`P < 2 S E`) |
+| `Sphere_Pressure` | `T, R, S, E` | pressure in Pa for the wall `T` of a sphere |
+| `Ellipsoidal_Head_Stresses` | `P, A, B, T` | `Head_Stresses_Result`: `Crown`, `Equator_Meridian`, `Equator_Hoop` in Pa (`A`, `B` the semi-axes in m) |
+| `Ellipsoidal_Head_Thickness` | `P, A, B, S, E` | wall thickness in m of an ellipsoidal head |
+| `Ellipsoidal_Head_Pressure` | `T, A, B, S, E` | pressure in Pa of an ellipsoidal head |
+| `Conical_Shell_Stresses` | `P, R, T, Alpha` | `Cone_Stresses_Result`: `Hoop`, `Meridian` in Pa (`Alpha` the half angle in rad, `0 <= Alpha < Pi/2`) |
+| `Conical_Shell_Thickness` | `P, R, S, E, Alpha` | wall thickness in m of a conical shell |
+| `Conical_Shell_Pressure` | `T, R, S, E, Alpha` | pressure in Pa of a conical shell |
+| `Flat_Circular_Cover_Thickness` | `P, A, S, E, Nu, Edge` | thickness in m of a flat circular cover of radius `A` (`P > 0`, `Nu` in `[-1, 0.5]`) |
+| `Flat_Circular_Cover_Pressure` | `T, A, S, E, Nu, Edge` | pressure in Pa of a flat circular cover |
+| `Opening_Area_Balance` | `D, T_R, T, Width, T_N, T_RN, Height, Extra` | `Opening_Result`: `Removed`, `Shell`, `Nozzle`, `Extra`, `Spare`, `Difference` in m^2 (`Difference` 0 or more means balanced) |
+| `Flange_Bolt_Loads` | `G, B, P, Gasket_Stress_Operation, Gasket_Stress_Seating, Bolt_Stress` | `Bolt_Result`: `Operating`, `Seating`, `Governing` in N and `Bolt_Area` in m^2 |
+
 The package `Ricemath_Pressure.Limit` has the limits of thick cylinders. The type `Criterion` is `Tresca` or
 `Von_Mises_Closed_Ends` (von Mises for a wall that does not get longer). `How` is the criterion: it comes last in a plain
 and a `_U` call, and after `Std_Devs` in a `_Propagate` call. A function with several outputs gives them in `Outputs` of a
@@ -201,13 +227,13 @@ A square root at 0 has no derivative: `_U` and `_Propagate` then give `Unavailab
 | `Saddle_Longitudinal_Stress` | `M, R, T, K1` | longitudinal stress in Pa at a saddle |
 | `Saddle_Shear_Stress` | `V, R, T` | shear stress in Pa at a saddle |
 
-The array calls (`_batch`) are Not in Ada: use a loop.
+The array calls (`_batch`) are not in Ada: use a loop.
 
 All real numbers are `Long_Float` (the subtype `Real`).
 
 ## Release notes
 
-- Unreleased: the functions of the modules `cylinder`, `external`, `limit` and `piping` (see Functions).
+- Unreleased: the functions of the modules `cylinder`, `external`, `thickness`, `limit` and `piping` (see Functions).
 - 0.1.0: the types `Outcome`, `Measured`, `Uncertain` and the matrix types; the functions `Lame_Radial_Stress`,
   `Lame_Hoop_Stress` and `Thick_Sphere_Stresses`, each with the plain, `_U` and `_Propagate` forms.
 
