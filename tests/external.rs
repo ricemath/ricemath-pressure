@@ -101,11 +101,10 @@ fn close(a: f64, b: f64, floor: f64, what: &str) {
 
 #[test]
 fn fixtures_values_and_gradients() {
-    let text = fs::read_to_string(format!(
-        "{}/tests/data/external.tsv",
-        env!("CARGO_MANIFEST_DIR")
-    ))
-    .unwrap();
+    // Read the manifest directory at run time: a compile-time env! path stays in a
+    // cached test binary and points at a removed unpacked folder in the package test.
+    let manifest = std::env::var("CARGO_MANIFEST_DIR").expect("cargo sets CARGO_MANIFEST_DIR");
+    let text = fs::read_to_string(format!("{manifest}/tests/data/external.tsv")).unwrap();
     let rows: Vec<Vec<&str>> = text
         .lines()
         .skip(1)
