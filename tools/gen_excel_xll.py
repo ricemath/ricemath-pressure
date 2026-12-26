@@ -36,15 +36,22 @@ def read_funcs(text, structs):
         m = re.match(r"int32_t rm_pressure_(\w+)\((.*)\);$", line)
         if not m or m.group(1).startswith(SKIP) or m.group(1).endswith(("_batch", "_propagate")):
             continue
-        name, args, out = m.group(1), [], None
-        for part in m.group(2).split(", "):
+        name, args, out, fields = m.group(1), [], None, None
+        fm = re.search(r"/\* \d+ fields: ([a-z_, ]+) \*/", m.group(2))
+        if fm:
+            fields = [x.strip() for x in fm.group(1).split(",")]
+        for part in re.sub(r"/\*.*?\*/", "", m.group(2)).replace("  ", " ").split(", "):
             t, _, n = part.rpartition(" ")
             n = n.lstrip("*")
-            if n == "out":
+            if n == "outputs":
+                out = "field"
+            elif n == "out":
                 out = t.replace("rm_pressure_", "").replace("*", "").strip()
             elif n != "detail":
                 args.append((n, "i" if t == "int32_t" else ("m" if t == "rm_pressure_measured" else "d")))
-        if name.endswith("_u"):
+        if name.endswith("_u") and out == "field":
+            unc.append((name[:-2], args, 2 * len(fields), [x + suf for x in fields for suf in ("", "_sd")], "field:%d" % len(fields)))
+        elif name.endswith("_u"):
             unc.append((name[:-2], args, 2, ["value", "std_dev"], "uncertain"))
         elif out == "double":
             plain.append((name, args, 1, ["value"], "double"))
@@ -66,7 +73,8 @@ def render(text):
                  "/* RMX_UDF(c_name, excel_name, n_args, kinds, n_out, arg_names, out_names): kinds has one letter",
                  "   for each Excel argument: d = number, i = integer or option number. */"]
         if key == "ulist":
-            lines[1] = ("/* RMX_UDF(c_name, excel_name, n_args, kinds, n_out, arg_names, out_names): each measured input"
+            lines = [FIRST]
+            lines.append("/* RMX_UDF(c_name, excel_name, n_args, kinds, n_out, arg_names, out_names): each measured input"
                         " is two Excel arguments, the value and its standard deviation (kind m). */")
         for name, args, nout, outs, otype in funcs:
             if key == "ulist":
@@ -92,6 +100,12 @@ def render(text):
             cname = name + suffix
             if otype == "double":
                 decl, copy, outarg = "    double r = 0;", "    o[0] = r;", "&r"
+            elif otype.startswith("field:"):
+                nf = int(otype[6:])
+                decl = f"    rm_pressure_field r[{nf}];\n    memset(r, 0, sizeof r);"
+                copy = "\n".join(f"    if (r[{i}].status != RM_PRESSURE_OK) {{\n        return r[{i}].status;\n    }}\n"
+                                  f"    o[{2 * i}] = r[{i}].value;\n    o[{2 * i + 1}] = r[{i}].std_dev;" for i in range(nf))
+                outarg = "r"
             elif otype == "uncertain":
                 decl, copy, outarg = ("    rm_pressure_uncertain r;\n    memset(&r, 0, sizeof r);",
                                       "    o[0] = r.value;\n    o[1] = r.std_dev;", "&r")
