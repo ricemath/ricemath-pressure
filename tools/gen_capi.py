@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-SRC = [os.path.join(ROOT, "capi", "src", n) for n in ("lib.rs", "calls.rs")]
+SRC = [os.path.join(ROOT, "capi", "src", n) for n in ("lib.rs", "calls.rs", "calls_other.rs")]
 HEADER = os.path.join(ROOT, "capi", "include", "ricemath_pressure.h")
 
 SCALAR = {"i32": "int32_t", "u32": "uint32_t", "i64": "int64_t", "u64": "uint64_t",
@@ -40,7 +40,7 @@ def comment(lines, indent=""):
 
 
 PREFIX = [
-    "/* ricemath_pressure.h: written by tools/gen_capi.py from capi/src/lib.rs and capi/src/calls.rs. Do not edit. */",
+    "/* ricemath_pressure.h: written by tools/gen_capi.py from capi/src/lib.rs, capi/src/calls.rs and capi/src/calls_other.rs. Do not edit. */",
     "#ifndef RICEMATH_PRESSURE_H",
     "#define RICEMATH_PRESSURE_H",
     "",

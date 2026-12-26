@@ -22,6 +22,7 @@ use ricemath_pressure::uncertain::{Measured, UncertainError, WarningKind};
 use std::panic::catch_unwind;
 
 pub mod calls;
+pub mod calls_other;
 
 /// Success.
 pub const RM_PRESSURE_OK: i32 = 0;
