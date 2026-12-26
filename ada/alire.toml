@@ -1,0 +1,13 @@
+name = "ricemath_pressure"
+description = "Formulas for pressure vessels, thick cylinders and process piping, with uncertain numbers"
+version = "0.1.0"
+licenses = "MIT OR Apache-2.0"
+authors = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice"]
+maintainers-logins = []
+website = "https://github.com/ricemath/ricemath-pressure"
+long-description = "Pure Ada 2022 port of the Rust crate ricemath-pressure. Results are records with a status; no function raises an exception for a bad input."
+
+[build-switches]
+"*".ada_version = "ada2022"
+"*".style_checks = "yes"
