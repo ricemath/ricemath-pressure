@@ -13,12 +13,12 @@
 //! Open: the second finite-length form with a knockdown factor of NASA SP-8007 is not here; it was not
 //! read with certainty.
 #![expect(
-    
     clippy::many_single_char_names,
-    
-    
-    
     reason = "numeric and C-boundary code: the rule does not fit here"
+)]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "numeric kernels index fixed-size arrays and slices whose lengths the callers fix"
 )]
 
 use crate::cylinder::{Ev, POS, finite_ev, need_pos, propagate};

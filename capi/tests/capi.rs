@@ -1,5 +1,10 @@
 //! Tests of the C calls: the cases of spec/config_cases.tsv, and each NULL pointer.
-#![expect(missing_docs, clippy::pedantic, unsafe_code, reason = "numeric and C-boundary code: the rule does not fit here")]
+#![expect(
+    missing_docs,
+    clippy::pedantic,
+    unsafe_code,
+    reason = "numeric and C-boundary code: the rule does not fit here"
+)]
 
 use core::ffi::{c_char, c_void};
 use ricemath_pressure::settings::Settings;

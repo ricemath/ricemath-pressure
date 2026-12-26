@@ -17,11 +17,14 @@
     clippy::similar_names,
     clippy::needless_range_loop,
     clippy::type_complexity,
-    
     clippy::float_cmp,
     clippy::doc_markdown,
     clippy::manual_memcpy,
     reason = "numeric and C-boundary code: the rule does not fit here"
+)]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "numeric kernels index fixed-size arrays and slices whose lengths the callers fix"
 )]
 
 use crate::error::Error;

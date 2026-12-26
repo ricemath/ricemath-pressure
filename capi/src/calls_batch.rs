@@ -9,8 +9,11 @@
 #![expect(
     clippy::many_single_char_names,
     clippy::similar_names,
-    clippy::too_many_arguments,
     reason = "numeric and C-boundary code: the rule does not fit here"
+)]
+#![expect(
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "one unsafe block reads the raw pointers and slices of one C call; each has one SAFETY comment"
 )]
 
 use super::{

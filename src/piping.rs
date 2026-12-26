@@ -18,11 +18,6 @@
 #![expect(
     clippy::too_many_arguments,
     clippy::many_single_char_names,
-    
-    
-    
-    
-    
     reason = "numeric and C-boundary code: the rule does not fit here"
 )]
 

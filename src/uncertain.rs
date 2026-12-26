@@ -227,7 +227,7 @@ impl From<Error> for UncertainError {
 }
 
 #[cfg(feature = "std")]
-impl std::error::Error for UncertainError {}
+impl core::error::Error for UncertainError {}
 
 /// The result of a `_propagate` form with one output: the result and the gradient.
 ///
@@ -313,6 +313,13 @@ pub fn log10_from_linear(value: f64, std_dev: f64) -> Result<Measured<f64>, Erro
 }
 
 /// Crate-private: the square root of a sum of squares, without overflow in the middle.
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "used by the function tasks that follow and by the tests"
+    )
+)]
 pub(crate) fn root_sum_squares(parts: &[f64]) -> f64 {
     let mut scale = 0.0_f64;
     for p in parts {
@@ -331,6 +338,13 @@ pub(crate) fn root_sum_squares(parts: &[f64]) -> f64 {
 
 /// Crate-private: the scatter part of a budget (spec/uncertainty.md section 4).
 /// For a result in log10 it is `scatter`; for a linear result it is `ln(10) * value * scatter`.
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "used by the function tasks that follow and by the tests"
+    )
+)]
 pub(crate) fn scatter_part(value: f64, scatter: f64, result_is_log10: bool) -> f64 {
     if result_is_log10 {
         scatter
@@ -340,6 +354,13 @@ pub(crate) fn scatter_part(value: f64, scatter: f64, result_is_log10: bool) -> f
 }
 
 /// Crate-private: builds a budget from its three parts; `total` is their root sum of squares.
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "used by the function tasks that follow and by the tests"
+    )
+)]
 pub(crate) fn budget_from_parts(
     value: f64,
     from_inputs: f64,

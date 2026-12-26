@@ -12,12 +12,12 @@
 //! Open: a formula for the burst pressure of a real metal has no public source that was read here, so
 //! it is not in this module. [`full_yield_pressure`] is the limit of an ideal plastic material.
 #![expect(
-    
     clippy::many_single_char_names,
-    
-    
-    
     reason = "numeric and C-boundary code: the rule does not fit here"
+)]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "numeric kernels index fixed-size arrays and slices whose lengths the callers fix"
 )]
 
 use crate::cylinder::{ANY, Ev, POS, PropagatedSet, finite_ev, need_pos, propagate, run_multi};
