@@ -17,6 +17,9 @@ include = [
 ]
 publish = false
 
+[workspace]
+members = [".", "capi"]
+
 [lib]
 name = "ricemath_pressure"
 

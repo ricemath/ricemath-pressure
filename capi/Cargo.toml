@@ -1,0 +1,22 @@
+[package]
+name = "ricemath-pressure-capi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "C library for ricemath-pressure: error codes and the settings record."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "ricemath_pressure_capi"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+ricemath-pressure = { path = ".." }
+
+[lints.rust]
+missing_docs = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }

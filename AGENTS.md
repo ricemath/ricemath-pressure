@@ -26,6 +26,7 @@ An exact number is a fraction of two integers (`exact::ratio`) and never rounded
 `f64` only. All transcendental mathematics goes through `libm`. No other dependency.
 No memory allocation: the caller gives the work memory. No file, network, clock or environment access.
 The line `#![forbid(unsafe_code)]` of src/lib.rs stays; only a SIMD task changes it, as its text says.
+`unsafe` code is allowed only in the workspace member capi/ (the C boundary), each time with a `// SAFETY:` comment. capi/include/ricemath_pressure.h is written by tools/gen_capi.py; the gate fails when it differs.
 A function holds the form of a formula. A number that a paper measured, fitted or chose is never in the
 code of a function: it is a field of `Settings` or a coefficient of a calibration set, with its citation.
 Units: SI everywhere (m, kg, s, N, Pa, rad, K). Another unit is in the name of the argument. Angles are in radians.
