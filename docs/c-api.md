@@ -173,3 +173,5 @@ NULL input status: 100 (null pointer is 100)
 
 The test `four_threads_with_own_settings_get_the_single_thread_result` (`capi/tests/batch.rs`) runs 4 threads;
 each has its own settings block and gets the result of the single thread.
+
+Ada has its own code in `ada/`, not a binding to this API. The AUnit test of `ada/` reads the header `capi/include/ricemath_pressure.h` for the function names.

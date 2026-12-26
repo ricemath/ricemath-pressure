@@ -226,3 +226,7 @@ let bad = saddle_shear_stress_batch(&v, &r, &t, &mut out).unwrap().unwrap();
 assert_eq!(bad.index, 2);          // the third wall is invalid
 assert!(out[2].is_nan() && out[0].is_finite());
 ```
+
+## Ada
+
+The Ada crate `ada/` has `cylinder_thickness_hoop`, `cylinder_pressure_hoop`, `cylinder_thickness_axial`, `cylinder_pressure_axial`, `sphere_thickness` and `sphere_pressure` as generic functions with a result record. The words of this page apply. See `ada/README.md`.

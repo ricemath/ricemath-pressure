@@ -79,3 +79,5 @@ const fromEnv = new Settings().applyEnv(process.env);
 ## Licence
 
 MIT OR Apache-2.0.
+
+The same library is also written in Ada: see `ada/README.md`.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ada crate `ada/` (`ricemath_pressure`): thickness and pressure of cylinders and spheres, AUnit replay and header coverage tests, `ada/gate.sh` and the user page `ada/README.md`; the other modules are open.
 - Python package: `Settings.describe()` (value, standard deviation, unit, citation and source of each key), the eight `_batch` calls on lists, `array.array` and buffers, the wheel contract test, and the user page `python/README.md` with checked examples.
 - Python package: a wrapper for each public function (`_functions.py`, written by `tools/gen_python_functions.py`), one name for the plain and the uncertain call, enums, `correlation=`, `settings=` and `calibrations()`; see `docs/python.md`.
 

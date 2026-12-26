@@ -6,6 +6,8 @@ autofrettage, pipe stress and vessels on two saddles. Each number that a paper c
 each result can carry a standard deviation. The code is the library `ricemath-pressure` (Rust) behind a C
 interface; this package has no Python dependency and needs Python 3.10 or later. All units are SI (Pa, m, N, K).
 
+The same library is also in Ada (`ada/README.md`) and JavaScript (`wasm/js/README.md`).
+
 ## Install
 
 ```sh
