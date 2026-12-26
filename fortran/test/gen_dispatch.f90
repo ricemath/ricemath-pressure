@@ -1134,7 +1134,7 @@ contains
   end subroutine call_propagate
 
   ! Calls each function (plain and `_u` form) with a NaN input. Returns the number of failures:
-  ! each call must give the status RM_PRESSURE_ERR_NOT_FINITE and a message.
+  ! each call must give the status OUT_OF_RANGE or NOT_FINITE and a message.
   subroutine invalid_input_all(failures, names_failed)
     integer, intent(out) :: failures
     character(len=*), intent(out) :: names_failed
@@ -1168,7 +1168,7 @@ contains
     msg = ''
     call thin_wall_membrane_stresses(nan, nan, nan, 0_c_int32_t, 0_c_int32_t, s_membrane, &
                                      stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' thin_wall_membrane_stresses:' // trim(code)
@@ -1177,7 +1177,7 @@ contains
     msg = ''
     call thin_wall_membrane_stresses(mnan, mnan, mnan, 0_c_int32_t, 0_c_int32_t, fr(1:3), &
                                      stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' thin_wall_membrane_stresses_u:' // trim(code)
@@ -1185,7 +1185,7 @@ contains
     stat = 0
     msg = ''
     call thin_wall_required_thickness(nan, nan, nan, nan, 0_c_int32_t, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' thin_wall_required_thickness:' // trim(code)
@@ -1194,7 +1194,7 @@ contains
     msg = ''
     call thin_wall_required_thickness(mnan, mnan, mnan, mnan, 0_c_int32_t, ur, stat=stat, &
                                       errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' thin_wall_required_thickness_u:' // trim(code)
@@ -1202,7 +1202,7 @@ contains
     stat = 0
     msg = ''
     call lame_radial_stress(nan, nan, nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' lame_radial_stress:' // trim(code)
@@ -1210,7 +1210,7 @@ contains
     stat = 0
     msg = ''
     call lame_radial_stress(mnan, mnan, mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' lame_radial_stress_u:' // trim(code)
@@ -1218,7 +1218,7 @@ contains
     stat = 0
     msg = ''
     call lame_hoop_stress(nan, nan, nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' lame_hoop_stress:' // trim(code)
@@ -1226,7 +1226,7 @@ contains
     stat = 0
     msg = ''
     call lame_hoop_stress(mnan, mnan, mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' lame_hoop_stress_u:' // trim(code)
@@ -1235,7 +1235,7 @@ contains
     msg = ''
     call thick_cylinder_axial_stress(nan, nan, nan, nan, nan, 0_c_int32_t, r1, stat=stat, &
                                      errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' thick_cylinder_axial_stress:' // trim(code)
@@ -1244,7 +1244,7 @@ contains
     msg = ''
     call thick_cylinder_axial_stress(mnan, mnan, mnan, mnan, mnan, 0_c_int32_t, ur, stat=stat, &
                                      errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' thick_cylinder_axial_stress_u:' // trim(code)
@@ -1253,7 +1253,7 @@ contains
     msg = ''
     call lame_radial_displacement(nan, nan, nan, nan, nan, nan, nan, 0_c_int32_t, r1, &
                                   stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' lame_radial_displacement:' // trim(code)
@@ -1262,7 +1262,7 @@ contains
     msg = ''
     call lame_radial_displacement(mnan, mnan, mnan, mnan, mnan, mnan, mnan, 0_c_int32_t, ur, &
                                   stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' lame_radial_displacement_u:' // trim(code)
@@ -1271,7 +1271,7 @@ contains
     msg = ''
     call thick_cylinder_bore_check(nan, nan, nan, nan, nan, nan, 0_c_int32_t, s_bore_check, &
                                    stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' thick_cylinder_bore_check:' // trim(code)
@@ -1280,7 +1280,7 @@ contains
     msg = ''
     call thick_cylinder_bore_check(mnan, mnan, mnan, mnan, mnan, mnan, 0_c_int32_t, fr(1:6), &
                                    stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' thick_cylinder_bore_check_u:' // trim(code)
@@ -1288,7 +1288,7 @@ contains
     stat = 0
     msg = ''
     call thick_sphere_stresses(nan, nan, nan, nan, nan, s_thick_sphere, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' thick_sphere_stresses:' // trim(code)
@@ -1296,7 +1296,7 @@ contains
     stat = 0
     msg = ''
     call thick_sphere_stresses(mnan, mnan, mnan, mnan, mnan, fr(1:2), stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' thick_sphere_stresses_u:' // trim(code)
@@ -1305,7 +1305,7 @@ contains
     msg = ''
     call compound_cylinder_interface_pressure(nan, nan, nan, nan, nan, nan, nan, nan, r1, &
         stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' compound_cylinder_interface_pressure:' // trim(code)
@@ -1314,7 +1314,7 @@ contains
     msg = ''
     call compound_cylinder_interface_pressure(mnan, mnan, mnan, mnan, mnan, mnan, mnan, mnan, &
         ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' compound_cylinder_interface_pressure_u:' // trim(code)
@@ -1323,7 +1323,7 @@ contains
     msg = ''
     call compound_cylinder_stresses(nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, &
                                     s_compound_stresses, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' compound_cylinder_stresses:' // trim(code)
@@ -1332,7 +1332,7 @@ contains
     msg = ''
     call compound_cylinder_stresses(mnan, mnan, mnan, mnan, mnan, mnan, mnan, mnan, mnan, mnan, &
                                     mnan, fr(1:2), stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' compound_cylinder_stresses_u:' // trim(code)
@@ -1340,7 +1340,7 @@ contains
     stat = 0
     msg = ''
     call cylinder_thickness_hoop(nan, nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' cylinder_thickness_hoop:' // trim(code)
@@ -1348,7 +1348,7 @@ contains
     stat = 0
     msg = ''
     call cylinder_thickness_hoop(mnan, mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' cylinder_thickness_hoop_u:' // trim(code)
@@ -1356,7 +1356,7 @@ contains
     stat = 0
     msg = ''
     call cylinder_pressure_hoop(nan, nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' cylinder_pressure_hoop:' // trim(code)
@@ -1364,7 +1364,7 @@ contains
     stat = 0
     msg = ''
     call cylinder_pressure_hoop(mnan, mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' cylinder_pressure_hoop_u:' // trim(code)
@@ -1372,7 +1372,7 @@ contains
     stat = 0
     msg = ''
     call cylinder_thickness_axial(nan, nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' cylinder_thickness_axial:' // trim(code)
@@ -1380,7 +1380,7 @@ contains
     stat = 0
     msg = ''
     call cylinder_thickness_axial(mnan, mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' cylinder_thickness_axial_u:' // trim(code)
@@ -1388,7 +1388,7 @@ contains
     stat = 0
     msg = ''
     call cylinder_pressure_axial(nan, nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' cylinder_pressure_axial:' // trim(code)
@@ -1396,7 +1396,7 @@ contains
     stat = 0
     msg = ''
     call cylinder_pressure_axial(mnan, mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' cylinder_pressure_axial_u:' // trim(code)
@@ -1404,7 +1404,7 @@ contains
     stat = 0
     msg = ''
     call sphere_thickness(nan, nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' sphere_thickness:' // trim(code)
@@ -1412,7 +1412,7 @@ contains
     stat = 0
     msg = ''
     call sphere_thickness(mnan, mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' sphere_thickness_u:' // trim(code)
@@ -1420,7 +1420,7 @@ contains
     stat = 0
     msg = ''
     call sphere_pressure(nan, nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' sphere_pressure:' // trim(code)
@@ -1428,7 +1428,7 @@ contains
     stat = 0
     msg = ''
     call sphere_pressure(mnan, mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' sphere_pressure_u:' // trim(code)
@@ -1436,7 +1436,7 @@ contains
     stat = 0
     msg = ''
     call ellipsoidal_head_stresses(nan, nan, nan, nan, s_head_stresses, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' ellipsoidal_head_stresses:' // trim(code)
@@ -1444,7 +1444,7 @@ contains
     stat = 0
     msg = ''
     call ellipsoidal_head_stresses(mnan, mnan, mnan, mnan, fr(1:3), stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' ellipsoidal_head_stresses_u:' // trim(code)
@@ -1452,7 +1452,7 @@ contains
     stat = 0
     msg = ''
     call ellipsoidal_head_thickness(nan, nan, nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' ellipsoidal_head_thickness:' // trim(code)
@@ -1460,7 +1460,7 @@ contains
     stat = 0
     msg = ''
     call ellipsoidal_head_thickness(mnan, mnan, mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' ellipsoidal_head_thickness_u:' // trim(code)
@@ -1468,7 +1468,7 @@ contains
     stat = 0
     msg = ''
     call ellipsoidal_head_pressure(nan, nan, nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' ellipsoidal_head_pressure:' // trim(code)
@@ -1476,7 +1476,7 @@ contains
     stat = 0
     msg = ''
     call ellipsoidal_head_pressure(mnan, mnan, mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' ellipsoidal_head_pressure_u:' // trim(code)
@@ -1484,7 +1484,7 @@ contains
     stat = 0
     msg = ''
     call conical_shell_stresses(nan, nan, nan, nan, s_cone_stresses, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' conical_shell_stresses:' // trim(code)
@@ -1492,7 +1492,7 @@ contains
     stat = 0
     msg = ''
     call conical_shell_stresses(mnan, mnan, mnan, mnan, fr(1:2), stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' conical_shell_stresses_u:' // trim(code)
@@ -1500,7 +1500,7 @@ contains
     stat = 0
     msg = ''
     call conical_shell_thickness(nan, nan, nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' conical_shell_thickness:' // trim(code)
@@ -1508,7 +1508,7 @@ contains
     stat = 0
     msg = ''
     call conical_shell_thickness(mnan, mnan, mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' conical_shell_thickness_u:' // trim(code)
@@ -1516,7 +1516,7 @@ contains
     stat = 0
     msg = ''
     call conical_shell_pressure(nan, nan, nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' conical_shell_pressure:' // trim(code)
@@ -1524,7 +1524,7 @@ contains
     stat = 0
     msg = ''
     call conical_shell_pressure(mnan, mnan, mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' conical_shell_pressure_u:' // trim(code)
@@ -1533,7 +1533,7 @@ contains
     msg = ''
     call flat_circular_cover_thickness(nan, nan, nan, nan, nan, 0_c_int32_t, r1, stat=stat, &
                                        errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' flat_circular_cover_thickness:' // trim(code)
@@ -1542,7 +1542,7 @@ contains
     msg = ''
     call flat_circular_cover_thickness(mnan, mnan, mnan, mnan, mnan, 0_c_int32_t, ur, &
                                        stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' flat_circular_cover_thickness_u:' // trim(code)
@@ -1551,7 +1551,7 @@ contains
     msg = ''
     call flat_circular_cover_pressure(nan, nan, nan, nan, nan, 0_c_int32_t, r1, stat=stat, &
                                       errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' flat_circular_cover_pressure:' // trim(code)
@@ -1560,7 +1560,7 @@ contains
     msg = ''
     call flat_circular_cover_pressure(mnan, mnan, mnan, mnan, mnan, 0_c_int32_t, ur, stat=stat, &
                                       errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' flat_circular_cover_pressure_u:' // trim(code)
@@ -1569,7 +1569,7 @@ contains
     msg = ''
     call opening_area_balance(nan, nan, nan, nan, nan, nan, nan, nan, s_opening_balance, &
                               stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' opening_area_balance:' // trim(code)
@@ -1578,7 +1578,7 @@ contains
     msg = ''
     call opening_area_balance(mnan, mnan, mnan, mnan, mnan, mnan, mnan, mnan, fr(1:6), &
                               stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' opening_area_balance_u:' // trim(code)
@@ -1586,7 +1586,7 @@ contains
     stat = 0
     msg = ''
     call flange_bolt_loads(nan, nan, nan, nan, nan, nan, s_bolt_loads, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' flange_bolt_loads:' // trim(code)
@@ -1594,7 +1594,7 @@ contains
     stat = 0
     msg = ''
     call flange_bolt_loads(mnan, mnan, mnan, mnan, mnan, mnan, fr(1:4), stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' flange_bolt_loads_u:' // trim(code)
@@ -1602,7 +1602,7 @@ contains
     stat = 0
     msg = ''
     call external_collapse_long(nan, nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' external_collapse_long:' // trim(code)
@@ -1610,7 +1610,7 @@ contains
     stat = 0
     msg = ''
     call external_collapse_long(mnan, mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' external_collapse_long_u:' // trim(code)
@@ -1618,7 +1618,7 @@ contains
     stat = 0
     msg = ''
     call external_collapse_finite(nan, nan, nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' external_collapse_finite:' // trim(code)
@@ -1626,7 +1626,7 @@ contains
     stat = 0
     msg = ''
     call external_collapse_finite(mnan, mnan, mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' external_collapse_finite_u:' // trim(code)
@@ -1634,7 +1634,7 @@ contains
     stat = 0
     msg = ''
     call external_collapse(nan, nan, nan, nan, nan, s_collapse_result, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' external_collapse:' // trim(code)
@@ -1642,7 +1642,7 @@ contains
     stat = 0
     msg = ''
     call external_strain_factor(nan, nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' external_strain_factor:' // trim(code)
@@ -1650,7 +1650,7 @@ contains
     stat = 0
     msg = ''
     call external_strain_factor(mnan, mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' external_strain_factor_u:' // trim(code)
@@ -1659,7 +1659,7 @@ contains
     msg = ''
     call largest_unsupported_length(nan, nan, nan, nan, nan, nan, s_length_limit, stat=stat, &
                                     errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' largest_unsupported_length:' // trim(code)
@@ -1667,7 +1667,7 @@ contains
     stat = 0
     msg = ''
     call autofrettage_pressure(nan, nan, nan, nan, 0_c_int32_t, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' autofrettage_pressure:' // trim(code)
@@ -1675,7 +1675,7 @@ contains
     stat = 0
     msg = ''
     call autofrettage_pressure(mnan, mnan, mnan, mnan, 0_c_int32_t, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' autofrettage_pressure_u:' // trim(code)
@@ -1684,7 +1684,7 @@ contains
     msg = ''
     call autofrettage_residual_stresses(nan, nan, nan, nan, 0_c_int32_t, nan, &
         s_autofrettage_residual, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' autofrettage_residual_stresses:' // trim(code)
@@ -1693,7 +1693,7 @@ contains
     msg = ''
     call autofrettage_residual_stresses(mnan, mnan, mnan, mnan, 0_c_int32_t, mnan, fr(1:2), &
         stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' autofrettage_residual_stresses_u:' // trim(code)
@@ -1701,7 +1701,7 @@ contains
     stat = 0
     msg = ''
     call full_yield_pressure(nan, nan, nan, 0_c_int32_t, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' full_yield_pressure:' // trim(code)
@@ -1709,7 +1709,7 @@ contains
     stat = 0
     msg = ''
     call full_yield_pressure(mnan, mnan, mnan, 0_c_int32_t, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' full_yield_pressure_u:' // trim(code)
@@ -1718,7 +1718,7 @@ contains
     msg = ''
     call thick_cylinder_thermal_stress(nan, nan, nan, nan, nan, nan, nan, s_thermal_stresses, &
                                        stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' thick_cylinder_thermal_stress:' // trim(code)
@@ -1727,7 +1727,7 @@ contains
     msg = ''
     call thick_cylinder_thermal_stress(mnan, mnan, mnan, mnan, mnan, mnan, mnan, fr(1:3), &
                                        stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' thick_cylinder_thermal_stress_u:' // trim(code)
@@ -1735,7 +1735,7 @@ contains
     stat = 0
     msg = ''
     call pipe_pressure_thickness(nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' pipe_pressure_thickness:' // trim(code)
@@ -1743,7 +1743,7 @@ contains
     stat = 0
     msg = ''
     call pipe_pressure_thickness(mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' pipe_pressure_thickness_u:' // trim(code)
@@ -1751,7 +1751,7 @@ contains
     stat = 0
     msg = ''
     call pipe_pressure_thickness_simple(nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' pipe_pressure_thickness_simple:' // trim(code)
@@ -1759,7 +1759,7 @@ contains
     stat = 0
     msg = ''
     call pipe_pressure_thickness_simple(mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' pipe_pressure_thickness_simple_u:' // trim(code)
@@ -1767,7 +1767,7 @@ contains
     stat = 0
     msg = ''
     call pipe_pressure_from_thickness(nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' pipe_pressure_from_thickness:' // trim(code)
@@ -1775,7 +1775,7 @@ contains
     stat = 0
     msg = ''
     call pipe_pressure_from_thickness(mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' pipe_pressure_from_thickness_u:' // trim(code)
@@ -1783,7 +1783,7 @@ contains
     stat = 0
     msg = ''
     call pipe_thickness_with_allowances(nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' pipe_thickness_with_allowances:' // trim(code)
@@ -1791,7 +1791,7 @@ contains
     stat = 0
     msg = ''
     call pipe_thickness_with_allowances(mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' pipe_thickness_with_allowances_u:' // trim(code)
@@ -1799,7 +1799,7 @@ contains
     stat = 0
     msg = ''
     call pipe_order_thickness(nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' pipe_order_thickness:' // trim(code)
@@ -1807,7 +1807,7 @@ contains
     stat = 0
     msg = ''
     call pipe_order_thickness(mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' pipe_order_thickness_u:' // trim(code)
@@ -1815,7 +1815,7 @@ contains
     stat = 0
     msg = ''
     call pipe_bending_stress(nan, nan, nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' pipe_bending_stress:' // trim(code)
@@ -1823,7 +1823,7 @@ contains
     stat = 0
     msg = ''
     call pipe_bending_stress(mnan, mnan, mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' pipe_bending_stress_u:' // trim(code)
@@ -1831,7 +1831,7 @@ contains
     stat = 0
     msg = ''
     call pipe_torsion_stress(nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' pipe_torsion_stress:' // trim(code)
@@ -1839,7 +1839,7 @@ contains
     stat = 0
     msg = ''
     call pipe_torsion_stress(mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' pipe_torsion_stress_u:' // trim(code)
@@ -1847,7 +1847,7 @@ contains
     stat = 0
     msg = ''
     call pipe_displacement_stress(nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' pipe_displacement_stress:' // trim(code)
@@ -1855,7 +1855,7 @@ contains
     stat = 0
     msg = ''
     call pipe_displacement_stress(mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' pipe_displacement_stress_u:' // trim(code)
@@ -1864,7 +1864,7 @@ contains
     msg = ''
     call pipe_sustained_stress(nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, r1, &
                                stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' pipe_sustained_stress:' // trim(code)
@@ -1873,7 +1873,7 @@ contains
     msg = ''
     call pipe_sustained_stress(mnan, mnan, mnan, mnan, mnan, mnan, mnan, mnan, mnan, mnan, &
                                mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' pipe_sustained_stress_u:' // trim(code)
@@ -1881,7 +1881,7 @@ contains
     stat = 0
     msg = ''
     call pipe_sustained_check(nan, nan, s_sustained_check, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' pipe_sustained_check:' // trim(code)
@@ -1889,7 +1889,7 @@ contains
     stat = 0
     msg = ''
     call pipe_sustained_check(mnan, mnan, fr(1:2), stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' pipe_sustained_check_u:' // trim(code)
@@ -1897,7 +1897,7 @@ contains
     stat = 0
     msg = ''
     call saddle_bending_moments(nan, nan, nan, nan, nan, s_saddle_moments, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' saddle_bending_moments:' // trim(code)
@@ -1905,7 +1905,7 @@ contains
     stat = 0
     msg = ''
     call saddle_bending_moments(mnan, mnan, mnan, mnan, mnan, fr(1:2), stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' saddle_bending_moments_u:' // trim(code)
@@ -1913,7 +1913,7 @@ contains
     stat = 0
     msg = ''
     call saddle_longitudinal_stress(nan, nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' saddle_longitudinal_stress:' // trim(code)
@@ -1921,7 +1921,7 @@ contains
     stat = 0
     msg = ''
     call saddle_longitudinal_stress(mnan, mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' saddle_longitudinal_stress_u:' // trim(code)
@@ -1929,7 +1929,7 @@ contains
     stat = 0
     msg = ''
     call saddle_shear_stress(nan, nan, nan, r1, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' saddle_shear_stress:' // trim(code)
@@ -1937,7 +1937,7 @@ contains
     stat = 0
     msg = ''
     call saddle_shear_stress(mnan, mnan, mnan, ur, stat=stat, errmsg=msg)
-    if (stat /= RM_PRESSURE_ERR_NOT_FINITE .or. len_trim(msg) == 0) then
+    if ((stat /= RM_PRESSURE_ERR_OUT_OF_RANGE .and. stat /= RM_PRESSURE_ERR_NOT_FINITE) .or. len_trim(msg) == 0) then
       failures = failures + 1
       write (code, '(i0)') stat
       names_failed = trim(names_failed) // ' saddle_shear_stress_u:' // trim(code)

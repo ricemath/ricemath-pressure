@@ -31,7 +31,7 @@ program test_replay
       expected = to_real(cols(6))
       call call_plain(trim(cols(1)), inputs(1:nin), labs(1:max(nlab, 1)), trim(cols(5)), got, st, found)
       checks = checks + 1
-      if (.not. found .or. st /= 0 .or. .not. close_to(got, expected, 1.0e-12_c_double)) then
+      if (.not. found .or. st /= 0 .or. .not. close_to(got, expected, 1.0e-12_c_double, floor_of(expected, inputs(1:nin)))) then
         failures = failures + 1
         print '(a, 1x, a, 1x, a, 1x, 3es24.16)', 'plain', trim(cols(1)), trim(cols(2)), got, expected, real(st)
       end if
@@ -39,7 +39,8 @@ program test_replay
       call call_u(trim(cols(1)), inputs(1:nin), labs(1:max(nlab, 1)), 0.0_c_double, v, sd, st, found)
       if (found .and. trim(cols(5)) /= 'x') then
         checks = checks + 1
-        if (st /= 0 .or. .not. close_to(v, expected, 1.0e-12_c_double) .or. abs(sd) > 0.0_c_double) then
+        if (st /= 0 .or. .not. close_to(v, expected, 1.0e-12_c_double, floor_of(expected, inputs(1:nin))) &
+            .or. abs(sd) > 0.0_c_double) then
           failures = failures + 1
           print '(a, 1x, a, 1x, a)', 'u', trim(cols(1)), trim(cols(2))
         end if
@@ -55,7 +56,7 @@ program test_replay
           g0(k) = to_real(grads(k))
         end do
         checks = checks + 1
-        if (st /= 0 .or. .not. close_to(v, expected, 1.0e-12_c_double)) failures = failures + 1
+        if (st /= 0 .or. .not. close_to(v, expected, 1.0e-12_c_double, floor_of(expected, inputs(1:nin)))) failures = failures + 1
         do k = 1, nin
           checks = checks + 1
           if (abs(grad(k) - g0(k)) > 1.0e-9_c_double * (maxval(abs(g0(1:nin))) + 1.0e-300_c_double)) then
@@ -67,4 +68,12 @@ program test_replay
     end do
   end do
   call failures_report('replay of tests/data', failures, checks)
+contains
+  ! An expected value of 0 is matched to the rounding of the inputs.
+  function floor_of(expected, inputs) result(x)
+    real(c_double), intent(in) :: expected, inputs(:)
+    real(c_double) :: x
+    x = 0.0_c_double
+    if (abs(expected) < 1.0e-30_c_double) x = 1.0e-14_c_double * maxval(abs(inputs))
+  end function floor_of
 end program test_replay

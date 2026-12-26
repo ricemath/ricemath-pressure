@@ -64,10 +64,12 @@ contains
     if (ios /= 0) x = huge(x)
   end function to_real
 
-  function close_to(a, b, rel) result(ok)
+  function close_to(a, b, rel, floor) result(ok)
     real(c_double), intent(in) :: a, b, rel
+    real(c_double), intent(in), optional :: floor
     logical :: ok
     ok = abs(a - b) <= rel * max(abs(a), abs(b)) + 1.0e-300_c_double
+    if (present(floor)) ok = ok .or. abs(a - b) <= floor
   end function close_to
 
   subroutine failures_report(name, failures, checks)
