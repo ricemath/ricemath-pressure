@@ -121,12 +121,13 @@ package body Ricemath_Pressure.Cylinder is
       return (Status => Success, Value => Ev.V (1));
    end Plain;
 
-   function Propagate_Single
-     (Eval : Evaluator; Values, Std_Devs : Real_Array; Correlation : Matrix)
+   function Propagate_Named
+     (Eval : Evaluator; Input_Names : Name_Array; Ranges : Range_Array;
+      Values, Std_Devs : Real_Array; Correlation : Matrix)
       return Propagated_Result
    is
       Set    : constant Propagated_Set :=
-        Propagate (Lame_Names, Lame_Ranges, Values, Std_Devs, Correlation, Eval);
+        Propagate (Input_Names, Ranges, Values, Std_Devs, Correlation, Eval);
       Result : Propagated_Result;
    begin
       Result.Status := Set.Status;
@@ -144,6 +145,11 @@ package body Ricemath_Pressure.Cylinder is
       end loop;
       return Result;
    end Propagate_Single;
+
+   function Propagate_Single
+     (Eval : Evaluator; Values, Std_Devs : Real_Array; Correlation : Matrix)
+      return Propagated_Result is
+     (Propagate_Named (Eval, Lame_Names, Lame_Ranges, Values, Std_Devs, Correlation));
 
    function Values_Of (P_I, P_O, R_I, R_O, R : Measured) return Real_Array is
      ((P_I.Value, P_O.Value, R_I.Value, R_O.Value, R.Value));
@@ -211,4 +217,5 @@ package body Ricemath_Pressure.Cylinder is
      (Thick_Sphere_Stresses_Propagate
         (Values_Of (P_I, P_O, R_I, R_O, R), Std_Devs_Of (P_I, P_O, R_I, R_O, R), No_Correlation));
 
+   --  @@GENERATED_MARK@@
 end Ricemath_Pressure.Cylinder;
