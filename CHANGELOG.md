@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The gate workflow `ci.yml` starts for pushes to `main`, `dev-*`, `release/**` and tags, and for pull requests; a push of a task branch starts no run. A newer run of a development branch cancels the older one; a release branch or a tag run is never cancelled. The test `tests/ci_gate_triggers.rs`.
 - Perl package `Math::RiceMath::Pressure` (`perl/`): FFI::Platypus over the C library, settings, uncertain forms, replay tests, `tools/gen_perl.py` and gate steps (perlcritic, perltidy, prove); see `perl/README.md`.
 - R package `ricemathpressure` (`r/`): the functions over the C library with vectors, `std_dev=` for uncertain results, `settings()` and the settings calls, errors of class `ricemath_pressure_error`, and the user page `r/README.md`; the gate installs it into a temporary library and runs testthat (`tools/check_r_package.sh`).
 - Workflow files for tests on more platforms, Python wheels and C archives (`platform-tests.yml`, `platform-wheels.yml`, `c-release.yml`, with the callers `release-ci.yml` and `wheels.yml`); the test `tests/ci_workflows.rs`.
