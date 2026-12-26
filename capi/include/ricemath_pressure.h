@@ -1,4 +1,4 @@
-/* ricemath_pressure.h: written by tools/gen_capi.py from capi/src/lib.rs, capi/src/calls.rs, capi/src/calls_other.rs and capi/src/calls_u.rs. Do not edit. */
+/* ricemath_pressure.h: written by tools/gen_capi.py from capi/src/lib.rs, capi/src/calls.rs, capi/src/calls_other.rs, capi/src/calls_u.rs and capi/src/calls_batch.rs. Do not edit. */
 #ifndef RICEMATH_PRESSURE_H
 #define RICEMATH_PRESSURE_H
 
@@ -29,6 +29,9 @@ extern "C" {
 
 /* `UncertainError::Unavailable`. */
 #define RM_PRESSURE_ERR_UNAVAILABLE 12
+
+/* A batch slice has not the length of the result (cannot happen with one length `n`). */
+#define RM_PRESSURE_ERR_LENGTH_MISMATCH 13
 
 /* `ConfigErrorKind::UnknownKey`. */
 #define RM_PRESSURE_CFG_UNKNOWN_KEY 20
@@ -741,6 +744,30 @@ int32_t rm_pressure_saddle_bending_moments_u(rm_pressure_measured q, rm_pressure
 
 /* `saddle_bending_moments` with the gradient: values, standard deviations and an optional correlation matrix. */
 int32_t rm_pressure_saddle_bending_moments_propagate(const double *values, const double *std_devs, const double *correlation /* 5 x 5 row by row, or NULL */, rm_pressure_field *outputs /* 2 fields: midspan, saddle */, double *gradient /* 2 rows of 5 values */, rm_pressure_detail *detail);
+
+/* Batch `pipe_pressure_thickness`: inputs in Pa, m, Pa; results in m. */
+int32_t rm_pressure_pipe_pressure_thickness_batch(const double *p, const double *d_o, const double *s, size_t n, double *out, size_t *bad_index, rm_pressure_detail *detail);
+
+/* Batch `pipe_pressure_thickness_simple`: inputs in Pa, m, Pa; results in m. */
+int32_t rm_pressure_pipe_pressure_thickness_simple_batch(const double *p, const double *d_o, const double *s, size_t n, double *out, size_t *bad_index, rm_pressure_detail *detail);
+
+/* Batch `pipe_bending_stress`: inputs in N m, N m, factors, factors, m^3; results in Pa. */
+int32_t rm_pressure_pipe_bending_stress_batch(const double *m_in, const double *m_out, const double *i_in, const double *i_out, const double *z, size_t n, double *out, size_t *bad_index, rm_pressure_detail *detail);
+
+/* Batch `pipe_displacement_stress`: inputs in Pa; results in Pa. */
+int32_t rm_pressure_pipe_displacement_stress_batch(const double *s_a, const double *s_b, const double *s_t, size_t n, double *out, size_t *bad_index, rm_pressure_detail *detail);
+
+/* Batch `saddle_shear_stress`: inputs in N, m, m; results in Pa. */
+int32_t rm_pressure_saddle_shear_stress_batch(const double *v, const double *r, const double *t, size_t n, double *out, size_t *bad_index, rm_pressure_detail *detail);
+
+/* Batch `saddle_longitudinal_stress`: inputs in N m, m, m, factor; results in Pa. */
+int32_t rm_pressure_saddle_longitudinal_stress_batch(const double *m, const double *r, const double *t, const double *k1, size_t n, double *out, size_t *bad_index, rm_pressure_detail *detail);
+
+/* Batch `cylinder_thickness_hoop`: inputs in Pa, m, Pa, joint factor; results in m. */
+int32_t rm_pressure_cylinder_thickness_hoop_batch(const double *p, const double *r, const double *s, const double *e, size_t n, double *out, size_t *bad_index, rm_pressure_detail *detail);
+
+/* Batch `cylinder_pressure_hoop`: inputs in m, m, Pa, joint factor; results in Pa. */
+int32_t rm_pressure_cylinder_pressure_hoop_batch(const double *t, const double *r, const double *s, const double *e, size_t n, double *out, size_t *bad_index, rm_pressure_detail *detail);
 
 #ifdef __cplusplus
 }

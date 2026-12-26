@@ -1,0 +1,6 @@
+settings status: 0
+batch status: 0
+batch equals single calls: yes
+bad batch status: 1, kind 1, first bad element: 2, argument: d_o
+result of the bad element is NaN: yes
+NULL input status: 100 (null pointer is 100)

@@ -59,6 +59,11 @@ nice -n 10 cargo build --offline --locked -j 2 -p ricemath-pressure-capi
 echo "== C smoke test"
 SMOKE=$(mktemp -d)
 cc -std=c99 -Wall -Wextra -Werror -Icapi/include capi/tests/smoke.c target/debug/libricemath_pressure_capi.a -lpthread -ldl -lm -o "$SMOKE/smoke"
+echo "== C example: the output is compared with capi/examples/batch.expected"
+cc -std=c99 -Wall -Wextra -Werror -Icapi/include capi/examples/batch.c target/debug/libricemath_pressure_capi.a -lpthread -ldl -lm -o "$SMOKE/batch"
+"$SMOKE/batch" | diff - capi/examples/batch.expected
+echo "== capi with the simd feature"
+nice -n 10 cargo test --offline --locked -j 2 -p ricemath-pressure-capi --features simd --test batch
 "$SMOKE/smoke"
 nice -n 10 cargo build --offline --locked -j 2 --no-default-features
 echo "== microcontroller: the library builds without the standard library"

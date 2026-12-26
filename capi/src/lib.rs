@@ -22,6 +22,7 @@ use ricemath_pressure::uncertain::{Measured, UncertainError, WarningKind};
 use std::panic::catch_unwind;
 
 pub mod calls;
+pub mod calls_batch;
 pub mod calls_other;
 pub mod calls_u;
 
@@ -39,6 +40,8 @@ pub const RM_PRESSURE_ERR_BAD_STD_DEV: i32 = 10;
 pub const RM_PRESSURE_ERR_BAD_CORRELATION: i32 = 11;
 /// `UncertainError::Unavailable`.
 pub const RM_PRESSURE_ERR_UNAVAILABLE: i32 = 12;
+/// A batch slice has not the length of the result (cannot happen with one length `n`).
+pub const RM_PRESSURE_ERR_LENGTH_MISMATCH: i32 = 13;
 /// `ConfigErrorKind::UnknownKey`.
 pub const RM_PRESSURE_CFG_UNKNOWN_KEY: i32 = 20;
 /// `ConfigErrorKind::UnknownSet`.
