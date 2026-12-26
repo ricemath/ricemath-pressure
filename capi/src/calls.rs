@@ -3,10 +3,11 @@
 //! then `out` (a `double` or a struct) and `detail`, and returns the status. After an error `out`
 //! is unchanged. An enum is an `int32_t`; a value that is not named gives `RM_PRESSURE_ERR_OUT_OF_RANGE`.
 
-#![allow(
+#![expect(
     clippy::many_single_char_names,
     clippy::similar_names,
-    clippy::too_many_arguments
+    clippy::too_many_arguments,
+    reason = "numeric and C-boundary code: the rule does not fit here"
 )]
 
 use super::{Fail, RM_PRESSURE_ERR_OUT_OF_RANGE, fail, from_error, out, rm_pressure_detail, run};
@@ -31,7 +32,7 @@ pub const RM_PRESSURE_COVER_EDGE_FREE_TURNING: i32 = 1;
 /// Stresses of a thin wall in Pa.
 #[repr(C)]
 #[derive(Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types, reason = "numeric and C-boundary code: the rule does not fit here")]
 pub struct rm_pressure_membrane {
     /// The hoop.
     pub hoop: f64,
@@ -44,7 +45,7 @@ pub struct rm_pressure_membrane {
 /// Stresses of a thick sphere in Pa.
 #[repr(C)]
 #[derive(Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types, reason = "numeric and C-boundary code: the rule does not fit here")]
 pub struct rm_pressure_thick_sphere {
     /// The radial.
     pub radial: f64,
@@ -55,7 +56,7 @@ pub struct rm_pressure_thick_sphere {
 /// Stresses at the bore in Pa, and the safety factor (no unit).
 #[repr(C)]
 #[derive(Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types, reason = "numeric and C-boundary code: the rule does not fit here")]
 pub struct rm_pressure_bore_check {
     /// The radial.
     pub radial: f64,
@@ -74,7 +75,7 @@ pub struct rm_pressure_bore_check {
 /// Stresses of a compound cylinder in Pa.
 #[repr(C)]
 #[derive(Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types, reason = "numeric and C-boundary code: the rule does not fit here")]
 pub struct rm_pressure_compound_stresses {
     /// The radial.
     pub radial: f64,
@@ -85,7 +86,7 @@ pub struct rm_pressure_compound_stresses {
 /// Stresses of an ellipsoidal head in Pa.
 #[repr(C)]
 #[derive(Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types, reason = "numeric and C-boundary code: the rule does not fit here")]
 pub struct rm_pressure_head_stresses {
     /// The crown.
     pub crown: f64,
@@ -98,7 +99,7 @@ pub struct rm_pressure_head_stresses {
 /// Stresses of a cone in Pa.
 #[repr(C)]
 #[derive(Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types, reason = "numeric and C-boundary code: the rule does not fit here")]
 pub struct rm_pressure_cone_stresses {
     /// The hoop.
     pub hoop: f64,
@@ -109,7 +110,7 @@ pub struct rm_pressure_cone_stresses {
 /// Areas of an opening in m^2.
 #[repr(C)]
 #[derive(Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types, reason = "numeric and C-boundary code: the rule does not fit here")]
 pub struct rm_pressure_opening_balance {
     /// The removed.
     pub removed: f64,
@@ -128,7 +129,7 @@ pub struct rm_pressure_opening_balance {
 /// Loads in N and the bolt area in m^2.
 #[repr(C)]
 #[derive(Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types, reason = "numeric and C-boundary code: the rule does not fit here")]
 pub struct rm_pressure_bolt_loads {
     /// The operating.
     pub operating: f64,

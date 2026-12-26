@@ -12,13 +12,13 @@
 //!
 //! Open: the second finite-length form with a knockdown factor of NASA SP-8007 is not here; it was not
 //! read with certainty.
-#![allow(
-    clippy::too_many_arguments,
+#![expect(
+    
     clippy::many_single_char_names,
-    clippy::similar_names,
-    clippy::missing_errors_doc,
-    clippy::float_cmp,
-    clippy::must_use_candidate
+    
+    
+    
+    reason = "numeric and C-boundary code: the rule does not fit here"
 )]
 
 use crate::cylinder::{Ev, POS, finite_ev, need_pos, propagate};

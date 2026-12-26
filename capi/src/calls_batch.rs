@@ -6,10 +6,11 @@
 //! element has an invalid input, its result is NaN, the other results are written, the status is
 //! the error of the first such element, and `bad_index` (when not NULL) holds its index.
 
-#![allow(
+#![expect(
     clippy::many_single_char_names,
     clippy::similar_names,
-    clippy::too_many_arguments
+    clippy::too_many_arguments,
+    reason = "numeric and C-boundary code: the rule does not fit here"
 )]
 
 use super::{

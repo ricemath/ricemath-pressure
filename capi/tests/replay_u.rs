@@ -3,14 +3,15 @@
 //! matrix, and the same status for an error. A test compares the table of the exports with the
 //! public functions of the crate.
 
-#![allow(
+#![expect(
     clippy::too_many_lines,
     clippy::float_cmp,
     clippy::type_complexity,
     clippy::cast_possible_wrap,
     clippy::cast_precision_loss,
     clippy::many_single_char_names,
-    clippy::manual_assert
+    clippy::manual_assert,
+    reason = "numeric and C-boundary code: the rule does not fit here"
 )]
 
 use core::ptr::null;

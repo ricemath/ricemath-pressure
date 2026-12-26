@@ -17,7 +17,7 @@ const LIMIT: i64 = 1 << 53;
 /// assert_eq!(fraction(i64::MIN, 1), None);
 /// ```
 #[must_use]
-#[allow(clippy::cast_precision_loss)] // both parts are at most 2^53 in size: the casts are exact
+#[expect(clippy::cast_precision_loss, reason = "both parts are at most 2^53 in size: the casts are exact")]
 pub const fn fraction(num: i64, den: i64) -> Option<f64> {
     if den < 1 || den > LIMIT || num > LIMIT || num < -LIMIT {
         return None;
@@ -26,7 +26,6 @@ pub const fn fraction(num: i64, den: i64) -> Option<f64> {
 }
 
 /// The same value as [`fraction`], for a `const` item. A fraction that `fraction` refuses stops the build.
-#[allow(dead_code)] // the first function of the library that uses a fraction constant follows
 pub(crate) const fn ratio(num: i64, den: i64) -> f64 {
     match fraction(num, den) {
         Some(v) => v,

@@ -2,7 +2,7 @@
 //! must give the same bits as the Rust call, and the same status for an invalid input. The
 //! modules `cylinder` and `thickness` have no `_with` calls: no function takes a settings block.
 
-#![allow(clippy::too_many_lines, clippy::float_cmp, clippy::type_complexity)]
+#![expect(clippy::too_many_lines, clippy::float_cmp, clippy::type_complexity, reason = "numeric and C-boundary code: the rule does not fit here")]
 
 use core::ptr::null_mut;
 use ricemath_pressure::Error;

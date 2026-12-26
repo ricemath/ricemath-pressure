@@ -329,7 +329,7 @@ impl<'a> YamlSource<'a> {
 }
 
 impl<'a> Source<'a> for YamlSource<'a> {
-    #[allow(clippy::too_many_lines)] // one state machine: the line rules of spec/settings.md 3.1
+    #[expect(clippy::too_many_lines, reason = "one state machine: the line rules of spec/settings.md 3.1")]
     fn next_item(&mut self) -> Result<Option<Item<'a>>, ConfigError> {
         loop {
             if self.pos >= self.text.len() {
@@ -875,12 +875,12 @@ fn written_fraction(v: f64) -> Option<(i64, i64)> {
         return None;
     }
     for q in 2..=100_000_i64 {
-        #[allow(clippy::cast_precision_loss)] // q is at most 100000: the cast is exact
+        #[expect(clippy::cast_precision_loss, reason = "q is at most 100000: the cast is exact")]
         let scaled = libm::round(v * q as f64);
         if scaled.abs() >= 9.0e15 {
             return None;
         }
-        #[allow(clippy::cast_possible_truncation)] // scaled is an integer below 2^53
+        #[expect(clippy::cast_possible_truncation, reason = "scaled is an integer below 2^53")]
         let p = scaled as i64;
         if crate::exact::fraction(p, q) == Some(v) {
             return Some((p, q));

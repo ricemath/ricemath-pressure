@@ -1,5 +1,5 @@
 //! Tests of the C batch calls: same bits as the plain functions, errors, 4 threads.
-#![allow(missing_docs, clippy::pedantic, unsafe_code)]
+#![expect(missing_docs, clippy::pedantic, unsafe_code, reason = "numeric and C-boundary code: the rule does not fit here")]
 
 use core::ffi::{c_char, c_void};
 use ricemath_pressure::settings::Settings;

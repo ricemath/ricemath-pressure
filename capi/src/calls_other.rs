@@ -4,10 +4,11 @@
 //! error `out` is unchanged. An enum is an `int32_t`; a value that is not named gives
 //! `RM_PRESSURE_ERR_OUT_OF_RANGE`.
 
-#![allow(
+#![expect(
     clippy::many_single_char_names,
     clippy::similar_names,
-    clippy::too_many_arguments
+    clippy::too_many_arguments,
+    reason = "numeric and C-boundary code: the rule does not fit here"
 )]
 
 use super::{Fail, RM_PRESSURE_ERR_OUT_OF_RANGE, fail, from_error, out, rm_pressure_detail, run};
@@ -31,7 +32,7 @@ pub const RM_PRESSURE_LENGTH_LIMITED: i32 = 1;
 /// Collapse pressure in Pa and the governing formula (`RM_PRESSURE_COLLAPSE_*`).
 #[repr(C)]
 #[derive(Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types, reason = "numeric and C-boundary code: the rule does not fit here")]
 pub struct rm_pressure_collapse_result {
     /// The pressure.
     pub pressure: f64,
@@ -42,7 +43,7 @@ pub struct rm_pressure_collapse_result {
 /// Answer of the length limit: a `RM_PRESSURE_LENGTH_*` kind and the length in m (0 for any length).
 #[repr(C)]
 #[derive(Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types, reason = "numeric and C-boundary code: the rule does not fit here")]
 pub struct rm_pressure_length_limit {
     /// The kind.
     pub kind: i32,
@@ -53,7 +54,7 @@ pub struct rm_pressure_length_limit {
 /// Residual stresses in Pa after autofrettage, and 1 when the bore yields again on unloading.
 #[repr(C)]
 #[derive(Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types, reason = "numeric and C-boundary code: the rule does not fit here")]
 pub struct rm_pressure_autofrettage_residual {
     /// The radial.
     pub radial: f64,
@@ -66,7 +67,7 @@ pub struct rm_pressure_autofrettage_residual {
 /// Thermal stresses of a thick cylinder in Pa.
 #[repr(C)]
 #[derive(Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types, reason = "numeric and C-boundary code: the rule does not fit here")]
 pub struct rm_pressure_thermal_stresses {
     /// The radial.
     pub radial: f64,
@@ -79,7 +80,7 @@ pub struct rm_pressure_thermal_stresses {
 /// Ratio of the sustained stress to the permitted stress (no unit) and the margin in Pa.
 #[repr(C)]
 #[derive(Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types, reason = "numeric and C-boundary code: the rule does not fit here")]
 pub struct rm_pressure_sustained_check {
     /// The ratio.
     pub ratio: f64,
@@ -90,7 +91,7 @@ pub struct rm_pressure_sustained_check {
 /// Bending moments in N m at midspan and at the saddle.
 #[repr(C)]
 #[derive(Clone, Copy)]
-#[allow(non_camel_case_types)]
+#[expect(non_camel_case_types, reason = "numeric and C-boundary code: the rule does not fit here")]
 pub struct rm_pressure_saddle_moments {
     /// The midspan.
     pub midspan: f64,

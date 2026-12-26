@@ -15,15 +15,15 @@
 //! Open (named gaps, no function): the factors of the known two-saddle method for a shell without
 //! stiffeners, the stress at the saddle horn, the equation of a paid piping code with its Y factor, and a
 //! flexibility analysis. No public source was read for them.
-#![allow(
+#![expect(
     clippy::too_many_arguments,
     clippy::many_single_char_names,
-    clippy::similar_names,
-    clippy::type_complexity,
-    clippy::missing_errors_doc,
-    clippy::float_cmp,
-    clippy::doc_markdown,
-    clippy::must_use_candidate
+    
+    
+    
+    
+    
+    reason = "numeric and C-boundary code: the rule does not fit here"
 )]
 
 use crate::cylinder::{

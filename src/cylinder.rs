@@ -11,17 +11,17 @@
 //!
 //! The membrane formulas of [`thin_wall_membrane_stresses`] are also in the library
 //! `ricemath-plates-shells`; they are written here again so that this crate has no dependency on it.
-#![allow(
+#![expect(
     clippy::too_many_arguments,
     clippy::many_single_char_names,
     clippy::similar_names,
     clippy::needless_range_loop,
     clippy::type_complexity,
-    clippy::missing_errors_doc,
+    
     clippy::float_cmp,
     clippy::doc_markdown,
     clippy::manual_memcpy,
-    clippy::must_use_candidate
+    reason = "numeric and C-boundary code: the rule does not fit here"
 )]
 
 use crate::error::Error;

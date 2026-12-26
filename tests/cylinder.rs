@@ -1,7 +1,7 @@
 //! Tests of the module `cylinder`: fixtures of tools/oracle/cylinder.py, the checks of the task text,
 //! the uncertainty rules and a fixed-seed Monte Carlo test.
 
-#![allow(
+#![expect(
     clippy::inconsistent_digit_grouping,
     clippy::unreadable_literal,
     clippy::many_single_char_names,
@@ -9,7 +9,8 @@
     clippy::type_complexity,
     clippy::cast_precision_loss,
     clippy::similar_names,
-    clippy::float_cmp
+    clippy::float_cmp,
+    reason = "numeric and C-boundary code: the rule does not fit here"
 )]
 
 use ricemath_pressure::cylinder::*;
