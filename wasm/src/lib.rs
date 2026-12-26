@@ -12,6 +12,10 @@
 
 use std::sync::Mutex;
 
+pub use ricemath_pressure_capi::calls::*;
+pub use ricemath_pressure_capi::calls_batch::*;
+pub use ricemath_pressure_capi::calls_other::*;
+pub use ricemath_pressure_capi::calls_u::*;
 pub use ricemath_pressure_capi::*;
 
 /// Success of `rm_pressure_wasm_free`.
