@@ -73,3 +73,7 @@ rm.sphere_thickness(rm.Measured(1e6, 1e4), rm.Measured(1.0, 0.01), 1.4e8, 1.0)
 `tests/python_functions.rs` runs `tools/check_python_functions.py`: each reference row of `tests/data/*.tsv`
 (the result has the bits of the C call), an exact input gives the plain value, an uncertain input gives a
 standard deviation, and one invalid input for each function.
+
+## Describe, arrays and the user page
+
+`Settings.describe(as_dict=False)` (and `rm.describe(settings=None, as_dict=False)`) lists each key with value, standard deviation, unit, citation (from `spec/constants.tsv` through `_describe_data.py`, written by `tools/gen_python_describe.py`) and its source. The `_batch` functions (`_batch.py`) take lists, `array.array` or buffers and give `array.array`; the field `index` of the error is the first bad item. `python/tests/test_wheel_contract.py` builds the wheel offline and checks it; `python/README.md` is the user page, and `tools/check_python_readme.py` runs its examples. `tests/python_user.rs` runs all of them. The wheel has the tag `py3-none-any`; a platform tag is open.

@@ -19,7 +19,7 @@ class Warning(NamedTuple):
     """A warning of an uncertain result: its kind and the input that caused it."""
 
     kind: str
-    input: str  # noqa
+    input: str
 
 
 class Uncertain(NamedTuple):
