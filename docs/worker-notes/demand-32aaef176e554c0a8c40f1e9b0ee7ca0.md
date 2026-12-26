@@ -1,0 +1,1 @@
+Plan: part 1 batch calls. Choose ~6 piping/cylinder fns, tests/batch.rs, src/batch.rs, kernel.rs, docs.
