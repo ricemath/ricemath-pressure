@@ -227,10 +227,14 @@ assert_eq!(bad.index, 2);          // the third wall is invalid
 assert!(out[2].is_nan() && out[0].is_finite());
 ```
 
+Each function of this page is available in COBOL under its C name `rm_pressure_<name>`; the list with the arguments is in `cobol/README.md`.
+
 ## Perl
 
 The Perl package (`perl/`) has each function of this page under the same name. A call returns a number, or a hash for several results; the option `std_dev` gives an uncertain result. Inputs, units and results are in `perl/README.md`.
 
 ## Excel
+
+Each function of this page is an Excel function `RICEMATH.PRESSURE.<NAME>` with the name in capitals, for example `RICEMATH.PRESSURE.LAME_HOOP_STRESS`. A range for an input gives an array. A function with a `_u` or `_propagate` form also has `<NAME>_U` (inputs, one standard deviation for each number, optional correlation matrix; the result is value, std_dev and note). An error gives `#VALUE!` or `#NUM!` with the argument name. See `excel/README.md`.
 
 In Excel each function above is `PRESSURE_<NAME>` and the `_u` form is `PRESSURE_<NAME>_U`, with a standard deviation after each number. See `excel-xll/README.md`.

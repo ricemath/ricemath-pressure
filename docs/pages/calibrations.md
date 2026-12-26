@@ -12,6 +12,10 @@ The modules `external` and `limit` use no calibration set. The coefficients 2.42
 
 The module `piping` uses no calibration set and no setting.
 
+Excel: the calibration sets are not used by an Excel function in this version. See `excel/README.md`.
+
+The COBOL package (`cobol/README.md`) ships no calibration set.
+
 ## Perl
 
 The Perl package lists no calibration set: none is shipped yet (`spec/calibrations/shipped.tsv`).
