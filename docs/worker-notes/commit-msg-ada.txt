@@ -1,12 +1,3 @@
-PRESS-ADA-PORT-TESTS-AND-PAGE: Ada library ada/ with the Lame functions, AUnit tests, gate step and user page
-
-Adds the Alire crate ricemath_pressure (Ada 2022): result records with a status,
-measured and uncertain numbers, the shared propagation engine, and lame_radial_stress,
-lame_hoop_stress and thick_sphere_stresses with plain, _U and _Propagate forms.
-AUnit tests replay tests/data/cylinder.tsv, check invalid input, the uncertainty
-rules and a coverage test that reads the C header. ada/gate.sh is called by
-tools/gate.sh. User page ada/README.md; Ada is named in the other docs.
-
-Open: the other functions and modules, and the settings calls.
+PRESS-ADA-PORT-TESTS-AND-PAGE: worker notes, final state of the first Ada slice
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
