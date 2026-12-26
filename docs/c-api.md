@@ -1,5 +1,7 @@
 # C API
 
+**Languages:** [Rust](https://github.com/ricemath/ricemath-pressure/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-pressure/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-pressure/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-pressure/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-pressure/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-pressure/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-pressure/blob/main/perl/README.md) | [Java](https://github.com/ricemath/ricemath-pressure/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-pressure/blob/main/ada/README.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-pressure/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-pressure/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-pressure/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-pressure/blob/main/matlab/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-pressure/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-pressure/blob/main/excel/README.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-pressure/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-pressure/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-pressure/blob/main/docs/pages/under-construction.md#vb)
+
 The crate `ricemath-pressure-capi` (folder `capi/`) is the C library of `ricemath-pressure`. The header is
 `capi/include/ricemath_pressure.h`; it is written by `tools/gen_capi.py` from the Rust exports, so it does not
 differ from the code. Each name starts with `rm_pressure_`. Each call returns an `int32_t` status; 0 is success.
@@ -215,3 +217,14 @@ The folder `perl/` binds this header with FFI::Platypus. `tools/gen_perl.py` rea
 ## Excel add-in
 
 The folder `excel-xll/` uses this header. `tools/gen_excel_xll.py` reads `capi/include/ricemath_pressure.h` and writes the list of functions (`excel-xll/src/udf_list.h`, `udf_u_list.h`) and the call code (`excel-xll/generated/`). The plain call and the `_u` call of each function are in the add-in; the `settings_` calls are used by the `PRESSURE_SETTINGS_*` functions; the `_propagate` and `_batch` calls are not yet.
+
+## Release notes
+
+- 0.1.0: first version. All functions of the header, the settings block, the status codes and the batch calls.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-pressure/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-pressure/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
