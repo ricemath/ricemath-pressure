@@ -7,7 +7,7 @@ const tools = process.env.RICEMATH_JS_TOOLS ?? join(homedir(), ".local", "share"
 const tseslint = createRequire(join(tools, "package.json"))("typescript-eslint");
 
 export default tseslint.config(
-  { files: ["src/**/*.ts", "generated/**/*.ts", "test/**/*.ts"] },
+  { files: ["**/*.ts"] },
   ...tseslint.configs.strict,
   { rules: { "@typescript-eslint/no-explicit-any": "error", "no-console": "error" } },
 );
