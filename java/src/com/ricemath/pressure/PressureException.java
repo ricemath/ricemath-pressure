@@ -49,22 +49,38 @@ public final class PressureException extends IllegalArgumentException {
         return new PressureException(KINDS.getOrDefault(status, "Status" + status), argument, reason, line);
     }
 
-    /** @return the kind, for example {@code OutOfRange} or {@code BadCorrelation} */
+    /**
+     * The value.
+     *
+     * @return the kind, for example {@code OutOfRange} or {@code BadCorrelation}
+     */
     public String kind() {
         return kind;
     }
 
-    /** @return the name of the argument or setting, or an empty text */
+    /**
+     * The value.
+     *
+     * @return the name of the argument or setting, or an empty text
+     */
     public String argument() {
         return argument;
     }
 
-    /** @return the reason, or an empty text */
+    /**
+     * The value.
+     *
+     * @return the reason, or an empty text
+     */
     public String reason() {
         return reason;
     }
 
-    /** @return the line of a config text, or 0 */
+    /**
+     * The value.
+     *
+     * @return the line of a config text, or 0
+     */
     public int line() {
         return line;
     }
