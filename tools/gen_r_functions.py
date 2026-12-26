@@ -101,8 +101,6 @@ def gen_c(plain, props, recs):
     return "\n".join(o)
 
 
-def rdoc(name, args, out, fields, enum_map, has_unc):
-    return None
 
 
 def gen_r(plain, props, enum_map, recs):
