@@ -3,7 +3,7 @@
 
 This library calculates stresses in pressure vessels. It is a Go port of the Rust crate `ricemath-pressure`. It uses only the Go standard library.
 
-This version has the thick-wall functions `LameRadialStress`, `LameHoopStress` and `ThickSphereStresses`. Other functions are not yet in the Go library.
+This version has all functions of the modules `cylinder`, `external` and `thickness`. The functions of the modules for piping and limits are not yet in the Go library.
 
 ## Install
 
@@ -51,16 +51,53 @@ Each function has a form that ends in `U` and a form that ends in `Propagate`. M
 
 ## Settings
 
-The functions in this version use no constant of a paper, so they take no settings.
+The functions in this version use no constant of a paper, so they take no settings (no `_with` forms).
 
 ## Functions
 
-All values are in SI units: pressure in Pa, length in m.
+All values are in SI units: pressure in Pa, length in m. Each function has the plain call, the `U` form and the `Propagate` form, except `ExternalCollapse` (plain call only). The array calls (`_batch`) are not in Go: use a loop. `EndCondition` is `EndOpen`, `EndClosed` or `EndPlaneStrain`. `Shape` is `ShapeCylinder` or `ShapeSphere`. A function with several outputs gives a struct (for example `BoreCheck`); its `U` form gives a struct of `Field` values (a value with a standard deviation, or `Err` where there is no standard deviation), and its `Propagate` form gives `PropagatedSet` with one gradient row for each output, in the order of the fields.
 
+Thin walls and thick cylinders (`cylinder`):
+
+- `ThinWallMembraneStresses(p, r, t, shape, ends)`: hoop, axial and mean radial stress of a thin wall in Pa. Inputs: pressure (Pa), radius (m), thickness (m).
+- `ThinWallRequiredThickness(p, r, sigmaAllow, jointEfficiency, shape)`: required thickness in m, `p r / (eff s)` or `p r / (2 eff s)`. `sigmaAllow` in Pa, `jointEfficiency` in (0, 1].
 - `LameRadialStress(pI, pO, rI, rO, r)`: radial stress in Pa at radius `r` of a thick cylinder. Inputs: inner and outer pressure (Pa), inner and outer radius (m), radius (m). It needs `0 < rI < rO` and `rI <= r <= rO`.
 - `LameHoopStress(pI, pO, rI, rO, r)`: hoop stress in Pa. Same inputs.
-- `ThickSphereStresses(pI, pO, rI, rO, r)`: radial and hoop stress in Pa of a thick sphere. Same inputs.
+- `ThickCylinderAxialStress(pI, pO, rI, rO, nu, ends)`: axial stress in Pa for each end condition. `nu` is Poisson's ratio in [-1, 0.5].
+- `LameRadialDisplacement(pI, pO, rI, rO, r, eModulus, nu, ends)`: radial movement `u` in m. `eModulus` in Pa.
+- `ThickCylinderBoreCheck(pI, pO, rI, rO, nu, sy, ends)`: radial, hoop and axial stress at the bore (Pa), von Mises and Tresca stress (Pa), and the safety factor `Sy / von Mises`. `sy` is the yield stress in Pa.
+- `ThickSphereStresses(pI, pO, rI, rO, r)`: radial and hoop stress in Pa of a thick sphere. Same inputs as `LameRadialStress`.
+- `CompoundCylinderInterfacePressure(delta, rI, rC, rO, eInner, nuInner, eOuter, nuOuter)`: contact pressure in Pa of a shrink fit with open ends. `delta` is the interference in m.
+- `CompoundCylinderStresses(delta, pI, pO, rI, rC, rO, eInner, nuInner, eOuter, nuOuter, r)`: radial and hoop stress in Pa of a shrink fit plus the stress of `pI` and `pO`; use one material when a pressure is not 0.
+
+External pressure (`external`):
+
+- `ExternalCollapseLong(e, nu, t, d)`: collapse pressure in Pa of a long tube, `2 E/(1 - nu^2) (t/D)^3`. `e` in Pa, `t` and `d` in m (`d` is the diameter to the neutral axis).
+- `ExternalCollapseFinite(e, nu, t, d, length)`: collapse pressure in Pa of a tube of finite `length` (m), formula [9] of report 385.
+- `ExternalCollapse(e, nu, t, d, length)`: the larger of the two, with `Governing` (`LongTube` or `FiniteLength`).
+- `ExternalStrainFactor(nu, d, t, length)`: `p_cr D/(2 t E)`, derived; it is not a value of a code chart.
+
+Wall thickness, heads, covers, openings and bolts (`thickness`). `s` is the largest permitted stress in Pa and `e` a weld efficiency above 0 and at most 1. The corrosion allowance is not added. `CoverEdge` is `CoverClamped` or `CoverFreeTurning`. These functions use no setting, so they have no `With` forms. Results with several outputs are the structs `EllipsoidalHeadResult`, `ConicalShellResult`, `OpeningBalance` and `FlangeBoltResult`.
+
+- `CylinderThicknessHoop(p, r, s, e)`: wall thickness in m of a cylinder with the Lame hoop stress at the bore equal to `s e`. `p` in Pa (0 up to below `s e`), `r` in m.
+- `CylinderPressureHoop(t, r, s, e)`: the inverse, pressure in Pa for the thickness `t` in m.
+- `CylinderThicknessAxial(p, r, s, e)`: thickness in m of a cylinder with closed ends, axial stress at the bore equal to `s e`.
+- `CylinderPressureAxial(t, r, s, e)`: the inverse, pressure in Pa.
+- `SphereThickness(p, r, s, e)`: thickness in m of a sphere (Lame). `p` in Pa below `2 s e`.
+- `SpherePressure(t, r, s, e)`: the inverse, pressure in Pa.
+- `EllipsoidalHeadStresses(p, a, b, t)`: crown, equator meridian and equator hoop stress in Pa (membrane theory). `a` and `b` are the semi-axes in m, `t` the thickness in m.
+- `EllipsoidalHeadThickness(p, a, b, s, e)`: thickness in m for a limit `s e` on the largest of these stresses.
+- `EllipsoidalHeadPressure(t, a, b, s, e)`: the inverse, pressure in Pa.
+- `ConicalShellStresses(p, r, t, alpha)`: hoop and meridian stress in Pa of a cone. `alpha` is the half angle in rad (0 up to below pi/2).
+- `ConicalShellThickness(p, r, s, e, alpha)`: thickness in m.
+- `ConicalShellPressure(t, r, s, e, alpha)`: pressure in Pa.
+- `FlatCircularCoverThickness(p, a, s, e, nu, edge)`: thickness in m of a thin flat plate cover of radius `a` (m). `nu` is Poisson's ratio in [-1, 0.5].
+- `FlatCircularCoverPressure(t, a, s, e, nu, edge)`: the inverse, pressure in Pa.
+- `OpeningAreaBalance(d, tR, t, width, tN, tRN, height, extra)`: removed, shell, nozzle, extra and spare areas in m^2 and the difference (spare minus removed; 0 or more means balanced). All inputs in m, `extra` in m^2.
+- `FlangeBoltLoads(g, b, p, gasketStressOperation, gasketStressSeating, boltStress)`: operating, seating and governing load in N and the bolt area in m^2. `g` and `b` in m, `p` and the stresses in Pa.
+
+Not in Go: use a loop. All `_batch` calls.
 
 ## Release notes
 
-- First version: the three functions above, with the `U` and `Propagate` forms.
+- The modules `cylinder`, `external` and `thickness` are complete.
