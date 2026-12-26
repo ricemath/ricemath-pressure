@@ -1,9 +1,11 @@
 //! Tests of the C calls: the cases of spec/config_cases.tsv, and each NULL pointer.
 #![expect(
-    missing_docs,
     clippy::pedantic,
     unsafe_code,
-    reason = "numeric and C-boundary code: the rule does not fit here"
+    clippy::undocumented_unsafe_blocks,
+    clippy::indexing_slicing,
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "a test of the C boundary: it calls the exports through raw pointers"
 )]
 
 use core::ffi::{c_char, c_void};

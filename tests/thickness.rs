@@ -7,9 +7,6 @@
     clippy::too_many_lines,
     clippy::type_complexity,
     clippy::cast_precision_loss,
-    clippy::similar_names,
-    clippy::float_cmp,
-    clippy::too_many_arguments,
     reason = "numeric and C-boundary code: the rule does not fit here"
 )]
 
@@ -288,7 +285,7 @@ fn opening_balance_areas_and_signs() {
 
 #[test]
 fn bolt_loads_follow_the_force_balance() {
-    let pi = std::f64::consts::PI;
+    let pi = core::f64::consts::PI;
     let l = flange_bolt_loads(0.5, 0.01, 2e6, 20e6, 5e6, 150e6).unwrap();
     assert!((l.operating - (pi / 4.0 * 0.25 * 2e6 + pi * 0.01 * 0.5 * 20e6)).abs() < 1e-6);
     assert!((l.seating - pi * 0.01 * 0.5 * 5e6).abs() < 1e-6);
@@ -427,7 +424,7 @@ impl Rng {
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());
-        (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos()
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
     }
 }
 

@@ -12,7 +12,9 @@
 // `Fail` is large on purpose: boxing it would allocate memory, and the exports allocate none.
 #![expect(
     clippy::result_large_err,
-    reason = "numeric and C-boundary code: the rule does not fit here"
+    clippy::indexing_slicing,
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "Fail is large on purpose; the C boundary checks lengths before it indexes; one unsafe block serves one C call, with a SAFETY comment"
 )]
 
 use core::ffi::{c_char, c_void};

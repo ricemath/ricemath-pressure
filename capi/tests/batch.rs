@@ -1,9 +1,11 @@
 //! Tests of the C batch calls: same bits as the plain functions, errors, 4 threads.
 #![expect(
-    missing_docs,
     clippy::pedantic,
     unsafe_code,
-    reason = "numeric and C-boundary code: the rule does not fit here"
+    clippy::undocumented_unsafe_blocks,
+    clippy::indexing_slicing,
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "a test of the C boundary: it calls the exports through raw pointers"
 )]
 
 use core::ffi::{c_char, c_void};
@@ -44,7 +46,7 @@ fn run_all(n: usize) -> Vec<u64> {
             s.as_ptr(),
             n,
             out.as_mut_ptr(),
-            std::ptr::null_mut(),
+            core::ptr::null_mut(),
             &mut det,
         )
     };
@@ -72,7 +74,7 @@ fn run_all(n: usize) -> Vec<u64> {
             k1.as_ptr(),
             n,
             out.as_mut_ptr(),
-            std::ptr::null_mut(),
+            core::ptr::null_mut(),
             &mut det,
         )
     };
@@ -105,11 +107,11 @@ fn null_pointer_and_bad_element() {
     let st = unsafe {
         rm_pressure_pipe_pressure_thickness_batch(
             v.as_ptr(),
-            std::ptr::null(),
+            core::ptr::null(),
             v.as_ptr(),
             3,
             out.as_mut_ptr(),
-            std::ptr::null_mut(),
+            core::ptr::null_mut(),
             &mut det,
         )
     };

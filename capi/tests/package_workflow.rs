@@ -1,5 +1,11 @@
 //! release-ci.yml calls platform-tests.yml: each of its three jobs must test the unpacked package.
 //! This is a test of the repository: it reads .github/ and tools/.
+#![expect(
+    clippy::unwrap_used,
+    clippy::panic,
+    clippy::indexing_slicing,
+    reason = "a test of the repository: its helpers stop the test with a message"
+)]
 
 use std::fs;
 use std::path::Path;

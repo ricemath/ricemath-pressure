@@ -4,9 +4,9 @@
 //! is unchanged. An enum is an `int32_t`; a value that is not named gives `RM_PRESSURE_ERR_OUT_OF_RANGE`.
 
 #![expect(
-    clippy::many_single_char_names,
+    clippy::multiple_unsafe_ops_per_block,
     clippy::similar_names,
-    reason = "numeric and C-boundary code: the rule does not fit here"
+    reason = "one unsafe block serves one C call, with a SAFETY comment; the inputs have the names of the formulas"
 )]
 
 use super::{Fail, RM_PRESSURE_ERR_OUT_OF_RANGE, fail, from_error, out, rm_pressure_detail, run};
