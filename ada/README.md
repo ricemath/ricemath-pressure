@@ -168,13 +168,46 @@ and `Length` in m.
 | `External_Collapse` (plain only) | `E, Nu, T, D, Length` | `Collapse_Result`: `Pressure` in Pa and `Governing` (`Long_Tube` or `Finite_Length`) |
 | `External_Strain_Factor` | `Nu, D, T, Length` | hoop strain at collapse for `E = 1` (no unit) |
 
-The array calls (`_batch`) are not in Ada: use a loop.
+The package `Ricemath_Pressure.Limit` has the limits of thick cylinders. The type `Criterion` is `Tresca` or
+`Von_Mises_Closed_Ends` (von Mises for a wall that does not get longer). `How` is the criterion: it comes last in a plain
+and a `_U` call, and after `Std_Devs` in a `_Propagate` call. A function with several outputs gives them in `Outputs` of a
+`Propagated_Set` in `_U` and `_Propagate`. `Largest_Unsupported_Length` has a plain call only.
+
+| Function | Inputs | Gives |
+|---|---|---|
+| `Largest_Unsupported_Length` (plain only) | `P, E, Nu, T, D, Design_Factor` | `Length_Result`: `Kind` is `Any_Length` or `Length_Value`, and `Length` in m |
+| `Autofrettage_Pressure` | `R_I, R_O, C, Sy, How` | pressure in Pa that takes the plastic zone of a thick cylinder to radius `C` |
+| `Full_Yield_Pressure` | `R_I, R_O, Sy, How` | pressure in Pa at which the whole wall is plastic (not a burst pressure) |
+| `Autofrettage_Residual_Stresses` | `R_I, R_O, C, Sy, How, R` | `Residual_Result`: `Radial` and `Hoop` in Pa at radius `R`, and `Bore_Reyields` |
+| `Thick_Cylinder_Thermal_Stress` | `E, Alpha, Nu, R_I, R_O, Dt, R` | `Thermal_Result`: `Radial`, `Hoop`, `Axial` in Pa for the temperature difference `Dt` in K |
+
+The package `Ricemath_Pressure.Piping` has the pipe and saddle functions. Pressures and stresses are in Pa, lengths and
+thicknesses in m, moments in N m, forces in N. Each function has the plain, `_U` and `_Propagate` forms.
+A square root at 0 has no derivative: `_U` and `_Propagate` then give `Unavailable` when an input has a standard deviation.
+
+| Function | Inputs | Gives |
+|---|---|---|
+| `Pipe_Pressure_Thickness` | `P, D_O, S` | wall thickness in m for the pressure `P` (`0 <= P < S`) |
+| `Pipe_Pressure_Thickness_Simple` | `P, D_O, S` | the simple form `P D_O / (2 S)` in m |
+| `Pipe_Pressure_From_Thickness` | `T, D_O, S` | pressure in Pa that a wall of thickness `T` carries |
+| `Pipe_Thickness_With_Allowances` | `T, C` | thickness `T + C` in m |
+| `Pipe_Order_Thickness` | `T_M, Tol` | thickness to order in m: `T_M / (1 - Tol)` |
+| `Pipe_Bending_Stress` | `M_In, M_Out, I_In, I_Out, Z` | resultant bending stress in Pa |
+| `Pipe_Torsion_Stress` | `M_T, Z` | torsion stress `M_T / (2 Z)` in Pa |
+| `Pipe_Displacement_Stress` | `S_A, S_B, S_T` | displacement stress range in Pa |
+| `Pipe_Sustained_Stress` | `P, D, T, F_Axial, M_In, M_Out, M_T, I_In, I_Out, Area, Z` | sustained stress in Pa |
+| `Pipe_Sustained_Check` | `S_L, S_H` | `Check_Result`: `Ratio` (no unit) and `Margin` in Pa |
+| `Saddle_Bending_Moments` | `Q, L, R, H, A` | `Moments_Result`: `Midspan` and `Saddle` in N m |
+| `Saddle_Longitudinal_Stress` | `M, R, T, K1` | longitudinal stress in Pa at a saddle |
+| `Saddle_Shear_Stress` | `V, R, T` | shear stress in Pa at a saddle |
+
+The array calls (`_batch`) are Not in Ada: use a loop.
 
 All real numbers are `Long_Float` (the subtype `Real`).
 
 ## Release notes
 
-- Unreleased: the functions of the modules `cylinder` and `external` (see Functions).
+- Unreleased: the functions of the modules `cylinder`, `external`, `limit` and `piping` (see Functions).
 - 0.1.0: the types `Outcome`, `Measured`, `Uncertain` and the matrix types; the functions `Lame_Radial_Stress`,
   `Lame_Hoop_Stress` and `Thick_Sphere_Stresses`, each with the plain, `_U` and `_Propagate` forms.
 
