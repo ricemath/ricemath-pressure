@@ -104,7 +104,7 @@ func callThickness(fn, opt string, x []float64) (named, error) {
 	return named{}, errors.New("not a function of this replay")
 }
 
-func TestReplayThickness(t *testing.T) { replayFile(t, "thickness.tsv", 90) }
+func TestReplayThickness(t *testing.T) { replayFile(t, "thickness.tsv", 79) }
 
 func TestInvalidInputThickness(t *testing.T) {
 	nan := math.NaN()

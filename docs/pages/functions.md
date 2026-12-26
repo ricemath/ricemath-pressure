@@ -73,7 +73,7 @@ design. The governing code and a licensed engineer decide.
 
 This is a calculation aid. It does not show that a vessel meets a code.
 
-The module gives the wall thickness of a cylinder, a sphere, an ellipsoidal head, a cone and a flat cover for a pressure, and the pressure for a thickness. It also gives the area balance of an opening and the loads of flange bolts. A person who sizes a vessel wall by hand needs it. Each formula is derived from mechanics (Lame, membrane theory, thin plate theory, balance of forces); no rule of a code is used. `s` is the largest permitted stress in Pa and `e` a weld efficiency above 0 and at most 1; both are arguments with no default. The corrosion allowance is not added.
+The module gives the wall thickness of a cylinder, a sphere, an ellipsoidal head, a cone and a flat cover for a pressure, and the pressure for a thickness. It also gives the area balance of an opening and the loads of flange bolts. A person who sizes a vessel wall by hand needs it. The Go library has all these functions (see `go/README.md`). Each formula is derived from mechanics (Lame, membrane theory, thin plate theory, balance of forces); no rule of a code is used. `s` is the largest permitted stress in Pa and `e` a weld efficiency above 0 and at most 1; both are arguments with no default. The corrosion allowance is not added.
 
 | Function | Result |
 |---|---|
