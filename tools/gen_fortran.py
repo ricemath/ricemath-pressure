@@ -105,9 +105,17 @@ def type_decl(c, intent, name, dim=""):
     raise ValueError(c)
 
 
+def lead_int(pattern, text):
+    """The first number group of a header comment such as `3 fields`."""
+    m = re.match(pattern, text)
+    if m is None:
+        raise ValueError(f"{pattern}: {text}")
+    return int(m.group(1))
+
+
 def struct_of(ctype):
     m = re.match(r"rm_pressure_(\w+) \*$", ctype)
-    return m.group(1) if m else None
+    return m.group(1) if m else ""
 
 
 def iface(name, params, comments):
@@ -143,10 +151,6 @@ def iface(name, params, comments):
     return "\n".join(out)
 
 
-def call_args_c(params, mapping):
-    return [mapping.get(n, n) for _, n in params]
-
-
 def gen_real(name, v, structs):
     params, _, doc = v
     args = [(t, n) for t, n in params if n != "detail"]
@@ -162,7 +166,7 @@ def gen_real(name, v, structs):
     return wrapper(f"{name}_real", dummies, decls, f"c_{name}", [n for _, n in args], doc)
 
 
-def wrapper(spec, dummies, decls, cname, cargs, doc, extra_decl=(), pre=(), cargs_map=None):
+def wrapper(spec, dummies, decls, cname, cargs, doc, extra_decl=(), pre=()):
     s = [f"  ! {doc}" if doc else "",
          wrap("  subroutine " + spec + "(", dummies + ["stat", "errmsg"], ")", indent=0)]
     s = [x for x in s if x]
@@ -189,21 +193,21 @@ def gen_u(name, v):
         elif n == "out":
             decls.append("type(uncertain), intent(out) :: out")
         else:
-            cnt = re.match(r"(\d+) fields", comments[n]).group(1)
+            cnt = lead_int(r"(\d+) fields", comments[n])
             decls.append(f"type(field_t), intent(out) :: outputs({cnt})")
     return wrapper(f"{name}_u", dummies, decls, f"c_{name}_u", [n for _, n in args], doc)
 
 
 def gen_prop(name, v):
     params, comments, doc = v
-    n_in = int(re.match(r"(\d+) x", comments["correlation"]).group(1))
+    n_in = lead_int(r"(\d+) x", comments["correlation"])
     enums = [n for t, n in params if t == "int32_t"]
     multi = "outputs" in [n for _, n in params]
     dummies = ["values", "std_devs"] + enums + (["outputs"] if multi else ["out"]) + ["gradient", "correlation"]
     decls = [f"real(c_double), intent(in) :: values({n_in})", f"real(c_double), intent(in) :: std_devs({n_in})"]
     decls += [type_decl("int32_t", "in", e) for e in enums]
     if multi:
-        m = int(re.match(r"(\d+) fields", comments["outputs"]).group(1))
+        m = lead_int(r"(\d+) fields", comments["outputs"])
         decls += [f"type(field_t), intent(out) :: outputs({m})",
                   f"real(c_double), intent(out) :: gradient({n_in}, {m})"]
     else:
@@ -323,29 +327,6 @@ def gen_module(defines, structs, funcs):
     return "\n".join(o) + "\n"
 
 
-def enum_resolver(defines):
-    lines = []
-    for arg, group in ENUM_GROUP.items():
-        lines.append(f"    case ('{arg}')")
-        lines.append("      select case (label)")
-        for n, val in defines:
-            if n.startswith(group + "_") and not n.startswith("LENGTH_MISMATCH"):
-                suffix = n[len(group) + 1:].lower()
-                lines.append(f"      case ('{suffix}')")
-                lines.append(f"        v = {val}")
-        # short labels: prefix match
-        lines.append("      case default")
-        pref = [(n[len(group) + 1:].lower(), val) for n, val in defines if n.startswith(group + "_")]
-        done = False
-        for suffix, val in pref:
-            first = suffix.split("_")[0]
-            if not done and first:
-                pass
-        lines.append("        ok = .false.")
-        lines.append("      end select")
-    return lines
-
-
 
 def dp_names(o, defines, structs, plain, u, prop):
     # function_names
@@ -411,6 +392,56 @@ def dp_cfg(o, defines, structs, plain, u, prop):
 
 
 
+def enum_lookup(o, enums):
+    """Lines that turn the labels into the C enum values."""
+    for k, en in enumerate(enums):
+        o.append(f"      if (size(labels) < {k + 1}) then")
+        o.append("        found = .false.")
+        o.append("        return")
+        o.append("      end if")
+        o.append(f"      call enum_value('{en}', trim(labels({k + 1})), e({k + 1}), ok)")
+        o.append("      if (.not. ok) then")
+        o.append("        found = .false.")
+        o.append("        return")
+        o.append("      end if")
+
+
+def arg_seq(params):
+    """Call arguments in the order of the C signature: reals from inputs, enums from e."""
+    seq, ri, ei = [], 0, 0
+    for t, n in params:
+        if n == "detail":
+            continue
+        if t == "double":
+            seq.append(f"inputs({ri + 1})")
+            ri += 1
+        elif t == "int32_t":
+            seq.append(f"e({ei + 1})")
+            ei += 1
+    return seq
+
+
+def plain_case(o, name, params, structs):
+    enums = [n for t, n in params if t == "int32_t"]
+    outt = [t for t, n in params if n != "detail" and t not in ("double", "int32_t")][0]
+    o.append(f"    case ('{name}')")
+    enum_lookup(o, enums)
+    seq = arg_seq(params)
+    if outt == "double *":
+        o.append(wrap(f"      call {name}(", [*seq, "res", "stat=stat"], ")", indent=0))
+        return
+    sn = struct_of(outt)
+    o.append(wrap(f"      call {name}(", [*seq, f"s_{sn}", "stat=stat"], ")", indent=0))
+    o.append("      select case (outname)")
+    for t, n, _size in structs[sn]:
+        if t in ("double", "int32_t"):
+            o.append(f"      case ('{n}')")
+            o.append(f"        res = real(s_{sn}%{n}, c_double)")
+    o.append("      case default")
+    o.append("        found = .false.")
+    o.append("      end select")
+
+
 def dp_plain(o, defines, structs, plain, u, prop):
     # call_plain
     o.append("  ! Calls one function by name with the real inputs and the labels of its enum arguments.")
@@ -434,51 +465,7 @@ def dp_plain(o, defines, structs, plain, u, prop):
     o.append("    ok = .true.")
     o.append("    select case (name)")
     for name, (params, _, _) in plain.items():
-        reals, enums, outt = [], [], None
-        for t, n in params:
-            if n == "detail":
-                continue
-            if t == "double":
-                reals.append(n)
-            elif t == "int32_t":
-                enums.append(n)
-            else:
-                outt = (t, n)
-        o.append(f"    case ('{name}')")
-        for k, en in enumerate(enums):
-            o.append(f"      if (size(labels) < {k + 1}) then")
-            o.append("        found = .false.")
-            o.append("        return")
-            o.append("      end if")
-            o.append(f"      call enum_value('{en}', trim(labels({k + 1})), e({k + 1}), ok)")
-            o.append("      if (.not. ok) then")
-            o.append("        found = .false.")
-            o.append("        return")
-            o.append("      end if")
-        # enums in signature order interleaved with reals
-        seq, ri, ei = [], 0, 0
-        for t, n in params:
-            if n == "detail":
-                continue
-            if t == "double":
-                seq.append(f"inputs({ri + 1})")
-                ri += 1
-            elif t == "int32_t":
-                seq.append(f"e({ei + 1})")
-                ei += 1
-        if outt[0] == "double *":
-            o.append(wrap(f"      call {name}(", seq + ["res", "stat=stat"], ")", indent=0))
-        else:
-            sn = struct_of(outt[0])
-            o.append(wrap(f"      call {name}(", seq + [f"s_{sn}", "stat=stat"], ")", indent=0))
-            o.append("      select case (outname)")
-            for t, n, size in structs[sn]:
-                if t in ("double", "int32_t"):
-                    o.append(f"      case ('{n}')")
-                    o.append(f"        res = real(s_{sn}%{n}, c_double)")
-            o.append("      case default")
-            o.append("        found = .false.")
-            o.append("      end select")
+        plain_case(o, name, params, structs)
     o.append("    case default")
     o.append("      found = .false.")
     o.append("    end select")
@@ -574,7 +561,7 @@ def dp_prop(o, defines, structs, plain, u, prop):
     o.append("    select case (name)")
     for name in singlep:
         params, comments, _ = prop[name]
-        n_in = int(re.match(r"(\d+) x", comments["correlation"]).group(1))
+        n_in = lead_int(r"(\d+) x", comments["correlation"])
         enums = [n for t, n in params if t == "int32_t"]
         o.append(f"    case ('{name}')")
         o.append(f"      if (size(inputs) /= {n_in} .or. size(gradient) < {n_in}) then")
@@ -646,7 +633,7 @@ def dp_invalid(o, defines, structs, plain, u, prop):
         o.append("    end if")
         if name in u:
             multi = any(n == "outputs" for _, n in u[name][0])
-            ures = "fr(1:" + re.match(r"(\d+) fields", u[name][1]["outputs"]).group(1) + ")" if multi else "ur"
+            ures = "fr(1:" + str(lead_int(r"(\d+) fields", u[name][1]["outputs"])) + ")" if multi else "ur"
             o.append("    stat = 0")
             o.append("    msg = ''")
             o.append(wrap(f"    call {name}(", seq_u + [ures, "stat=stat", "errmsg=msg"], ")", indent=0))
@@ -843,10 +830,17 @@ def outputs():
             OUT_README: gen_readme(funcs)}
 
 
+def _same(path, text):
+    if not os.path.exists(path):
+        return False
+    with open(path, encoding="utf-8") as fh:
+        return fh.read() == text
+
+
 def main():
     outs = outputs()
     if "--check" in sys.argv:
-        bad = [p for p, t in outs.items() if not os.path.exists(p) or open(p, encoding="utf-8").read() != t]
+        bad = [p for p, t in outs.items() if not _same(p, t)]
         if bad:
             sys.exit("gen_fortran: file differs from the generator output: " + ", ".join(bad))
         return
