@@ -536,5 +536,12 @@ func Implemented() []string {
 		"compound_cylinder_interface_pressure", "thin_wall_membrane_stresses",
 		"thick_cylinder_bore_check", "compound_cylinder_stresses",
 		"external_collapse_long", "external_collapse_finite", "external_collapse", "external_strain_factor",
+		"largest_unsupported_length", "autofrettage_pressure", "full_yield_pressure",
+		"autofrettage_residual_stresses", "thick_cylinder_thermal_stress",
+		"pipe_pressure_thickness", "pipe_pressure_thickness_simple", "pipe_pressure_from_thickness",
+		"pipe_thickness_with_allowances", "pipe_order_thickness", "pipe_bending_stress",
+		"pipe_torsion_stress", "pipe_displacement_stress", "pipe_sustained_stress",
+		"pipe_sustained_check", "saddle_bending_moments", "saddle_longitudinal_stress",
+		"saddle_shear_stress",
 	}
 }
