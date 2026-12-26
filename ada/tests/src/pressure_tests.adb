@@ -1,4 +1,5 @@
 with Ada.Containers.Indefinite_Ordered_Sets;
+with Ada.Characters.Handling;
 with Ada.Directories;
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Strings.Fixed;
@@ -9,6 +10,7 @@ with AUnit.Assertions;
 with Ricemath_Pressure.Catalog;
 with Ricemath_Pressure.Cylinder;
 with Ricemath_Pressure.External;
+with Ricemath_Pressure.Settings;
 
 package body Pressure_Tests is
 
@@ -480,6 +482,160 @@ package body Pressure_Tests is
    end Uncertain_Rules;
 
    ---------------------------------------------------------------------------
+   --  Settings: the cases of spec/config_cases.tsv, the defaults of spec/constants.tsv
+
+   package RS renames Ricemath_Pressure.Settings;
+
+   function Unescape (Text : String) return String is
+      Result : Ada.Strings.Unbounded.Unbounded_String;
+      I      : Positive := Text'First;
+   begin
+      while I <= Text'Last loop
+         if Text (I) = '\' and then I < Text'Last and then Text (I + 1) in 'n' | 'r' | 't' then
+            Ada.Strings.Unbounded.Append
+              (Result, (case Text (I + 1) is when 'n' => ASCII.LF, when 'r' => ASCII.CR, when others => ASCII.HT));
+            I := I + 2;
+         else
+            Ada.Strings.Unbounded.Append (Result, Text (I));
+            I := I + 1;
+         end if;
+      end loop;
+      return Ada.Strings.Unbounded.To_String (Result);
+   end Unescape;
+
+   function Same_Words (A, B : String) return Boolean is
+      function Squash (T : String) return String is
+         R : String (1 .. T'Length);
+         N : Natural := 0;
+      begin
+         for C of T loop
+            if C /= ' ' and then C /= '_' then
+               N := N + 1;
+               R (N) := Ada.Characters.Handling.To_Lower (C);
+            end if;
+         end loop;
+         return R (1 .. N);
+      end Squash;
+   begin
+      return Squash (A) = Squash (B);
+   end Same_Words;
+
+   procedure Config_Cases (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      File  : Ada.Text_IO.File_Type;
+      Count : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "../spec/config_cases.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line   : constant String :=
+              Ada.Strings.Unbounded.To_String (Ada.Text_IO.Unbounded_IO.Get_Line (File));
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               declare
+                  F      : constant String_Vectors.Vector := Split (Line, ASCII.HT);
+                  Id     : constant String := F (1);
+                  Words  : constant String_Vectors.Vector := Split (F (4), ' ');
+                  Item   : RS.Settings := RS.Defaults;
+                  Result : RS.Apply_Result;
+               begin
+                  Count := Count + 1;
+                  if F (2) = "yaml" then
+                     RS.Apply_Yaml (Item, Unescape (F (3)), Result);
+                  else
+                     RS.Apply_Env_Text (Item, Unescape (F (3)), Result);
+                  end if;
+                  if Words (1) = "ok" then
+                     Assert (Result.Status.Status = Ok, Id & ": expected ok, got " & RS.Image (Result.Error.Kind));
+                     Assert (Result.Applied = Natural'Value (Words (2)), Id & ": applied count");
+                  else
+                     Assert (Same_Words (RS.Image (Result.Error.Kind), Words (2)),
+                             Id & ": kind " & RS.Image (Result.Error.Kind));
+                     Assert (Result.Error.Line = Natural'Value (Words (3)),
+                             Id & ": line" & Natural'Image (Result.Error.Line));
+                     Assert (Result.Status.Status = Bad_Setting, Id & ": status");
+                  end if;
+                  if Natural (F.Length) >= 5 and then F (5)'Length > 0 then
+                     for Part of Split (F (5), ';') loop
+                        declare
+                           Pair  : constant String_Vectors.Vector := Split (Part, '=');
+                           Val   : constant String_Vectors.Vector := Split (Pair (2), ' ');
+                           Got   : constant Measured_Result := RS.Get (Item, Pair (1));
+                           Sd    : constant Measured_Result := RS.Get (Item, Pair (1) & "_sd");
+                        begin
+                           Assert (Close (Got.Item.Value, Real'Value (Val (1))), Id & ": value of " & Pair (1));
+                           Assert (Close (Sd.Item.Value, Real'Value (Val (2))), Id & ": sd of " & Pair (1));
+                        end;
+                     end loop;
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Count >= 40, "case count" & Natural'Image (Count));
+   end Config_Cases;
+
+   procedure Settings_Defaults (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      File  : Ada.Text_IO.File_Type;
+      First : Boolean := True;
+      Item  : constant RS.Settings := RS.Defaults;
+      Count : Natural := 0;
+      Again : RS.Settings;
+      Result : RS.Apply_Result;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "../spec/constants.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            F : constant String_Vectors.Vector :=
+              Split (Ada.Strings.Unbounded.To_String (Ada.Text_IO.Unbounded_IO.Get_Line (File)), ASCII.HT);
+         begin
+            if First then
+               First := False;
+            elsif Natural (F.Length) >= 4 then
+               Count := Count + 1;
+               declare
+                  Key : constant String := "constants." & F (2);
+               begin
+                  Assert (RS.Get (Item, Key).Item.Value = Real'Value (F (3)), Key & " value");
+                  Assert (RS.Get (Item, Key & "_sd").Item.Value = Real'Value (F (4)), Key & " sd");
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Count = 6, "constants rows");
+      Assert (RS.Validate (Item).Status = Ok, "defaults are valid");
+      --  Written text gives the same settings back, also for a changed value.
+      RS.From_Yaml (RS.Yaml (Item), Again, Result);
+      Assert (Result.Status.Status = Ok and then Again = Item, "yaml round trip of the defaults");
+      declare
+         Changed : RS.Settings := Item;
+      begin
+         RS.Set (Changed, "constants.speed_of_light", (Value => 3.0e8, Std_Dev => 1.0), Result);
+         Assert (Result.Status.Status = Ok, "set");
+         RS.From_Yaml (RS.Yaml (Changed), Again, Result);
+         Assert (Again = Changed and then Again /= Item, "yaml round trip of a changed value");
+         RS.Set (Changed, "constants.speed_of_light", Exact (-1.0), Result);
+         Assert (Result.Status.Status = Bad_Setting and then Result.Error.Kind = RS.Out_Of_Range, "set out of range");
+         Assert (RS.Describe (Item)'Length > 0, "describe");
+      end;
+      declare
+         Env : RS.Settings := Item;
+         Used : Boolean;
+      begin
+         RS.Apply_Env_Var (Env, "RICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT", "3e8", Used, Result);
+         Assert (Used and then Result.Status.Status = Ok and then Env.Constants.Speed_Of_Light.Value = 3.0e8, "env var");
+         RS.Apply_Env_Var (Env, "PATH", "/usr/bin", Used, Result);
+         Assert (not Used, "env var of another program");
+         RS.Set_Default (Env);
+         Assert (RS.Default = Env, "set default");
+         RS.Set_Default (Item);
+      end;
+   end Settings_Defaults;
+
+   ---------------------------------------------------------------------------
    --  Coverage: the function names come from the C header
 
    function Header_Names return String_Sets.Set is
@@ -655,6 +811,8 @@ package body Pressure_Tests is
       Register_Routine (T, Replay_Rest'Access, "replay of the other cylinder and external rows");
       Register_Routine (T, Invalid_Input'Access, "invalid input of each function");
       Register_Routine (T, Uncertain_Rules'Access, "rules of uncertain numbers");
+      Register_Routine (T, Config_Cases'Access, "replay of spec/config_cases.tsv");
+      Register_Routine (T, Settings_Defaults'Access, "settings: defaults, yaml, env, default");
       Register_Routine (T, Coverage'Access, "coverage of the C header");
    end Register_Tests;
 
