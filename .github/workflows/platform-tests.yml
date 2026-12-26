@@ -127,6 +127,7 @@ jobs:
               set -- $EXTRA_ARGS
               set +f
               cargo package --no-verify --allow-dirty --locked
+              set +f
               pkg_root="${CARGO_TARGET_DIR:-target}/package"
               set -- "$pkg_root"/"$CRATE_NAME"-*.crate
               if [ "$#" -ne 1 ]; then echo "expected exactly one .crate file in $pkg_root for $CRATE_NAME, found $# match(es)"; exit 1; fi
