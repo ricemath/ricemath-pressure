@@ -15,62 +15,62 @@ Number = float | Measured | Uncertain
 class WarningKind(enum.IntEnum):
     """Enum of the C library: WarningKind."""
 
-    NONE = 0  # noqa
-    NEAR_LIMIT = 1  # noqa
-    OUTSIDE_CALIBRATION = 2  # noqa
+    NONE = 0
+    NEAR_LIMIT = 1
+    OUTSIDE_CALIBRATION = 2
 
 class Shape(enum.IntEnum):
     """Enum of the C library: Shape."""
 
-    CYLINDER = 0  # noqa
-    SPHERE = 1  # noqa
+    CYLINDER = 0
+    SPHERE = 1
 
 class Ends(enum.IntEnum):
     """Enum of the C library: Ends."""
 
-    OPEN = 0  # noqa
-    CLOSED = 1  # noqa
-    PLANE_STRAIN = 2  # noqa
+    OPEN = 0
+    CLOSED = 1
+    PLANE_STRAIN = 2
 
 class CoverEdge(enum.IntEnum):
     """Enum of the C library: CoverEdge."""
 
-    CLAMPED = 0  # noqa
-    FREE_TURNING = 1  # noqa
+    CLAMPED = 0
+    FREE_TURNING = 1
 
 class CollapseFormula(enum.IntEnum):
     """Enum of the C library: CollapseFormula."""
 
-    LONG_TUBE = 0  # noqa
-    FINITE_LENGTH = 1  # noqa
+    LONG_TUBE = 0
+    FINITE_LENGTH = 1
 
 class Criterion(enum.IntEnum):
     """Enum of the C library: Criterion."""
 
-    TRESCA = 0  # noqa
-    VON_MISES_CLOSED_ENDS = 1  # noqa
+    TRESCA = 0
+    VON_MISES_CLOSED_ENDS = 1
 
 class LengthLimitKind(enum.IntEnum):
     """Enum of the C library: LengthLimitKind."""
 
-    ANY = 0  # noqa
-    LIMITED = 1  # noqa
+    ANY = 0
+    LIMITED = 1
 
 
 class Membrane(NamedTuple):
     """Result with several outputs: membrane."""
 
-    hoop: float  # noqa
-    axial: float  # noqa
-    radial: float  # noqa
+    hoop: float
+    axial: float
+    radial: float
 
 
 class MembraneUncertain(NamedTuple):
     """Uncertain form of `Membrane`: each output is an `Uncertain`."""
 
-    hoop: Uncertain  # noqa
-    axial: Uncertain  # noqa
-    radial: Uncertain  # noqa
+    hoop: Uncertain
+    axial: Uncertain
+    radial: Uncertain
 
 
 _REC_MEMBRANE = Record(Membrane, MembraneUncertain, (("hoop", "d", None), ("axial", "d", None), ("radial", "d", None),), ('hoop', 'axial', 'radial',))
@@ -79,15 +79,15 @@ _REC_MEMBRANE = Record(Membrane, MembraneUncertain, (("hoop", "d", None), ("axia
 class ThickSphere(NamedTuple):
     """Result with several outputs: thick_sphere."""
 
-    radial: float  # noqa
-    hoop: float  # noqa
+    radial: float
+    hoop: float
 
 
 class ThickSphereUncertain(NamedTuple):
     """Uncertain form of `ThickSphere`: each output is an `Uncertain`."""
 
-    radial: Uncertain  # noqa
-    hoop: Uncertain  # noqa
+    radial: Uncertain
+    hoop: Uncertain
 
 
 _REC_THICK_SPHERE = Record(ThickSphere, ThickSphereUncertain, (("radial", "d", None), ("hoop", "d", None),), ('radial', 'hoop',))
@@ -96,23 +96,23 @@ _REC_THICK_SPHERE = Record(ThickSphere, ThickSphereUncertain, (("radial", "d", N
 class BoreCheck(NamedTuple):
     """Result with several outputs: bore_check."""
 
-    radial: float  # noqa
-    hoop: float  # noqa
-    axial: float  # noqa
-    von_mises: float  # noqa
-    tresca: float  # noqa
-    safety_factor: float  # noqa
+    radial: float
+    hoop: float
+    axial: float
+    von_mises: float
+    tresca: float
+    safety_factor: float
 
 
 class BoreCheckUncertain(NamedTuple):
     """Uncertain form of `BoreCheck`: each output is an `Uncertain`."""
 
-    radial: Uncertain  # noqa
-    hoop: Uncertain  # noqa
-    axial: Uncertain  # noqa
-    von_mises: Uncertain  # noqa
-    tresca: Uncertain  # noqa
-    safety_factor: Uncertain  # noqa
+    radial: Uncertain
+    hoop: Uncertain
+    axial: Uncertain
+    von_mises: Uncertain
+    tresca: Uncertain
+    safety_factor: Uncertain
 
 
 _REC_BORE_CHECK = Record(BoreCheck, BoreCheckUncertain, (("radial", "d", None), ("hoop", "d", None), ("axial", "d", None), ("von_mises", "d", None), ("tresca", "d", None), ("safety_factor", "d", None),), ('radial', 'hoop', 'axial', 'von_mises', 'tresca', 'safety_factor',))
@@ -121,15 +121,15 @@ _REC_BORE_CHECK = Record(BoreCheck, BoreCheckUncertain, (("radial", "d", None), 
 class CompoundStresses(NamedTuple):
     """Result with several outputs: compound_stresses."""
 
-    radial: float  # noqa
-    hoop: float  # noqa
+    radial: float
+    hoop: float
 
 
 class CompoundStressesUncertain(NamedTuple):
     """Uncertain form of `CompoundStresses`: each output is an `Uncertain`."""
 
-    radial: Uncertain  # noqa
-    hoop: Uncertain  # noqa
+    radial: Uncertain
+    hoop: Uncertain
 
 
 _REC_COMPOUND_STRESSES = Record(CompoundStresses, CompoundStressesUncertain, (("radial", "d", None), ("hoop", "d", None),), ('radial', 'hoop',))
@@ -138,17 +138,17 @@ _REC_COMPOUND_STRESSES = Record(CompoundStresses, CompoundStressesUncertain, (("
 class HeadStresses(NamedTuple):
     """Result with several outputs: head_stresses."""
 
-    crown: float  # noqa
-    equator_meridian: float  # noqa
-    equator_hoop: float  # noqa
+    crown: float
+    equator_meridian: float
+    equator_hoop: float
 
 
 class HeadStressesUncertain(NamedTuple):
     """Uncertain form of `HeadStresses`: each output is an `Uncertain`."""
 
-    crown: Uncertain  # noqa
-    equator_meridian: Uncertain  # noqa
-    equator_hoop: Uncertain  # noqa
+    crown: Uncertain
+    equator_meridian: Uncertain
+    equator_hoop: Uncertain
 
 
 _REC_HEAD_STRESSES = Record(HeadStresses, HeadStressesUncertain, (("crown", "d", None), ("equator_meridian", "d", None), ("equator_hoop", "d", None),), ('crown', 'equator_meridian', 'equator_hoop',))
@@ -157,15 +157,15 @@ _REC_HEAD_STRESSES = Record(HeadStresses, HeadStressesUncertain, (("crown", "d",
 class ConeStresses(NamedTuple):
     """Result with several outputs: cone_stresses."""
 
-    hoop: float  # noqa
-    meridian: float  # noqa
+    hoop: float
+    meridian: float
 
 
 class ConeStressesUncertain(NamedTuple):
     """Uncertain form of `ConeStresses`: each output is an `Uncertain`."""
 
-    hoop: Uncertain  # noqa
-    meridian: Uncertain  # noqa
+    hoop: Uncertain
+    meridian: Uncertain
 
 
 _REC_CONE_STRESSES = Record(ConeStresses, ConeStressesUncertain, (("hoop", "d", None), ("meridian", "d", None),), ('hoop', 'meridian',))
@@ -174,23 +174,23 @@ _REC_CONE_STRESSES = Record(ConeStresses, ConeStressesUncertain, (("hoop", "d", 
 class OpeningBalance(NamedTuple):
     """Result with several outputs: opening_balance."""
 
-    removed: float  # noqa
-    shell: float  # noqa
-    nozzle: float  # noqa
-    extra: float  # noqa
-    spare: float  # noqa
-    difference: float  # noqa
+    removed: float
+    shell: float
+    nozzle: float
+    extra: float
+    spare: float
+    difference: float
 
 
 class OpeningBalanceUncertain(NamedTuple):
     """Uncertain form of `OpeningBalance`: each output is an `Uncertain`."""
 
-    removed: Uncertain  # noqa
-    shell: Uncertain  # noqa
-    nozzle: Uncertain  # noqa
-    extra: Uncertain  # noqa
-    spare: Uncertain  # noqa
-    difference: Uncertain  # noqa
+    removed: Uncertain
+    shell: Uncertain
+    nozzle: Uncertain
+    extra: Uncertain
+    spare: Uncertain
+    difference: Uncertain
 
 
 _REC_OPENING_BALANCE = Record(OpeningBalance, OpeningBalanceUncertain, (("removed", "d", None), ("shell", "d", None), ("nozzle", "d", None), ("extra", "d", None), ("spare", "d", None), ("difference", "d", None),), ('removed', 'shell', 'nozzle', 'extra', 'spare', 'difference',))
@@ -199,19 +199,19 @@ _REC_OPENING_BALANCE = Record(OpeningBalance, OpeningBalanceUncertain, (("remove
 class BoltLoads(NamedTuple):
     """Result with several outputs: bolt_loads."""
 
-    operating: float  # noqa
-    seating: float  # noqa
-    governing: float  # noqa
-    bolt_area: float  # noqa
+    operating: float
+    seating: float
+    governing: float
+    bolt_area: float
 
 
 class BoltLoadsUncertain(NamedTuple):
     """Uncertain form of `BoltLoads`: each output is an `Uncertain`."""
 
-    operating: Uncertain  # noqa
-    seating: Uncertain  # noqa
-    governing: Uncertain  # noqa
-    bolt_area: Uncertain  # noqa
+    operating: Uncertain
+    seating: Uncertain
+    governing: Uncertain
+    bolt_area: Uncertain
 
 
 _REC_BOLT_LOADS = Record(BoltLoads, BoltLoadsUncertain, (("operating", "d", None), ("seating", "d", None), ("governing", "d", None), ("bolt_area", "d", None),), ('operating', 'seating', 'governing', 'bolt_area',))
@@ -220,14 +220,14 @@ _REC_BOLT_LOADS = Record(BoltLoads, BoltLoadsUncertain, (("operating", "d", None
 class CollapseResult(NamedTuple):
     """Result with several outputs: collapse_result."""
 
-    pressure: float  # noqa
-    governing: CollapseFormula  # noqa
+    pressure: float
+    governing: CollapseFormula
 
 
 class CollapseResultUncertain(NamedTuple):
     """Uncertain form of `CollapseResult`: each output is an `Uncertain`."""
 
-    pressure: Uncertain  # noqa
+    pressure: Uncertain
 
 
 _REC_COLLAPSE_RESULT = Record(CollapseResult, CollapseResultUncertain, (("pressure", "d", None), ("governing", "i", CollapseFormula),), ('pressure',))
@@ -236,14 +236,14 @@ _REC_COLLAPSE_RESULT = Record(CollapseResult, CollapseResultUncertain, (("pressu
 class LengthLimit(NamedTuple):
     """Result with several outputs: length_limit."""
 
-    kind: LengthLimitKind  # noqa
-    length: float  # noqa
+    kind: LengthLimitKind
+    length: float
 
 
 class LengthLimitUncertain(NamedTuple):
     """Uncertain form of `LengthLimit`: each output is an `Uncertain`."""
 
-    length: Uncertain  # noqa
+    length: Uncertain
 
 
 _REC_LENGTH_LIMIT = Record(LengthLimit, LengthLimitUncertain, (("kind", "i", LengthLimitKind), ("length", "d", None),), ('length',))
@@ -252,16 +252,16 @@ _REC_LENGTH_LIMIT = Record(LengthLimit, LengthLimitUncertain, (("kind", "i", Len
 class AutofrettageResidual(NamedTuple):
     """Result with several outputs: autofrettage_residual."""
 
-    radial: float  # noqa
-    hoop: float  # noqa
-    bore_reyields: bool  # noqa
+    radial: float
+    hoop: float
+    bore_reyields: bool
 
 
 class AutofrettageResidualUncertain(NamedTuple):
     """Uncertain form of `AutofrettageResidual`: each output is an `Uncertain`."""
 
-    radial: Uncertain  # noqa
-    hoop: Uncertain  # noqa
+    radial: Uncertain
+    hoop: Uncertain
 
 
 _REC_AUTOFRETTAGE_RESIDUAL = Record(AutofrettageResidual, AutofrettageResidualUncertain, (("radial", "d", None), ("hoop", "d", None), ("bore_reyields", "i", None),), ('radial', 'hoop',))
@@ -270,17 +270,17 @@ _REC_AUTOFRETTAGE_RESIDUAL = Record(AutofrettageResidual, AutofrettageResidualUn
 class ThermalStresses(NamedTuple):
     """Result with several outputs: thermal_stresses."""
 
-    radial: float  # noqa
-    hoop: float  # noqa
-    axial: float  # noqa
+    radial: float
+    hoop: float
+    axial: float
 
 
 class ThermalStressesUncertain(NamedTuple):
     """Uncertain form of `ThermalStresses`: each output is an `Uncertain`."""
 
-    radial: Uncertain  # noqa
-    hoop: Uncertain  # noqa
-    axial: Uncertain  # noqa
+    radial: Uncertain
+    hoop: Uncertain
+    axial: Uncertain
 
 
 _REC_THERMAL_STRESSES = Record(ThermalStresses, ThermalStressesUncertain, (("radial", "d", None), ("hoop", "d", None), ("axial", "d", None),), ('radial', 'hoop', 'axial',))
@@ -289,15 +289,15 @@ _REC_THERMAL_STRESSES = Record(ThermalStresses, ThermalStressesUncertain, (("rad
 class SustainedCheck(NamedTuple):
     """Result with several outputs: sustained_check."""
 
-    ratio: float  # noqa
-    margin: float  # noqa
+    ratio: float
+    margin: float
 
 
 class SustainedCheckUncertain(NamedTuple):
     """Uncertain form of `SustainedCheck`: each output is an `Uncertain`."""
 
-    ratio: Uncertain  # noqa
-    margin: Uncertain  # noqa
+    ratio: Uncertain
+    margin: Uncertain
 
 
 _REC_SUSTAINED_CHECK = Record(SustainedCheck, SustainedCheckUncertain, (("ratio", "d", None), ("margin", "d", None),), ('ratio', 'margin',))
@@ -306,15 +306,15 @@ _REC_SUSTAINED_CHECK = Record(SustainedCheck, SustainedCheckUncertain, (("ratio"
 class SaddleMoments(NamedTuple):
     """Result with several outputs: saddle_moments."""
 
-    midspan: float  # noqa
-    saddle: float  # noqa
+    midspan: float
+    saddle: float
 
 
 class SaddleMomentsUncertain(NamedTuple):
     """Uncertain form of `SaddleMoments`: each output is an `Uncertain`."""
 
-    midspan: Uncertain  # noqa
-    saddle: Uncertain  # noqa
+    midspan: Uncertain
+    saddle: Uncertain
 
 
 _REC_SADDLE_MOMENTS = Record(SaddleMoments, SaddleMomentsUncertain, (("midspan", "d", None), ("saddle", "d", None),), ('midspan', 'saddle',))

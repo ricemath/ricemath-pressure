@@ -32,7 +32,7 @@ def table():
                 rows.append((f"`{node.name}({args})`", units))
     # batch functions are made in a loop: read them from the table of _batch.py
     src = open(os.path.join(ROOT, "python", "pyrmathpressure", "_batch.py"), encoding="utf-8").read()
-    for name, args, units in re.findall(r'^    "(\w+)": \(\s*\(([^)]*)\),\s*"([^"]*)"', src, re.M | re.S):
+    for name, args, units in re.findall(r'^    "(\w+)": \(\s*\(([^)]*)\),\s*"([^"]*)"', src, re.MULTILINE | re.DOTALL):
         names = ", ".join(x.strip().strip('"') for x in args.split(",") if x.strip())
         rows.append((f"`{name}_batch({names})`", units))
     lines = ["| Function | Units |", "|---|---|"] + [f"| {a} | {b} |" for a, b in rows]
@@ -40,7 +40,7 @@ def table():
 
 
 def blocks(text):
-    return re.findall(r"```python\n(.*?)```(?:\n+```text\n# output\n(.*?)```)?", text, re.S)
+    return re.findall(r"```python\n(.*?)```(?:\n+```text\n# output\n(.*?)```)?", text, re.DOTALL)
 
 
 def main():

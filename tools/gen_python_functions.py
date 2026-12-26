@@ -155,7 +155,7 @@ def generate():
     o += ["Number = float | Measured | Uncertain", ""]
     for cls, members in enums.items():
         o += ["", f"class {cls}(enum.IntEnum):", f'    """Enum of the C library: {cls}."""', ""]
-        o += [f"    {n} = {v}  # noqa" for n, v in members]
+        o += [f"    {n} = {v}" for n, v in members]
     o += ["", ""]
     recs = {}
     for sname, fields in structs.items():
@@ -165,13 +165,13 @@ def generate():
         for f, k in fields:
             ann = "float" if k == "d" else (FIELD_ENUM.get((sname, f)) or "bool")
             fe[f] = FIELD_ENUM.get((sname, f))
-            o.append(f"    {f}: {ann}  # noqa")
+            o.append(f"    {f}: {ann}")
         unc = next((props[n] for n, (a, out, d) in funcs.items() if out == sname and props.get(n)), None)
         o += ["", ""]
         if unc is None:
             unc = [f for f, k in fields if k == "d"]
         o += [f"class {cls}Uncertain(NamedTuple):", f'    """Uncertain form of `{cls}`: each output is an `Uncertain`."""', ""]
-        o += [f"    {f}: Uncertain  # noqa" for f in unc]
+        o += [f"    {f}: Uncertain" for f in unc]
         o += ["", ""]
         flist = ", ".join(f'("{f}", "{k}", {fe[f] or "None"})' for f, k in fields)
         recs[sname] = (f"_REC_{sname.upper()}", cls)

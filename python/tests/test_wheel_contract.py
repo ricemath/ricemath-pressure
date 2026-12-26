@@ -34,10 +34,10 @@ def build_wheel(source, out):
         import wheel  # noqa: F401
     except ImportError as error:
         return None, f"build tool missing: {error.name}"
-    env = dict(os.environ, PIP_NO_INDEX="1", PIP_DISABLE_PIP_VERSION_CHECK="1")
+    env = os.environ | {"PIP_NO_INDEX": "1", "PIP_DISABLE_PIP_VERSION_CHECK": "1"}
     run = subprocess.run(
         [sys.executable, "-m", "pip", "wheel", "--no-build-isolation", "--no-deps", "--no-index", "-w", str(out), str(source)],
-        capture_output=True, text=True, env=env, cwd=source,
+        capture_output=True, text=True, env=env, cwd=source, check=False,
     )
     if run.returncode != 0:
         return None, "build failed:\n" + run.stdout[-2000:] + run.stderr[-2000:]
@@ -64,7 +64,7 @@ def run_contract(library=None):
         steps.append(("copy of python/ with the C library in _lib/", "ok"))
         wheel, reason = build_wheel(source, tmp / "dist")
         if wheel is None:
-            return steps + [("build the wheel", "skip: " + reason)]
+            return steps + [("build the wheel", "skip: " + str(reason))]
         steps.append(("build the wheel without network", "ok"))
         with zipfile.ZipFile(wheel) as z:
             names = z.namelist()
@@ -78,7 +78,7 @@ def run_contract(library=None):
                 "print(repr(rm.pipe_pressure_thickness(1e6, 0.1, 1e8))); print(rm.__file__)")
         env = {k: v for k, v in os.environ.items() if not k.startswith(("RICEMATH", "PYTHONPATH"))}
         run = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); " + code, str(target)],
-                             capture_output=True, text=True, cwd=target, env=env)
+                             capture_output=True, text=True, cwd=target, env=env, check=False)
         assert run.returncode == 0, run.stderr
         lines = run.stdout.splitlines()
         assert float(lines[0]) == 0.00049752481435953, lines

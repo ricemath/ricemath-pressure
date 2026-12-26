@@ -105,7 +105,7 @@ class Settings:
     `Measured` when the standard deviation is not 0). The key `k` is also set with `s.set("k", v)`;
     `k_sd` sets the standard deviation. A `str` selects a named set; a `Fraction` stays exact."""
 
-    __slots__ = ("_block", "_raw", "_origin")
+    __slots__ = ("_block", "_origin", "_raw")
 
     def __init__(self) -> None:
         self._origin: dict[str, tuple[str, str | None]] = dict.fromkeys(
@@ -154,7 +154,7 @@ class Settings:
                         self._origin[k] = (label, _unquote(raw))
         touched: set[str] = set()
         for label, key, _raw in sorted(items, key=lambda i: i[1].endswith("_sd")):
-            base = key[:-3] if key.endswith("_sd") else key
+            base = key.removesuffix("_sd")
             if base in self._origin and base not in touched:
                 self._origin[base] = (label, None)
                 touched.add(base)
@@ -297,7 +297,7 @@ class Settings:
         """An independent copy."""
         other = Settings()
         ctypes.memmove(other._block, self._block, _SIZE)
-        other._origin = dict(self._origin)
+        other._origin = self._origin.copy()
         return other
 
     def describe(self, as_dict: bool = False) -> str | dict[str, dict[str, object]]:
@@ -327,9 +327,11 @@ class Settings:
             return table
         lines = []
         for key, e in table.items():
-            lines.append(f"{key} = {e['value']!r} (standard deviation {e['std_dev']!r}) {e['unit']}")
-            lines.append(f"  citation: {e['citation']}")
-            lines.append(f"  from: {e['source']}")
+            lines.extend((
+                f"{key} = {e['value']!r} (standard deviation {e['std_dev']!r}) {e['unit']}",
+                f"  citation: {e['citation']}",
+                f"  from: {e['source']}",
+            ))
         return "\n".join(lines) + "\n"
 
     def __eq__(self, other: object) -> bool:

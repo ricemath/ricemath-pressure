@@ -86,18 +86,16 @@ def batch_cases():
     except rm.CallError as e:
         check(e.kind == "OutOfRange" and e.key == "p" and e.index == 1, "bad item index")
     check(raises(lambda: f([float("nan")], [0.1], [1e8]), "NotFinite") or raises(lambda: f([float("nan")], [0.1], [1e8]), "OutOfRange"), "nan")
-    try:
+    with contextlib.suppress(TypeError):
         f([1.0])
         check(False, "argument count")
-    except TypeError:
-        pass
     for name in rm._batch.__all__:
         check(callable(getattr(rm, name)) and name in rm.__all__, name)
     check(len(rm._batch.__all__) == 8, "eight batch functions")
 
 
 def run(script):
-    r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, *script)], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, *script)], capture_output=True, text=True, check=False)
     check(r.returncode == 0, " ".join(script) + ": " + r.stdout[-1500:] + r.stderr[-1500:])
     return r.stdout
 
