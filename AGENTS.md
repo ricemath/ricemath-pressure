@@ -17,6 +17,13 @@ Do not publish or push. Keep tools/gate.sh green; its final line is GATE GREEN.
 Run builds with nice -n 10 and cargo -j 2, --offline and --locked.
 Run no other project's tests. Pin every CI action by its full commit hash.
 
+## Lint
+
+The crate has lint standard v1 (tools/lint/: clippy.toml, ruff.toml, check_lints.py, baseline.txt).
+New code in src/ has no `[i]` index, no `unwrap`, no `panic` and no `#[allow]`.
+An exception is an `expect` with a `reason`, and its line in tools/lint/baseline.txt (`python3 -I tools/lint/check_lints.py --write` makes it).
+A new Python file has no ruff finding (`ruff check --config tools/lint/ruff-baseline.toml tools tests`).
+
 ## Rules of this library
 
 These rules go before the rules above when the two differ.

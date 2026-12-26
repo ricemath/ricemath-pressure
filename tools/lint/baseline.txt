@@ -23,6 +23,7 @@ src/thickness.rs 3
 src/uncertain.rs 3
 tests/cylinder.rs 6
 tests/external.rs 5
+tests/lint_standard.rs 1
 tests/piping.rs 4
 tests/settings_rules.rs 1
 tests/thickness.rs 5
