@@ -1,4 +1,4 @@
-/* ricemath_pressure.h: written by tools/gen_capi.py from capi/src/lib.rs, capi/src/calls.rs and capi/src/calls_other.rs. Do not edit. */
+/* ricemath_pressure.h: written by tools/gen_capi.py from capi/src/lib.rs, capi/src/calls.rs, capi/src/calls_other.rs and capi/src/calls_u.rs. Do not edit. */
 #ifndef RICEMATH_PRESSURE_H
 #define RICEMATH_PRESSURE_H
 
@@ -456,6 +456,291 @@ int32_t rm_pressure_saddle_longitudinal_stress(double m, double r, double t, dou
 
 /* Shear stress in Pa at a saddle: `v` in N, `r` and `t` in m. */
 int32_t rm_pressure_saddle_shear_stress(double v, double r, double t, double *out, rm_pressure_detail *detail);
+
+/* One output of a call with several outputs. */
+typedef struct rm_pressure_field {
+    int32_t status;
+    double value;
+    double std_dev;
+    int32_t warning_kind;
+    char warning_input[48];
+} rm_pressure_field;
+
+/* `lame_radial_stress` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_lame_radial_stress_u(rm_pressure_measured p_i, rm_pressure_measured p_o, rm_pressure_measured r_i, rm_pressure_measured r_o, rm_pressure_measured r, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `lame_radial_stress` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_lame_radial_stress_propagate(const double *values, const double *std_devs, const double *correlation /* 5 x 5 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 5 values */, rm_pressure_detail *detail);
+
+/* `lame_hoop_stress` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_lame_hoop_stress_u(rm_pressure_measured p_i, rm_pressure_measured p_o, rm_pressure_measured r_i, rm_pressure_measured r_o, rm_pressure_measured r, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `lame_hoop_stress` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_lame_hoop_stress_propagate(const double *values, const double *std_devs, const double *correlation /* 5 x 5 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 5 values */, rm_pressure_detail *detail);
+
+/* `thick_cylinder_axial_stress` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_thick_cylinder_axial_stress_u(rm_pressure_measured p_i, rm_pressure_measured p_o, rm_pressure_measured r_i, rm_pressure_measured r_o, rm_pressure_measured nu, int32_t ends, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `thick_cylinder_axial_stress` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_thick_cylinder_axial_stress_propagate(const double *values, const double *std_devs, const double *correlation /* 5 x 5 row by row, or NULL */, int32_t ends, rm_pressure_uncertain *out, double *gradient /* 5 values */, rm_pressure_detail *detail);
+
+/* `lame_radial_displacement` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_lame_radial_displacement_u(rm_pressure_measured p_i, rm_pressure_measured p_o, rm_pressure_measured r_i, rm_pressure_measured r_o, rm_pressure_measured r, rm_pressure_measured e_modulus, rm_pressure_measured nu, int32_t ends, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `lame_radial_displacement` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_lame_radial_displacement_propagate(const double *values, const double *std_devs, const double *correlation /* 7 x 7 row by row, or NULL */, int32_t ends, rm_pressure_uncertain *out, double *gradient /* 7 values */, rm_pressure_detail *detail);
+
+/* `thin_wall_required_thickness` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_thin_wall_required_thickness_u(rm_pressure_measured p, rm_pressure_measured r, rm_pressure_measured sigma_allow, rm_pressure_measured joint_efficiency, int32_t shape, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `thin_wall_required_thickness` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_thin_wall_required_thickness_propagate(const double *values, const double *std_devs, const double *correlation /* 4 x 4 row by row, or NULL */, int32_t shape, rm_pressure_uncertain *out, double *gradient /* 4 values */, rm_pressure_detail *detail);
+
+/* `compound_cylinder_interface_pressure` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_compound_cylinder_interface_pressure_u(rm_pressure_measured delta, rm_pressure_measured r_i, rm_pressure_measured r_c, rm_pressure_measured r_o, rm_pressure_measured e_inner, rm_pressure_measured nu_inner, rm_pressure_measured e_outer, rm_pressure_measured nu_outer, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `compound_cylinder_interface_pressure` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_compound_cylinder_interface_pressure_propagate(const double *values, const double *std_devs, const double *correlation /* 8 x 8 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 8 values */, rm_pressure_detail *detail);
+
+/* `thin_wall_membrane_stresses` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_thin_wall_membrane_stresses_u(rm_pressure_measured p, rm_pressure_measured r, rm_pressure_measured t, int32_t shape, int32_t ends, rm_pressure_field *outputs /* 3 fields: hoop, axial, radial */, rm_pressure_detail *detail);
+
+/* `thin_wall_membrane_stresses` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_thin_wall_membrane_stresses_propagate(const double *values, const double *std_devs, const double *correlation /* 3 x 3 row by row, or NULL */, int32_t shape, int32_t ends, rm_pressure_field *outputs /* 3 fields: hoop, axial, radial */, double *gradient /* 3 rows of 3 values */, rm_pressure_detail *detail);
+
+/* `thick_sphere_stresses` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_thick_sphere_stresses_u(rm_pressure_measured p_i, rm_pressure_measured p_o, rm_pressure_measured r_i, rm_pressure_measured r_o, rm_pressure_measured r, rm_pressure_field *outputs /* 2 fields: radial, hoop */, rm_pressure_detail *detail);
+
+/* `thick_sphere_stresses` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_thick_sphere_stresses_propagate(const double *values, const double *std_devs, const double *correlation /* 5 x 5 row by row, or NULL */, rm_pressure_field *outputs /* 2 fields: radial, hoop */, double *gradient /* 2 rows of 5 values */, rm_pressure_detail *detail);
+
+/* `thick_cylinder_bore_check` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_thick_cylinder_bore_check_u(rm_pressure_measured p_i, rm_pressure_measured p_o, rm_pressure_measured r_i, rm_pressure_measured r_o, rm_pressure_measured nu, rm_pressure_measured sy, int32_t ends, rm_pressure_field *outputs /* 6 fields: radial, hoop, axial, von_mises, tresca, safety_factor */, rm_pressure_detail *detail);
+
+/* `thick_cylinder_bore_check` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_thick_cylinder_bore_check_propagate(const double *values, const double *std_devs, const double *correlation /* 6 x 6 row by row, or NULL */, int32_t ends, rm_pressure_field *outputs /* 6 fields: radial, hoop, axial, von_mises, tresca, safety_factor */, double *gradient /* 6 rows of 6 values */, rm_pressure_detail *detail);
+
+/* `compound_cylinder_stresses` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_compound_cylinder_stresses_u(rm_pressure_measured delta, rm_pressure_measured p_i, rm_pressure_measured p_o, rm_pressure_measured r_i, rm_pressure_measured r_c, rm_pressure_measured r_o, rm_pressure_measured e_inner, rm_pressure_measured nu_inner, rm_pressure_measured e_outer, rm_pressure_measured nu_outer, rm_pressure_measured r, rm_pressure_field *outputs /* 2 fields: radial, hoop */, rm_pressure_detail *detail);
+
+/* `compound_cylinder_stresses` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_compound_cylinder_stresses_propagate(const double *values, const double *std_devs, const double *correlation /* 11 x 11 row by row, or NULL */, rm_pressure_field *outputs /* 2 fields: radial, hoop */, double *gradient /* 2 rows of 11 values */, rm_pressure_detail *detail);
+
+/* `cylinder_thickness_hoop` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_cylinder_thickness_hoop_u(rm_pressure_measured p, rm_pressure_measured r, rm_pressure_measured s, rm_pressure_measured e, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `cylinder_thickness_hoop` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_cylinder_thickness_hoop_propagate(const double *values, const double *std_devs, const double *correlation /* 4 x 4 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 4 values */, rm_pressure_detail *detail);
+
+/* `cylinder_thickness_axial` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_cylinder_thickness_axial_u(rm_pressure_measured p, rm_pressure_measured r, rm_pressure_measured s, rm_pressure_measured e, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `cylinder_thickness_axial` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_cylinder_thickness_axial_propagate(const double *values, const double *std_devs, const double *correlation /* 4 x 4 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 4 values */, rm_pressure_detail *detail);
+
+/* `sphere_thickness` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_sphere_thickness_u(rm_pressure_measured p, rm_pressure_measured r, rm_pressure_measured s, rm_pressure_measured e, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `sphere_thickness` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_sphere_thickness_propagate(const double *values, const double *std_devs, const double *correlation /* 4 x 4 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 4 values */, rm_pressure_detail *detail);
+
+/* `cylinder_pressure_hoop` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_cylinder_pressure_hoop_u(rm_pressure_measured t, rm_pressure_measured r, rm_pressure_measured s, rm_pressure_measured e, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `cylinder_pressure_hoop` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_cylinder_pressure_hoop_propagate(const double *values, const double *std_devs, const double *correlation /* 4 x 4 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 4 values */, rm_pressure_detail *detail);
+
+/* `cylinder_pressure_axial` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_cylinder_pressure_axial_u(rm_pressure_measured t, rm_pressure_measured r, rm_pressure_measured s, rm_pressure_measured e, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `cylinder_pressure_axial` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_cylinder_pressure_axial_propagate(const double *values, const double *std_devs, const double *correlation /* 4 x 4 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 4 values */, rm_pressure_detail *detail);
+
+/* `sphere_pressure` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_sphere_pressure_u(rm_pressure_measured t, rm_pressure_measured r, rm_pressure_measured s, rm_pressure_measured e, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `sphere_pressure` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_sphere_pressure_propagate(const double *values, const double *std_devs, const double *correlation /* 4 x 4 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 4 values */, rm_pressure_detail *detail);
+
+/* `ellipsoidal_head_thickness` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_ellipsoidal_head_thickness_u(rm_pressure_measured p, rm_pressure_measured a, rm_pressure_measured b, rm_pressure_measured s, rm_pressure_measured e, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `ellipsoidal_head_thickness` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_ellipsoidal_head_thickness_propagate(const double *values, const double *std_devs, const double *correlation /* 5 x 5 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 5 values */, rm_pressure_detail *detail);
+
+/* `ellipsoidal_head_pressure` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_ellipsoidal_head_pressure_u(rm_pressure_measured t, rm_pressure_measured a, rm_pressure_measured b, rm_pressure_measured s, rm_pressure_measured e, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `ellipsoidal_head_pressure` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_ellipsoidal_head_pressure_propagate(const double *values, const double *std_devs, const double *correlation /* 5 x 5 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 5 values */, rm_pressure_detail *detail);
+
+/* `conical_shell_thickness` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_conical_shell_thickness_u(rm_pressure_measured p, rm_pressure_measured r, rm_pressure_measured s, rm_pressure_measured e, rm_pressure_measured alpha, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `conical_shell_thickness` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_conical_shell_thickness_propagate(const double *values, const double *std_devs, const double *correlation /* 5 x 5 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 5 values */, rm_pressure_detail *detail);
+
+/* `conical_shell_pressure` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_conical_shell_pressure_u(rm_pressure_measured t, rm_pressure_measured r, rm_pressure_measured s, rm_pressure_measured e, rm_pressure_measured alpha, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `conical_shell_pressure` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_conical_shell_pressure_propagate(const double *values, const double *std_devs, const double *correlation /* 5 x 5 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 5 values */, rm_pressure_detail *detail);
+
+/* `flat_circular_cover_thickness` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_flat_circular_cover_thickness_u(rm_pressure_measured p, rm_pressure_measured a, rm_pressure_measured s, rm_pressure_measured e, rm_pressure_measured nu, int32_t edge, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `flat_circular_cover_thickness` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_flat_circular_cover_thickness_propagate(const double *values, const double *std_devs, const double *correlation /* 5 x 5 row by row, or NULL */, int32_t edge, rm_pressure_uncertain *out, double *gradient /* 5 values */, rm_pressure_detail *detail);
+
+/* `flat_circular_cover_pressure` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_flat_circular_cover_pressure_u(rm_pressure_measured t, rm_pressure_measured a, rm_pressure_measured s, rm_pressure_measured e, rm_pressure_measured nu, int32_t edge, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `flat_circular_cover_pressure` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_flat_circular_cover_pressure_propagate(const double *values, const double *std_devs, const double *correlation /* 5 x 5 row by row, or NULL */, int32_t edge, rm_pressure_uncertain *out, double *gradient /* 5 values */, rm_pressure_detail *detail);
+
+/* `ellipsoidal_head_stresses` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_ellipsoidal_head_stresses_u(rm_pressure_measured p, rm_pressure_measured a, rm_pressure_measured b, rm_pressure_measured t, rm_pressure_field *outputs /* 3 fields: crown, equator_meridian, equator_hoop */, rm_pressure_detail *detail);
+
+/* `ellipsoidal_head_stresses` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_ellipsoidal_head_stresses_propagate(const double *values, const double *std_devs, const double *correlation /* 4 x 4 row by row, or NULL */, rm_pressure_field *outputs /* 3 fields: crown, equator_meridian, equator_hoop */, double *gradient /* 3 rows of 4 values */, rm_pressure_detail *detail);
+
+/* `conical_shell_stresses` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_conical_shell_stresses_u(rm_pressure_measured p, rm_pressure_measured r, rm_pressure_measured t, rm_pressure_measured alpha, rm_pressure_field *outputs /* 2 fields: hoop, meridian */, rm_pressure_detail *detail);
+
+/* `conical_shell_stresses` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_conical_shell_stresses_propagate(const double *values, const double *std_devs, const double *correlation /* 4 x 4 row by row, or NULL */, rm_pressure_field *outputs /* 2 fields: hoop, meridian */, double *gradient /* 2 rows of 4 values */, rm_pressure_detail *detail);
+
+/* `opening_area_balance` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_opening_area_balance_u(rm_pressure_measured d, rm_pressure_measured t_r, rm_pressure_measured t, rm_pressure_measured width, rm_pressure_measured t_n, rm_pressure_measured t_rn, rm_pressure_measured height, rm_pressure_measured extra, rm_pressure_field *outputs /* 6 fields: removed, shell, nozzle, extra, spare, difference */, rm_pressure_detail *detail);
+
+/* `opening_area_balance` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_opening_area_balance_propagate(const double *values, const double *std_devs, const double *correlation /* 8 x 8 row by row, or NULL */, rm_pressure_field *outputs /* 6 fields: removed, shell, nozzle, extra, spare, difference */, double *gradient /* 6 rows of 8 values */, rm_pressure_detail *detail);
+
+/* `flange_bolt_loads` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_flange_bolt_loads_u(rm_pressure_measured g, rm_pressure_measured b, rm_pressure_measured p, rm_pressure_measured gasket_stress_operation, rm_pressure_measured gasket_stress_seating, rm_pressure_measured bolt_stress, rm_pressure_field *outputs /* 4 fields: operating, seating, governing, bolt_area */, rm_pressure_detail *detail);
+
+/* `flange_bolt_loads` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_flange_bolt_loads_propagate(const double *values, const double *std_devs, const double *correlation /* 6 x 6 row by row, or NULL */, rm_pressure_field *outputs /* 4 fields: operating, seating, governing, bolt_area */, double *gradient /* 4 rows of 6 values */, rm_pressure_detail *detail);
+
+/* `external_collapse_long` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_external_collapse_long_u(rm_pressure_measured e, rm_pressure_measured nu, rm_pressure_measured t, rm_pressure_measured d, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `external_collapse_long` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_external_collapse_long_propagate(const double *values, const double *std_devs, const double *correlation /* 4 x 4 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 4 values */, rm_pressure_detail *detail);
+
+/* `external_collapse_finite` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_external_collapse_finite_u(rm_pressure_measured e, rm_pressure_measured nu, rm_pressure_measured t, rm_pressure_measured d, rm_pressure_measured length, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `external_collapse_finite` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_external_collapse_finite_propagate(const double *values, const double *std_devs, const double *correlation /* 5 x 5 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 5 values */, rm_pressure_detail *detail);
+
+/* `external_strain_factor` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_external_strain_factor_u(rm_pressure_measured nu, rm_pressure_measured d, rm_pressure_measured t, rm_pressure_measured length, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `external_strain_factor` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_external_strain_factor_propagate(const double *values, const double *std_devs, const double *correlation /* 4 x 4 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 4 values */, rm_pressure_detail *detail);
+
+/* `autofrettage_pressure` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_autofrettage_pressure_u(rm_pressure_measured r_i, rm_pressure_measured r_o, rm_pressure_measured c, rm_pressure_measured sy, int32_t criterion, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `autofrettage_pressure` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_autofrettage_pressure_propagate(const double *values, const double *std_devs, const double *correlation /* 4 x 4 row by row, or NULL */, int32_t criterion, rm_pressure_uncertain *out, double *gradient /* 4 values */, rm_pressure_detail *detail);
+
+/* `full_yield_pressure` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_full_yield_pressure_u(rm_pressure_measured r_i, rm_pressure_measured r_o, rm_pressure_measured sy, int32_t criterion, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `full_yield_pressure` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_full_yield_pressure_propagate(const double *values, const double *std_devs, const double *correlation /* 3 x 3 row by row, or NULL */, int32_t criterion, rm_pressure_uncertain *out, double *gradient /* 3 values */, rm_pressure_detail *detail);
+
+/* `autofrettage_residual_stresses` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_autofrettage_residual_stresses_u(rm_pressure_measured r_i, rm_pressure_measured r_o, rm_pressure_measured c, rm_pressure_measured sy, int32_t criterion, rm_pressure_measured r, rm_pressure_field *outputs /* 2 fields: radial, hoop */, rm_pressure_detail *detail);
+
+/* `autofrettage_residual_stresses` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_autofrettage_residual_stresses_propagate(const double *values, const double *std_devs, const double *correlation /* 5 x 5 row by row, or NULL */, int32_t criterion, rm_pressure_field *outputs /* 2 fields: radial, hoop */, double *gradient /* 2 rows of 5 values */, rm_pressure_detail *detail);
+
+/* `thick_cylinder_thermal_stress` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_thick_cylinder_thermal_stress_u(rm_pressure_measured e, rm_pressure_measured alpha, rm_pressure_measured nu, rm_pressure_measured r_i, rm_pressure_measured r_o, rm_pressure_measured dt, rm_pressure_measured r, rm_pressure_field *outputs /* 3 fields: radial, hoop, axial */, rm_pressure_detail *detail);
+
+/* `thick_cylinder_thermal_stress` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_thick_cylinder_thermal_stress_propagate(const double *values, const double *std_devs, const double *correlation /* 7 x 7 row by row, or NULL */, rm_pressure_field *outputs /* 3 fields: radial, hoop, axial */, double *gradient /* 3 rows of 7 values */, rm_pressure_detail *detail);
+
+/* `pipe_pressure_thickness` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_pipe_pressure_thickness_u(rm_pressure_measured p, rm_pressure_measured d_o, rm_pressure_measured s, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `pipe_pressure_thickness` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_pipe_pressure_thickness_propagate(const double *values, const double *std_devs, const double *correlation /* 3 x 3 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 3 values */, rm_pressure_detail *detail);
+
+/* `pipe_pressure_thickness_simple` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_pipe_pressure_thickness_simple_u(rm_pressure_measured p, rm_pressure_measured d_o, rm_pressure_measured s, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `pipe_pressure_thickness_simple` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_pipe_pressure_thickness_simple_propagate(const double *values, const double *std_devs, const double *correlation /* 3 x 3 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 3 values */, rm_pressure_detail *detail);
+
+/* `pipe_pressure_from_thickness` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_pipe_pressure_from_thickness_u(rm_pressure_measured t, rm_pressure_measured d_o, rm_pressure_measured s, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `pipe_pressure_from_thickness` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_pipe_pressure_from_thickness_propagate(const double *values, const double *std_devs, const double *correlation /* 3 x 3 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 3 values */, rm_pressure_detail *detail);
+
+/* `pipe_thickness_with_allowances` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_pipe_thickness_with_allowances_u(rm_pressure_measured t, rm_pressure_measured c, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `pipe_thickness_with_allowances` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_pipe_thickness_with_allowances_propagate(const double *values, const double *std_devs, const double *correlation /* 2 x 2 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 2 values */, rm_pressure_detail *detail);
+
+/* `pipe_order_thickness` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_pipe_order_thickness_u(rm_pressure_measured t_m, rm_pressure_measured tol, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `pipe_order_thickness` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_pipe_order_thickness_propagate(const double *values, const double *std_devs, const double *correlation /* 2 x 2 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 2 values */, rm_pressure_detail *detail);
+
+/* `pipe_bending_stress` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_pipe_bending_stress_u(rm_pressure_measured m_in, rm_pressure_measured m_out, rm_pressure_measured i_in, rm_pressure_measured i_out, rm_pressure_measured z, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `pipe_bending_stress` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_pipe_bending_stress_propagate(const double *values, const double *std_devs, const double *correlation /* 5 x 5 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 5 values */, rm_pressure_detail *detail);
+
+/* `pipe_torsion_stress` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_pipe_torsion_stress_u(rm_pressure_measured m_t, rm_pressure_measured z, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `pipe_torsion_stress` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_pipe_torsion_stress_propagate(const double *values, const double *std_devs, const double *correlation /* 2 x 2 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 2 values */, rm_pressure_detail *detail);
+
+/* `pipe_displacement_stress` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_pipe_displacement_stress_u(rm_pressure_measured s_a, rm_pressure_measured s_b, rm_pressure_measured s_t, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `pipe_displacement_stress` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_pipe_displacement_stress_propagate(const double *values, const double *std_devs, const double *correlation /* 3 x 3 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 3 values */, rm_pressure_detail *detail);
+
+/* `pipe_sustained_stress` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_pipe_sustained_stress_u(rm_pressure_measured p, rm_pressure_measured d, rm_pressure_measured t, rm_pressure_measured f_axial, rm_pressure_measured m_in, rm_pressure_measured m_out, rm_pressure_measured m_t, rm_pressure_measured i_in, rm_pressure_measured i_out, rm_pressure_measured area, rm_pressure_measured z, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `pipe_sustained_stress` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_pipe_sustained_stress_propagate(const double *values, const double *std_devs, const double *correlation /* 11 x 11 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 11 values */, rm_pressure_detail *detail);
+
+/* `saddle_longitudinal_stress` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_saddle_longitudinal_stress_u(rm_pressure_measured m, rm_pressure_measured r, rm_pressure_measured t, rm_pressure_measured k1, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `saddle_longitudinal_stress` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_saddle_longitudinal_stress_propagate(const double *values, const double *std_devs, const double *correlation /* 4 x 4 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 4 values */, rm_pressure_detail *detail);
+
+/* `saddle_shear_stress` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_saddle_shear_stress_u(rm_pressure_measured v, rm_pressure_measured r, rm_pressure_measured t, rm_pressure_uncertain *out, rm_pressure_detail *detail);
+
+/* `saddle_shear_stress` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_saddle_shear_stress_propagate(const double *values, const double *std_devs, const double *correlation /* 3 x 3 row by row, or NULL */, rm_pressure_uncertain *out, double *gradient /* 3 values */, rm_pressure_detail *detail);
+
+/* `pipe_sustained_check` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_pipe_sustained_check_u(rm_pressure_measured s_l, rm_pressure_measured s_h, rm_pressure_field *outputs /* 2 fields: ratio, margin */, rm_pressure_detail *detail);
+
+/* `pipe_sustained_check` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_pipe_sustained_check_propagate(const double *values, const double *std_devs, const double *correlation /* 2 x 2 row by row, or NULL */, rm_pressure_field *outputs /* 2 fields: ratio, margin */, double *gradient /* 2 rows of 2 values */, rm_pressure_detail *detail);
+
+/* `saddle_bending_moments` with uncertainty: one rm_pressure_measured for each input. */
+int32_t rm_pressure_saddle_bending_moments_u(rm_pressure_measured q, rm_pressure_measured l, rm_pressure_measured r, rm_pressure_measured h, rm_pressure_measured a, rm_pressure_field *outputs /* 2 fields: midspan, saddle */, rm_pressure_detail *detail);
+
+/* `saddle_bending_moments` with the gradient: values, standard deviations and an optional correlation matrix. */
+int32_t rm_pressure_saddle_bending_moments_propagate(const double *values, const double *std_devs, const double *correlation /* 5 x 5 row by row, or NULL */, rm_pressure_field *outputs /* 2 fields: midspan, saddle */, double *gradient /* 2 rows of 5 values */, rm_pressure_detail *detail);
 
 #ifdef __cplusplus
 }

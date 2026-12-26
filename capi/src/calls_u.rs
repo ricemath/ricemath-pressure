@@ -25,7 +25,8 @@
     clippy::many_single_char_names,
     clippy::similar_names,
     clippy::too_many_arguments,
-    clippy::missing_panics_doc
+    clippy::missing_panics_doc,
+    clippy::missing_safety_doc
 )]
 
 use crate::calls::{put, to_edge, to_ends, to_shape};
