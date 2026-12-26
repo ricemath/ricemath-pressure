@@ -140,7 +140,7 @@ In COBOL the settings are the calls `rm_pressure_settings_*` of the C library; s
 
 ## Ada
 
-The Ada library in `ada/` has no settings call yet: its functions use no constant of a paper. See `ada/README.md`.
+The Ada library in `ada/` has no settings call yet. The functions of `cylinder` and `external` use no setting. See `ada/README.md`.
 
 ## Perl
 

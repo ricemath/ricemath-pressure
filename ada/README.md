@@ -129,10 +129,37 @@ in the same order.
 | `Lame_Hoop_Stress (P_I, P_O, R_I, R_O, R)` | hoop stress in Pa at radius `R` of a thick cylinder |
 | `Thick_Sphere_Stresses (P_I, P_O, R_I, R_O, R)` | radial and hoop stress in Pa at radius `R` of a thick sphere (`Sphere_Result`: `Radial`, `Hoop`) |
 
+The types `End_Condition` (`Open`, `Closed`, `Plane_Strain`) and `Shape` (`Tube`, `Sphere`) are in the same package.
+The functions below have the plain, `_U` and `_Propagate` forms. The `Ends` or `Wall` argument comes last in a plain
+and a `_U` call, and after `Std_Devs` in a `_Propagate` call. Pressures and moduli are in Pa, lengths in m, `Nu` has no unit.
+
+| Function | Inputs | Gives |
+|---|---|---|
+| `Thick_Cylinder_Axial_Stress` | `P_I, P_O, R_I, R_O, Nu, Ends` | axial stress in Pa, the same at every radius |
+| `Lame_Radial_Displacement` | `P_I, P_O, R_I, R_O, R, E_Modulus, Nu, Ends` | radial displacement in m at radius `R` |
+| `Thin_Wall_Required_Thickness` | `P, R, Sigma_Allow, Joint_Efficiency, Wall` | required wall thickness in m (`Joint_Efficiency` in `(0, 1]`) |
+| `Compound_Cylinder_Interface_Pressure` | `Interference, R_I, R_C, R_O, E_Inner, Nu_Inner, E_Outer, Nu_Outer` | contact pressure in Pa of a shrink fit with open ends |
+| `Thin_Wall_Membrane_Stresses` | `P, R, T, Wall, Ends` | `Membrane_Result`: `Hoop`, `Axial`, `Radial` in Pa |
+| `Thick_Cylinder_Bore_Check` | `P_I, P_O, R_I, R_O, Nu, Sy, Ends` | `Bore_Result`: radial, hoop, axial, von Mises and Tresca stress in Pa, and the safety factor `Sy` / von Mises |
+| `Compound_Cylinder_Stresses` | `Interference, P_I, P_O, R_I, R_C, R_O, E_Inner, Nu_Inner, E_Outer, Nu_Outer, R` | `Compound_Result`: `Radial`, `Hoop` in Pa at radius `R` |
+
+The package `Ricemath_Pressure.External` has the collapse pressure of a tube under outside pressure. `E` is in Pa, `T`, `D`
+and `Length` in m.
+
+| Function | Inputs | Gives |
+|---|---|---|
+| `External_Collapse_Long` | `E, Nu, T, D` | collapse pressure in Pa of a long tube |
+| `External_Collapse_Finite` | `E, Nu, T, D, Length` | collapse pressure in Pa of a tube of finite length |
+| `External_Collapse` (plain only) | `E, Nu, T, D, Length` | `Collapse_Result`: `Pressure` in Pa and `Governing` (`Long_Tube` or `Finite_Length`) |
+| `External_Strain_Factor` | `Nu, D, T, Length` | hoop strain at collapse for `E = 1` (no unit) |
+
+The array calls (`_batch`) are not in Ada: use a loop.
+
 All real numbers are `Long_Float` (the subtype `Real`).
 
 ## Release notes
 
+- Unreleased: the functions of the modules `cylinder` and `external` (see Functions).
 - 0.1.0: the types `Outcome`, `Measured`, `Uncertain` and the matrix types; the functions `Lame_Radial_Stress`,
   `Lame_Hoop_Stress` and `Thick_Sphere_Stresses`, each with the plain, `_U` and `_Propagate` forms.
 
