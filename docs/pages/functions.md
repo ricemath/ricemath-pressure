@@ -226,3 +226,7 @@ let bad = saddle_shear_stress_batch(&v, &r, &t, &mut out).unwrap().unwrap();
 assert_eq!(bad.index, 2);          // the third wall is invalid
 assert!(out[2].is_nan() && out[0].is_finite());
 ```
+
+## C#
+
+Each function is a static method of `Pressure` in the assembly `Ricemath.Pressure` (`csharp/README.md`): `lame_hoop_stress` is `LameHoopStress`, with the same inputs, units and results.

@@ -173,3 +173,5 @@ NULL input status: 100 (null pointer is 100)
 
 The test `four_threads_with_own_settings_get_the_single_thread_result` (`capi/tests/batch.rs`) runs 4 threads;
 each has its own settings block and gets the result of the single thread.
+
+The assembly `Ricemath.Pressure` (`csharp/`) calls this C library with `LibraryImport`. `tools/gen_csharp.py` reads the header and writes `csharp/generated/`; `csharp/tests` has a test that reads the header and fails when a function has no C# method.
