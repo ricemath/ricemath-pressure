@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 README = os.path.join(ROOT, "cobol", "README.md")
@@ -18,7 +19,7 @@ MARK = "<!-- user-page -->"
 
 
 def table():
-    text = open(HEADER, encoding="utf-8").read()
+    text = Path(HEADER).read_text(encoding="utf-8")
     rows = []
     for m in re.finditer(r"/\* ([^\n]*?) \*/\nint32_t rm_pressure_(\w+)\((.*)\);", text):
         args = re.sub(r"\s*/\*.*?\*/", "", m.group(3))
@@ -30,13 +31,13 @@ def table():
 
 
 def main():
-    text = open(README, encoding="utf-8").read()
+    text = Path(README).read_text(encoding="utf-8")
     if MARK not in text:
         sys.exit("check_cobol_readme: mark missing")
     a, b = text.index(START), text.index(END)
     if "--write-table" in sys.argv:
         text = text[:a + len(START)] + "\n" + table() + "\n" + text[b:]
-        open(README, "w", encoding="utf-8").write(text)
+        Path(README).write_text(text, encoding="utf-8")
         return
     if text[a + len(START):b].strip() != table():
         sys.exit("check_cobol_readme: function table differs; run --write-table")
@@ -46,7 +47,7 @@ def main():
         sys.exit("check_cobol_readme: example or its output missing")
     with tempfile.TemporaryDirectory() as tmp:
         src = os.path.join(tmp, "example.cob")
-        open(src, "w", encoding="utf-8").write(code.group(1))
+        Path(src).write_text(code.group(1), encoding="utf-8")
         exe = os.path.join(tmp, "example")
         subprocess.run(["cobc", "-x", "-Wall", "-fstatic-call", "-o", exe, src,
                         os.path.join(ROOT, "target", "debug", "libricemath_pressure_capi.a"),

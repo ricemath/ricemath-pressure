@@ -11,6 +11,7 @@ Usage: python3 -I tools/gen_cobol.py          write the files
 import os
 import re
 import sys
+from pathlib import Path
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 HEADER = os.path.join(ROOT, "capi", "include", "ricemath_pressure.h")
@@ -26,10 +27,8 @@ def cob(name):
 def parse_structs(text):
     structs = {}
     for m in re.finditer(r"typedef struct (\w+) \{(.*?)\} \w+;", text, re.DOTALL):
-        fields = []
-        for t, n, arr in re.findall(r"(\w+) (\w+)(\[\d+\])?;", m.group(2)):
-            fields.append((t, n, int(arr[1:-1]) if arr else None))
-        structs[m.group(1)] = fields
+        structs[m.group(1)] = [(t, n, int(arr[1:-1]) if arr else None)
+                               for t, n, arr in re.findall(r"(\w+) (\w+)(\[\d+\])?;", m.group(2))]
     return structs
 
 
@@ -123,7 +122,7 @@ def gen_wrappers(funcs):
 
 
 def main():
-    text = open(HEADER, encoding="utf-8").read()
+    text = Path(HEADER).read_text(encoding="utf-8")
     funcs = parse_functions(text)
     if not funcs:
         sys.exit("gen_cobol: no function found in the header")
@@ -140,12 +139,11 @@ def main():
     for name, body in files.items():
         path = os.path.join(OUT, name)
         if "--check" in sys.argv:
-            if not os.path.exists(path) or open(path, encoding="utf-8").read() != body:
+            if not Path(path).exists() or Path(path).read_text(encoding="utf-8") != body:
                 bad.append(name)
         else:
-            os.makedirs(OUT, exist_ok=True)
-            with open(path, "w", encoding="utf-8") as f:
-                f.write(body)
+            Path(OUT).mkdir(parents=True, exist_ok=True)
+            Path(path).write_text(body, encoding="utf-8")
     if bad:
         sys.exit("gen_cobol: file differs from the generator output: " + ", ".join(bad))
 
