@@ -178,3 +178,7 @@ Pass a `Settings` with `settings=` to one call. An enum argument is a member (`S
 <!-- functions:end -->
 
 The same library for C# is in `csharp/` (see `csharp/README.md`): same function names, settings and errors.
+
+## Excel
+
+The same functions are in Excel as the add-in `excel-xll/` (names `PRESSURE_<FUNCTION>`, with the ending `_U` for an uncertain number); see `excel-xll/README.md`.

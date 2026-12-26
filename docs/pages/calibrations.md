@@ -13,3 +13,5 @@ The modules `external` and `limit` use no calibration set. The coefficients 2.42
 The module `piping` uses no calibration set and no setting.
 
 The C# assembly (`csharp/`) uses the same sets through the C library and has no calibration data of its own.
+
+The Excel add-in `excel-xll/` has no calibration call yet; see `excel-xll/README.md`.

@@ -169,9 +169,21 @@ result of the bad element is NaN: yes
 NULL input status: 100 (null pointer is 100)
 ```
 
+## Prebuilt archives
+
+A tag `v*` starts `.github/workflows/c-release.yml`, which builds one archive for each platform. Unpack it,
+for example `tar -xzf ricemath-pressure-capi-<version>-x86_64-unknown-linux-gnu.tar.gz`. It holds `include/`
+(with `ricemath_pressure.h`) and `lib/`. Compile with `-I <dir>/include` and link with
+`<dir>/lib/libricemath_pressure_capi.a -lm -ldl -lpthread` (Linux; macOS needs `-lm` only). On Windows link
+`ricemath_pressure_capi.dll.lib` and keep the DLL next to the program.
+
 ## Threads
 
 The test `four_threads_with_own_settings_get_the_single_thread_result` (`capi/tests/batch.rs`) runs 4 threads;
 each has its own settings block and gets the result of the single thread.
 
 The assembly `Ricemath.Pressure` (`csharp/`) calls this C library with `LibraryImport`. `tools/gen_csharp.py` reads the header and writes `csharp/generated/`; `csharp/tests` has a test that reads the header and fails when a function has no C# method.
+
+## Excel add-in
+
+The folder `excel-xll/` uses this header. `tools/gen_excel_xll.py` reads `capi/include/ricemath_pressure.h` and writes the list of functions (`excel-xll/src/udf_list.h`, `udf_u_list.h`) and the call code (`excel-xll/generated/`). The plain call and the `_u` call of each function are in the add-in; the `settings_` calls are used by the `PRESSURE_SETTINGS_*` functions; the `_propagate` and `_batch` calls are not yet.

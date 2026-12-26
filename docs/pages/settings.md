@@ -123,3 +123,7 @@ print(s.describe())                                 # or s.describe(as_dict=True
 ## C#
 
 `Settings` in `csharp/` has the same calls: defaults, `FromFile`, `FromEnv`, `SetDefault`, `Yaml` and `Describe` (see `csharp/README.md`). The parser is the one of the C library.
+
+## Excel
+
+The Excel add-in `excel-xll/` gives the settings calls `PRESSURE_SETTINGS_*` (default, set, get, YAML text, file, variables `RICEMATH_PRESSURE_*`, describe); see `excel-xll/README.md`.

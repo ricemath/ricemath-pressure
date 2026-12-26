@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Workflow files for tests on more platforms, Python wheels and C archives (`platform-tests.yml`, `platform-wheels.yml`, `c-release.yml`, with the callers `release-ci.yml` and `wheels.yml`); the test `tests/ci_workflows.rs`.
 - Go library (`go/`): errors, uncertain numbers, `internal/fixture`, the Lame functions of `cylinder`, a replay test, a coverage test of the C header and a gate step; other modules are open.
 - Python package: `Settings.describe()` (value, standard deviation, unit, citation and source of each key), the eight `_batch` calls on lists, `array.array` and buffers, the wheel contract test, and the user page `python/README.md` with checked examples.
 - Python package: a wrapper for each public function (`_functions.py`, written by `tools/gen_python_functions.py`), one name for the plain and the uncertain call, enums, `correlation=`, `settings=` and `calibrations()`; see `docs/python.md`.
@@ -20,6 +21,7 @@
 - The C library calls of the modules `external`, `limit` and `piping`: the plain call of each public function (these modules use no setting, so there are no `_with` calls), with `RM_PRESSURE_CRITERION_*`, `RM_PRESSURE_COLLAPSE_*` and `RM_PRESSURE_LENGTH_*` constants.
 - The C library calls with uncertainty: `rm_pressure_<function>_u` (inputs as `rm_pressure_measured`) and `rm_pressure_<function>_propagate` (values, standard deviations, an optional correlation matrix row by row, and a gradient buffer) for each of the 46 functions of the modules `cylinder`, `thickness`, `external`, `limit` and `piping`. A warning is a field of the result; an output that is not available has the field status `RM_PRESSURE_ERR_UNAVAILABLE` and its reason in the detail struct. The crate has no `_budget` function yet, so there is no budget export.
 - The C library batch calls `rm_pressure_<function>_batch` for the eight batch functions, the feature `simd` of the crate `capi`, `docs/c-api.md` and the checked example `capi/examples/batch.c`.
+- The Excel add-in `excel-xll/` (`.xll` for 64-bit Windows, not published): the plain and `_U` form of each function of the C header as `PRESSURE_<NAME>`, `tools/gen_excel_xll.py`, a host replay of the reference data, the settings functions `PRESSURE_SETTINGS_*`, a user page. The correlation (`_propagate`) and batch calls are open.
 - The WebAssembly build `wasm/` (crate `ricemath-pressure-wasm`, `wasm/build.sh`, `docs/wasm.md`): the exports of the C library by name, the calls `rm_pressure_wasm_alloc` and `rm_pressure_wasm_free` for the memory of the caller, host tests and a Node replay of the reference rows and the config cases.
 - The module `batch`: eight batch calls (slices in, a slice out, typed length errors) for pipe, saddle and cylinder-thickness functions, with scalar kernels that give the bits of the plain functions.
 - The gate builds the library for a microcontroller (Rust target `thumbv7em-none-eabihf`, without the standard library, with and without the `simd` feature).
