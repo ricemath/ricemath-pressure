@@ -5,12 +5,16 @@ cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
 export PATH="$HOME/.cargo/bin:$PATH"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+export PATH="$HOME/perl5/bin:$PATH"
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_python_functions.py --check
 python3 -I tools/gen_python_describe.py --check
+python3 -I tools/gen_perl.py --check
+python3 -I tools/gen_r_functions.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
@@ -58,6 +62,8 @@ nice -n 10 cargo fmt --all --check
 nice -n 10 cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings
 nice -n 10 cargo test --offline --locked -j 2 --workspace
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-pressure-capi
+echo "== R package: install into a temporary library and run testthat (a missing Rscript is an error)"
+sh tools/check_r_package.sh
 echo "== C smoke test"
 SMOKE=$(mktemp -d)
 cc -std=c99 -Wall -Wextra -Werror -Icapi/include capi/tests/smoke.c target/debug/libricemath_pressure_capi.a -lpthread -ldl -lm -o "$SMOKE/smoke"
@@ -103,6 +109,29 @@ python3 -I tools/gen_csharp.py --check
 dotnet format csharp/tests/Ricemath.Pressure.Tests.csproj --verify-no-changes --exclude csharp/generated
 dotnet build csharp/tests/Ricemath.Pressure.Tests.csproj -warnaserror --nologo -v q
 RICEMATH_PRESSURE_LIB="$PWD/target/debug/libricemath_pressure_capi.so" dotnet run --no-build --project csharp/tests
+
+echo "== Perl package: tools, perlcritic, perltidy, prove"
+for tool in perl prove perlcritic perltidy; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+if ! perl -MFFI::Platypus -MTest2::V0 -e1 2>/dev/null; then
+    echo "gate: missing Perl module: FFI::Platypus or Test2::V0" >&2
+    exit 1
+fi
+(
+    cd perl
+    perlcritic --profile .perlcriticrc lib t/lib Makefile.PL
+    perlcritic --profile .perlcriticrc --exclude Modules:: t/*.t
+    # The generated file is not formatted by hand; the other files must equal their perltidy output.
+    for f in lib/Math/RiceMath/Pressure.pm lib/Math/RiceMath/Pressure/Error.pm lib/Math/RiceMath/Pressure/Settings.pm \
+        t/*.t t/lib/PressureTest.pm Makefile.PL; do
+        perltidy --profile=.perltidyrc -st "$f" | cmp -s - "$f" || { echo "gate: perltidy differs: perl/$f" >&2; exit 1; }
+    done
+    prove -l t
+)
 echo "== Excel XLL: generated files, Windows build (mingw), exports, registration text, host replay of the reference data"
 for tool in x86_64-w64-mingw32-gcc x86_64-w64-mingw32-objdump go golangci-lint; do
     if ! command -v "$tool" >/dev/null 2>&1; then

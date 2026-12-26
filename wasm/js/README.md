@@ -82,6 +82,8 @@ MIT OR Apache-2.0.
 
 The same library for C# is in `csharp/` (see `csharp/README.md`).
 
+The same library is available for Perl: see `perl/README.md`.
+
 ## Excel
 
 The same functions are in Excel as the add-in `excel-xll/` (names `PRESSURE_<FUNCTION>`, with the ending `_U` for an uncertain number); see `excel-xll/README.md`.
