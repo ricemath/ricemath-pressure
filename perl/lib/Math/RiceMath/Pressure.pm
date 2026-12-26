@@ -31,8 +31,7 @@ sub _library_path {
     my @folders;
     push @folders, $ENV{RICEMATH_PRESSURE_LIB_DIR} if defined $ENV{RICEMATH_PRESSURE_LIB_DIR};
     my $here = File::Spec->rel2abs( dirname(__FILE__) );
-    my $root = File::Spec->catdir( $here, ( File::Spec->updir ) x 4 );    # perl/lib/Math/RiceMath -> repository
-    $root = File::Spec->catdir( $here, ( File::Spec->updir ) x 3 );
+    my $root = File::Spec->catdir( $here, ( File::Spec->updir ) x 3 );    # perl/lib/Math/RiceMath -> perl
     push @folders, File::Spec->catdir( $root, 'blib', 'arch' );
     my $repo = File::Spec->catdir( $root, File::Spec->updir );
     push @folders, File::Spec->catdir( $repo, 'target', 'release' ), File::Spec->catdir( $repo, 'target', 'debug' );
