@@ -1,0 +1,9 @@
+name: saddle_shear_stress_batch
+signature: "fn saddle_shear_stress_batch(v: &[f64], r: &[f64], t: &[f64], out: &mut [f64]) -> Result<Option<ElementError>, BatchError>"
+formula: "out[i] = saddle_shear_stress(v[i], r[i], t[i]), same bits"
+units: "N; m; m; result Pa"
+range: "each slice has the length of out; each element in the range of the plain function"
+errors: "BatchError::LengthMismatch{argument}; Ok(Some(ElementError{index, error})) for the first invalid element, whose result is NaN"
+settings: "none (no `_with` form)"
+derivatives: "none"
+citation: "no source; batch form of saddle_shear_stress, see docs/expansion/batch-calls-rs.md"
