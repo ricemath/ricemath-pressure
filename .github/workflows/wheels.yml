@@ -1,0 +1,23 @@
+name: wheels
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Builds and tests the wheels only. It uploads nothing.
+jobs:
+  platform-wheels:
+    uses: ./.github/workflows/platform-wheels.yml
+    with:
+      package-kind: ctypes
+      python-package: pyrmathpressure
+      library-stem: ricemath_pressure_capi
+      c-library-package: ricemath-pressure-capi
+      c-library-dir: capi
+      replay-package: ricemath-pressure
+      replay-results-variable: RICEMATH_PRESSURE_FIXTURE_RESULTS
+      test-command: python -m unittest discover -s python/tests -v
