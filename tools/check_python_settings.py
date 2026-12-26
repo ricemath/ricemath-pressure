@@ -17,8 +17,12 @@ for var in [
 ]:
     del os.environ[var]
 
-import pyrmathpressure as rm
-from pyrmathpressure import ConfigError, Settings, load_env_file
+import pyrmathpressure as rm  # pyright: ignore[reportMissingImports]
+from pyrmathpressure import (  # pyright: ignore[reportMissingImports]
+    ConfigError,
+    Settings,
+    load_env_file,
+)
 
 FAILS = []
 
@@ -89,6 +93,7 @@ def run_features():
     again = Settings()
     again.apply_yaml(s.yaml())
     check(again == s, "yaml round trip")
+    check(Settings.from_env({}) == Settings(), "from_env empty")
     try:
         s.set("constants.gravity", 1.0)
         check(False, "wrong key accepted")
