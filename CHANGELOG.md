@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- R package `ricemathpressure` (`r/`): the functions over the C library with vectors, `std_dev=` for uncertain results, `settings()` and the settings calls, errors of class `ricemath_pressure_error`, and the user page `r/README.md`; the gate installs it into a temporary library and runs testthat (`tools/check_r_package.sh`).
 - Python package: `Settings.describe()` (value, standard deviation, unit, citation and source of each key), the eight `_batch` calls on lists, `array.array` and buffers, the wheel contract test, and the user page `python/README.md` with checked examples.
 - Python package: a wrapper for each public function (`_functions.py`, written by `tools/gen_python_functions.py`), one name for the plain and the uncertain call, enums, `correlation=`, `settings=` and `calibrations()`; see `docs/python.md`.
 

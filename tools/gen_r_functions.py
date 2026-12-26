@@ -166,6 +166,22 @@ def gen_man(names):
             "\\value{A numeric vector, a named list of vectors, or (with \\code{std_dev}) uncertain results.}\n")
 
 
+def gen_readme(names):
+    path = Path(ROOT, "r", "README.md")
+    text = path.read_text(encoding="utf-8")
+    rows = ["| Function | Units |", "|---|---|"]
+    for n in names:
+        units = ""
+        for line in Path(ROOT, "spec", "functions", n + ".yaml").read_text(encoding="utf-8").splitlines():
+            if line.startswith("units:"):
+                units = line.split('"')[1]
+        rows.append(f"| `{n}` | {units} |")
+    a, b = "<!-- functions:start -->", "<!-- functions:end -->"
+    head, rest = text.split(a)
+    tail = rest.split(b)[1]
+    return head + a + "\n" + "\n".join(rows) + "\n" + b + tail
+
+
 def build():
     text = HEADER.read_text(encoding="utf-8")
     plain, props = functions(text)
@@ -177,6 +193,7 @@ def build():
         "r/R/functions.R": rcode,
         "r/R/describe_data.R": gen_describe(),
         "r/NAMESPACE": gen_namespace(names),
+        "r/README.md": gen_readme(names),
         "r/man/ricemath_pressure_functions.Rd": gen_man(names),
     }
 

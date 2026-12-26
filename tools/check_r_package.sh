@@ -27,4 +27,9 @@ unset RICEMATH_CONFIG
 R CMD INSTALL --no-docs --library="$TMP/lib" "$TMP/src" >"$TMP/install.log" 2>&1 || { cat "$TMP/install.log" >&2; exit 1; }
 cd "$TMP/src/tests"
 R_LIBS="$TMP/lib" Rscript -e 'library(testthat); library(ricemathpressure); res <- test_dir("testthat", reporter = "summary", stop_on_failure = TRUE, package = "ricemathpressure", load_package = "installed")'
+echo "== r/README.md: the first line is the mark; each r block runs"
+head -n 1 "$ROOT/r/README.md" | grep -qx '<!-- user-page -->' || { echo "check_r_package: r/README.md lacks the user-page mark" >&2; exit 1; }
+awk '/^```r$/{on=1; next} /^```$/{on=0} on' "$ROOT/r/README.md" >"$TMP/readme.R"
+(cd "$TMP" && R_LIBS="$TMP/lib" Rscript readme.R >"$TMP/readme.out") || { cat "$TMP/readme.out" >&2; exit 1; }
+cat "$TMP/readme.out"
 echo "R package: tests passed"
