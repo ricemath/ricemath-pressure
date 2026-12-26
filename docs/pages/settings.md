@@ -122,6 +122,10 @@ print(s.describe())                                 # or s.describe(as_dict=True
 
 The MATLAB and GNU Octave package has the same settings calls (`settings_from_file`, `settings_from_env`, `settings_set_default`, `settings_yaml`, `settings_describe`); see `matlab/README.md`.
 
+## Perl
+
+The package `Math::RiceMath::Pressure` in `perl/` has the same three ways: `Settings->from_file`, `Settings->from_env` and `apply_yaml`, with `set`, `yaml`, `describe` and `set_default_settings`. Perl reads files and the environment; the C library parses the text. The tests replay `spec/config_cases.tsv`.
+
 ## Excel
 
 The Excel add-in `excel-xll/` gives the settings calls `PRESSURE_SETTINGS_*` (default, set, get, YAML text, file, variables `RICEMATH_PRESSURE_*`, describe); see `excel-xll/README.md`.

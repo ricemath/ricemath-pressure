@@ -14,4 +14,8 @@ The module `piping` uses no calibration set and no setting.
 
 The MATLAB and GNU Octave package `matlab/` ships the same calibration sets, because it calls the same C library.
 
+## Perl
+
+The Perl package lists no calibration set: none is shipped yet (`spec/calibrations/shipped.tsv`).
+
 The Excel add-in `excel-xll/` has no calibration call yet; see `excel-xll/README.md`.
