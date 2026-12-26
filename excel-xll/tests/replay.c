@@ -376,6 +376,15 @@ int main(int argc, char **argv)
         }
         return 0;
     }
+    if (argc > 2 && strcmp(argv[2], "--example") == 0) {
+        /* The two examples of excel-xll/README.md; the gate compares this text with the page. */
+        double a[5] = {50000000.0, 0.0, 0.05, 0.1, 0.05};
+        printf("%.3f\n", call(find_id("lame_hoop_stress"), a, 5)->val.num);
+        double u[10] = {50000000.0, 1000000.0, 0.0, 0.0, 0.05, 0.0, 0.1, 0.0, 0.05, 0.0};
+        LPXLOPER12 r = call(find_id("lame_hoop_stress_u"), u, 10);
+        printf("%.3f %.3f\n", r->val.array.lparray[0].val.num, r->val.array.lparray[1].val.num);
+        return 0;
+    }
     header = slurp("capi/include/ricemath_pressure.h");
     static const char *files[] = {"cylinder", "thickness", "external", "piping"};
     for (size_t i = 0; i < 4; i++) {
