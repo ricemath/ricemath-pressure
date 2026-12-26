@@ -152,10 +152,12 @@ class Settings:
                 for k in _KEYS:
                     if k.startswith(key + "."):
                         self._origin[k] = (label, _unquote(raw))
-        for label, key, _raw in items:
+        touched: set[str] = set()
+        for label, key, _raw in sorted(items, key=lambda i: i[1].endswith("_sd")):
             base = key[:-3] if key.endswith("_sd") else key
-            if base in self._origin:
+            if base in self._origin and base not in touched:
                 self._origin[base] = (label, None)
+                touched.add(base)
 
     def _track_yaml(self, text: bytes, where: str) -> None:
         body = text.decode("utf-8", "replace")
