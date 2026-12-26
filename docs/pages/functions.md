@@ -226,3 +226,5 @@ let bad = saddle_shear_stress_batch(&v, &r, &t, &mut out).unwrap().unwrap();
 assert_eq!(bad.index, 2);          // the third wall is invalid
 assert!(out[2].is_nan() && out[0].is_finite());
 ```
+
+Each function of this page is also in the MATLAB and GNU Octave package `matlab/` as `ricemath.pressure.<name>`; see `matlab/README.md`.

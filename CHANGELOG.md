@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- MATLAB and GNU Octave package `matlab/` (`ricemath.pressure`, not published): one `.m` file for each function over one MEX gateway, written by `tools/gen_matlab.py`; arrays, uncertain numbers, settings, Octave tests and the user page `matlab/README.md`.
+
 - Python package: `Settings.describe()` (value, standard deviation, unit, citation and source of each key), the eight `_batch` calls on lists, `array.array` and buffers, the wheel contract test, and the user page `python/README.md` with checked examples.
 - Python package: a wrapper for each public function (`_functions.py`, written by `tools/gen_python_functions.py`), one name for the plain and the uncertain call, enums, `correlation=`, `settings=` and `calibrations()`; see `docs/python.md`.
 

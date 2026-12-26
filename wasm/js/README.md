@@ -76,6 +76,7 @@ const fromEnv = new Settings().applyEnv(process.env);
 
 `Settings.fromEnvText(text)` reads the text of a `.env` file. `settings.yaml()` writes the settings back as text.
 
+The same library is also available for MATLAB and GNU Octave (`matlab/README.md`).
 ## Licence
 
 MIT OR Apache-2.0.
