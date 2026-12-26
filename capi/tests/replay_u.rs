@@ -7,7 +7,10 @@
     clippy::too_many_lines,
     clippy::float_cmp,
     clippy::type_complexity,
-    clippy::cast_possible_wrap
+    clippy::cast_possible_wrap,
+    clippy::cast_precision_loss,
+    clippy::many_single_char_names,
+    clippy::manual_assert
 )]
 
 use core::ptr::null;
@@ -18,8 +21,8 @@ use ricemath_pressure::piping;
 use ricemath_pressure::thickness::{self, CoverEdge};
 use ricemath_pressure::uncertain::UncertainError;
 use ricemath_pressure_capi::calls::*;
-use ricemath_pressure_capi::{calls_other, calls_u};
 use ricemath_pressure_capi::*;
+use ricemath_pressure_capi::{calls_other, calls_u};
 
 fn ends_of(s: &str) -> (i32, EndCondition) {
     match s {
@@ -52,10 +55,7 @@ fn crit_of(s: &str) -> (i32, Criterion) {
             Criterion::VonMisesClosedEnds,
         )
     } else {
-        (
-            calls_other::RM_PRESSURE_CRITERION_TRESCA,
-            Criterion::Tresca,
-        )
+        (calls_other::RM_PRESSURE_CRITERION_TRESCA, Criterion::Tresca)
     }
 }
 
@@ -126,7 +126,11 @@ fn replay(function: &str, opt: &str, x: &[f64], sd: &[f64], with_corr: bool) {
             let mut m = [[0.0; $n]; $n];
             for (i, row) in m.iter_mut().enumerate() {
                 for (j, c) in row.iter_mut().enumerate() {
-                    *c = if i == j { 1.0 } else { 0.25 / (1.0 + i.abs_diff(j) as f64) };
+                    *c = if i == j {
+                        1.0
+                    } else {
+                        0.25 / (1.0 + i.abs_diff(j) as f64)
+                    };
                 }
             }
             m
@@ -216,55 +220,295 @@ fn replay(function: &str, opt: &str, x: &[f64], sd: &[f64], with_corr: bool) {
         }};
     }
     match function {
-        "lame_radial_stress" => single!(lame_radial_stress, cylinder::lame_radial_stress_propagate, 5, []),
-        "lame_hoop_stress" => single!(lame_hoop_stress, cylinder::lame_hoop_stress_propagate, 5, []),
-        "thick_cylinder_axial_stress" => single!(thick_cylinder_axial_stress, cylinder::thick_cylinder_axial_stress_propagate, 5, [(ends_of(opt).0, ends_of(opt).1)]),
-        "lame_radial_displacement" => single!(lame_radial_displacement, cylinder::lame_radial_displacement_propagate, 7, [(ends_of(opt).0, ends_of(opt).1)]),
-        "thin_wall_required_thickness" => single!(thin_wall_required_thickness, cylinder::thin_wall_required_thickness_propagate, 4, [(shape_of(opt).0, shape_of(opt).1)]),
-        "compound_cylinder_interface_pressure" => single!(compound_cylinder_interface_pressure, cylinder::compound_cylinder_interface_pressure_propagate, 8, []),
+        "lame_radial_stress" => single!(
+            lame_radial_stress,
+            cylinder::lame_radial_stress_propagate,
+            5,
+            []
+        ),
+        "lame_hoop_stress" => single!(
+            lame_hoop_stress,
+            cylinder::lame_hoop_stress_propagate,
+            5,
+            []
+        ),
+        "thick_cylinder_axial_stress" => single!(
+            thick_cylinder_axial_stress,
+            cylinder::thick_cylinder_axial_stress_propagate,
+            5,
+            [(ends_of(opt).0, ends_of(opt).1)]
+        ),
+        "lame_radial_displacement" => single!(
+            lame_radial_displacement,
+            cylinder::lame_radial_displacement_propagate,
+            7,
+            [(ends_of(opt).0, ends_of(opt).1)]
+        ),
+        "thin_wall_required_thickness" => single!(
+            thin_wall_required_thickness,
+            cylinder::thin_wall_required_thickness_propagate,
+            4,
+            [(shape_of(opt).0, shape_of(opt).1)]
+        ),
+        "compound_cylinder_interface_pressure" => single!(
+            compound_cylinder_interface_pressure,
+            cylinder::compound_cylinder_interface_pressure_propagate,
+            8,
+            []
+        ),
         "thin_wall_membrane_stresses" => {
             let (sh, en) = opt.split_once(':').unwrap();
-            multi!(thin_wall_membrane_stresses, cylinder::thin_wall_membrane_stresses_propagate, 3, [(shape_of(sh).0, shape_of(sh).1), (ends_of(en).0, ends_of(en).1)], [hoop, axial, radial]);
+            multi!(
+                thin_wall_membrane_stresses,
+                cylinder::thin_wall_membrane_stresses_propagate,
+                3,
+                [
+                    (shape_of(sh).0, shape_of(sh).1),
+                    (ends_of(en).0, ends_of(en).1)
+                ],
+                [hoop, axial, radial]
+            );
         }
-        "thick_sphere_stresses" => multi!(thick_sphere_stresses, cylinder::thick_sphere_stresses_propagate, 5, [], [radial, hoop]),
-        "thick_cylinder_bore_check" => multi!(thick_cylinder_bore_check, cylinder::thick_cylinder_bore_check_propagate, 6, [(ends_of(opt).0, ends_of(opt).1)], [radial, hoop, axial, von_mises, tresca, safety_factor]),
-        "compound_cylinder_stresses" => multi!(compound_cylinder_stresses, cylinder::compound_cylinder_stresses_propagate, 11, [], [radial, hoop]),
-        "cylinder_thickness_hoop" => single!(cylinder_thickness_hoop, thickness::cylinder_thickness_hoop_propagate, 4, []),
-        "cylinder_thickness_axial" => single!(cylinder_thickness_axial, thickness::cylinder_thickness_axial_propagate, 4, []),
-        "sphere_thickness" => single!(sphere_thickness, thickness::sphere_thickness_propagate, 4, []),
-        "cylinder_pressure_hoop" => single!(cylinder_pressure_hoop, thickness::cylinder_pressure_hoop_propagate, 4, []),
-        "cylinder_pressure_axial" => single!(cylinder_pressure_axial, thickness::cylinder_pressure_axial_propagate, 4, []),
+        "thick_sphere_stresses" => multi!(
+            thick_sphere_stresses,
+            cylinder::thick_sphere_stresses_propagate,
+            5,
+            [],
+            [radial, hoop]
+        ),
+        "thick_cylinder_bore_check" => multi!(
+            thick_cylinder_bore_check,
+            cylinder::thick_cylinder_bore_check_propagate,
+            6,
+            [(ends_of(opt).0, ends_of(opt).1)],
+            [radial, hoop, axial, von_mises, tresca, safety_factor]
+        ),
+        "compound_cylinder_stresses" => multi!(
+            compound_cylinder_stresses,
+            cylinder::compound_cylinder_stresses_propagate,
+            11,
+            [],
+            [radial, hoop]
+        ),
+        "cylinder_thickness_hoop" => single!(
+            cylinder_thickness_hoop,
+            thickness::cylinder_thickness_hoop_propagate,
+            4,
+            []
+        ),
+        "cylinder_thickness_axial" => single!(
+            cylinder_thickness_axial,
+            thickness::cylinder_thickness_axial_propagate,
+            4,
+            []
+        ),
+        "sphere_thickness" => single!(
+            sphere_thickness,
+            thickness::sphere_thickness_propagate,
+            4,
+            []
+        ),
+        "cylinder_pressure_hoop" => single!(
+            cylinder_pressure_hoop,
+            thickness::cylinder_pressure_hoop_propagate,
+            4,
+            []
+        ),
+        "cylinder_pressure_axial" => single!(
+            cylinder_pressure_axial,
+            thickness::cylinder_pressure_axial_propagate,
+            4,
+            []
+        ),
         "sphere_pressure" => single!(sphere_pressure, thickness::sphere_pressure_propagate, 4, []),
-        "ellipsoidal_head_thickness" => single!(ellipsoidal_head_thickness, thickness::ellipsoidal_head_thickness_propagate, 5, []),
-        "ellipsoidal_head_pressure" => single!(ellipsoidal_head_pressure, thickness::ellipsoidal_head_pressure_propagate, 5, []),
-        "conical_shell_thickness" => single!(conical_shell_thickness, thickness::conical_shell_thickness_propagate, 5, []),
-        "conical_shell_pressure" => single!(conical_shell_pressure, thickness::conical_shell_pressure_propagate, 5, []),
-        "flat_circular_cover_thickness" => single!(flat_circular_cover_thickness, thickness::flat_circular_cover_thickness_propagate, 5, [(edge_of(opt).0, edge_of(opt).1)]),
-        "flat_circular_cover_pressure" => single!(flat_circular_cover_pressure, thickness::flat_circular_cover_pressure_propagate, 5, [(edge_of(opt).0, edge_of(opt).1)]),
-        "ellipsoidal_head_stresses" => multi!(ellipsoidal_head_stresses, thickness::ellipsoidal_head_stresses_propagate, 4, [], [crown, equator_meridian, equator_hoop]),
-        "conical_shell_stresses" => multi!(conical_shell_stresses, thickness::conical_shell_stresses_propagate, 4, [], [hoop, meridian]),
-        "opening_area_balance" => multi!(opening_area_balance, thickness::opening_area_balance_propagate, 8, [], [removed, shell, nozzle, extra, spare, difference]),
-        "flange_bolt_loads" => multi!(flange_bolt_loads, thickness::flange_bolt_loads_propagate, 6, [], [operating, seating, governing, bolt_area]),
-        "external_collapse_long" => single!(external_collapse_long, external::external_collapse_long_propagate, 4, []),
-        "external_collapse_finite" => single!(external_collapse_finite, external::external_collapse_finite_propagate, 5, []),
-        "external_strain_factor" => single!(external_strain_factor, external::external_strain_factor_propagate, 4, []),
-        "autofrettage_pressure" => single!(autofrettage_pressure, limit::autofrettage_pressure_propagate, 4, [(crit_of(opt).0, crit_of(opt).1)]),
-        "full_yield_pressure" => single!(full_yield_pressure, limit::full_yield_pressure_propagate, 3, [(crit_of(opt).0, crit_of(opt).1)]),
-        "autofrettage_residual_stresses" => multi!(autofrettage_residual_stresses, limit::autofrettage_residual_stresses_propagate, 5, [(crit_of(opt).0, crit_of(opt).1)], [radial, hoop]),
-        "thick_cylinder_thermal_stress" => multi!(thick_cylinder_thermal_stress, limit::thick_cylinder_thermal_stress_propagate, 7, [], [radial, hoop, axial]),
-        "pipe_pressure_thickness" => single!(pipe_pressure_thickness, piping::pipe_pressure_thickness_propagate, 3, []),
-        "pipe_pressure_thickness_simple" => single!(pipe_pressure_thickness_simple, piping::pipe_pressure_thickness_simple_propagate, 3, []),
-        "pipe_pressure_from_thickness" => single!(pipe_pressure_from_thickness, piping::pipe_pressure_from_thickness_propagate, 3, []),
-        "pipe_thickness_with_allowances" => single!(pipe_thickness_with_allowances, piping::pipe_thickness_with_allowances_propagate, 2, []),
-        "pipe_order_thickness" => single!(pipe_order_thickness, piping::pipe_order_thickness_propagate, 2, []),
-        "pipe_bending_stress" => single!(pipe_bending_stress, piping::pipe_bending_stress_propagate, 5, []),
-        "pipe_torsion_stress" => single!(pipe_torsion_stress, piping::pipe_torsion_stress_propagate, 2, []),
-        "pipe_displacement_stress" => single!(pipe_displacement_stress, piping::pipe_displacement_stress_propagate, 3, []),
-        "pipe_sustained_stress" => single!(pipe_sustained_stress, piping::pipe_sustained_stress_propagate, 11, []),
-        "saddle_longitudinal_stress" => single!(saddle_longitudinal_stress, piping::saddle_longitudinal_stress_propagate, 4, []),
-        "saddle_shear_stress" => single!(saddle_shear_stress, piping::saddle_shear_stress_propagate, 3, []),
-        "pipe_sustained_check" => multi!(pipe_sustained_check, piping::pipe_sustained_check_propagate, 2, [], [ratio, margin]),
-        "saddle_bending_moments" => multi!(saddle_bending_moments, piping::saddle_bending_moments_propagate, 5, [], [midspan, saddle]),
+        "ellipsoidal_head_thickness" => single!(
+            ellipsoidal_head_thickness,
+            thickness::ellipsoidal_head_thickness_propagate,
+            5,
+            []
+        ),
+        "ellipsoidal_head_pressure" => single!(
+            ellipsoidal_head_pressure,
+            thickness::ellipsoidal_head_pressure_propagate,
+            5,
+            []
+        ),
+        "conical_shell_thickness" => single!(
+            conical_shell_thickness,
+            thickness::conical_shell_thickness_propagate,
+            5,
+            []
+        ),
+        "conical_shell_pressure" => single!(
+            conical_shell_pressure,
+            thickness::conical_shell_pressure_propagate,
+            5,
+            []
+        ),
+        "flat_circular_cover_thickness" => single!(
+            flat_circular_cover_thickness,
+            thickness::flat_circular_cover_thickness_propagate,
+            5,
+            [(edge_of(opt).0, edge_of(opt).1)]
+        ),
+        "flat_circular_cover_pressure" => single!(
+            flat_circular_cover_pressure,
+            thickness::flat_circular_cover_pressure_propagate,
+            5,
+            [(edge_of(opt).0, edge_of(opt).1)]
+        ),
+        "ellipsoidal_head_stresses" => multi!(
+            ellipsoidal_head_stresses,
+            thickness::ellipsoidal_head_stresses_propagate,
+            4,
+            [],
+            [crown, equator_meridian, equator_hoop]
+        ),
+        "conical_shell_stresses" => multi!(
+            conical_shell_stresses,
+            thickness::conical_shell_stresses_propagate,
+            4,
+            [],
+            [hoop, meridian]
+        ),
+        "opening_area_balance" => multi!(
+            opening_area_balance,
+            thickness::opening_area_balance_propagate,
+            8,
+            [],
+            [removed, shell, nozzle, extra, spare, difference]
+        ),
+        "flange_bolt_loads" => multi!(
+            flange_bolt_loads,
+            thickness::flange_bolt_loads_propagate,
+            6,
+            [],
+            [operating, seating, governing, bolt_area]
+        ),
+        "external_collapse_long" => single!(
+            external_collapse_long,
+            external::external_collapse_long_propagate,
+            4,
+            []
+        ),
+        "external_collapse_finite" => single!(
+            external_collapse_finite,
+            external::external_collapse_finite_propagate,
+            5,
+            []
+        ),
+        "external_strain_factor" => single!(
+            external_strain_factor,
+            external::external_strain_factor_propagate,
+            4,
+            []
+        ),
+        "autofrettage_pressure" => single!(
+            autofrettage_pressure,
+            limit::autofrettage_pressure_propagate,
+            4,
+            [(crit_of(opt).0, crit_of(opt).1)]
+        ),
+        "full_yield_pressure" => single!(
+            full_yield_pressure,
+            limit::full_yield_pressure_propagate,
+            3,
+            [(crit_of(opt).0, crit_of(opt).1)]
+        ),
+        "autofrettage_residual_stresses" => multi!(
+            autofrettage_residual_stresses,
+            limit::autofrettage_residual_stresses_propagate,
+            5,
+            [(crit_of(opt).0, crit_of(opt).1)],
+            [radial, hoop]
+        ),
+        "thick_cylinder_thermal_stress" => multi!(
+            thick_cylinder_thermal_stress,
+            limit::thick_cylinder_thermal_stress_propagate,
+            7,
+            [],
+            [radial, hoop, axial]
+        ),
+        "pipe_pressure_thickness" => single!(
+            pipe_pressure_thickness,
+            piping::pipe_pressure_thickness_propagate,
+            3,
+            []
+        ),
+        "pipe_pressure_thickness_simple" => single!(
+            pipe_pressure_thickness_simple,
+            piping::pipe_pressure_thickness_simple_propagate,
+            3,
+            []
+        ),
+        "pipe_pressure_from_thickness" => single!(
+            pipe_pressure_from_thickness,
+            piping::pipe_pressure_from_thickness_propagate,
+            3,
+            []
+        ),
+        "pipe_thickness_with_allowances" => single!(
+            pipe_thickness_with_allowances,
+            piping::pipe_thickness_with_allowances_propagate,
+            2,
+            []
+        ),
+        "pipe_order_thickness" => single!(
+            pipe_order_thickness,
+            piping::pipe_order_thickness_propagate,
+            2,
+            []
+        ),
+        "pipe_bending_stress" => single!(
+            pipe_bending_stress,
+            piping::pipe_bending_stress_propagate,
+            5,
+            []
+        ),
+        "pipe_torsion_stress" => single!(
+            pipe_torsion_stress,
+            piping::pipe_torsion_stress_propagate,
+            2,
+            []
+        ),
+        "pipe_displacement_stress" => single!(
+            pipe_displacement_stress,
+            piping::pipe_displacement_stress_propagate,
+            3,
+            []
+        ),
+        "pipe_sustained_stress" => single!(
+            pipe_sustained_stress,
+            piping::pipe_sustained_stress_propagate,
+            11,
+            []
+        ),
+        "saddle_longitudinal_stress" => single!(
+            saddle_longitudinal_stress,
+            piping::saddle_longitudinal_stress_propagate,
+            4,
+            []
+        ),
+        "saddle_shear_stress" => single!(
+            saddle_shear_stress,
+            piping::saddle_shear_stress_propagate,
+            3,
+            []
+        ),
+        "pipe_sustained_check" => multi!(
+            pipe_sustained_check,
+            piping::pipe_sustained_check_propagate,
+            2,
+            [],
+            [ratio, margin]
+        ),
+        "saddle_bending_moments" => multi!(
+            saddle_bending_moments,
+            piping::saddle_bending_moments_propagate,
+            5,
+            [],
+            [midspan, saddle]
+        ),
         other => panic!("no replay for {other}"),
     }
 }
@@ -304,10 +548,13 @@ fn the_exports_replay_the_reference_files_with_the_bits_of_the_rust_call() {
 
 /// The names of the table rows of `calls_u.rs`.
 fn table() -> std::collections::BTreeSet<String> {
-    let src = std::fs::read_to_string(format!("{}/src/calls_u.rs", env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let src =
+        std::fs::read_to_string(format!("{}/src/calls_u.rs", env!("CARGO_MANIFEST_DIR"))).unwrap();
     src.lines()
         .filter_map(|l| {
-            let l = l.strip_prefix("single!(").or_else(|| l.strip_prefix("multi!("))?;
+            let l = l
+                .strip_prefix("single!(")
+                .or_else(|| l.strip_prefix("multi!("))?;
             Some(l.split(',').next()?.to_string())
         })
         .collect()
@@ -317,8 +564,19 @@ fn table() -> std::collections::BTreeSet<String> {
 fn the_table_has_a_row_for_each_public_form_of_the_crate() {
     let mut found = std::collections::BTreeSet::new();
     let mut budgets = vec![];
-    for m in ["cylinder", "thickness", "external", "limit", "piping", "uncertain", "exact", "settings", "config"] {
-        let src = std::fs::read_to_string(format!("{}/../src/{m}.rs", env!("CARGO_MANIFEST_DIR"))).unwrap();
+    for m in [
+        "cylinder",
+        "thickness",
+        "external",
+        "limit",
+        "piping",
+        "uncertain",
+        "exact",
+        "settings",
+        "config",
+    ] {
+        let src = std::fs::read_to_string(format!("{}/../src/{m}.rs", env!("CARGO_MANIFEST_DIR")))
+            .unwrap();
         for l in src.lines().filter(|l| !l.trim_start().starts_with("//")) {
             for word in l.split(|c: char| !(c.is_alphanumeric() || c == '_')) {
                 if let Some(n) = word.strip_suffix("_propagate").filter(|n| !n.is_empty()) {
@@ -330,9 +588,13 @@ fn the_table_has_a_row_for_each_public_form_of_the_crate() {
             }
         }
     }
-    assert!(budgets.is_empty(), "a `_budget` function needs a table row: {budgets:?}");
+    assert!(
+        budgets.is_empty(),
+        "a `_budget` function needs a table row: {budgets:?}"
+    );
     assert_eq!(table(), found);
-    let reference: std::collections::BTreeSet<String> = reference_rows().into_iter().map(|r| r.0).collect();
+    let reference: std::collections::BTreeSet<String> =
+        reference_rows().into_iter().map(|r| r.0).collect();
     assert_eq!(table(), reference, "each row has reference data");
 }
 
@@ -346,11 +608,23 @@ fn a_u_call_with_exact_inputs_gives_the_value_of_the_plain_call() {
     // SAFETY: all pointers point to live values.
     unsafe {
         assert_eq!(
-            calls_other::rm_pressure_pipe_pressure_thickness(5e6, 0.2191, 138e6, &raw mut plain, &raw mut d),
+            calls_other::rm_pressure_pipe_pressure_thickness(
+                5e6,
+                0.2191,
+                138e6,
+                &raw mut plain,
+                &raw mut d
+            ),
             0
         );
         assert_eq!(
-            calls_u::pipe_pressure_thickness::u(m(5e6, 0.0), m(0.2191, 0.0), m(138e6, 0.0), &raw mut o, &raw mut d),
+            calls_u::pipe_pressure_thickness::u(
+                m(5e6, 0.0),
+                m(0.2191, 0.0),
+                m(138e6, 0.0),
+                &raw mut o,
+                &raw mut d
+            ),
             0
         );
     }
@@ -365,7 +639,13 @@ fn a_u_call_with_exact_inputs_gives_the_value_of_the_plain_call() {
     .unwrap();
     // SAFETY: all pointers point to live values.
     let st = unsafe {
-        calls_u::pipe_pressure_thickness::u(m(5e6, 1e4), m(0.2191, 1e-4), m(138e6, 1e6), &raw mut o, &raw mut d)
+        calls_u::pipe_pressure_thickness::u(
+            m(5e6, 1e4),
+            m(0.2191, 1e-4),
+            m(138e6, 1e6),
+            &raw mut o,
+            &raw mut d,
+        )
     };
     assert_eq!(st, 0);
     assert_eq!(o.value.to_bits(), want.value.to_bits());
@@ -379,7 +659,13 @@ fn a_warning_is_a_field_of_the_result_and_not_an_error() {
     // p = 1 MPa +/- 1 MPa: two standard deviations leave the range of `p` (0 and above).
     // SAFETY: all pointers point to live values.
     let st = unsafe {
-        calls_u::pipe_pressure_thickness::u(m(1e6, 1e6), m(0.2191, 0.0), m(138e6, 0.0), &raw mut o, &raw mut d)
+        calls_u::pipe_pressure_thickness::u(
+            m(1e6, 1e6),
+            m(0.2191, 0.0),
+            m(138e6, 0.0),
+            &raw mut o,
+            &raw mut d,
+        )
     };
     assert_eq!(st, 0);
     assert_eq!(o.warning_kind, RM_PRESSURE_WARN_NEAR_LIMIT);
@@ -398,14 +684,33 @@ fn an_output_that_is_not_available_has_its_own_status_and_a_reason_in_the_detail
     // SAFETY: all pointers point to live values.
     let st = unsafe {
         calls_u::thick_cylinder_bore_check::propagate(
-            v.as_ptr(), s.as_ptr(), null(), RM_PRESSURE_ENDS_CLOSED, o.as_mut_ptr(), g.as_mut_ptr(), &raw mut d,
+            v.as_ptr(),
+            s.as_ptr(),
+            null(),
+            RM_PRESSURE_ENDS_CLOSED,
+            o.as_mut_ptr(),
+            g.as_mut_ptr(),
+            &raw mut d,
         )
     };
     assert_eq!(st, 0, "an unavailable output is not an error");
-    let first = o.iter().position(|f| f.status == RM_PRESSURE_ERR_UNAVAILABLE).expect("one output is unavailable");
+    let first = o
+        .iter()
+        .position(|f| f.status == RM_PRESSURE_ERR_UNAVAILABLE)
+        .expect("one output is unavailable");
     assert_eq!(d.kind, RM_PRESSURE_ERR_UNAVAILABLE);
-    assert_eq!(text(&d.argument), ["radial", "hoop", "axial", "von_mises", "tresca", "safety_factor"][first]);
-    assert!(!text(&d.reason).is_empty());
+    assert_eq!(
+        text(&d.argument),
+        [
+            "radial",
+            "hoop",
+            "axial",
+            "von_mises",
+            "tresca",
+            "safety_factor"
+        ][first]
+    );
+    assert_ne!(text(&d.reason), "");
 }
 
 #[test]
@@ -417,19 +722,67 @@ fn bad_inputs_give_their_status_and_leave_the_outputs() {
     let bad = [-1.0, 0.0, 0.0];
     // SAFETY: all pointers point to live values.
     unsafe {
-        let st = calls_u::pipe_pressure_thickness::propagate(v.as_ptr(), bad.as_ptr(), null(), &raw mut o, g.as_mut_ptr(), &raw mut d);
-        assert_eq!((st, d.kind), (RM_PRESSURE_ERR_BAD_STD_DEV, RM_PRESSURE_ERR_BAD_STD_DEV));
+        let st = calls_u::pipe_pressure_thickness::propagate(
+            v.as_ptr(),
+            bad.as_ptr(),
+            null(),
+            &raw mut o,
+            g.as_mut_ptr(),
+            &raw mut d,
+        );
+        assert_eq!(
+            (st, d.kind),
+            (RM_PRESSURE_ERR_BAD_STD_DEV, RM_PRESSURE_ERR_BAD_STD_DEV)
+        );
         let sd = [1.0, 0.0, 0.0];
         let skew = [1.0, 0.5, 0.0, 0.1, 1.0, 0.0, 0.0, 0.0, 1.0];
-        let st = calls_u::pipe_pressure_thickness::propagate(v.as_ptr(), sd.as_ptr(), skew.as_ptr(), &raw mut o, g.as_mut_ptr(), &raw mut d);
+        let st = calls_u::pipe_pressure_thickness::propagate(
+            v.as_ptr(),
+            sd.as_ptr(),
+            skew.as_ptr(),
+            &raw mut o,
+            g.as_mut_ptr(),
+            &raw mut d,
+        );
         assert_eq!(st, RM_PRESSURE_ERR_BAD_CORRELATION);
-        let st = calls_u::pipe_pressure_thickness::propagate(null(), sd.as_ptr(), null(), &raw mut o, g.as_mut_ptr(), &raw mut d);
+        let st = calls_u::pipe_pressure_thickness::propagate(
+            null(),
+            sd.as_ptr(),
+            null(),
+            &raw mut o,
+            g.as_mut_ptr(),
+            &raw mut d,
+        );
         assert_eq!(st, RM_PRESSURE_ERR_NULL_POINTER);
-        let st = calls_u::pipe_pressure_thickness::propagate(v.as_ptr(), sd.as_ptr(), null(), null_mut_u(), g.as_mut_ptr(), &raw mut d);
+        let st = calls_u::pipe_pressure_thickness::propagate(
+            v.as_ptr(),
+            sd.as_ptr(),
+            null(),
+            null_mut_u(),
+            g.as_mut_ptr(),
+            &raw mut d,
+        );
         assert_eq!(st, RM_PRESSURE_ERR_NULL_POINTER);
-        let st = calls_u::lame_hoop_stress::u(m(1.0, 0.0), m(0.0, 0.0), m(0.05, 0.0), m(0.1, 0.0), m(0.07, 0.0), &raw mut o, &raw mut d);
+        let st = calls_u::lame_hoop_stress::u(
+            m(1.0, 0.0),
+            m(0.0, 0.0),
+            m(0.05, 0.0),
+            m(0.1, 0.0),
+            m(0.07, 0.0),
+            &raw mut o,
+            &raw mut d,
+        );
         assert_eq!(st, 0);
-        let st = calls_u::thick_cylinder_axial_stress::u(m(1.0, 0.0), m(0.0, 0.0), m(0.05, 0.0), m(0.1, 0.0), m(0.3, 0.0), 99, &raw mut o, &raw mut d);
+        let st = calls_u::thick_cylinder_axial_stress::u(
+            m(1.0, 0.0),
+            m(0.0, 0.0),
+            m(0.05, 0.0),
+            m(0.1, 0.0),
+            m(0.3, 0.0),
+            99,
+            &raw mut o,
+            &raw mut d,
+        );
         assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
     }
     assert_eq!(g, [7.0; 3]);

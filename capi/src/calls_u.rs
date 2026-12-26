@@ -264,49 +264,95 @@ macro_rules! multi {
 // `tools/gen_capi.py` reads these lines; keep one row on one line.
 // single!(name, rust _u, rust _propagate, [inputs], [enum = converter], [inputs after the enum]);
 // multi!(name, rust _u, rust _propagate, [inputs], [enum = converter], [inputs after the enum], [outputs]);
+#[rustfmt::skip]
 single!(lame_radial_stress, cylinder::lame_radial_stress_u, cylinder::lame_radial_stress_propagate, [p_i, p_o, r_i, r_o, r], [], []);
+#[rustfmt::skip]
 single!(lame_hoop_stress, cylinder::lame_hoop_stress_u, cylinder::lame_hoop_stress_propagate, [p_i, p_o, r_i, r_o, r], [], []);
+#[rustfmt::skip]
 single!(thick_cylinder_axial_stress, cylinder::thick_cylinder_axial_stress_u, cylinder::thick_cylinder_axial_stress_propagate, [p_i, p_o, r_i, r_o, nu], [ends = to_ends], []);
+#[rustfmt::skip]
 single!(lame_radial_displacement, cylinder::lame_radial_displacement_u, cylinder::lame_radial_displacement_propagate, [p_i, p_o, r_i, r_o, r, e_modulus, nu], [ends = to_ends], []);
+#[rustfmt::skip]
 single!(thin_wall_required_thickness, cylinder::thin_wall_required_thickness_u, cylinder::thin_wall_required_thickness_propagate, [p, r, sigma_allow, joint_efficiency], [shape = to_shape], []);
+#[rustfmt::skip]
 single!(compound_cylinder_interface_pressure, cylinder::compound_cylinder_interface_pressure_u, cylinder::compound_cylinder_interface_pressure_propagate, [delta, r_i, r_c, r_o, e_inner, nu_inner, e_outer, nu_outer], [], []);
+#[rustfmt::skip]
 multi!(thin_wall_membrane_stresses, cylinder::thin_wall_membrane_stresses_u, cylinder::thin_wall_membrane_stresses_propagate, [p, r, t], [shape = to_shape, ends = to_ends], [], [hoop, axial, radial]);
+#[rustfmt::skip]
 multi!(thick_sphere_stresses, cylinder::thick_sphere_stresses_u, cylinder::thick_sphere_stresses_propagate, [p_i, p_o, r_i, r_o, r], [], [], [radial, hoop]);
+#[rustfmt::skip]
 multi!(thick_cylinder_bore_check, cylinder::thick_cylinder_bore_check_u, cylinder::thick_cylinder_bore_check_propagate, [p_i, p_o, r_i, r_o, nu, sy], [ends = to_ends], [], [radial, hoop, axial, von_mises, tresca, safety_factor]);
+#[rustfmt::skip]
 multi!(compound_cylinder_stresses, cylinder::compound_cylinder_stresses_u, cylinder::compound_cylinder_stresses_propagate, [delta, p_i, p_o, r_i, r_c, r_o, e_inner, nu_inner, e_outer, nu_outer, r], [], [], [radial, hoop]);
+#[rustfmt::skip]
 single!(cylinder_thickness_hoop, thickness::cylinder_thickness_hoop_u, thickness::cylinder_thickness_hoop_propagate, [p, r, s, e], [], []);
+#[rustfmt::skip]
 single!(cylinder_thickness_axial, thickness::cylinder_thickness_axial_u, thickness::cylinder_thickness_axial_propagate, [p, r, s, e], [], []);
+#[rustfmt::skip]
 single!(sphere_thickness, thickness::sphere_thickness_u, thickness::sphere_thickness_propagate, [p, r, s, e], [], []);
+#[rustfmt::skip]
 single!(cylinder_pressure_hoop, thickness::cylinder_pressure_hoop_u, thickness::cylinder_pressure_hoop_propagate, [t, r, s, e], [], []);
+#[rustfmt::skip]
 single!(cylinder_pressure_axial, thickness::cylinder_pressure_axial_u, thickness::cylinder_pressure_axial_propagate, [t, r, s, e], [], []);
+#[rustfmt::skip]
 single!(sphere_pressure, thickness::sphere_pressure_u, thickness::sphere_pressure_propagate, [t, r, s, e], [], []);
+#[rustfmt::skip]
 single!(ellipsoidal_head_thickness, thickness::ellipsoidal_head_thickness_u, thickness::ellipsoidal_head_thickness_propagate, [p, a, b, s, e], [], []);
+#[rustfmt::skip]
 single!(ellipsoidal_head_pressure, thickness::ellipsoidal_head_pressure_u, thickness::ellipsoidal_head_pressure_propagate, [t, a, b, s, e], [], []);
+#[rustfmt::skip]
 single!(conical_shell_thickness, thickness::conical_shell_thickness_u, thickness::conical_shell_thickness_propagate, [p, r, s, e, alpha], [], []);
+#[rustfmt::skip]
 single!(conical_shell_pressure, thickness::conical_shell_pressure_u, thickness::conical_shell_pressure_propagate, [t, r, s, e, alpha], [], []);
+#[rustfmt::skip]
 single!(flat_circular_cover_thickness, thickness::flat_circular_cover_thickness_u, thickness::flat_circular_cover_thickness_propagate, [p, a, s, e, nu], [edge = to_edge], []);
+#[rustfmt::skip]
 single!(flat_circular_cover_pressure, thickness::flat_circular_cover_pressure_u, thickness::flat_circular_cover_pressure_propagate, [t, a, s, e, nu], [edge = to_edge], []);
+#[rustfmt::skip]
 multi!(ellipsoidal_head_stresses, thickness::ellipsoidal_head_stresses_u, thickness::ellipsoidal_head_stresses_propagate, [p, a, b, t], [], [], [crown, equator_meridian, equator_hoop]);
+#[rustfmt::skip]
 multi!(conical_shell_stresses, thickness::conical_shell_stresses_u, thickness::conical_shell_stresses_propagate, [p, r, t, alpha], [], [], [hoop, meridian]);
+#[rustfmt::skip]
 multi!(opening_area_balance, thickness::opening_area_balance_u, thickness::opening_area_balance_propagate, [d, t_r, t, width, t_n, t_rn, height, extra], [], [], [removed, shell, nozzle, extra, spare, difference]);
+#[rustfmt::skip]
 multi!(flange_bolt_loads, thickness::flange_bolt_loads_u, thickness::flange_bolt_loads_propagate, [g, b, p, gasket_stress_operation, gasket_stress_seating, bolt_stress], [], [], [operating, seating, governing, bolt_area]);
+#[rustfmt::skip]
 single!(external_collapse_long, external::external_collapse_long_u, external::external_collapse_long_propagate, [e, nu, t, d], [], []);
+#[rustfmt::skip]
 single!(external_collapse_finite, external::external_collapse_finite_u, external::external_collapse_finite_propagate, [e, nu, t, d, length], [], []);
+#[rustfmt::skip]
 single!(external_strain_factor, external::external_strain_factor_u, external::external_strain_factor_propagate, [nu, d, t, length], [], []);
+#[rustfmt::skip]
 single!(autofrettage_pressure, limit::autofrettage_pressure_u, limit::autofrettage_pressure_propagate, [r_i, r_o, c, sy], [criterion = to_criterion], []);
+#[rustfmt::skip]
 single!(full_yield_pressure, limit::full_yield_pressure_u, limit::full_yield_pressure_propagate, [r_i, r_o, sy], [criterion = to_criterion], []);
+#[rustfmt::skip]
 multi!(autofrettage_residual_stresses, limit::autofrettage_residual_stresses_u, limit::autofrettage_residual_stresses_propagate, [r_i, r_o, c, sy], [criterion = to_criterion], [r], [radial, hoop]);
+#[rustfmt::skip]
 multi!(thick_cylinder_thermal_stress, limit::thick_cylinder_thermal_stress_u, limit::thick_cylinder_thermal_stress_propagate, [e, alpha, nu, r_i, r_o, dt, r], [], [], [radial, hoop, axial]);
+#[rustfmt::skip]
 single!(pipe_pressure_thickness, piping::pipe_pressure_thickness_u, piping::pipe_pressure_thickness_propagate, [p, d_o, s], [], []);
+#[rustfmt::skip]
 single!(pipe_pressure_thickness_simple, piping::pipe_pressure_thickness_simple_u, piping::pipe_pressure_thickness_simple_propagate, [p, d_o, s], [], []);
+#[rustfmt::skip]
 single!(pipe_pressure_from_thickness, piping::pipe_pressure_from_thickness_u, piping::pipe_pressure_from_thickness_propagate, [t, d_o, s], [], []);
+#[rustfmt::skip]
 single!(pipe_thickness_with_allowances, piping::pipe_thickness_with_allowances_u, piping::pipe_thickness_with_allowances_propagate, [t, c], [], []);
+#[rustfmt::skip]
 single!(pipe_order_thickness, piping::pipe_order_thickness_u, piping::pipe_order_thickness_propagate, [t_m, tol], [], []);
+#[rustfmt::skip]
 single!(pipe_bending_stress, piping::pipe_bending_stress_u, piping::pipe_bending_stress_propagate, [m_in, m_out, i_in, i_out, z], [], []);
+#[rustfmt::skip]
 single!(pipe_torsion_stress, piping::pipe_torsion_stress_u, piping::pipe_torsion_stress_propagate, [m_t, z], [], []);
+#[rustfmt::skip]
 single!(pipe_displacement_stress, piping::pipe_displacement_stress_u, piping::pipe_displacement_stress_propagate, [s_a, s_b, s_t], [], []);
+#[rustfmt::skip]
 single!(pipe_sustained_stress, piping::pipe_sustained_stress_u, piping::pipe_sustained_stress_propagate, [p, d, t, f_axial, m_in, m_out, m_t, i_in, i_out, area, z], [], []);
+#[rustfmt::skip]
 single!(saddle_longitudinal_stress, piping::saddle_longitudinal_stress_u, piping::saddle_longitudinal_stress_propagate, [m, r, t, k1], [], []);
+#[rustfmt::skip]
 single!(saddle_shear_stress, piping::saddle_shear_stress_u, piping::saddle_shear_stress_propagate, [v, r, t], [], []);
+#[rustfmt::skip]
 multi!(pipe_sustained_check, piping::pipe_sustained_check_u, piping::pipe_sustained_check_propagate, [s_l, s_h], [], [], [ratio, margin]);
+#[rustfmt::skip]
 multi!(saddle_bending_moments, piping::saddle_bending_moments_u, piping::saddle_bending_moments_propagate, [q, l, r, h, a], [], [], [midspan, saddle]);
