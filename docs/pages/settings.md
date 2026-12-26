@@ -121,3 +121,7 @@ print(s.describe())                                 # or s.describe(as_dict=True
 `describe()` gives, for each key, the value, the standard deviation, the unit, the citation and where the value came from: `default`, `file <path> line <n>`, `environment variable <name>` or `program`. A value that a program or a file sets for one key has no citation. Use it to say in a paper which numbers were used. One call can take `settings=`; see `python/README.md`.
 
 In COBOL the settings are the calls `rm_pressure_settings_*` of the C library; see `cobol/README.md`.
+
+## Excel
+
+The Excel add-in `excel-xll/` gives the settings calls `PRESSURE_SETTINGS_*` (default, set, get, YAML text, file, variables `RICEMATH_PRESSURE_*`, describe); see `excel-xll/README.md`.
