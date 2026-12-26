@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python package: a wrapper for each public function (`_functions.py`, written by `tools/gen_python_functions.py`), one name for the plain and the uncertain call, enums, `correlation=`, `settings=` and `calibrations()`; see `docs/python.md`.
+
 - Python package `pyrmathpressure` (`python/`): `Settings`, the module object `settings`, `load_env_file` and errors that are a `ValueError`; see `docs/python.md`.
 
 - The rules of the library: settings with cited constants (`spec/settings.md`), uncertainty and exact numbers (`spec/uncertainty.md`), the first set of constants and the planner records of the calibrations.

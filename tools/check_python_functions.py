@@ -115,6 +115,21 @@ def main():
             check(False, f"{name}: invalid input accepted")
         except rm.CallError as e:
             check(e.kind in ("NotFinite", "OutOfRange"), f"{name}: error kind {e.kind}")
+    # the two functions without a reference row: an invalid input, and no uncertain form
+    nan = float("nan")
+    for fn, args in (
+        (rm.external_collapse, (nan, 0.3, 0.01, 0.5, 3.0)),
+        (rm.largest_unsupported_length, (1e6, nan, 0.3, 0.01, 0.5, 3.0)),
+    ):
+        try:
+            fn(*args)
+            check(False, f"{fn.__name__}: invalid input accepted")
+        except rm.CallError as e:
+            check(e.kind in ("NotFinite", "OutOfRange"), f"{fn.__name__}: error kind {e.kind}")
+        try:
+            fn(*[rm.Measured(a, 0.0) if a == a else a for a in args])
+        except rm.CallError as e:
+            check(e.kind in ("Unavailable", "NotFinite", "OutOfRange"), f"{fn.__name__}: kind {e.kind}")
     exported = {n for n in dir(rm) if not n.startswith("_") and callable(getattr(rm, n))}
     functions = {line.split()[1][len("rm_pressure_"):] for line in header_functions()}
     check(not (functions - exported), f"not exported: {sorted(functions - exported)}")
