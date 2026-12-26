@@ -1,0 +1,9 @@
+name: pipe_displacement_stress_batch
+signature: "fn pipe_displacement_stress_batch(s_a: &[f64], s_b: &[f64], s_t: &[f64], out: &mut [f64]) -> Result<Option<ElementError>, BatchError>"
+formula: "out[i] = pipe_displacement_stress(s_a[i], s_b[i], s_t[i]), same bits"
+units: "Pa; Pa; Pa; result Pa"
+range: "each slice has the length of out; each element in the range of the plain function"
+errors: "BatchError::LengthMismatch{argument}; Ok(Some(ElementError{index, error})) for the first invalid element, whose result is NaN"
+settings: "none (no `_with` form)"
+derivatives: "none"
+citation: "no source; batch form of pipe_displacement_stress, see docs/expansion/batch-calls-rs.md"
