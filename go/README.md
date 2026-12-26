@@ -3,7 +3,7 @@
 
 This library calculates stresses in pressure vessels. It is a Go port of the Rust crate `ricemath-pressure`. It uses only the Go standard library.
 
-This version has all functions of the modules `cylinder` and `external`. The functions of the modules for wall thickness, piping and limits are not yet in the Go library.
+This version has all functions of the modules `cylinder`, `external` and `thickness`. The functions of the modules for piping and limits are not yet in the Go library.
 
 ## Install
 
@@ -77,8 +77,27 @@ External pressure (`external`):
 - `ExternalCollapse(e, nu, t, d, length)`: the larger of the two, with `Governing` (`LongTube` or `FiniteLength`).
 - `ExternalStrainFactor(nu, d, t, length)`: `p_cr D/(2 t E)`, derived; it is not a value of a code chart.
 
+Wall thickness, heads, covers, openings and bolts (`thickness`). `s` is the largest permitted stress in Pa and `e` a weld efficiency above 0 and at most 1. The corrosion allowance is not added. `CoverEdge` is `CoverClamped` or `CoverFreeTurning`. These functions use no setting, so they have no `With` forms. Results with several outputs are the structs `EllipsoidalHeadResult`, `ConicalShellResult`, `OpeningBalance` and `FlangeBoltResult`.
+
+- `CylinderThicknessHoop(p, r, s, e)`: wall thickness in m of a cylinder with the Lame hoop stress at the bore equal to `s e`. `p` in Pa (0 up to below `s e`), `r` in m.
+- `CylinderPressureHoop(t, r, s, e)`: the inverse, pressure in Pa for the thickness `t` in m.
+- `CylinderThicknessAxial(p, r, s, e)`: thickness in m of a cylinder with closed ends, axial stress at the bore equal to `s e`.
+- `CylinderPressureAxial(t, r, s, e)`: the inverse, pressure in Pa.
+- `SphereThickness(p, r, s, e)`: thickness in m of a sphere (Lame). `p` in Pa below `2 s e`.
+- `SpherePressure(t, r, s, e)`: the inverse, pressure in Pa.
+- `EllipsoidalHeadStresses(p, a, b, t)`: crown, equator meridian and equator hoop stress in Pa (membrane theory). `a` and `b` are the semi-axes in m, `t` the thickness in m.
+- `EllipsoidalHeadThickness(p, a, b, s, e)`: thickness in m for a limit `s e` on the largest of these stresses.
+- `EllipsoidalHeadPressure(t, a, b, s, e)`: the inverse, pressure in Pa.
+- `ConicalShellStresses(p, r, t, alpha)`: hoop and meridian stress in Pa of a cone. `alpha` is the half angle in rad (0 up to below pi/2).
+- `ConicalShellThickness(p, r, s, e, alpha)`: thickness in m.
+- `ConicalShellPressure(t, r, s, e, alpha)`: pressure in Pa.
+- `FlatCircularCoverThickness(p, a, s, e, nu, edge)`: thickness in m of a thin flat plate cover of radius `a` (m). `nu` is Poisson's ratio in [-1, 0.5].
+- `FlatCircularCoverPressure(t, a, s, e, nu, edge)`: the inverse, pressure in Pa.
+- `OpeningAreaBalance(d, tR, t, width, tN, tRN, height, extra)`: removed, shell, nozzle, extra and spare areas in m^2 and the difference (spare minus removed; 0 or more means balanced). All inputs in m, `extra` in m^2.
+- `FlangeBoltLoads(g, b, p, gasketStressOperation, gasketStressSeating, boltStress)`: operating, seating and governing load in N and the bolt area in m^2. `g` and `b` in m, `p` and the stresses in Pa.
+
 Not in Go: use a loop. All `_batch` calls.
 
 ## Release notes
 
-- The modules `cylinder` and `external` are complete.
+- The modules `cylinder`, `external` and `thickness` are complete.
