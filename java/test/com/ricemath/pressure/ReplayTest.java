@@ -2,7 +2,6 @@ package com.ricemath.pressure;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.ArrayList;
 import java.util.List;
 
 /** Replays the reference rows of tests/data/*.tsv, the same data as the other languages. */
@@ -110,8 +109,6 @@ public final class ReplayTest {
                 }
             }
         }
-        List<String> unused = new ArrayList<>();
         Check.finish("replay", rows, 100);
-        unused.clear();
     }
 }
