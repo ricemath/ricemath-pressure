@@ -1,0 +1,9 @@
+name: pipe_bending_stress_batch
+signature: "fn pipe_bending_stress_batch(m_in: &[f64], m_out: &[f64], i_in: &[f64], i_out: &[f64], z: &[f64], out: &mut [f64]) -> Result<Option<ElementError>, BatchError>"
+formula: "out[i] = pipe_bending_stress(m_in[i], m_out[i], i_in[i], i_out[i], z[i]), same bits"
+units: "N m; N m; 1; 1; m^3; result Pa"
+range: "each slice has the length of out; each element in the range of the plain function"
+errors: "BatchError::LengthMismatch{argument}; Ok(Some(ElementError{index, error})) for the first invalid element, whose result is NaN"
+settings: "none (no `_with` form)"
+derivatives: "none"
+citation: "no source; batch form of pipe_bending_stress, see docs/expansion/batch-calls-rs.md"
