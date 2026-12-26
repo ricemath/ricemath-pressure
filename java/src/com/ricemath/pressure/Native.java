@@ -101,19 +101,11 @@ final class Native {
         return all;
     }
 
-    private static Object[] boxed(Object[] args) {
-        Object[] r = new Object[args.length];
-        for (int i = 0; i < args.length; i++) {
-            r[i] = args[i];
-        }
-        return r;
-    }
-
     static double scalar(String name, Object... args) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);
             MemorySegment detail = arena.allocate(DETAIL, 8);
-            int status = call("" + name, withOut(boxed(args), out, detail));
+            int status = call(name, withOut(args, out, detail));
             if (status != 0) {
                 fail(status, detail, name);
             }
@@ -134,7 +126,7 @@ final class Native {
             }
             MemorySegment out = arena.allocate((at + 7) / 8 * 8, 8);
             MemorySegment detail = arena.allocate(DETAIL, 8);
-            int status = call(name, withOut(boxed(args), out, detail));
+            int status = call(name, withOut(args, out, detail));
             if (status != 0) {
                 fail(status, detail, name);
             }
@@ -210,8 +202,7 @@ final class Native {
                     if (st != 0) {
                         throw PressureException.fromStatus(st, name, "an output failed", 0);
                     }
-                    at += 8;
-                    r[i] = readUncertain(out, at - 8 + 8 - 8 + 0 == at ? at : at);
+                    r[i] = readUncertain(out, at + 8);
                 } else {
                     r[i] = readUncertain(out, at);
                 }
