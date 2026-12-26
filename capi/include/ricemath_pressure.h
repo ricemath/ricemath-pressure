@@ -93,6 +93,7 @@ extern "C" {
 /* Warning kind: an input is outside the calibration. */
 #define RM_PRESSURE_WARN_OUTSIDE_CALIBRATION 2
 
+/* Details of an error: the status again, the argument name, the reason, and the place in a config text. */
 typedef struct rm_pressure_detail {
     int32_t kind;
     char argument[48];
@@ -102,11 +103,13 @@ typedef struct rm_pressure_detail {
     uint32_t end;
 } rm_pressure_detail;
 
+/* A measured number. */
 typedef struct rm_pressure_measured {
     double value;
     double std_dev;
 } rm_pressure_measured;
 
+/* An uncertain result. */
 typedef struct rm_pressure_uncertain {
     double value;
     double std_dev;
@@ -114,6 +117,7 @@ typedef struct rm_pressure_uncertain {
     char warning_input[48];
 } rm_pressure_uncertain;
 
+/* The budget of an estimate. */
 typedef struct rm_pressure_budget {
     double value;
     double from_inputs;
@@ -124,34 +128,52 @@ typedef struct rm_pressure_budget {
     char warning_input[48];
 } rm_pressure_budget;
 
+/* The size in bytes of the settings block that the caller gives. */
 int32_t rm_pressure_settings_size(size_t *out);
 
+/* The alignment in bytes of the settings block. */
 int32_t rm_pressure_settings_align(size_t *out);
 
+/* Writes the default settings (`Settings::DEFAULT`) into the block. */
 int32_t rm_pressure_settings_default(void *settings, size_t size, rm_pressure_detail *detail);
 
+/* Reads a number by key. */
 int32_t rm_pressure_settings_get(const void *settings, const char *key, size_t key_len, rm_pressure_measured *result, rm_pressure_detail *detail);
 
+/* Sets a number and its standard deviation by key. For a key `name_sd` the `value` is the standard deviation. */
 int32_t rm_pressure_settings_set(void *settings, const char *key, size_t key_len, double value, double std_dev, rm_pressure_detail *detail);
 
+/* Sets a number by key to the fraction `num/den` (standard deviation 0). */
 int32_t rm_pressure_settings_set_fraction(void *settings, const char *key, size_t key_len, int64_t num, int64_t den, rm_pressure_detail *detail);
 
+/* Selects a named set for a set field. */
 int32_t rm_pressure_settings_set_named(void *settings, const char *key, size_t key_len, const char *set_key, size_t set_key_len, rm_pressure_detail *detail);
 
+/* Applies the text of a `.yml` file. `applied` gets the number of lines applied. */
 int32_t rm_pressure_settings_apply_yaml(void *settings, const char *text, size_t text_len, size_t *applied, rm_pressure_detail *detail);
 
+/* Applies the text of a `.env` file. `applied` gets the number of lines applied. */
 int32_t rm_pressure_settings_apply_env_text(void *settings, const char *text, size_t text_len, size_t *applied, rm_pressure_detail *detail);
 
+/* Applies one environment variable. `applied` gets 1, or 0 when the name is not for this library. */
 int32_t rm_pressure_settings_apply_env_var(void *settings, const char *name, size_t name_len, const char *value, size_t value_len, int32_t *applied, rm_pressure_detail *detail);
 
+/*
+ * Writes the settings as config text (NUL-terminated) into the caller buffer. `needed` gets the
+ * size with the NUL byte. `buf` may be NULL when `cap` is 0, to ask for the size.
+ */
 int32_t rm_pressure_settings_yaml(const void *settings, char *buf, size_t cap, size_t *needed, rm_pressure_detail *detail);
 
+/* The fingerprint (FNV-1a, 64 bit, of the config text) of the settings. */
 int32_t rm_pressure_settings_fingerprint(const void *settings, uint64_t *result, rm_pressure_detail *detail);
 
+/* Checks that each value is finite and in its range. */
 int32_t rm_pressure_settings_validate(const void *settings, rm_pressure_detail *detail);
 
+/* The number of entries for `rm_pressure_settings_info`. */
 int32_t rm_pressure_settings_info_count(size_t *out);
 
+/* Gives one field (`RM_PRESSURE_INFO_*`) of one entry of the table of settings as text, like `rm_pressure_settings_yaml`. */
 int32_t rm_pressure_settings_info(size_t index, int32_t field, char *buf, size_t cap, size_t *needed, rm_pressure_detail *detail);
 
 #ifdef __cplusplus

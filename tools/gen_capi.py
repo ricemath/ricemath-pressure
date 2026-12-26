@@ -64,6 +64,9 @@ def main():
             docs.append(line[3:].strip())
             i += 1
             continue
+        if line.startswith("#["):
+            i += 1
+            continue
         first = []
         for d in docs:
             if not d:
