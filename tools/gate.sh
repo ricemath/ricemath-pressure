@@ -103,5 +103,17 @@ for tool in gfortran fpm; do
 done
 python3 -I tools/gen_fortran.py --check
 (cd fortran && fpm test --flag "-std=f2018 -Wall -Wextra -Werror" --link-flag "-L$PWD/../target/debug -Wl,-rpath,$PWD/../target/debug")
+echo "== Go library: gofmt, go vet, golangci-lint, go test -race"
+for tool in go golangci-lint; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+if [ -n "$(gofmt -l go)" ]; then
+    echo "gate: gofmt differs in go/" >&2
+    exit 1
+fi
+(cd go && go vet ./... && golangci-lint run --config .golangci.yml ./... && go test -race -count=1 ./...)
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'
