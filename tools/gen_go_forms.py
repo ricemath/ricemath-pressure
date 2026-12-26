@@ -5,6 +5,7 @@ Usage: tools/gen_go_forms.py [--check]
 The signatures come from the table below, which follows src/cylinder.rs and src/external.rs.
 """
 import pathlib
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -134,7 +135,8 @@ def build():
         out.append(single(s))
     for m in MULTI:
         out.append(multi(m))
-    return "".join(out)
+    text = "".join(out)
+    return subprocess.run(["gofmt"], input=text, capture_output=True, text=True, check=True).stdout
 
 
 if __name__ == "__main__":
