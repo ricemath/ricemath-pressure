@@ -5,12 +5,15 @@ cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
 export PATH="$HOME/.cargo/bin:$PATH"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+export PATH="$HOME/perl5/bin:$PATH"
 python3 -I tools/check_spec_functions.py
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_python_functions.py --check
 python3 -I tools/gen_python_describe.py --check
+python3 -I tools/gen_perl.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
@@ -94,5 +97,27 @@ cmp LICENSE-APACHE wasm/js/LICENSE-APACHE
 tsc -p wasm/js
 node --test wasm/js/test/package.test.mjs
 node wasm/js/test/readme.mjs
+echo "== Perl package: tools, perlcritic, perltidy, prove"
+for tool in perl prove perlcritic perltidy; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+if ! perl -MFFI::Platypus -MTest2::V0 -e1 2>/dev/null; then
+    echo "gate: missing Perl module: FFI::Platypus or Test2::V0" >&2
+    exit 1
+fi
+(
+    cd perl
+    perlcritic --profile .perlcriticrc lib t/lib Makefile.PL
+    perlcritic --profile .perlcriticrc --exclude Modules:: t/*.t
+    # The generated file is not formatted by hand; the other files must equal their perltidy output.
+    for f in lib/Math/RiceMath/Pressure.pm lib/Math/RiceMath/Pressure/Error.pm lib/Math/RiceMath/Pressure/Settings.pm \
+        t/*.t t/lib/PressureTest.pm Makefile.PL; do
+        perltidy --profile=.perltidyrc -st "$f" | cmp -s - "$f" || { echo "gate: perltidy differs: perl/$f" >&2; exit 1; }
+    done
+    prove -l t
+)
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'
