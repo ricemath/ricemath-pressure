@@ -17,10 +17,13 @@ public final class ReplayTest {
         return sb.toString();
     }
 
-    static Method find(String name, Class<?> first) {
+    static Method find(String name) {
         for (Method m : Pressure.class.getMethods()) {
-            if (m.getName().equals(name) && m.getParameterCount() > 0
-                && (first == null || m.getParameterTypes()[0] == first) && m.getParameterTypes()[m.getParameterCount() - 1] != Settings.class) {
+            boolean plain = m.getParameterCount() > 0;
+            for (Class<?> t : m.getParameterTypes()) {
+                plain &= t == double.class || t.isEnum();
+            }
+            if (plain && m.getName().equals(name)) {
                 return m;
             }
         }
@@ -78,7 +81,7 @@ public final class ReplayTest {
                 if (c.length < 6) {
                     continue;
                 }
-                Method m = find(camel(c[0]), null);
+                Method m = find(camel(c[0]));
                 if (m == null) {
                     Check.fail("no method for " + c[0]);
                     continue;
