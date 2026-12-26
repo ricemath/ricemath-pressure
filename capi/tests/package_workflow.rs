@@ -6,7 +6,9 @@ use std::path::Path;
 
 fn job(text: &str, name: &str) -> String {
     let head = format!("\n  {name}:\n");
-    let start = text.find(&head).unwrap_or_else(|| panic!("job {name} missing"));
+    let start = text
+        .find(&head)
+        .unwrap_or_else(|| panic!("job {name} missing"));
     let rest = &text[start + head.len()..];
     let end = rest.find("\n\n  ").unwrap_or(rest.len());
     rest[..end].to_string()
@@ -24,7 +26,10 @@ fn every_job_tests_the_unpacked_package() {
     let text = workflow();
     for name in ["native", "musl", "emulated"] {
         let body = job(&text, name);
-        assert!(body.contains("cargo package --no-verify --allow-dirty --locked"), "{name}");
+        assert!(
+            body.contains("cargo package --no-verify --allow-dirty --locked"),
+            "{name}"
+        );
         assert!(body.contains("tar -xzf"), "{name}");
         assert!(body.contains("package-test"), "{name}");
     }
@@ -34,7 +39,10 @@ fn every_job_tests_the_unpacked_package() {
 fn native_and_alpine_check_for_one_crate_file() {
     let text = workflow();
     for name in ["native", "musl", "emulated"] {
-        assert!(job(&text, name).contains("expected exactly one .crate file"), "{name}");
+        assert!(
+            job(&text, name).contains("expected exactly one .crate file"),
+            "{name}"
+        );
     }
 }
 
