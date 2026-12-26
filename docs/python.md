@@ -82,6 +82,8 @@ standard deviation, and one invalid input for each function.
 
 C# has the same functions, settings and errors as this package: see `csharp/README.md`.
 
+The COBOL programs call the same C library: see `cobol/README.md`.
+
 ## Perl
 
 The Perl package in `perl/` has the same function names, settings calls and errors as this package; see `perl/README.md`.

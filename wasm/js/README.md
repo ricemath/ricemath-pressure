@@ -80,9 +80,7 @@ const fromEnv = new Settings().applyEnv(process.env);
 
 MIT OR Apache-2.0.
 
-The same library for C# is in `csharp/` (see `csharp/README.md`).
-
-The same library is available for Perl: see `perl/README.md`.
+The same library is also available for Python (`python/README.md`), C# (`csharp/README.md`), COBOL (`cobol/README.md`) and Perl (`perl/README.md`).
 
 ## Excel
 

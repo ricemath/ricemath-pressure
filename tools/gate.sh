@@ -110,6 +110,20 @@ dotnet format csharp/tests/Ricemath.Pressure.Tests.csproj --verify-no-changes --
 dotnet build csharp/tests/Ricemath.Pressure.Tests.csproj -warnaserror --nologo -v q
 RICEMATH_PRESSURE_LIB="$PWD/target/debug/libricemath_pressure_capi.so" dotnet run --no-build --project csharp/tests
 
+echo "== COBOL: generated files, GnuCOBOL tests (replay, settings, uncertain, invalid input, coverage)"
+if ! command -v cobc >/dev/null 2>&1; then
+    echo "gate: missing tool: cobc" >&2
+    exit 1
+fi
+python3 -I tools/gen_cobol.py --check
+python3 -I tools/check_cobol_readme.py
+COBOL_OUT=$(mktemp -d)
+for t in replay settings uncertain invalid coverage; do
+    cobc -x -Wall -Werror -fstatic-call -I cobol/copy -I cobol/generated -Icapi/include \
+        -o "$COBOL_OUT/test_$t" "cobol/tests/test_$t.cob" cobol/generated/rm_cobol_u.c \
+        target/debug/libricemath_pressure_capi.a -lpthread -ldl -lm
+    "$COBOL_OUT/test_$t"
+done
 echo "== Perl package: tools, perlcritic, perltidy, prove"
 for tool in perl prove perlcritic perltidy; do
     if ! command -v "$tool" >/dev/null 2>&1; then
@@ -133,7 +147,7 @@ fi
     prove -l t
 )
 echo "== Excel XLL: generated files, Windows build (mingw), exports, registration text, host replay of the reference data"
-for tool in x86_64-w64-mingw32-gcc x86_64-w64-mingw32-objdump go golangci-lint; do
+for tool in x86_64-w64-mingw32-gcc x86_64-w64-mingw32-objdump; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "gate: missing tool: $tool" >&2
         exit 1
@@ -144,6 +158,12 @@ sh excel-xll/build.sh
 target/excel-xll/replay .
 python3 -I tools/check_excel_xll_readme.py
 echo "== Go library: gofmt, go vet, golangci-lint, go test -race"
+for tool in go golangci-lint; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
 if [ -n "$(gofmt -l go)" ]; then
     echo "gate: gofmt differs in go/" >&2
     exit 1

@@ -16,6 +16,8 @@ The module `piping` uses no calibration set and no setting.
 
 The C# assembly (`csharp/`) uses the same sets through the C library and has no calibration data of its own.
 
+The COBOL package (`cobol/README.md`) ships no calibration set.
+
 ## Perl
 
 The Perl package lists no calibration set: none is shipped yet (`spec/calibrations/shipped.tsv`).
