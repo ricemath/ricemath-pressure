@@ -10,3 +10,4 @@
 - The modules `external` and `limit`: elastic collapse under external pressure, longest unsupported length, autofrettage pressure and residual stresses, full-yield pressure and thermal stress of a thick cylinder, each with the plain, `_u` and `_propagate` forms where the result is a real number.
 - The module `piping`: pipe wall thickness and pressure, allowances, pipe bending, torsion, combined and sustained stress, the sustained check, bending moments of a vessel on two saddles, and the longitudinal and shear stress of the shell, each with the plain, `_u` and `_propagate` forms.
 - The module `batch`: eight batch calls (slices in, a slice out, typed length errors) for pipe, saddle and cylinder-thickness functions, with scalar kernels that give the bits of the plain functions.
+- The gate builds the library for a microcontroller (Rust target `thumbv7em-none-eabihf`, without the standard library, with and without the `simd` feature).

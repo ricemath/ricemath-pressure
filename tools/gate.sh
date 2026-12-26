@@ -55,5 +55,12 @@ nice -n 10 cargo fmt --all --check
 nice -n 10 cargo clippy --offline --locked -j 2 --all-targets -- -D warnings
 nice -n 10 cargo test --offline --locked -j 2
 nice -n 10 cargo build --offline --locked -j 2 --no-default-features
+echo "== microcontroller: the library builds without the standard library"
+if ! rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
+    echo "gate: missing Rust target: thumbv7em-none-eabihf" >&2
+    exit 1
+fi
+nice -n 10 cargo build --offline --locked -j 2 -p ricemath-pressure --no-default-features --target thumbv7em-none-eabihf
+nice -n 10 cargo build --offline --locked -j 2 -p ricemath-pressure --no-default-features --features simd --target thumbv7em-none-eabihf
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 printf '\nGATE GREEN\n'
