@@ -1,0 +1,9 @@
+name: pipe_order_thickness
+signature: "fn pipe_order_thickness(t_m: f64, tol: f64) -> Result<f64, Error>"
+formula: "t_m / (1 - tol)"
+units: "m; tol no unit"
+range: "t_m >= 0, 0 <= tol < 1"
+errors: "OutOfRange{t_m|tol}"
+settings: "none (no `_with` form)"
+derivatives: "exact"
+citation: "derived from mechanics (Lame solution, stress state, statics of a beam, thin tube theory); no source document was read; see docs/expansion/piping-and-saddle-supports-rs.md"

@@ -159,3 +159,46 @@ assert!(u.value > 0.0 && u.std_dev > 0.0);
 When not to use this: a real safety limit, a gun or a high-pressure vessel without tests, a dent or an out-of-round
 shell, a material that hardens or has the Bauschinger effect (the residual stress is then different), or a burst
 estimate of a real metal (no formula is given).
+
+## Module `piping`: pipe wall thickness, pipe stresses and vessels on two saddles
+
+This module gives the wall thickness of a straight pipe for an internal pressure, the stresses in a pipe section from
+pressure, force, bending and torsion, and the bending moments of a horizontal vessel on two saddles. Piping and vessel
+engineers use it to check one number, and students use it to see how the equations are built. No setting is used, so
+there are no `_with` forms. The stress intensification factors are arguments: no table is in the library.
+
+| Function | Gives |
+|---|---|
+| `pipe_pressure_thickness(p, d_o, s)` | wall `d_o/2 (1 - sqrt((s-p)/(s+p)))` from the Lame hoop stress at the bore |
+| `pipe_pressure_thickness_simple(p, d_o, s)` | `p d_o / (2 s)`; too large by about `p/(2 s)` (relative) |
+| `pipe_pressure_from_thickness(t, d_o, s)` | the pressure of a wall |
+| `pipe_thickness_with_allowances(t, c)` | `t + c` |
+| `pipe_order_thickness(t_m, tol)` | `t_m / (1 - tol)`, the thickness to order for a mill tolerance |
+| `pipe_bending_stress(m_in, m_out, i_in, i_out, z)` | `sqrt((i_in m_in)^2 + (i_out m_out)^2) / z` |
+| `pipe_torsion_stress(m_t, z)` | `M_t / (2 Z)` |
+| `pipe_displacement_stress(s_a, s_b, s_t)` | `sqrt((abs(s_a) + s_b)^2 + 4 s_t^2)` |
+| `pipe_sustained_stress(p, d, t, f_axial, m_in, m_out, m_t, i_in, i_out, area, z)` | axial stress with the pressure force, then the same combination |
+| `pipe_sustained_check(s_l, s_h)` | `SustainedCheck { ratio, margin }` |
+| `saddle_bending_moments(q, l, r, h, a)` | `SaddleMoments { midspan, saddle }` in N m |
+| `saddle_longitudinal_stress(m, r, t, k1)` | `M / (K1 pi R^2 t)`; `k1` is an argument |
+| `saddle_shear_stress(v, r, t)` | `V / (pi R t)` |
+
+Worked example: a pipe of outer diameter 219.1 mm for 5 MPa with a permitted stress of 138 MPa, with the standard deviations of the inputs.
+
+```rust
+use ricemath_pressure::piping::{pipe_pressure_thickness, pipe_pressure_thickness_u};
+use ricemath_pressure::Measured;
+let m = |v, s| Measured::new(v, s).unwrap();
+let t = pipe_pressure_thickness(5e6, 0.2191, 138e6).unwrap();          // 3.8998 mm
+let u = pipe_pressure_thickness_u(m(5e6, 1e5), m(0.2191, 5e-4), m(138e6, 3e6)).unwrap();
+assert_eq!(u.value, t);
+assert!(u.std_dev > 0.0 && u.std_dev < 1e-4);                           // about 0.08 mm
+```
+
+The result is the thickness for the stress only. Add the allowances with `pipe_thickness_with_allowances` and order the thickness with `pipe_order_thickness`.
+The factors of the two-saddle method for a shell without stiffeners and the stress at the saddle horn are not in the library.
+
+### When not to use this
+
+A piping system that needs a flexibility analysis and the governing code: the functions check one section from loads that you give, they do not find the loads.
+Also not for a shell that needs the stress at the saddle horn, for a thick wall with `p / s` near 1, or for a safety limit.

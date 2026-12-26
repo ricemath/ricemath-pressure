@@ -1,0 +1,9 @@
+name: pipe_thickness_with_allowances
+signature: "fn pipe_thickness_with_allowances(t: f64, c: f64) -> Result<f64, Error>"
+formula: "t + c"
+units: "m"
+range: "t >= 0, c >= 0"
+errors: "OutOfRange{t|c}"
+settings: "none (no `_with` form)"
+derivatives: "exact"
+citation: "derived from mechanics (Lame solution, stress state, statics of a beam, thin tube theory); no source document was read; see docs/expansion/piping-and-saddle-supports-rs.md"

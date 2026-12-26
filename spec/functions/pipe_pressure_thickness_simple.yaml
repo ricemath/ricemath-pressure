@@ -1,0 +1,9 @@
+name: pipe_pressure_thickness_simple
+signature: "fn pipe_pressure_thickness_simple(p: f64, d_o: f64, s: f64) -> Result<f64, Error>"
+formula: "t = p d_o / (2 s); too large by about p / (2 s) relative"
+units: "p, s Pa; d_o, t m"
+range: "p >= 0, d_o > 0, s > 0"
+errors: "OutOfRange{p|d_o|s}"
+settings: "none (no `_with` form)"
+derivatives: "exact"
+citation: "derived from mechanics (Lame solution, stress state, statics of a beam, thin tube theory); no source document was read; see docs/expansion/piping-and-saddle-supports-rs.md"

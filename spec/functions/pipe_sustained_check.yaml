@@ -1,0 +1,9 @@
+name: pipe_sustained_check
+signature: "fn pipe_sustained_check(s_l: f64, s_h: f64) -> Result<SustainedCheck<f64>, Error>"
+formula: "ratio = s_l / s_h; margin = s_h - s_l"
+units: "Pa; ratio no unit"
+range: "s_l >= 0, s_h > 0"
+errors: "OutOfRange{s_l|s_h}"
+settings: "none (no `_with` form)"
+derivatives: "exact"
+citation: "derived from mechanics (Lame solution, stress state, statics of a beam, thin tube theory); no source document was read; see docs/expansion/piping-and-saddle-supports-rs.md"
