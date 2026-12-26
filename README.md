@@ -6,6 +6,8 @@ This library holds the short formulas for vessels and pipes under pressure: thin
 
 Status: in development. No version is published yet.
 
+C users: see [docs/c-api.md](docs/c-api.md) (build, settings block, status codes, batch calls, a checked example).
+
 ## Why
 
 Reports and student projects write these formulas again, with the constants typed by hand. Then two results from

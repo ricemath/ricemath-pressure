@@ -1,0 +1,175 @@
+# C API
+
+The crate `ricemath-pressure-capi` (folder `capi/`) is the C library of `ricemath-pressure`. The header is
+`capi/include/ricemath_pressure.h`; it is written by `tools/gen_capi.py` from the Rust exports, so it does not
+differ from the code. Each name starts with `rm_pressure_`. Each call returns an `int32_t` status; 0 is success.
+
+## Build and link
+
+```sh
+cargo build --release -p ricemath-pressure-capi
+cc -std=c99 -Icapi/include my.c target/release/libricemath_pressure_capi.a -lpthread -ldl -lm -o my
+```
+
+The build also gives a shared library (`libricemath_pressure_capi.so`). The feature `simd` of the root crate
+can be switched on with `cargo build -p ricemath-pressure-capi --features simd`; the results have the same
+bits as without it.
+
+## The settings block
+
+The constants of the calculation are in a settings block that the caller owns. Get its size and alignment
+with `rm_pressure_settings_size` and `rm_pressure_settings_align`, reserve that memory, then call
+`rm_pressure_settings_default`. Change it with `rm_pressure_settings_set`, `rm_pressure_settings_apply_yaml`
+(a `.yml` text, pointer and length, not NUL-terminated) or `rm_pressure_settings_apply_env_text`. Read it with
+`rm_pressure_settings_get`, `rm_pressure_settings_yaml` and `rm_pressure_settings_fingerprint`. A `.yml` text:
+
+```yaml
+pressure:
+  constants:
+    speed_of_light: 3e8
+```
+
+A block has no global state: each thread can have its own block, and the calls keep no thread-local state.
+Calls that do not use a setting (all the functions of the modules `cylinder`, `thickness`, `external`, `limit`
+and `piping`) take no block.
+
+## How to read a status
+
+Each call returns a status and, when you give a `rm_pressure_detail *`, fills it: `kind` (the status),
+`argument` (the name of the input, NUL-terminated), `reason` (words) and, for config text, `line`, `start` and
+`end`. After an error the outputs are unchanged. The codes: `RM_PRESSURE_ERR_OUT_OF_RANGE` (1),
+`RM_PRESSURE_ERR_NOT_FINITE` (2), `RM_PRESSURE_ERR_BAD_SETTING` (3), the uncertainty codes 10 to 12, the config
+codes `RM_PRESSURE_CFG_*` (20 to 29), `RM_PRESSURE_ERR_NULL_POINTER` (100), `RM_PRESSURE_ERR_INTERNAL` (101) and
+`RM_PRESSURE_ERR_BUFFER_TOO_SMALL` (102). A text export with a too small buffer sets `needed`.
+
+## Plain calls and calls with uncertainty
+
+`rm_pressure_<function>` takes the inputs of the Rust function in the same order, in SI units (Pa, m, N, N m),
+then `out` and `detail`. `rm_pressure_<function>_u` takes `rm_pressure_measured` inputs (value and standard
+deviation). `rm_pressure_<function>_propagate` takes values, standard deviations and an optional correlation
+matrix. The functions are listed in `docs/pages/functions.md`; the exact C signature of each is in the header.
+
+## Batch calls
+
+Arrays of a catalogue are the usual input. `rm_pressure_<function>_batch(in_1, ..., in_k, n, out, bad_index,
+detail)` takes one `const double *` for each input, one length `n`, and a result buffer `out` of `n` doubles.
+Element `i` of `out` has the same bits as the plain call with element `i` of each input. A NULL pointer is
+allowed only when `n` is 0.
+
+Statuses:
+
+- 0: all elements are valid.
+- `RM_PRESSURE_ERR_NULL_POINTER`: a pointer is NULL and `n > 0`. Nothing is written; `out` is unchanged.
+- `RM_PRESSURE_ERR_LENGTH_MISMATCH` (13): a slice length differs from the result length. With one length
+  `n` for all slices, the C calls cannot give it; the code is kept for the typed error of the Rust call.
+- The status of the first invalid element (for example `RM_PRESSURE_ERR_OUT_OF_RANGE`): the result of that
+  element is NaN, the other results are written, `*bad_index` (when not NULL) is its index, and `detail`
+  names the input.
+
+| Function | Inputs (units) | Result |
+|---|---|---|
+| `rm_pressure_pipe_pressure_thickness_batch` | `p` Pa, `d_o` m, `s` Pa | wall thickness, m |
+| `rm_pressure_pipe_pressure_thickness_simple_batch` | `p` Pa, `d_o` m, `s` Pa | wall thickness, m |
+| `rm_pressure_pipe_bending_stress_batch` | `m_in`, `m_out` N m, `i_in`, `i_out` factors, `z` m^3 | stress, Pa |
+| `rm_pressure_pipe_displacement_stress_batch` | `s_a`, `s_b`, `s_t` Pa | stress range, Pa |
+| `rm_pressure_saddle_shear_stress_batch` | `v` N, `r` m, `t` m | shear stress, Pa |
+| `rm_pressure_saddle_longitudinal_stress_batch` | `m` N m, `r` m, `t` m, `k1` factor | stress, Pa |
+| `rm_pressure_cylinder_thickness_hoop_batch` | `p` Pa, `r` m, `s` Pa, `e` joint factor | thickness, m |
+| `rm_pressure_cylinder_pressure_hoop_batch` | `t` m, `r` m, `s` Pa, `e` joint factor | pressure, Pa |
+
+The Rust functions are the reference (`ricemath_pressure::batch`).
+
+## Example
+
+`capi/examples/batch.c` is a complete program: it makes a settings block, applies a `.yml` text, runs a batch
+call, compares it with the single calls, and shows an invalid element and a NULL input. `tools/gate.sh`
+builds it and compares its output with `capi/examples/batch.expected`.
+
+```c
+/* Complete example: settings block with a .yml text, a batch call, a status. */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "ricemath_pressure.h"
+
+#define N 5
+
+int main(void)
+{
+    rm_pressure_detail d;
+    size_t size = 0, align = 0, applied = 0, bad = 0;
+    uint64_t fp = 0;
+    const char *yml = "pressure:\n  constants:\n    speed_of_light: 3e8\n";
+
+    if (rm_pressure_settings_size(&size) != 0 || rm_pressure_settings_align(&align) != 0) {
+        return 1;
+    }
+    void *raw = malloc(size + align);
+    if (raw == NULL) {
+        return 1;
+    }
+    void *block = (void *)(((uintptr_t)raw + align - 1) / align * align);
+    int32_t st = rm_pressure_settings_default(block, size, &d);
+    if (st == 0) {
+        st = rm_pressure_settings_apply_yaml(block, yml, strlen(yml), &applied, &d);
+    }
+    if (st == 0) {
+        st = rm_pressure_settings_fingerprint(block, &fp, &d);
+    }
+    printf("settings status: %d\n", (int)st);
+    if (st != 0) {
+        printf("error: %s (%s)\n", d.reason, d.argument);
+        free(raw);
+        return 1;
+    }
+
+    /* Arrays of a catalogue: one pointer for each input, one length, a result buffer. */
+    double p[N], d_o[N], s[N], t[N], one;
+    for (int i = 0; i < N; i++) {
+        p[i] = 1.0e6 + 5.0e5 * i; /* Pa */
+        d_o[i] = 0.2 + 0.05 * i;  /* m */
+        s[i] = 1.4e8;             /* Pa */
+    }
+    st = rm_pressure_pipe_pressure_thickness_batch(p, d_o, s, N, t, &bad, &d);
+    printf("batch status: %d\n", (int)st);
+    int same = 1;
+    for (int i = 0; i < N; i++) {
+        if (rm_pressure_pipe_pressure_thickness(p[i], d_o[i], s[i], &one, &d) != 0 ||
+            memcmp(&one, &t[i], sizeof one) != 0) {
+            same = 0;
+        }
+    }
+    printf("batch equals single calls: %s\n", same ? "yes" : "no");
+
+    /* One bad element: its result is NaN, the status is its error, bad is its index. */
+    d_o[2] = -1.0;
+    st = rm_pressure_pipe_pressure_thickness_batch(p, d_o, s, N, t, &bad, &d);
+    printf("bad batch status: %d, kind %d, first bad element: %zu, argument: %s\n", (int)st,
+           (int)d.kind, bad, d.argument);
+    printf("result of the bad element is NaN: %s\n", t[2] != t[2] ? "yes" : "no");
+
+    /* A NULL input with a length above 0 gives a status and leaves the buffer unchanged. */
+    st = rm_pressure_pipe_pressure_thickness_batch(p, NULL, s, N, t, NULL, &d);
+    printf("NULL input status: %d (null pointer is %d)\n", (int)st, RM_PRESSURE_ERR_NULL_POINTER);
+    free(raw);
+    return 0;
+}
+```
+
+Output:
+
+```text
+settings status: 0
+batch status: 0
+batch equals single calls: yes
+bad batch status: 1, kind 1, first bad element: 2, argument: d_o
+result of the bad element is NaN: yes
+NULL input status: 100 (null pointer is 100)
+```
+
+## Threads
+
+The test `four_threads_with_own_settings_get_the_single_thread_result` (`capi/tests/batch.rs`) runs 4 threads;
+each has its own settings block and gets the result of the single thread.

@@ -6,7 +6,11 @@
 //! element has an invalid input, its result is NaN, the other results are written, the status is
 //! the error of the first such element, and `bad_index` (when not NULL) holds its index.
 
-#![allow(clippy::many_single_char_names, clippy::too_many_arguments)]
+#![allow(
+    clippy::many_single_char_names,
+    clippy::similar_names,
+    clippy::too_many_arguments
+)]
 
 use super::{
     Fail, RM_PRESSURE_ERR_INTERNAL, RM_PRESSURE_ERR_LENGTH_MISMATCH, fail, from_error, null,
