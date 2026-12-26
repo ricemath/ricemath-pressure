@@ -9,6 +9,9 @@
 //!
 //! `unsafe` code is only at the C boundary, each time with a `// SAFETY:` comment.
 
+// `Fail` is large on purpose: boxing it would allocate memory, and the exports allocate none.
+#![allow(clippy::result_large_err)]
+
 use core::ffi::{c_char, c_void};
 use core::fmt::{self, Display, Write};
 use core::panic::AssertUnwindSafe;
