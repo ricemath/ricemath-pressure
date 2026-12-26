@@ -42,6 +42,8 @@ The folder `cobol/` has copybooks and tests for GnuCOBOL: a program calls the C 
 
 ## Excel
 
+The folder `excel/` gives the functions to Excel (Office.js custom functions, namespace `RICEMATH.PRESSURE`) over the package of `wasm/js/`. A function with the ending `_U` takes standard deviations. See `excel/README.md`.
+
 The folder `excel-xll/` builds an Excel add-in (`.xll`, 64-bit Windows): `sh excel-xll/build.sh`. Each function is `PRESSURE_<FUNCTION>`; see `excel-xll/README.md`.
 
 ## Go
