@@ -9,15 +9,15 @@ int32_t rmc_lame_hoop_stress_u(const rm_pressure_measured *p_i, const rm_pressur
     return rm_pressure_lame_hoop_stress_u(*p_i, *p_o, *r_i, *r_o, *r, out, detail);
 }
 
-int32_t rmc_thick_cylinder_axial_stress_u(const rm_pressure_measured *p_i, const rm_pressure_measured *p_o, const rm_pressure_measured *r_i, const rm_pressure_measured *r_o, const rm_pressure_measured *nu, int32_t *ends, rm_pressure_uncertain *out, rm_pressure_detail *detail) {
+int32_t rmc_thick_cylinder_axial_stress_u(const rm_pressure_measured *p_i, const rm_pressure_measured *p_o, const rm_pressure_measured *r_i, const rm_pressure_measured *r_o, const rm_pressure_measured *nu, int32_t ends, rm_pressure_uncertain *out, rm_pressure_detail *detail) {
     return rm_pressure_thick_cylinder_axial_stress_u(*p_i, *p_o, *r_i, *r_o, *nu, ends, out, detail);
 }
 
-int32_t rmc_lame_radial_displacement_u(const rm_pressure_measured *p_i, const rm_pressure_measured *p_o, const rm_pressure_measured *r_i, const rm_pressure_measured *r_o, const rm_pressure_measured *r, const rm_pressure_measured *e_modulus, const rm_pressure_measured *nu, int32_t *ends, rm_pressure_uncertain *out, rm_pressure_detail *detail) {
+int32_t rmc_lame_radial_displacement_u(const rm_pressure_measured *p_i, const rm_pressure_measured *p_o, const rm_pressure_measured *r_i, const rm_pressure_measured *r_o, const rm_pressure_measured *r, const rm_pressure_measured *e_modulus, const rm_pressure_measured *nu, int32_t ends, rm_pressure_uncertain *out, rm_pressure_detail *detail) {
     return rm_pressure_lame_radial_displacement_u(*p_i, *p_o, *r_i, *r_o, *r, *e_modulus, *nu, ends, out, detail);
 }
 
-int32_t rmc_thin_wall_required_thickness_u(const rm_pressure_measured *p, const rm_pressure_measured *r, const rm_pressure_measured *sigma_allow, const rm_pressure_measured *joint_efficiency, int32_t *shape, rm_pressure_uncertain *out, rm_pressure_detail *detail) {
+int32_t rmc_thin_wall_required_thickness_u(const rm_pressure_measured *p, const rm_pressure_measured *r, const rm_pressure_measured *sigma_allow, const rm_pressure_measured *joint_efficiency, int32_t shape, rm_pressure_uncertain *out, rm_pressure_detail *detail) {
     return rm_pressure_thin_wall_required_thickness_u(*p, *r, *sigma_allow, *joint_efficiency, shape, out, detail);
 }
 
@@ -25,7 +25,7 @@ int32_t rmc_compound_cylinder_interface_pressure_u(const rm_pressure_measured *d
     return rm_pressure_compound_cylinder_interface_pressure_u(*delta, *r_i, *r_c, *r_o, *e_inner, *nu_inner, *e_outer, *nu_outer, out, detail);
 }
 
-int32_t rmc_thin_wall_membrane_stresses_u(const rm_pressure_measured *p, const rm_pressure_measured *r, const rm_pressure_measured *t, int32_t *shape, int32_t *ends, rm_pressure_field *outputs, rm_pressure_detail *detail) {
+int32_t rmc_thin_wall_membrane_stresses_u(const rm_pressure_measured *p, const rm_pressure_measured *r, const rm_pressure_measured *t, int32_t shape, int32_t ends, rm_pressure_field *outputs, rm_pressure_detail *detail) {
     return rm_pressure_thin_wall_membrane_stresses_u(*p, *r, *t, shape, ends, outputs, detail);
 }
 
@@ -33,7 +33,7 @@ int32_t rmc_thick_sphere_stresses_u(const rm_pressure_measured *p_i, const rm_pr
     return rm_pressure_thick_sphere_stresses_u(*p_i, *p_o, *r_i, *r_o, *r, outputs, detail);
 }
 
-int32_t rmc_thick_cylinder_bore_check_u(const rm_pressure_measured *p_i, const rm_pressure_measured *p_o, const rm_pressure_measured *r_i, const rm_pressure_measured *r_o, const rm_pressure_measured *nu, const rm_pressure_measured *sy, int32_t *ends, rm_pressure_field *outputs, rm_pressure_detail *detail) {
+int32_t rmc_thick_cylinder_bore_check_u(const rm_pressure_measured *p_i, const rm_pressure_measured *p_o, const rm_pressure_measured *r_i, const rm_pressure_measured *r_o, const rm_pressure_measured *nu, const rm_pressure_measured *sy, int32_t ends, rm_pressure_field *outputs, rm_pressure_detail *detail) {
     return rm_pressure_thick_cylinder_bore_check_u(*p_i, *p_o, *r_i, *r_o, *nu, *sy, ends, outputs, detail);
 }
 
@@ -81,11 +81,11 @@ int32_t rmc_conical_shell_pressure_u(const rm_pressure_measured *t, const rm_pre
     return rm_pressure_conical_shell_pressure_u(*t, *r, *s, *e, *alpha, out, detail);
 }
 
-int32_t rmc_flat_circular_cover_thickness_u(const rm_pressure_measured *p, const rm_pressure_measured *a, const rm_pressure_measured *s, const rm_pressure_measured *e, const rm_pressure_measured *nu, int32_t *edge, rm_pressure_uncertain *out, rm_pressure_detail *detail) {
+int32_t rmc_flat_circular_cover_thickness_u(const rm_pressure_measured *p, const rm_pressure_measured *a, const rm_pressure_measured *s, const rm_pressure_measured *e, const rm_pressure_measured *nu, int32_t edge, rm_pressure_uncertain *out, rm_pressure_detail *detail) {
     return rm_pressure_flat_circular_cover_thickness_u(*p, *a, *s, *e, *nu, edge, out, detail);
 }
 
-int32_t rmc_flat_circular_cover_pressure_u(const rm_pressure_measured *t, const rm_pressure_measured *a, const rm_pressure_measured *s, const rm_pressure_measured *e, const rm_pressure_measured *nu, int32_t *edge, rm_pressure_uncertain *out, rm_pressure_detail *detail) {
+int32_t rmc_flat_circular_cover_pressure_u(const rm_pressure_measured *t, const rm_pressure_measured *a, const rm_pressure_measured *s, const rm_pressure_measured *e, const rm_pressure_measured *nu, int32_t edge, rm_pressure_uncertain *out, rm_pressure_detail *detail) {
     return rm_pressure_flat_circular_cover_pressure_u(*t, *a, *s, *e, *nu, edge, out, detail);
 }
 
@@ -117,15 +117,15 @@ int32_t rmc_external_strain_factor_u(const rm_pressure_measured *nu, const rm_pr
     return rm_pressure_external_strain_factor_u(*nu, *d, *t, *length, out, detail);
 }
 
-int32_t rmc_autofrettage_pressure_u(const rm_pressure_measured *r_i, const rm_pressure_measured *r_o, const rm_pressure_measured *c, const rm_pressure_measured *sy, int32_t *criterion, rm_pressure_uncertain *out, rm_pressure_detail *detail) {
+int32_t rmc_autofrettage_pressure_u(const rm_pressure_measured *r_i, const rm_pressure_measured *r_o, const rm_pressure_measured *c, const rm_pressure_measured *sy, int32_t criterion, rm_pressure_uncertain *out, rm_pressure_detail *detail) {
     return rm_pressure_autofrettage_pressure_u(*r_i, *r_o, *c, *sy, criterion, out, detail);
 }
 
-int32_t rmc_full_yield_pressure_u(const rm_pressure_measured *r_i, const rm_pressure_measured *r_o, const rm_pressure_measured *sy, int32_t *criterion, rm_pressure_uncertain *out, rm_pressure_detail *detail) {
+int32_t rmc_full_yield_pressure_u(const rm_pressure_measured *r_i, const rm_pressure_measured *r_o, const rm_pressure_measured *sy, int32_t criterion, rm_pressure_uncertain *out, rm_pressure_detail *detail) {
     return rm_pressure_full_yield_pressure_u(*r_i, *r_o, *sy, criterion, out, detail);
 }
 
-int32_t rmc_autofrettage_residual_stresses_u(const rm_pressure_measured *r_i, const rm_pressure_measured *r_o, const rm_pressure_measured *c, const rm_pressure_measured *sy, int32_t *criterion, const rm_pressure_measured *r, rm_pressure_field *outputs, rm_pressure_detail *detail) {
+int32_t rmc_autofrettage_residual_stresses_u(const rm_pressure_measured *r_i, const rm_pressure_measured *r_o, const rm_pressure_measured *c, const rm_pressure_measured *sy, int32_t criterion, const rm_pressure_measured *r, rm_pressure_field *outputs, rm_pressure_detail *detail) {
     return rm_pressure_autofrettage_residual_stresses_u(*r_i, *r_o, *c, *sy, criterion, *r, outputs, detail);
 }
 

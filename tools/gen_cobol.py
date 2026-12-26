@@ -97,11 +97,12 @@ def scalar(funcs):
 def gen_dispatch(funcs):
     lines = [f"      * {MARK}", "           EVALUATE FUNCTION TRIM(FN-NAME)"]
     for name, n in scalar(funcs):
-        args = " ".join(f"IN-VAL({i + 1})" for i in range(n))
+        args = "\n                   ".join(f"IN-VAL({i + 1})" for i in range(n))
         lines += [f'             WHEN "{name}"', "               MOVE 1 TO HANDLED",
-                  f'               CALL "rm_pressure_{name}" USING',
-                  f"                 BY VALUE {args}",
-                  "                 BY REFERENCE OUT-VAL RM-DETAIL",
+                  f'               CALL "rm_pressure_{name}"',
+                  "                 USING BY VALUE",
+                  f"                   {args}",
+                  "                 BY REFERENCE OUT-VAL PRESSURE-DETAIL",
                   "                 RETURNING RC"]
     lines.append("           END-EVALUATE")
     return "\n".join(lines) + "\n"
@@ -115,7 +116,7 @@ def gen_wrappers(funcs):
             continue
         names.append(name)
         sig = ", ".join(f"const {t} *{n}" if t == "rm_pressure_measured" else
-                        f"{t} *{n}" for t, _, n in params)
+                        (f"{t} *{n}" if ptr else f"{t} {n}") for t, ptr, n in params)
         call = ", ".join(f"*{n}" if t == "rm_pressure_measured" else n for t, _, n in params)
         c += [f"int32_t rmc_{name}({sig}) {{", f"    return rm_pressure_{name}({call});", "}", ""]
     return "\n".join(c), "\n".join(names) + "\n"
