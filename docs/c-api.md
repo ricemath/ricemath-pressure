@@ -186,6 +186,8 @@ each has its own settings block and gets the result of the single thread.
 
 The folder `excel/` is a language binding of this header (Office.js custom functions, namespace `RICEMATH.PRESSURE`). `tools/gen_excel.py` reads this header and writes `excel/generated/`; a test fails when a function of the header has no Excel function. A name `rm_pressure_<name>` is `RICEMATH.PRESSURE.<NAME>`; the forms `_u` and `_propagate` are `<NAME>_U`.
 
+COBOL: `cobol/` calls these functions with `CALL "rm_pressure_..."`. COBOL cannot pass a struct by value, so `tools/gen_cobol.py` writes a C wrapper `rmc_<name>_u` for each `_u` function (`cobol/generated/rm_cobol_u.c`).
+
 ## Perl
 
 The folder `perl/` binds this header with FFI::Platypus. `tools/gen_perl.py` reads the header and writes `perl/lib/Math/RiceMath/Pressure/Functions.pm`; the test `perl/t/00-coverage.t` reads the header and checks that each function has a Perl wrapper.

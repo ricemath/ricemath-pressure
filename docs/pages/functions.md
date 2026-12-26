@@ -227,6 +227,8 @@ assert_eq!(bad.index, 2);          // the third wall is invalid
 assert!(out[2].is_nan() && out[0].is_finite());
 ```
 
+Each function of this page is available in COBOL under its C name `rm_pressure_<name>`; the list with the arguments is in `cobol/README.md`.
+
 ## Perl
 
 The Perl package (`perl/`) has each function of this page under the same name. A call returns a number, or a hash for several results; the option `std_dev` gives an uncertain result. Inputs, units and results are in `perl/README.md`.

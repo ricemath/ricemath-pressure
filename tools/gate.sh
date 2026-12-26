@@ -117,6 +117,20 @@ tsc -p excel --typeRoots "$JS_TOOLS/node_modules/@types"
 eslint -c excel/eslint.config.mjs excel/src excel/generated excel/test
 node --test excel/test/excel.test.ts
 node excel/test/readme.ts
+echo "== COBOL: generated files, GnuCOBOL tests (replay, settings, uncertain, invalid input, coverage)"
+if ! command -v cobc >/dev/null 2>&1; then
+    echo "gate: missing tool: cobc" >&2
+    exit 1
+fi
+python3 -I tools/gen_cobol.py --check
+python3 -I tools/check_cobol_readme.py
+COBOL_OUT=$(mktemp -d)
+for t in replay settings uncertain invalid coverage; do
+    cobc -x -Wall -Werror -fstatic-call -I cobol/copy -I cobol/generated -Icapi/include \
+        -o "$COBOL_OUT/test_$t" "cobol/tests/test_$t.cob" cobol/generated/rm_cobol_u.c \
+        target/debug/libricemath_pressure_capi.a -lpthread -ldl -lm
+    "$COBOL_OUT/test_$t"
+done
 echo "== Perl package: tools, perlcritic, perltidy, prove"
 for tool in perl prove perlcritic perltidy; do
     if ! command -v "$tool" >/dev/null 2>&1; then

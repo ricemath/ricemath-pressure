@@ -82,7 +82,7 @@ MIT OR Apache-2.0.
 
 Excel: the folder `excel/` uses this package for the custom functions of the namespace `RICEMATH.PRESSURE`; see `excel/README.md`.
 
-The same library is available for Perl: see `perl/README.md`.
+The same library is also available for Python (`python/README.md`), for COBOL (`cobol/README.md`) and for Perl (`perl/README.md`).
 
 ## Excel add-in
 

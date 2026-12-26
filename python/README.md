@@ -179,7 +179,7 @@ Pass a `Settings` with `settings=` to one call. An enum argument is a member (`S
 
 The same functions are in other languages: C (`docs/c-api.md`), JavaScript (`wasm/js/`) and Excel (`excel/`, `RICEMATH.PRESSURE.<NAME>`).
 
-The same library is available for Perl: see `perl/README.md`.
+The same library is also available for COBOL (`cobol/README.md`), for JavaScript (`wasm/js/README.md`) and for Perl (`perl/README.md`).
 
 ## Excel add-in
 
