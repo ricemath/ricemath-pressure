@@ -202,8 +202,9 @@ def main():
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(text)
     if os.path.exists(README):
+        new = readme_text()
         with open(README, "w", encoding="utf-8") as f:
-            f.write(readme_text())
+            f.write(new)
 
 
 main()

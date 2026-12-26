@@ -11,4 +11,5 @@ t/10-replay.t
 t/20-invalid.t
 t/30-settings.t
 t/40-uncertain.t
+t/50-readme.t
 t/lib/PressureTest.pm
