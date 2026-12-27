@@ -21,7 +21,7 @@ Units are SI: Pa, m. A tension is positive.
 
 ## Install from the source folder
 
-You need GNAT (Ada 2022) and `gprbuild`. The tests also need AUnit.
+You need GNAT (Ada 2022) and `gprbuild`.
 
 1. Build the library in the folder `ada/`:
 
@@ -36,8 +36,6 @@ You need GNAT (Ada 2022) and `gprbuild`. The tests also need AUnit.
    ```
 
 3. In your Ada code, add `with Ricemath_Pressure.Cylinder;`.
-
-To run the tests, run `sh gate.sh` in the folder `ada/`. The last line of the output has no error when all tests pass.
 
 ## One complete example
 
@@ -246,6 +244,14 @@ MIT OR Apache-2.0.
 ## Array calls
 
 The array calls (`_batch`) of the other libraries: Not in Ada: use a loop.
+
+## Technical notes
+
+### Tests
+
+The tests also need AUnit.
+
+To run the tests, run `sh gate.sh` in the folder `ada/`. The last line of the output has no error when all tests pass.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

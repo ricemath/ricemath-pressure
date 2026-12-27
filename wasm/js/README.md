@@ -45,7 +45,7 @@ const s = new Settings().set("constants.speed_of_light", 3e8);
 console.log(s.get("constants.speed_of_light").value, s.fingerprint() !== new Settings().fingerprint());
 ```
 
-Output of this example (the gate compares it):
+Output of this example:
 
 ```text
 83333333.33333333
@@ -96,6 +96,12 @@ The same functions are in Excel as the add-in `excel-xll/` (names `PRESSURE_<FUN
 ## Release notes
 
 - 0.1.0: first version. All functions of the C library, the uncertain forms and the settings, with TypeScript types. No release on npm yet.
+
+## Technical notes
+
+### Tests
+
+The gate compares the output of the example.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
