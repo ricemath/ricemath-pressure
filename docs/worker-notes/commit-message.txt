@@ -1,0 +1,9 @@
+PRESS-C-LIBRARY-NAME-HAS-NO-BUILD-FOLDER: the C library names itself
+
+- capi/build.rs sets the SONAME (Linux) and the @rpath install name (macOS).
+- capi/tests/soname.rs checks the SONAME with readelf and links a program with the full path.
+- tools/gate.sh builds the C library before the workspace tests.
+- c-release.yml checks the name of the staged library and runs it from a folder with no build folder.
+- docs/c-api.md and CHANGELOG.md say how a program finds the library.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
