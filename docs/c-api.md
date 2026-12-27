@@ -63,10 +63,10 @@ Statuses:
 - 0: all elements are valid.
 - `RM_PRESSURE_ERR_NULL_POINTER`: a pointer is NULL and `n > 0`. Nothing is written; `out` is unchanged.
 - `RM_PRESSURE_ERR_LENGTH_MISMATCH` (13): a slice length differs from the result length. With one length
- `n` for all slices, the C calls cannot give it; the code is kept for the typed error of the Rust call.
+  `n` for all slices, the C calls cannot give it; the code is kept for the typed error of the Rust call.
 - The status of the first invalid element (for example `RM_PRESSURE_ERR_OUT_OF_RANGE`): the result of that
- element is NaN, the other results are written, `*bad_index` (when not NULL) is its index, and `detail`
- names the input.
+  element is NaN, the other results are written, `*bad_index` (when not NULL) is its index, and `detail`
+  names the input.
 
 | Function | Inputs (units) | Result |
 |---|---|---|
@@ -192,7 +192,7 @@ The folder `java/` binds this C library with the Foreign Function and Memory API
 
 ## C#
 
-The assembly `Ricemath.Pressure` (`csharp/`) calls this C library with `LibraryImport`. 
+The assembly `Ricemath.Pressure` (`csharp/`) calls this C library with `LibraryImport`.
 
 ## Excel (Office.js)
 
@@ -202,11 +202,11 @@ COBOL: `cobol/` calls these functions with `CALL "rm_pressure_..."`. COBOL canno
 
 ## Ada
 
-The folder `ada/` is not a binding: it is written in Ada from the formulas. 
+The folder `ada/` is not a binding: it is written in Ada from the formulas.
 
 ## Perl
 
-The folder `perl/` binds this header with FFI::Platypus. 
+The folder `perl/` binds this header with FFI::Platypus.
 
 ## Excel add-in
 
@@ -219,6 +219,8 @@ The folder `excel-xll/` uses this header. The plain call and the `_u` call of ea
 ## Technical notes
 
 ### Example check
+
+The example is `capi/examples/batch.c`.
 
 `tools/gate.sh`
 builds it and compares its output with `capi/examples/batch.expected`.

@@ -3,3 +3,4 @@ I will keep examples and commands intact and move build-work text into technical
 I will add a focused Rust regression check before changing the pages.
 I will run the page check, focused Rust tests, and the project gate.
 The focused regression test now checks the expected page wording and final technical-notes section; its first run is compiling.
+The new Rust test failed on the original Ada test instructions. After moving build and test text, all three page tests pass in 0.07 s; the page and generator checks also pass.
