@@ -556,3 +556,64 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 replay: 126 reference rows, 41 config cases, 0 failures
 == JavaScript package: generated files, types (tsc strict), Node tests, README example
 == wheel: LICENSE-MIT, LICENSE-APACHE and NOTICE in the built wheel equal the root files
+wheel: LICENSE-MIT, LICENSE-APACHE and NOTICE equal the root files
+TAP version 13
+# Subtest: the version of package.json is the version of Cargo.toml
+ok 1 - the version of package.json is the version of Cargo.toml
+  ---
+  duration_ms: 2.138699
+  type: 'test'
+  ...
+# Subtest: reference rows: same bits as the Rust call, memory back
+ok 2 - reference rows: same bits as the Rust call, memory back
+  ---
+  duration_ms: 52.779339
+  type: 'test'
+  ...
+# Subtest: an uncertain argument gives an uncertain result
+ok 3 - an uncertain argument gives an uncertain result
+  ---
+  duration_ms: 3.375378
+  type: 'test'
+  ...
+# Subtest: propagate gives the gradient; the batch call matches the plain call
+ok 4 - propagate gives the gradient; the batch call matches the plain call
+  ---
+  duration_ms: 4.108716
+  type: 'test'
+  ...
+# Subtest: an error has kind, argument and reason, and the memory goes back
+ok 5 - an error has kind, argument and reason, and the memory goes back
+  ---
+  duration_ms: 0.890329
+  type: 'test'
+  ...
+# Subtest: Settings: get, set, setNamed, yaml, fingerprint
+ok 6 - Settings: get, set, setNamed, yaml, fingerprint
+  ---
+  duration_ms: 20.604946
+  type: 'test'
+  ...
+# Subtest: Settings: the config cases of spec/config_cases.tsv
+ok 7 - Settings: the config cases of spec/config_cases.tsv
+  ---
+  duration_ms: 6.078356
+  type: 'test'
+  ...
+# Subtest: fromYaml, fromEnvText and applyEnv: no file and no environment is read
+ok 8 - fromYaml, fromEnvText and applyEnv: no file and no environment is read
+  ---
+  duration_ms: 13.152735
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 282.752849
+README example: output matches
+== C#: generated files, format, build (warnings are errors), tests
