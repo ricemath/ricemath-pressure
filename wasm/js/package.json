@@ -14,7 +14,7 @@
   "private": true,
   "files": [
     "index.js", "index.d.ts", "runtime.js", "settings.js", "functions.js", "functions.d.ts",
-    "types.d.ts", "ricemath_pressure.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE"
+    "types.d.ts", "ricemath_pressure.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"
   ],
   "scripts": {
     "test": "node --test test/"

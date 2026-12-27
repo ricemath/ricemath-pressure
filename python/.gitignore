@@ -3,3 +3,6 @@ pyrmathpressure/_lib/*
 build/
 dist/
 *.egg-info/
+LICENSE-MIT
+LICENSE-APACHE
+NOTICE

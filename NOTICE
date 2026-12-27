@@ -1,7 +1,7 @@
 ricemath-pressure
 Copyright (c) 2026 Kevin J. Rice
 Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
-This library uses the crate libm (MIT). No third-party code is copied into it.
+This library uses the crate libm (MIT; its licence text is in the last section of this file). No third-party code is copied into it.
 
 ==== Licence texts of the code that compiled packages contain ====
 
