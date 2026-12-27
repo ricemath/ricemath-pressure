@@ -769,3 +769,35 @@ README example: 2 checks, 0 failures
 replay of tests/data: 1367 checks, 0 failures
 settings: 78 checks, 0 failures
 == Perl package: tools, perlcritic, perltidy, prove
+lib/Math/RiceMath/Pressure.pm source OK
+lib/Math/RiceMath/Pressure/Settings.pm source OK
+lib/Math/RiceMath/Pressure/Error.pm source OK
+lib/Math/RiceMath/Pressure/Functions.pm source OK
+t/lib/PressureTest.pm source OK
+Makefile.PL source OK
+t/00-coverage.t source OK
+t/10-replay.t source OK
+t/20-invalid.t source OK
+t/30-settings.t source OK
+t/40-uncertain.t source OK
+t/50-readme.t source OK
+t/00-coverage.t ... ok
+t/10-replay.t ..... ok
+t/20-invalid.t .... ok
+t/30-settings.t ... ok
+t/40-uncertain.t .. ok
+t/50-readme.t ..... ok
+All tests successful.
+Files=6, Tests=1444,  2 wallclock secs ( 0.12 usr  0.02 sys +  1.05 cusr  0.17 csys =  1.36 CPU)
+Result: PASS
+== Java package: generated files, javac -Werror, javadoc doclint, replay, coverage, errors, threads, example
+replay: 324 checks, 0 failures
+header: 48 functions, 46 with uncertainty
+coverage: 48 checks, 0 failures
+errors: 140 checks, 0 failures
+settings: 41 checks, 0 failures
+threads: 8000 checks, 0 failures
+example: 3 checks, 0 failures
+== Excel XLL: generated files, Windows build (mingw), exports, registration text, host replay of the reference data
+   Compiling libm v0.2.16
+   Compiling ricemath-pressure-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work/capi)
