@@ -11,3 +11,5 @@ WebAssembly host tests, reference replay, JavaScript tests and the unchanged REA
 C# passed 1116 checks; MATLAB and Octave passed all reference rows. The gate is continuing through Excel and the remaining language bindings.
 Excel, COBOL, Fortran and Perl checks pass. Java and the final language checks remain; all page edits and preservation checks are complete.
 Java and Excel XLL passed, including registration, reference replay and README checks. The gate has reached Go; no changes beyond page wording, its Rust regression test and required notes were needed.
+Go passed with zero lint issues and passing race tests. The final Ada build and tests are running; the full diff has no whitespace faults.
+Finished: the full project gate exited 0 with final line GATE GREEN. The page regression tests pass, the base-content comparison preserves examples and reference text, and no further changes are needed.
