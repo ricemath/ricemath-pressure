@@ -1,3 +1,4 @@
 - Plan: gate fails because tests/notice_copies.rs runs inside the unpacked crate (no python/, wasm/js/ there). Exclude it from the crate package in Cargo.toml; then add the missing NOTICE copies/workflow lines the test expects.
 - Excluded tests/notice_copies.rs from the crate include list (it reads repo-only files). Running gate next.
 - Fixed cargo fmt diff in tests/notice_copies.rs; rerunning gate.
+- 2026-12-27T06:53:37Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: .github/workflows/platform-wheels.yml, CHANGELOG.md, Cargo.toml, NOTICE, docs/worker-notes/demand-693e58b85c6c46a68bb182cccdb2b9d8.md, go/NOTICE, go/notice_test.go, python/.gitignore, python/LICENSE-APACHE, python/LICENSE-MIT, python/pyproject.toml, tests/notice_copies.rs.
