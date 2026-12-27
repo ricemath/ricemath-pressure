@@ -810,3 +810,30 @@ excel-xll host test: 910 checks, 0 failures
 excel-xll README: 57 functions, examples match
 == Go library: gofmt, go vet, golangci-lint, go test -race
 0 issues.
+ok  	github.com/ricemath/ricemath-pressure/go	1.133s
+?   	github.com/ricemath/ricemath-pressure/go/internal/fixture	[no test files]
+== Ada library: build (warnings are errors), AUnit tests (replay, invalid input, uncertain numbers, coverage of the C header)
+ 178 of 140 functions ported; open:
+
+OK ricemath_pressure : replay of tests/data/cylinder.tsv
+OK ricemath_pressure : replay of the other cylinder and external rows
+OK ricemath_pressure : replay of tests/data/thickness.tsv
+OK ricemath_pressure : invalid input of each thickness function
+OK ricemath_pressure : invalid input of each function
+OK ricemath_pressure : invalid input of limit and piping
+OK ricemath_pressure : largest unsupported length
+OK ricemath_pressure : zero square root is unavailable
+OK ricemath_pressure : rules of uncertain numbers
+OK ricemath_pressure : replay of spec/config_cases.tsv
+OK ricemath_pressure : settings: defaults, yaml, env, default
+OK ricemath_pressure : coverage of the C header
+
+Total Tests Run:   12
+Successful Tests:  12
+Failed Assertions: 0
+Unexpected Errors: 0
+ Documenting ricemath-pressure v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.68s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work/target/doc/ricemath_pressure/index.html
+
+GATE GREEN
