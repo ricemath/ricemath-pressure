@@ -7,3 +7,4 @@ The new Rust test failed on the original Ada test instructions. After moving bui
 The full gate has passed package isolation and lint checks and is compiling workspace tests. The first base-content comparison hit shortened command output; I will compare against base text written directly to temporary files.
 The base comparison now passes for all three pages: examples, tables, inline names, language links, release notes and footers are preserved. Workspace Rust tests and doctests pass; the gate has reached language package checks.
 The gate passed R, C smoke and example checks, SIMD batch tests, and microcontroller builds. It is now building WebAssembly; no gate failure has occurred.
+WebAssembly host tests, reference replay, JavaScript tests and the unchanged README output all pass. The gate is checking C# next.
