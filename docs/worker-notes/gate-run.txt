@@ -617,3 +617,155 @@ ok 8 - fromYaml, fromEnvText and applyEnv: no file and no environment is read
 # duration_ms 282.752849
 README example: output matches
 == C#: generated files, format, build (warnings are errors), tests
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:14.61
+ok   coverage of the header
+ok   replay of tests/data
+ok   one invalid input for each function
+ok   uncertain forms and gradient
+ok   array call
+ok   config cases
+ok   settings calls
+ok   four threads
+ok   page example
+csharp tests: 1116 checks passed
+== MATLAB package: generated files, MEX build, Octave tests, user page
+gen_matlab: 52 files are current
+octave: X11 DISPLAY environment variable not set
+octave: disabling GUI features
+run_tests: 48 functions, 46 with an uncertain form, 324 reference rows, 0 failures
+octave: X11 DISPLAY environment variable not set
+octave: disabling GUI features
+== Excel (Office.js) package: generated files, tsc strict, eslint, Node tests
+TAP version 13
+# Subtest: coverage: each plain function of the header has an Excel function, and `_u` forms have `_U`
+ok 1 - coverage: each plain function of the header has an Excel function, and `_u` forms have `_U`
+  ---
+  duration_ms: 3.731438
+  type: 'test'
+  ...
+# Subtest: reference rows: same bits as the native call
+ok 2 - reference rows: same bits as the native call
+  ---
+  duration_ms: 35.349204
+  type: 'test'
+  ...
+# Subtest: each function: one invalid input gives \#NUM! or \#VALUE! with the argument name
+ok 3 - each function: one invalid input gives \#NUM! or \#VALUE! with the argument name
+  ---
+  duration_ms: 6.528727
+  type: 'test'
+  ...
+# Subtest: error codes: a number out of range is \#NUM!, a text is \#VALUE!
+ok 4 - error codes: a number out of range is \#NUM!, a text is \#VALUE!
+  ---
+  duration_ms: 1.968899
+  type: 'test'
+  ...
+# Subtest: a range gives an array; a scalar is repeated; ranges of different size are an error
+ok 5 - a range gives an array; a scalar is repeated; ranges of different size are an error
+  ---
+  duration_ms: 0.740886
+  type: 'test'
+  ...
+# Subtest: _U gives value, std_dev and note; the correlation form is used with a matrix
+ok 6 - _U gives value, std_dev and note; the correlation form is used with a matrix
+  ---
+  duration_ms: 5.951468
+  type: 'test'
+  ...
+# Subtest: settings: default, set, yaml, describe; config cases of spec/config_cases.tsv
+ok 7 - settings: default, set, yaml, describe; config cases of spec/config_cases.tsv
+  ---
+  duration_ms: 87.386908
+  type: 'test'
+  ...
+# Subtest: register: an error becomes a CustomFunctions error
+ok 8 - register: an error becomes a CustomFunctions error
+  ---
+  duration_ms: 1.604809
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 459.588673
+readme: 2 examples
+== COBOL: generated files, GnuCOBOL tests (replay, settings, uncertain, invalid input, coverage)
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+replay: +0000000092 ok, +0000000232 skipped, +0000000000 failed
+PASS test_replay
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+settings: +0000000041 ok, +0000000000 failed
+PASS test_settings
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+PASS test_uncertain
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+invalid: +0000000027 ok, +0000000000 failed
+PASS test_invalid
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+coverage: +0000000163 functions, +0000000046 uncertain, +0000000000 failed
+PASS test_coverage
+== Fortran package: generated files, build with -std=f2018 -Wall -Wextra -Werror, tests
+ + mkdir -p build/dependencies
+[  0%]          ricemath_pressure.f90
+[  7%]          ricemath_pressure.f90  done.
+[  7%]                test_common.f90
+[ 14%]                test_common.f90  done.
+[ 14%]         libricemath_pressure.a
+[ 21%]         libricemath_pressure.a  done.
+[ 21%]               gen_dispatch.f90
+[ 28%]               gen_dispatch.f90  done.
+[ 28%]              test_coverage.f90
+[ 35%]              test_coverage.f90  done.
+[ 35%]                test_readme.f90
+[ 42%]                test_readme.f90  done.
+[ 42%]                  test_coverage
+[ 50%]                  test_coverage  done.
+[ 50%]               test_invalid.f90
+[ 57%]               test_invalid.f90  done.
+[ 57%]                    test_readme
+[ 64%]                    test_readme  done.
+[ 64%]                test_replay.f90
+[ 71%]                test_replay.f90  done.
+[ 71%]              test_settings.f90
+[ 78%]              test_settings.f90  done.
+[ 78%]                   test_invalid
+[ 85%]                   test_invalid  done.
+[ 85%]                    test_replay
+[ 92%]                    test_replay  done.
+[ 92%]                  test_settings
+[100%]                  test_settings  done.
+[100%] Project compiled successfully.
+coverage of the C header: 326 checks, 0 failures
+invalid input: 48 checks, 0 failures
+README example: 2 checks, 0 failures
+replay of tests/data: 1367 checks, 0 failures
+settings: 78 checks, 0 failures
+== Perl package: tools, perlcritic, perltidy, prove
