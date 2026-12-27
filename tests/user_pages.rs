@@ -52,3 +52,51 @@ fn page_without_footer_fails_and_is_named() {
     );
     assert!(err.contains("README.md: missing: justanyone.com"), "{err}");
 }
+
+#[test]
+fn language_pages_keep_build_work_in_final_technical_notes() {
+    // Given a language page, when read outside examples and technical notes, then only user text remains.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    for name in ["ada/README.md", "docs/c-api.md", "wasm/js/README.md"] {
+        let text = fs::read_to_string(root.join(name)).expect("read language page");
+        let mut in_code = false;
+        let mut in_notes = false;
+        let mut footer = false;
+        for line in text.lines() {
+            let trimmed = line.trim_start();
+            if trimmed.starts_with("```") {
+                in_code = !in_code;
+                continue;
+            }
+            if in_code {
+                continue;
+            }
+            let lower = line.to_ascii_lowercase();
+            assert!(!lower.contains("(owner steps)"), "{name}: {line}");
+            if let Some(heading) = line.strip_prefix("## ") {
+                assert!(!in_notes, "{name}: section after technical notes: {line}");
+                assert!(
+                    !["status", "lint and tests", "lint", "tests", "test"]
+                        .contains(&heading.to_ascii_lowercase().as_str()),
+                    "{name}: {line}"
+                );
+                in_notes = heading == "Technical notes";
+            }
+            if line == "---" {
+                assert!(in_notes, "{name}: footer before technical notes");
+                footer = true;
+            }
+            if !in_notes {
+                for phrase in [
+                    "the gate", "gate.sh", "gate green", "owner step", "owner check",
+                    "the owner", "owner decision", "later task", "later row", "(d54)", "(d55)",
+                ] {
+                    assert!(!lower.contains(phrase), "{name}: {line}");
+                }
+            }
+        }
+        assert!(in_notes && footer, "{name}: missing technical notes or footer");
+        let (_, after_copyright) = text.rsplit_once("at your option.").expect("licence footer");
+        assert_eq!(after_copyright.trim(), "<!-- user-page -->", "{name}");
+    }
+}
