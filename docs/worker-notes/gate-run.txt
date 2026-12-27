@@ -809,3 +809,4 @@ coverage: 94 header functions, 103 add-in functions
 excel-xll host test: 910 checks, 0 failures
 excel-xll README: 57 functions, examples match
 == Go library: gofmt, go vet, golangci-lint, go test -race
+0 issues.
