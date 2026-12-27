@@ -8,7 +8,7 @@ import os
 from collections.abc import Mapping
 from fractions import Fraction
 from pathlib import Path
-from typing import NamedTuple
+from typing import ClassVar, NamedTuple
 
 from . import _describe_data, _ffi
 from .errors import RicemathError, from_status
@@ -24,7 +24,7 @@ class Measured(NamedTuple):
     std_dev: float
 
 
-Value = float | int | Fraction | str | Measured | tuple
+Value = float | int | Fraction | str | Measured | tuple[float, float]
 
 
 def _size_align() -> tuple[int, int]:
@@ -266,10 +266,10 @@ class Settings:
             if std_dev:
                 sd = (key + "_sd").encode()
                 self._call(
-                    "settings_set", sd, len(sd), float(std_dev), 0.0, key=key + "_sd"
+                    "settings_set", sd, len(sd), std_dev, 0.0, key=key + "_sd"
                 )
             return
-        self._call("settings_set", raw, len(raw), float(value), float(std_dev), key=key)
+        self._call("settings_set", raw, len(raw), float(value), std_dev, key=key)
 
     def yaml(self) -> str:
         """The settings as config text."""
@@ -337,7 +337,7 @@ class Settings:
     def __eq__(self, other: object) -> bool:
         return isinstance(other, Settings) and self.yaml() == other.yaml()
 
-    __hash__ = None  # type: ignore[assignment]
+    __hash__: ClassVar[None] = None  # type: ignore[assignment]
 
     def __repr__(self) -> str:
         return f"Settings(fingerprint={self.fingerprint():#018x})"

@@ -100,14 +100,14 @@ def _make(name: str, args: tuple[str, ...], units: str) -> Callable[..., array.a
     return batch
 
 
-pipe_pressure_thickness_batch = _make("pipe_pressure_thickness", *_TABLE["pipe_pressure_thickness"])
-pipe_pressure_thickness_simple_batch = _make("pipe_pressure_thickness_simple", *_TABLE["pipe_pressure_thickness_simple"])
-pipe_bending_stress_batch = _make("pipe_bending_stress", *_TABLE["pipe_bending_stress"])
-pipe_displacement_stress_batch = _make("pipe_displacement_stress", *_TABLE["pipe_displacement_stress"])
-saddle_shear_stress_batch = _make("saddle_shear_stress", *_TABLE["saddle_shear_stress"])
-saddle_longitudinal_stress_batch = _make("saddle_longitudinal_stress", *_TABLE["saddle_longitudinal_stress"])
-cylinder_thickness_hoop_batch = _make("cylinder_thickness_hoop", *_TABLE["cylinder_thickness_hoop"])
-cylinder_pressure_hoop_batch = _make("cylinder_pressure_hoop", *_TABLE["cylinder_pressure_hoop"])
+pipe_pressure_thickness_batch: Callable[..., array.array[float]] = _make("pipe_pressure_thickness", *_TABLE["pipe_pressure_thickness"])
+pipe_pressure_thickness_simple_batch: Callable[..., array.array[float]] = _make("pipe_pressure_thickness_simple", *_TABLE["pipe_pressure_thickness_simple"])
+pipe_bending_stress_batch: Callable[..., array.array[float]] = _make("pipe_bending_stress", *_TABLE["pipe_bending_stress"])
+pipe_displacement_stress_batch: Callable[..., array.array[float]] = _make("pipe_displacement_stress", *_TABLE["pipe_displacement_stress"])
+saddle_shear_stress_batch: Callable[..., array.array[float]] = _make("saddle_shear_stress", *_TABLE["saddle_shear_stress"])
+saddle_longitudinal_stress_batch: Callable[..., array.array[float]] = _make("saddle_longitudinal_stress", *_TABLE["saddle_longitudinal_stress"])
+cylinder_thickness_hoop_batch: Callable[..., array.array[float]] = _make("cylinder_thickness_hoop", *_TABLE["cylinder_thickness_hoop"])
+cylinder_pressure_hoop_batch: Callable[..., array.array[float]] = _make("cylinder_pressure_hoop", *_TABLE["cylinder_pressure_hoop"])
 
 __all__ = [
     "cylinder_pressure_hoop_batch",
