@@ -17,6 +17,8 @@ The build also gives a shared library (`libricemath_pressure_capi.so`). The feat
 can be switched on with `cargo build -p ricemath-pressure-capi --features simd`; the results have the same
 bits as without it.
 
+A program finds the shared library by its name, `libricemath_pressure_capi.so` on Linux and `@rpath/libricemath_pressure_capi.dylib` on macOS, so it does not need the build folder: install the library in a standard folder, or link with an rpath that points to its `lib/` folder.
+
 ## The settings block
 
 The constants of the calculation are in a settings block that the caller owns. Get its size and alignment

@@ -121,8 +121,8 @@ fi
 ruff check --no-cache --config tools/lint/ruff-baseline.toml tools tests
 nice -n 10 cargo fmt --all --check
 nice -n 10 cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings
-nice -n 10 cargo test --offline --locked -j 2 --workspace
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-pressure-capi
+nice -n 10 cargo test --offline --locked -j 2 --workspace
 echo "== R package: install into a temporary library and run testthat (a missing Rscript is an error)"
 sh tools/check_r_package.sh
 echo "== C smoke test"

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- C library: the shared library names itself (`libricemath_pressure_capi.so` on Linux, `@rpath/libricemath_pressure_capi.dylib` on macOS), so a program that is linked with it starts on another Mac or from another folder. The release archives are checked for this and the smoke test runs from a folder with no build folder. No result changes.
+
 - Licence texts: `NOTICE` has the licence text of each crate that a compiled package contains, written by `tools/third_party_notices.py` (a gate step runs it with `--check`). The wheel, the npm package and the C archive carry `NOTICE` with the licence files; `libm` is MIT only.
 
 - Python types: each public name of `pyrmathpressure` has a complete type (`Settings` value tuple, `__hash__`, batch functions), and a gate step runs `pyright --verifytypes` (100 percent needed). No behaviour change.
