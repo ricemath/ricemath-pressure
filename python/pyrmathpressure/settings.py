@@ -8,7 +8,7 @@ import os
 from collections.abc import Mapping
 from fractions import Fraction
 from pathlib import Path
-from typing import NamedTuple
+from typing import ClassVar, NamedTuple
 
 from . import _describe_data, _ffi
 from .errors import RicemathError, from_status
@@ -24,7 +24,7 @@ class Measured(NamedTuple):
     std_dev: float
 
 
-Value = float | int | Fraction | str | Measured | tuple
+Value = float | int | Fraction | str | Measured | tuple[float, float]
 
 
 def _size_align() -> tuple[int, int]:
@@ -337,7 +337,7 @@ class Settings:
     def __eq__(self, other: object) -> bool:
         return isinstance(other, Settings) and self.yaml() == other.yaml()
 
-    __hash__ = None  # type: ignore[assignment]
+    __hash__: ClassVar[None] = None  # type: ignore[assignment]
 
     def __repr__(self) -> str:
         return f"Settings(fingerprint={self.fingerprint():#018x})"

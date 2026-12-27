@@ -16,6 +16,12 @@ python3 -I tools/check_exact_numbers.py
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_python_functions.py --check
 python3 -I tools/gen_python_describe.py --check
+echo "== python: public types are complete (pyright --verifytypes)"
+if ! command -v pyright >/dev/null 2>&1; then
+    echo "gate: missing tool: pyright" >&2
+    exit 1
+fi
+PYTHONPATH=python pyright --verifytypes pyrmathpressure --ignoreexternal >/dev/null
 python3 -I tools/gen_excel.py --check
 python3 -I tools/gen_perl.py --check
 python3 -I tools/gen_r_functions.py --check
