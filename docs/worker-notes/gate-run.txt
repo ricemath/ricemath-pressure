@@ -801,3 +801,11 @@ example: 3 checks, 0 failures
 == Excel XLL: generated files, Windows build (mingw), exports, registration text, host replay of the reference data
    Compiling libm v0.2.16
    Compiling ricemath-pressure-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work/capi)
+   Compiling ricemath-pressure v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.86s
+excel-xll: 103 functions registered and exported
+settings: 41 config cases
+coverage: 94 header functions, 103 add-in functions
+excel-xll host test: 910 checks, 0 failures
+excel-xll README: 57 functions, examples match
+== Go library: gofmt, go vet, golangci-lint, go test -race
