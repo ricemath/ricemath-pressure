@@ -88,14 +88,26 @@ fn language_pages_keep_build_work_in_final_technical_notes() {
             }
             if !in_notes {
                 for phrase in [
-                    "the gate", "gate.sh", "gate green", "owner step", "owner check",
-                    "the owner", "owner decision", "later task", "later row", "(d54)", "(d55)",
+                    "the gate",
+                    "gate.sh",
+                    "gate green",
+                    "owner step",
+                    "owner check",
+                    "the owner",
+                    "owner decision",
+                    "later task",
+                    "later row",
+                    "(d54)",
+                    "(d55)",
                 ] {
                     assert!(!lower.contains(phrase), "{name}: {line}");
                 }
             }
         }
-        assert!(in_notes && footer, "{name}: missing technical notes or footer");
+        assert!(
+            in_notes && footer,
+            "{name}: missing technical notes or footer"
+        );
         let (_, after_copyright) = text.rsplit_once("at your option.").expect("licence footer");
         assert_eq!(after_copyright.trim(), "<!-- user-page -->", "{name}");
     }

@@ -63,10 +63,10 @@ Statuses:
 - 0: all elements are valid.
 - `RM_PRESSURE_ERR_NULL_POINTER`: a pointer is NULL and `n > 0`. Nothing is written; `out` is unchanged.
 - `RM_PRESSURE_ERR_LENGTH_MISMATCH` (13): a slice length differs from the result length. With one length
-  `n` for all slices, the C calls cannot give it; the code is kept for the typed error of the Rust call.
+ `n` for all slices, the C calls cannot give it; the code is kept for the typed error of the Rust call.
 - The status of the first invalid element (for example `RM_PRESSURE_ERR_OUT_OF_RANGE`): the result of that
-  element is NaN, the other results are written, `*bad_index` (when not NULL) is its index, and `detail`
-  names the input.
+ element is NaN, the other results are written, `*bad_index` (when not NULL) is its index, and `detail`
+ names the input.
 
 | Function | Inputs (units) | Result |
 |---|---|---|
@@ -84,8 +84,7 @@ The Rust functions are the reference (`ricemath_pressure::batch`).
 ## Example
 
 `capi/examples/batch.c` is a complete program: it makes a settings block, applies a `.yml` text, runs a batch
-call, compares it with the single calls, and shows an invalid element and a NULL input. `tools/gate.sh`
-builds it and compares its output with `capi/examples/batch.expected`.
+call, compares it with the single calls, and shows an invalid element and a NULL input.
 
 ```c
 /* Complete example: settings block with a .yml text, a batch call, a status. */
@@ -183,44 +182,79 @@ for example `tar -xzf ricemath-pressure-capi-<version>-x86_64-unknown-linux-gnu.
 `<dir>/lib/libricemath_pressure_capi.a -lm -ldl -lpthread` (Linux; macOS needs `-lm` only). On Windows link
 `ricemath_pressure_capi.dll.lib` and keep the DLL next to the program.
 
-## Threads
-
-The test `four_threads_with_own_settings_get_the_single_thread_result` (`capi/tests/batch.rs`) runs 4 threads;
-each has its own settings block and gets the result of the single thread.
-
 ## Fortran
 
-The folder `fortran/` binds this header with `iso_c_binding`. `tools/gen_fortran.py` reads the header and writes `fortran/src/ricemath_pressure.f90`; the gate fails when a committed file differs. A function with a `_u` or `_propagate` form in the header has the same forms in Fortran. See `fortran/README.md`.
+The folder `fortran/` binds this header with `iso_c_binding`. A function with a `_u` or `_propagate` form in the header has the same forms in Fortran. See `fortran/README.md`.
 
 ## Java
 
-The folder `java/` binds this C library with the Foreign Function and Memory API of Java 22 or later. `tools/gen_java.py` reads `capi/include/ricemath_pressure.h` and writes `java/generated/`; the gate fails when a committed file differs. `java/test/` has a coverage test that reads the same header.
+The folder `java/` binds this C library with the Foreign Function and Memory API of Java 22 or later.
 
 ## C#
 
-The assembly `Ricemath.Pressure` (`csharp/`) calls this C library with `LibraryImport`. `tools/gen_csharp.py` reads the header and writes `csharp/generated/`; `csharp/tests` has a test that reads the header and fails when a function has no C# method.
+The assembly `Ricemath.Pressure` (`csharp/`) calls this C library with `LibraryImport`. 
 
 ## Excel (Office.js)
 
-The folder `excel/` is a language binding of this header (Office.js custom functions, namespace `RICEMATH.PRESSURE`). `tools/gen_excel.py` reads this header and writes `excel/generated/`; a test fails when a function of the header has no Excel function. A name `rm_pressure_<name>` is `RICEMATH.PRESSURE.<NAME>`; the forms `_u` and `_propagate` are `<NAME>_U`.
+The folder `excel/` is a language binding of this header (Office.js custom functions, namespace `RICEMATH.PRESSURE`). A name `rm_pressure_<name>` is `RICEMATH.PRESSURE.<NAME>`; the forms `_u` and `_propagate` are `<NAME>_U`.
 
 COBOL: `cobol/` calls these functions with `CALL "rm_pressure_..."`. COBOL cannot pass a struct by value, so `tools/gen_cobol.py` writes a C wrapper `rmc_<name>_u` for each `_u` function (`cobol/generated/rm_cobol_u.c`).
 
 ## Ada
 
-The folder `ada/` is not a binding: it is written in Ada from the formulas. It reads this header only in its test: `ada/tests/src/pressure_tests.adb` reads the header, fails when it finds no function name, and lists the functions that the Ada library does not have yet.
+The folder `ada/` is not a binding: it is written in Ada from the formulas. 
 
 ## Perl
 
-The folder `perl/` binds this header with FFI::Platypus. `tools/gen_perl.py` reads the header and writes `perl/lib/Math/RiceMath/Pressure/Functions.pm`; the test `perl/t/00-coverage.t` reads the header and checks that each function has a Perl wrapper.
+The folder `perl/` binds this header with FFI::Platypus. 
 
 ## Excel add-in
 
-The folder `excel-xll/` uses this header. `tools/gen_excel_xll.py` reads `capi/include/ricemath_pressure.h` and writes the list of functions (`excel-xll/src/udf_list.h`, `udf_u_list.h`) and the call code (`excel-xll/generated/`). The plain call and the `_u` call of each function are in the add-in; the `settings_` calls are used by the `PRESSURE_SETTINGS_*` functions; the `_propagate` and `_batch` calls are not yet.
+The folder `excel-xll/` uses this header. The plain call and the `_u` call of each function are in the add-in; the `settings_` calls are used by the `PRESSURE_SETTINGS_*` functions; the `_propagate` and `_batch` calls are not yet.
 
 ## Release notes
 
 - 0.1.0: first version. All functions of the header, the settings block, the status codes and the batch calls.
+
+## Technical notes
+
+### Example check
+
+`tools/gate.sh`
+builds it and compares its output with `capi/examples/batch.expected`.
+
+### Threads
+
+The test `four_threads_with_own_settings_get_the_single_thread_result` (`capi/tests/batch.rs`) runs 4 threads;
+each has its own settings block and gets the result of the single thread.
+
+### Fortran
+
+`tools/gen_fortran.py` reads the header and writes `fortran/src/ricemath_pressure.f90`; the gate fails when a committed file differs.
+
+### Java
+
+`tools/gen_java.py` reads `capi/include/ricemath_pressure.h` and writes `java/generated/`; the gate fails when a committed file differs. `java/test/` has a coverage test that reads the same header.
+
+### C#
+
+`tools/gen_csharp.py` reads the header and writes `csharp/generated/`; `csharp/tests` has a test that reads the header and fails when a function has no C# method.
+
+### Excel (Office.js)
+
+`tools/gen_excel.py` reads this header and writes `excel/generated/`; a test fails when a function of the header has no Excel function.
+
+### Ada
+
+It reads this header only in its test: `ada/tests/src/pressure_tests.adb` reads the header, fails when it finds no function name, and lists the functions that the Ada library does not have yet.
+
+### Perl
+
+`tools/gen_perl.py` reads the header and writes `perl/lib/Math/RiceMath/Pressure/Functions.pm`; the test `perl/t/00-coverage.t` reads the header and checks that each function has a Perl wrapper.
+
+### Excel add-in
+
+`tools/gen_excel_xll.py` reads `capi/include/ricemath_pressure.h` and writes the list of functions (`excel-xll/src/udf_list.h`, `udf_u_list.h`) and the call code (`excel-xll/generated/`).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
