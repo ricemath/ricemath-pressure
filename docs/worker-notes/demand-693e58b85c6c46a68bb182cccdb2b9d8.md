@@ -1,0 +1,1 @@
+- Plan: add tools/third_party_notices.py (from packet), NOTICE last section, libm MIT fix, gate step --check, go/fortran copies, python/ copies + gitignore, go test comparing NOTICE, npm/C check.
