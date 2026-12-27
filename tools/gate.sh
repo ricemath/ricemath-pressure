@@ -16,6 +16,7 @@ python3 -I tools/check_exact_numbers.py
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_python_functions.py --check
 python3 -I tools/gen_python_describe.py --check
+python3 -I tools/third_party_notices.py --check
 echo "== python: public types are complete (pyright --verifytypes)"
 if ! command -v pyright >/dev/null 2>&1; then
     echo "gate: missing tool: pyright" >&2
@@ -157,6 +158,9 @@ fi
 python3 -I tools/gen_js.py --check
 cmp LICENSE-MIT wasm/js/LICENSE-MIT
 cmp LICENSE-APACHE wasm/js/LICENSE-APACHE
+cmp NOTICE wasm/js/NOTICE
+cmp NOTICE go/NOTICE
+if [ -f python/NOTICE ]; then cmp NOTICE python/NOTICE; cmp LICENSE-MIT python/LICENSE-MIT; cmp LICENSE-APACHE python/LICENSE-APACHE; fi
 tsc -p wasm/js
 node --test wasm/js/test/package.test.mjs
 node wasm/js/test/readme.mjs
