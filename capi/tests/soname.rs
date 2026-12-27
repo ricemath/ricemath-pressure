@@ -10,13 +10,18 @@ const SHORT_NAME: &str = "libricemath_pressure_capi.so";
 fn library_path() -> Result<PathBuf, String> {
     let target = match std::env::var("CARGO_TARGET_DIR") {
         Ok(dir) => PathBuf::from(dir),
-        Err(_) => PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("target"),
+        Err(_) => PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("target"),
     };
     let path = target.join("debug").join(SHORT_NAME);
     if path.is_file() {
         Ok(path)
     } else {
-        Err(format!("{} is missing; run cargo build -p ricemath-pressure-capi", path.display()))
+        Err(format!(
+            "{} is missing; run cargo build -p ricemath-pressure-capi",
+            path.display()
+        ))
     }
 }
 
@@ -26,7 +31,10 @@ fn run(program: &str, args: &[&str]) -> Result<String, String> {
         .output()
         .map_err(|error| format!("{program}: {error}"))?;
     if !output.status.success() {
-        return Err(format!("{program} failed: {}", String::from_utf8_lossy(&output.stderr)));
+        return Err(format!(
+            "{program} failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        ));
     }
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
@@ -77,11 +85,16 @@ fn program_linked_with_full_path_needs_only_the_short_name() -> Result<(), Strin
         .filter(|line| line.contains("(NEEDED)"))
         .collect();
     let _ = std::fs::remove_dir_all(&dir);
-    let names_library = needed.iter().any(|line| line.contains(&format!("[{SHORT_NAME}]")));
+    let names_library = needed
+        .iter()
+        .any(|line| line.contains(&format!("[{SHORT_NAME}]")));
     let has_path = needed.iter().any(|line| line.contains('/'));
     if names_library && !has_path {
         Ok(())
     } else {
-        Err(format!("NEEDED entries are not the short name only:\n{}", needed.join("\n")))
+        Err(format!(
+            "NEEDED entries are not the short name only:\n{}",
+            needed.join("\n")
+        ))
     }
 }
