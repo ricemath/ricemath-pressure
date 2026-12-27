@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Licence texts: `NOTICE` has the licence text of each crate that a compiled package contains, written by `tools/third_party_notices.py` (a gate step runs it with `--check`). The wheel, the npm package and the C archive carry `NOTICE` with the licence files; `libm` is MIT only.
+
 - Python types: each public name of `pyrmathpressure` has a complete type (`Settings` value tuple, `__hash__`, batch functions), and a gate step runs `pyright --verifytypes` (100 percent needed). No behaviour change.
 
 - User pages: a language line and a footer with the user-page mark on README.md, the pages of `docs/pages/` and each language page, `docs/pages/under-construction.md`, a new README (Install, Quick start, Functions, Release notes), `tools/gen_pages.py`, `tools/check_pages.py` and a gate step. No result changes.
