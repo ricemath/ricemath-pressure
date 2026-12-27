@@ -8,3 +8,4 @@ The full gate has passed package isolation and lint checks and is compiling work
 The base comparison now passes for all three pages: examples, tables, inline names, language links, release notes and footers are preserved. Workspace Rust tests and doctests pass; the gate has reached language package checks.
 The gate passed R, C smoke and example checks, SIMD batch tests, and microcontroller builds. It is now building WebAssembly; no gate failure has occurred.
 WebAssembly host tests, reference replay, JavaScript tests and the unchanged README output all pass. The gate is checking C# next.
+C# passed 1116 checks; MATLAB and Octave passed all reference rows. The gate is continuing through Excel and the remaining language bindings.
