@@ -9,3 +9,4 @@ The base comparison now passes for all three pages: examples, tables, inline nam
 The gate passed R, C smoke and example checks, SIMD batch tests, and microcontroller builds. It is now building WebAssembly; no gate failure has occurred.
 WebAssembly host tests, reference replay, JavaScript tests and the unchanged README output all pass. The gate is checking C# next.
 C# passed 1116 checks; MATLAB and Octave passed all reference rows. The gate is continuing through Excel and the remaining language bindings.
+Excel, COBOL, Fortran and Perl checks pass. Java and the final language checks remain; all page edits and preservation checks are complete.
