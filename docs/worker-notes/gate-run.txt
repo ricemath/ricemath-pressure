@@ -6,3 +6,16 @@ user pages: ok, 17 pages
 == crates.io package: file list and size
 crates.io package: 36 files, 117471 bytes
 == crates.io package: tests run in the unpacked package (no python3, node or git)
+package test: 185 tests passed
+== lint standard v1: tables, unsafe policy, exceptions, ruff
+lint standard v1: ok, 106 exceptions
+All checks passed!
+    Checking libm v0.2.16
+   Compiling ricemath-pressure-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work/capi)
+    Checking ricemath-pressure v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work)
+    Checking ricemath-pressure-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.00s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s
+   Compiling ricemath-pressure v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work)
+   Compiling ricemath-pressure-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work/wasm)
+   Compiling ricemath-pressure-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work/capi)
