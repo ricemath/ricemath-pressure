@@ -10,3 +10,4 @@ The gate passed R, C smoke and example checks, SIMD batch tests, and microcontro
 WebAssembly host tests, reference replay, JavaScript tests and the unchanged README output all pass. The gate is checking C# next.
 C# passed 1116 checks; MATLAB and Octave passed all reference rows. The gate is continuing through Excel and the remaining language bindings.
 Excel, COBOL, Fortran and Perl checks pass. Java and the final language checks remain; all page edits and preservation checks are complete.
+Java and Excel XLL passed, including registration, reference replay and README checks. The gate has reached Go; no changes beyond page wording, its Rust regression test and required notes were needed.
