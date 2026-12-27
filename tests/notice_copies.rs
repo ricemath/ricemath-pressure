@@ -21,7 +21,9 @@ fn c_archive_stages_the_root_notice() {
 #[test]
 fn wheel_names_the_notice_as_a_licence_file() {
     assert!(read("python/pyproject.toml").contains("\"NOTICE\""));
-    assert!(read(".github/workflows/platform-wheels.yml").contains("LICENSE-APACHE NOTICE python/"));
+    assert!(
+        read(".github/workflows/platform-wheels.yml").contains("LICENSE-APACHE NOTICE python/")
+    );
 }
 
 #[test]
