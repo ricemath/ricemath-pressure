@@ -19,3 +19,500 @@ All checks passed!
    Compiling ricemath-pressure v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work)
    Compiling ricemath-pressure-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work/wasm)
    Compiling ricemath-pressure-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work/capi)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.43s
+     Running unittests src/lib.rs (target/debug/build/ricemath-pressure/4ef4b9246a88ffa8/out/ricemath_pressure-4ef4b9246a88ffa8)
+
+running 4 tests
+test config::tests::written_fraction_rules ... ok
+test uncertain::tests::budget_total_is_root_sum_of_squares ... ok
+test exact::tests::limits ... ok
+test uncertain::tests::scatter_part_log_and_linear ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-pressure/b709b862adf0134f/out/batch-b709b862adf0134f)
+
+running 7 tests
+test every_chosen_function_has_fixture_rows ... ok
+test a_wrong_length_is_an_error_and_writes_nothing ... ok
+test fixture_rows_have_the_bits_of_the_plain_function ... ok
+test lengths_around_the_chunk_have_the_bits_of_the_plain_function ... ok
+test the_first_bad_index_is_returned ... ok
+test the_kernel_is_scalar ... ok
+test one_bad_element_does_not_change_the_others ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/ci_gate_triggers.rs (target/debug/build/ricemath-pressure/83a448a4f2781de8/out/ci_gate_triggers-83a448a4f2781de8)
+
+running 5 tests
+test a_release_run_or_a_tag_run_is_never_cancelled ... ok
+test main_dev_release_and_tags_start_the_gate ... ok
+test pull_requests_keep_the_gate_without_a_filter ... ok
+test push_of_a_task_branch_starts_no_gate ... ok
+test the_glob_matcher_follows_github_rules ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/ci_workflows.rs (target/debug/build/ricemath-pressure/cfa6066f1c0b0712/out/ci_workflows-cfa6066f1c0b0712)
+
+running 4 tests
+test all_workflow_files_exist ... ok
+test every_action_has_a_full_commit_id ... ok
+test no_call_of_another_repository_and_no_old_macos_runner ... ok
+test package_names_are_those_of_the_cargo_files ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/cylinder.rs (target/debug/build/ricemath-pressure/e67d1bf4b362183f/out/cylinder-e67d1bf4b362183f)
+
+running 13 tests
+test errors_name_the_argument ... ok
+test interface_pressure_closes_the_interference ... ok
+test fixtures_values_and_derivatives_match_the_oracle ... ok
+test plane_strain_axial_stress ... ok
+test planner_numbers_at_the_bore ... ok
+test radial_stress_is_minus_the_pressure_on_each_face ... ok
+test required_thickness ... ok
+test thin_and_thick_agree_for_a_thin_wall ... ok
+test thin_wall_keeps_digits ... ok
+test unavailable_where_there_is_no_derivative ... ok
+test uncertain_forms_follow_the_rules ... ok
+test zero_interference_is_one_thick_cylinder ... ok
+test monte_carlo_agrees_with_propagation ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/exact_numbers.rs (target/debug/build/ricemath-pressure/970f273dcf654f9e/out/exact_numbers-970f273dcf654f9e)
+
+running 7 tests
+test fraction_gives_the_bits_of_each_line ... ok
+test fraction_refuses_what_it_must ... ok
+test set_fraction_cases ... ok
+test a_const_made_with_the_function_has_the_same_bits ... ok
+test the_default_of_the_computed_constant_has_the_bits_of_its_line ... ok
+test the_check_names_file_line_and_literal ... ok
+test written_text_uses_a_fraction_only_when_it_helps ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/external.rs (target/debug/build/ricemath-pressure/394a1973a605e534/out/external-394a1973a605e534)
+
+running 9 tests
+test errors_and_ranges ... ok
+test inverse_length_round_trip_and_any_length ... ok
+test fixtures_values_and_gradients ... ok
+test monte_carlo_external ... ok
+test monte_carlo_limit_with_correlation ... ok
+test seam_gives_larger_deviation_and_warning ... ok
+test task_text_values ... ok
+test thermal_identities ... ok
+test residual_stress_identities ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-pressure/ce49d4ed27693f6f/out/lint_standard-ce49d4ed27693f6f)
+
+running 2 tests
+test an_allow_line_in_src_fails_and_names_the_file ... ok
+test the_repository_passes_the_lint_check ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/notice_copies.rs (target/debug/build/ricemath-pressure/7feb168c443c72cb/out/notice_copies-7feb168c443c72cb)
+
+running 4 tests
+test c_archive_stages_the_root_notice ... ok
+test notice_has_licence_texts_of_compiled_crates ... ok
+test npm_package_has_the_root_notice ... ok
+test wheel_names_the_notice_as_a_licence_file ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/piping.rs (target/debug/build/ricemath-pressure/16bfe4b6dd3d5172/out/piping-16bfe4b6dd3d5172)
+
+running 12 tests
+test allowances_and_mill_tolerance ... ok
+test beam_limit_of_the_moments ... ok
+test check_values ... ok
+test correlation_is_checked ... ok
+test equal_factors_give_i_m_over_z ... ok
+test errors_for_arguments_out_of_range ... ok
+test inverse_and_simple_form ... ok
+test fixtures_values_and_derivatives_match_the_oracle ... ok
+test planner_numbers ... ok
+test u_form_equals_plain_and_has_warnings ... ok
+test unavailable_at_a_zero_square_root ... ok
+test monte_carlo_matches_the_propagated_standard_deviation ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/platform_workflow.rs (target/debug/build/ricemath-pressure/80cbbfc6e0b47d4c/out/platform_workflow-80cbbfc6e0b47d4c)
+
+running 5 tests
+expected exactly one .crate file in target/package for ricemath-pressure, found 2 match(es)
+expected exactly one .crate file, but target/package/ricemath-pressure-*.crate is not a regular file
+test alpine_fails_with_two_crate_files ... ok
+test alpine_fails_with_no_crate_file ... ok
+test alpine_split_of_extra_args_is_the_only_place_with_globbing_off ... ok
+test emulator_step_comes_before_the_version_check_and_the_test_step ... ok
+test alpine_finds_one_crate_file_with_globbing_on ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/python_functions.rs (target/debug/build/ricemath-pressure/e17aa19a6ac68f95/out/python_functions-e17aa19a6ac68f95)
+
+running 1 test
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+test python_package_formula_wrappers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/python_settings.rs (target/debug/build/ricemath-pressure/c076f7bface65c83/out/python_settings-c076f7bface65c83)
+
+running 1 test
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+test python_package_settings_cases ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
+
+     Running tests/python_user.rs (target/debug/build/ricemath-pressure/607a004381e2a318/out/python_user-607a004381e2a318)
+
+running 1 test
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+test python_package_describe_batch_readme_and_wheel ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.96s
+
+     Running tests/settings_data.rs (target/debug/build/ricemath-pressure/52908931690ca8b3/out/settings_data-52908931690ca8b3)
+
+running 4 tests
+test config_cases_give_the_stated_result ... ok
+test constants_equal_the_file ... ok
+test settings_info_equals_the_file ... ok
+test shipped_calibration_rows_equal_the_code ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/settings_rules.rs (target/debug/build/ricemath-pressure/a25e381d46b88427/out/settings_rules-a25e381d46b88427)
+
+running 9 tests
+test access_by_name ... ok
+test env_errors_and_forms ... ok
+test error_kinds_give_line_and_byte_range ... ok
+test error_leaves_settings_unchanged ... ok
+test uncertain_types ... ok
+test log_helpers ... ok
+test validate_checks_public_fields ... ok
+test yaml_forms_accepted ... ok
+test written_text_reads_back_and_fingerprint_follows ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/thickness.rs (target/debug/build/ricemath-pressure/8950c8fd247c6f04/out/thickness-8950c8fd247c6f04)
+
+running 14 tests
+test bolt_loads_follow_the_force_balance ... ok
+test a_small_pressure_keeps_its_digits ... ok
+test cone_with_zero_angle_is_the_thin_cylinder ... ok
+test errors_name_the_argument ... ok
+test fixtures_values_and_derivatives_match_the_oracle ... ok
+test flat_cover_stress_matches_the_plate_formula ... ok
+test hoop_formula_agrees_with_lame_at_the_bore ... ok
+test ellipsoidal_head_limits ... ok
+test inverses_give_the_pressure_again ... ok
+test opening_balance_areas_and_signs ... ok
+test planner_numbers ... ok
+test unavailable_at_a_tie ... ok
+test uncertain_forms_follow_the_rules ... ok
+test monte_carlo_agrees_with_propagation ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/user_pages.rs (target/debug/build/ricemath-pressure/fef8aec3988e63b6/out/user_pages-fef8aec3988e63b6)
+
+running 3 tests
+test language_pages_keep_build_work_in_final_technical_notes ... ok
+test page_without_footer_fails_and_is_named ... ok
+test repository_pages_pass ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-pressure-capi/5e748f239b01360b/out/ricemath_pressure_capi-5e748f239b01360b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-pressure-capi/1d2ba69288939deb/out/batch-1d2ba69288939deb)
+
+running 3 tests
+test batch_has_the_bits_of_the_plain_calls ... ok
+test null_pointer_and_bad_element ... ok
+test four_threads_with_own_settings_get_the_single_thread_result ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/capi.rs (target/debug/build/ricemath-pressure-capi/2914d5adad1ac584/out/capi-2914d5adad1ac584)
+
+running 3 tests
+test config_cases_give_the_same_result_through_c ... ok
+test each_null_pointer_gives_its_status ... ok
+test buffer_protocol_and_errors_keep_outputs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/emulated_cross.rs (target/debug/build/ricemath-pressure-capi/5fab7686956fde18/out/emulated_cross-5fab7686956fde18)
+
+running 3 tests
+test emulated_job_sets_cross_config_and_installs_the_handlers_first ... ok
+test every_target_of_the_emulated_job_has_a_table ... ok
+test s390x_and_powerpc64le_run_on_the_native_runner ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/package_workflow.rs (target/debug/build/ricemath-pressure-capi/1e363763468444aa/out/package_workflow-1e363763468444aa)
+
+running 4 tests
+test every_job_tests_the_unpacked_package ... ok
+test native_and_alpine_check_for_one_crate_file ... ok
+test windows_path_goes_through_cygpath ... ok
+test gate_runs_the_package_test ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (target/debug/build/ricemath-pressure-capi/61aecfecf6a28a62/out/replay-61aecfecf6a28a62)
+
+running 3 tests
+test an_unnamed_enum_value_and_a_null_output_are_errors ... ok
+test each_function_gives_the_status_of_the_rust_error_and_leaves_the_output ... ok
+test the_exports_replay_the_reference_files_with_the_bits_of_the_rust_call ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_other.rs (target/debug/build/ricemath-pressure-capi/94c024aa6298e6fb/out/replay_other-94c024aa6298e6fb)
+
+running 4 tests
+test a_changed_criterion_changes_the_result_as_in_rust_and_an_unnamed_one_is_an_error ... ok
+test the_calls_without_a_reference_row_give_the_bits_of_the_rust_call ... ok
+test each_function_gives_the_status_of_the_rust_error_and_leaves_the_output ... ok
+test the_exports_replay_the_reference_files_with_the_bits_of_the_rust_call ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_u.rs (target/debug/build/ricemath-pressure-capi/f0f211787b72e6c3/out/replay_u-f0f211787b72e6c3)
+
+running 6 tests
+test a_u_call_with_exact_inputs_gives_the_value_of_the_plain_call ... ok
+test a_warning_is_a_field_of_the_result_and_not_an_error ... ok
+test an_output_that_is_not_available_has_its_own_status_and_a_reason_in_the_detail ... ok
+test bad_inputs_give_their_status_and_leave_the_outputs ... ok
+test the_exports_replay_the_reference_files_with_the_bits_of_the_rust_call ... ok
+test the_table_has_a_row_for_each_public_form_of_the_crate ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/soname.rs (target/debug/build/ricemath-pressure-capi/f77bb78b9438388c/out/soname-f77bb78b9438388c)
+
+running 2 tests
+test soname_is_the_short_name ... ok
+test program_linked_with_full_path_needs_only_the_short_name ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-pressure-wasm/d605ea56d72bc88b/out/ricemath_pressure_wasm-d605ea56d72bc88b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/host.rs (target/debug/build/ricemath-pressure-wasm/03e0ea29a0084e83/out/host-03e0ea29a0084e83)
+
+running 4 tests
+test block_roundtrip ... ok
+test settings_text_round_trip ... ok
+test wrong_length_gives_an_error ... ok
+test expected_bits ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_pressure
+
+running 117 tests
+test src/batch.rs - batch::batch_kernel (line 70) ... ok
+test src/batch.rs - batch::BatchError (line 21) ... ok
+test src/batch.rs - batch::cylinder_thickness_hoop_batch (line 274) ... ok
+test src/batch.rs - batch::cylinder_pressure_hoop_batch (line 301) ... ok
+test src/batch.rs - batch::pipe_bending_stress_batch (line 170) ... ok
+test src/batch.rs - batch::pipe_pressure_thickness_batch (line 118) ... ok
+test src/batch.rs - batch::pipe_pressure_thickness_simple_batch (line 143) ... ok
+test src/batch.rs - batch::pipe_displacement_stress_batch (line 200) ... ok
+test src/batch.rs - batch::saddle_shear_stress_batch (line 224) ... ok
+test src/config.rs - config::ConfigError (line 71) ... ok
+test src/batch.rs - batch::saddle_longitudinal_stress_batch (line 248) ... ok
+test src/config.rs - config::ConfigErrorKind (line 23) ... ok
+test src/config.rs - config::Settings::apply_env_text (line 747) ... ok
+test src/config.rs - config::Settings::apply_env_var (line 770) ... ok
+test src/config.rs - config::Settings::apply_yaml (line 731) ... ok
+test src/config.rs - config::Settings::from_yaml (line 799) ... ok
+test src/config.rs - config::Settings::yaml (line 813) ... ok
+test src/cylinder.rs - cylinder::compound_cylinder_interface_pressure (line 770) ... ok
+test src/cylinder.rs - cylinder::compound_cylinder_interface_pressure_propagate (line 812) ... ok
+test src/cylinder.rs - cylinder::compound_cylinder_interface_pressure_u (line 798) ... ok
+test src/config.rs - config::Settings::fingerprint (line 826) ... ok
+test src/cylinder.rs - cylinder::compound_cylinder_stresses_propagate (line 1394) ... ok
+test src/cylinder.rs - cylinder::compound_cylinder_stresses (line 1327) ... ok
+test src/cylinder.rs - cylinder::compound_cylinder_stresses_u (line 1359) ... ok
+test src/cylinder.rs - cylinder::lame_hoop_stress (line 436) ... ok
+test src/cylinder.rs - cylinder::lame_hoop_stress_propagate (line 467) ... ok
+test src/cylinder.rs - cylinder::lame_hoop_stress_u (line 453) ... ok
+test src/cylinder.rs - cylinder::lame_radial_displacement (line 572) ... ok
+test src/cylinder.rs - cylinder::lame_radial_displacement_propagate (line 611) ... ok
+test src/cylinder.rs - cylinder::lame_radial_stress (line 388) ... ok
+test src/cylinder.rs - cylinder::lame_radial_displacement_u (line 598) ... ok
+test src/cylinder.rs - cylinder::lame_radial_stress_propagate (line 419) ... ok
+test src/cylinder.rs - cylinder::thick_cylinder_axial_stress (line 495) ... ok
+test src/cylinder.rs - cylinder::thick_cylinder_axial_stress_propagate (line 532) ... ok
+test src/cylinder.rs - cylinder::lame_radial_stress_u (line 405) ... ok
+test src/cylinder.rs - cylinder::thick_cylinder_axial_stress_u (line 519) ... ok
+test src/cylinder.rs - cylinder::thick_cylinder_bore_check (line 1188) ... ok
+test src/cylinder.rs - cylinder::thick_cylinder_bore_check_u (line 1213) ... ok
+test src/cylinder.rs - cylinder::thick_cylinder_bore_check_propagate (line 1244) ... ok
+test src/cylinder.rs - cylinder::thick_sphere_stresses (line 1026) ... ok
+test src/cylinder.rs - cylinder::thick_sphere_stresses_u (line 1048) ... ok
+test src/cylinder.rs - cylinder::thick_sphere_stresses_propagate (line 1074) ... ok
+test src/cylinder.rs - cylinder::thin_wall_membrane_stresses_propagate (line 988) ... ok
+test src/cylinder.rs - cylinder::thin_wall_membrane_stresses (line 937) ... ok
+test src/cylinder.rs - cylinder::thin_wall_membrane_stresses_u (line 959) ... ok
+test src/cylinder.rs - cylinder::thin_wall_required_thickness_propagate (line 690) ... ok
+test src/cylinder.rs - cylinder::thin_wall_required_thickness (line 653) ... ok
+test src/cylinder.rs - cylinder::thin_wall_required_thickness_u (line 676) ... ok
+test src/error.rs - error::Error (line 11) ... ok
+test src/exact.rs - exact::fraction (line 13) ... ok
+test src/external.rs - external::external_collapse (line 354) ... ok
+test src/external.rs - external::external_collapse_finite (line 268) ... ok
+test src/external.rs - external::external_strain_factor (line 416) ... ok
+test src/external.rs - external::external_collapse_long (line 200) ... ok
+test src/limit.rs - limit::autofrettage_pressure (line 156) ... ok
+test src/limit.rs - limit::autofrettage_residual_stresses (line 388) ... ok
+test src/limit.rs - limit::full_yield_pressure (line 232) ... ok
+test src/limit.rs - limit::largest_unsupported_length (line 88) ... ok
+test src/limit.rs - limit::thick_cylinder_thermal_stress (line 518) ... ok
+test src/piping.rs - piping::pipe_bending_stress (line 386) ... ok
+test src/piping.rs - piping::pipe_displacement_stress (line 481) ... ok
+test src/piping.rs - piping::pipe_order_thickness (line 311) ... ok
+test src/piping.rs - piping::pipe_pressure_from_thickness (line 236) ... ok
+test src/piping.rs - piping::pipe_pressure_thickness (line 153) ... ok
+test src/piping.rs - piping::pipe_pressure_thickness_simple (line 191) ... ok
+test src/piping.rs - piping::pipe_sustained_check (line 604) ... ok
+test src/piping.rs - piping::pipe_sustained_stress (line 554) ... ok
+test src/piping.rs - piping::pipe_torsion_stress (line 426) ... ok
+test src/piping.rs - piping::pipe_thickness_with_allowances (line 272) ... ok
+test src/piping.rs - piping::saddle_longitudinal_stress (line 726) ... ok
+test src/piping.rs - piping::saddle_bending_moments (line 678) ... ok
+test src/settings.rs - settings::Constants (line 13) ... ok
+test src/piping.rs - piping::saddle_shear_stress (line 765) ... ok
+test src/settings.rs - settings::Constants::CODATA2022 (line 41) ... ok
+test src/settings.rs - settings::Constants::KEYS (line 58) ... ok
+test src/settings.rs - settings::SettingInfo (line 115) ... ok
+test src/settings.rs - settings::Constants::by_key (line 66) ... ok
+test src/settings.rs - settings::Settings::DEFAULT (line 230) ... ok
+test src/settings.rs - settings::Settings::get (line 251) ... ok
+test src/settings.rs - settings::Settings (line 94) ... ok
+test src/settings.rs - settings::Settings::info (line 240) ... ok
+test src/settings.rs - settings::Settings::set (line 274) ... ok
+test src/settings.rs - settings::Settings::set_fraction (line 312) ... ok
+test src/settings.rs - settings::Settings::set_named (line 329) ... ok
+test src/settings.rs - settings::named_set_value (line 369) ... ok
+test src/settings.rs - settings::Settings::validate (line 349) ... ok
+test src/thickness.rs - thickness::conical_shell_pressure (line 786) ... ok
+test src/thickness.rs - thickness::conical_shell_stresses (line 687) ... ok
+test src/thickness.rs - thickness::cylinder_pressure_axial (line 347) ... ok
+test src/thickness.rs - thickness::conical_shell_thickness (line 757) ... ok
+test src/thickness.rs - thickness::cylinder_thickness_axial (line 317) ... ok
+test src/thickness.rs - thickness::cylinder_pressure_hoop (line 269) ... ok
+test src/thickness.rs - thickness::cylinder_thickness_hoop (line 239) ... ok
+test src/thickness.rs - thickness::ellipsoidal_head_pressure (line 632) ... ok
+test src/thickness.rs - thickness::ellipsoidal_head_stresses (line 527) ... ok
+test src/thickness.rs - thickness::ellipsoidal_head_thickness (line 603) ... ok
+test src/thickness.rs - thickness::flange_bolt_loads (line 1079) ... ok
+test src/thickness.rs - thickness::flat_circular_cover_pressure (line 902) ... ok
+test src/thickness.rs - thickness::flat_circular_cover_thickness (line 875) ... ok
+test src/thickness.rs - thickness::opening_area_balance (line 991) ... ok
+test src/thickness.rs - thickness::sphere_pressure (line 436) ... ok
+test src/thickness.rs - thickness::sphere_thickness (line 406) ... ok
+test src/uncertain.rs - uncertain::Budget (line 249) ... ok
+test src/uncertain.rs - uncertain::Field (line 174) ... ok
+test src/uncertain.rs - uncertain::Measured<f64>::exact (line 45) ... ok
+test src/uncertain.rs - uncertain::Measured (line 10) ... ok
+test src/uncertain.rs - uncertain::Measured<f64>::std_dev (line 71) ... ok
+test src/uncertain.rs - uncertain::Measured<f64>::new (line 31) ... ok
+test src/uncertain.rs - uncertain::Measured<f64>::value (line 60) ... ok
+test src/uncertain.rs - uncertain::Unavailable (line 156) ... ok
+test src/uncertain.rs - uncertain::Uncertain (line 128) ... ok
+test src/uncertain.rs - uncertain::Propagated (line 234) ... ok
+test src/uncertain.rs - uncertain::UncertainError (line 183) ... ok
+test src/uncertain.rs - uncertain::Warning (line 103) ... ok
+test src/uncertain.rs - uncertain::WarningKind (line 88) ... ok
+test src/uncertain.rs - uncertain::linear_from_log10 (line 275) ... ok
+test src/uncertain.rs - uncertain::log10_from_linear (line 295) ... ok
+
+test result: ok. 117 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+all doctests ran in 1.12s; merged doctests compilation took 0.74s
+   Doc-tests ricemath_pressure_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_pressure_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== R package: install into a temporary library and run testthat (a missing Rscript is an error)
+functions: ........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+settings: ..........................................................................................................................................................
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+== r/README.md: the first line is the mark; each r block runs
+[1] 0.0004975248
+[1] 0.0004975248 0.0009901971
+[1] 5e+07
+[1] TRUE
+[1] "OutOfRange"
+[1] "p"
+  value std_dev 
+  3e+08   1e+01 
+pressure:
+  constants:  # codata2022
+    set: codata2022  # codata2022
+    gravitational_constant: 0.000000000066743  # codata2022
+    gravitational_constant_sd: 0.0000000000000015  # codata2022
+    speed_of_light: 300000000  # codata2022
+    speed_of_light_sd: 10  # codata2022
+    planck_constant: 0.000000000000000000000000000000000662607015  # codata2022
+    boltzmann_constant: 0.00000000000000000000001380649  # codata2022
+    elementary_charge: 0.0000000000000000001602176634  # codata2022
+    stefan_boltzmann_constant: 0.000000056703744191844294  # codata2022
+[1] "default" "program" "default" "default" "default" "default"
+R package: tests passed
+== C smoke test
+== C example: the output is compared with capi/examples/batch.expected
+== capi with the simd feature
+   Compiling ricemath-pressure-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work/capi)
+   Compiling ricemath-pressure v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.06s
+     Running tests/batch.rs (target/debug/build/ricemath-pressure-capi/735c7c95f237a091/out/batch-735c7c95f237a091)
+
+running 3 tests
+test batch_has_the_bits_of_the_plain_calls ... ok
+test null_pointer_and_bad_element ... ok
+test four_threads_with_own_settings_get_the_single_thread_result ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+capi smoke: ok (2048343080849647630 2048343080849647630)
+   Compiling ricemath-pressure v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work)
