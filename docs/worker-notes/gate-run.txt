@@ -516,3 +516,43 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 capi smoke: ok (2048343080849647630 2048343080849647630)
    Compiling ricemath-pressure v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.10s
+== microcontroller: the library builds without the standard library
+   Compiling libm v0.2.16
+   Compiling ricemath-pressure v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.53s
+   Compiling ricemath-pressure v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.92s
+== WebAssembly: build, host tests, Node replay of the reference rows and config cases
+   Compiling libm v0.2.16
+   Compiling ricemath-pressure-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work/capi)
+   Compiling ricemath-pressure v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work)
+   Compiling ricemath-pressure-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-193159-ac173c389efb45a8b832e1e1fa3e5da8/demand-2d094863cfc64c55b3f98892a8d02c72-20261227-122447/work/wasm)
+    Finished `release` profile [optimized] target(s) in 16.63s
+wasm/ricemath_pressure.wasm: 773031 bytes
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/lib.rs (target/debug/build/ricemath-pressure-wasm/d605ea56d72bc88b/out/ricemath_pressure_wasm-d605ea56d72bc88b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/host.rs (target/debug/build/ricemath-pressure-wasm/03e0ea29a0084e83/out/host-03e0ea29a0084e83)
+
+running 4 tests
+test block_roundtrip ... ok
+test settings_text_round_trip ... ok
+test wrong_length_gives_an_error ... ok
+test expected_bits ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests ricemath_pressure_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+replay: 126 reference rows, 41 config cases, 0 failures
+== JavaScript package: generated files, types (tsc strict), Node tests, README example
+== wheel: LICENSE-MIT, LICENSE-APACHE and NOTICE in the built wheel equal the root files
