@@ -4,3 +4,4 @@ I will add a focused Rust regression check before changing the pages.
 I will run the page check, focused Rust tests, and the project gate.
 The focused regression test now checks the expected page wording and final technical-notes section; its first run is compiling.
 The new Rust test failed on the original Ada test instructions. After moving build and test text, all three page tests pass in 0.07 s; the page and generator checks also pass.
+The full gate has passed package isolation and lint checks and is compiling workspace tests. The first base-content comparison hit shortened command output; I will compare against base text written directly to temporary files.
