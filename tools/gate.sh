@@ -160,7 +160,39 @@ cmp LICENSE-MIT wasm/js/LICENSE-MIT
 cmp LICENSE-APACHE wasm/js/LICENSE-APACHE
 cmp NOTICE wasm/js/NOTICE
 cmp NOTICE go/NOTICE
-if [ -f python/NOTICE ]; then cmp NOTICE python/NOTICE; cmp LICENSE-MIT python/LICENSE-MIT; cmp LICENSE-APACHE python/LICENSE-APACHE; fi
+echo "== wheel: LICENSE-MIT, LICENSE-APACHE and NOTICE in the built wheel equal the root files"
+WHEEL_DIR="$PWD/target/wheel-licences"
+rm -rf "$WHEEL_DIR"
+mkdir -p "$WHEEL_DIR"
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+WHEEL_RC=0
+(cd python && python3 -I -c 'import sys; from setuptools import build_meta; print(build_meta.build_wheel(sys.argv[1]))' "$WHEEL_DIR" >/dev/null) || WHEEL_RC=$?
+rm -f python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE
+rm -rf python/build python/pyrmathpressure.egg-info python/*.egg-info
+if [ "$WHEEL_RC" -ne 0 ]; then
+    echo "gate: the wheel build failed" >&2
+    exit 1
+fi
+python3 -I - "$WHEEL_DIR" <<'EOF'
+"""The wheel has its licence files, and each one equals the root file."""
+import glob
+import sys
+import zipfile
+from pathlib import Path
+
+wheels = glob.glob(sys.argv[1] + "/*.whl")
+if len(wheels) != 1:
+    sys.exit(f"wheel: expected one wheel, found {len(wheels)}")
+archive = zipfile.ZipFile(wheels[0])
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    members = [m for m in archive.namelist() if m.endswith(".dist-info/licenses/" + name)]
+    if len(members) != 1:
+        sys.exit(f"wheel: {name} is in the wheel {len(members)} times, expected once")
+    if archive.read(members[0]) != Path(name).read_bytes():
+        sys.exit(f"wheel: {name} in the wheel differs from the root file")
+print("wheel: LICENSE-MIT, LICENSE-APACHE and NOTICE equal the root files")
+EOF
+rm -rf "$WHEEL_DIR"
 tsc -p wasm/js
 node --test wasm/js/test/package.test.mjs
 node wasm/js/test/readme.mjs
