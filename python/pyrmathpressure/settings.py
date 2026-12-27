@@ -266,10 +266,10 @@ class Settings:
             if std_dev:
                 sd = (key + "_sd").encode()
                 self._call(
-                    "settings_set", sd, len(sd), float(std_dev), 0.0, key=key + "_sd"
+                    "settings_set", sd, len(sd), std_dev, 0.0, key=key + "_sd"
                 )
             return
-        self._call("settings_set", raw, len(raw), float(value), float(std_dev), key=key)
+        self._call("settings_set", raw, len(raw), float(value), std_dev, key=key)
 
     def yaml(self) -> str:
         """The settings as config text."""
