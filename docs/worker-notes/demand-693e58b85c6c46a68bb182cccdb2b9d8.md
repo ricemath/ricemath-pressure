@@ -1,0 +1,2 @@
+- Plan: gate fails because tests/notice_copies.rs runs inside the unpacked crate (no python/, wasm/js/ there). Exclude it from the crate package in Cargo.toml; then add the missing NOTICE copies/workflow lines the test expects.
+- Excluded tests/notice_copies.rs from the crate include list (it reads repo-only files). Running gate next.
