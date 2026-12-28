@@ -42,7 +42,9 @@ for _n, (_args, _u) in _TABLE.items():
 
 
 def as_doubles(values: Any, name: str) -> array.array[float]:
-    """`values` as `array.array('d')`: no copy for an `array.array('d')`."""
+    """`values` as `array.array('d')`: no copy for an `array.array('d')`.
+
+    Units: values keep the unit of the caller; the result is floats with no unit"""
     if isinstance(values, array.array) and values.typecode == "d":
         return values
     try:
