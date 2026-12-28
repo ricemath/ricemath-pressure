@@ -12,6 +12,16 @@
 //!    standard deviation.
 //! 3. The library is `no_std`, does not allocate memory and has one dependency (`libm`).
 //!
+//! For a system without the standard library, set this dependency in `Cargo.toml`:
+//!
+//! ```toml
+//! [dependencies]
+//! ricemath-pressure = { version = "0.1.0", default-features = false }
+//! ```
+//!
+//! The `std` feature adds `std::error::Error` for the error types. The `simd` feature enables opt-in
+//! SIMD kernels for batch calls.
+//!
 //! Status: in development. The first functions are not yet in this version.
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
