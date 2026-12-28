@@ -14,6 +14,15 @@ C users: see [docs/c-api.md](docs/c-api.md) (build, settings block, status codes
 cargo add ricemath-pressure
 ```
 
+For a system without the standard library, set the dependency in `Cargo.toml` like this:
+
+```toml
+[dependencies]
+ricemath-pressure = { version = "0.1.0", default-features = false }
+```
+
+The `std` feature adds `std::error::Error` for the error types. The `simd` feature enables opt-in SIMD kernels for batch calls.
+
 There is no release yet: the crate is not on crates.io. Until then, use the source of this repository as a path or git dependency.
 
 ## Quick start
