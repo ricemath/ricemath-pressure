@@ -1,56 +1,61 @@
-"""Check the function tables of the user pages: no row has a name and only empty cells after it.
+"""Check the function tables of the user pages.
 
-The pages are README.md, the README of each language folder, and the pages of docs/ that are user pages
-(docs/pages/*.md and the language pages of docs/). A row is a line that starts with `|`; the separator
-line (`|---|`) and the header row are skipped.
+A table row that has a name and only empty cells after it is a fault. The pages are README.md,
+the README of each language folder, and the user pages of docs/ (docs/pages/*.md and the
+language pages listed below). The separator line and the header row are skipped.
 
 Run: python3 -I tools/check_table_cells.py             (check the pages)
-     python3 -I tools/check_table_cells.py --self-test  (one good and one bad table)"""
+     python3 -I tools/check_table_cells.py --self-test  (one good and one bad table)
+"""
 
-import glob
-import os
+import pathlib
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 LANGUAGE_PAGES = (
-    "docs/c-api.md", "docs/ada.md", "docs/perl.md", "docs/matlab.md", "docs/excel.md", "docs/excel-xll.md",
+    "docs/c-api.md",
+    "docs/ada.md",
+    "docs/perl.md",
+    "docs/matlab.md",
+    "docs/excel.md",
+    "docs/excel-xll.md",
 )
 
 
 def cells(line: str) -> list[str]:
-    """The cells of one table row, without the outer bars."""
+    """Split one table row into its cells, without the outer bars."""
     return [c.strip() for c in line.strip().strip("|").split("|")]
 
 
 def is_separator(row: list[str]) -> bool:
-    """True for the line of dashes that follows a header."""
+    """Return whether a row is the line of dashes that follows a header."""
     return all(c and set(c) <= set(":-") for c in row)
 
 
 def faults(label: str, text: str) -> list[str]:
-    """The rows of one page that have a name and only empty cells after it."""
+    """Return the faults of one page: rows with a name and only empty cells after it."""
     out = []
     for number, line in enumerate(text.splitlines(), 1):
         if not line.lstrip().startswith("|"):
             continue
         row = cells(line)
-        if is_separator(row):
+        if is_separator(row) or len(row) < 2:
             continue
-        if row[0] and not any(row[1:]) and len(row) > 1:
-            out.append(f"{label}:{number}: table row has a name and only empty cells: {row[0]}")
+        if row[0] and not any(row[1:]):
+            out.append(f"{label}:{number}: row has a name and only empty cells: {row[0]}")
     return out
 
 
 def pages() -> list[str]:
-    """The user pages to check, relative to the repository root."""
-    found = {"README.md"} | set(LANGUAGE_PAGES)
-    found |= {os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "*", "README.md"))}
-    found |= {os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "docs", "pages", "*.md"))}
-    return sorted(p for p in found if os.path.isfile(os.path.join(ROOT, p)))
+    """Return the user pages to check, relative to the repository root."""
+    found = {"README.md", *LANGUAGE_PAGES}
+    found |= {p.parent.name + "/README.md" for p in ROOT.glob("*/README.md")}
+    found |= {f"docs/pages/{p.name}" for p in (ROOT / "docs" / "pages").glob("*.md")}
+    return sorted(name for name in found if (ROOT / name).is_file())
 
 
 def self_test() -> None:
-    """A good table passes; a bad table, with a name and empty cells, fails."""
+    """Check that a good table passes and a bad table is reported."""
     good = "| Function | Units |\n|---|---|\n| `f(p)` | p Pa; result m |\n"
     bad = "| Function | Units |\n|---|---|\n| `f(p)` | p Pa |\n| `g(q)` |  |\n"
     if faults("good", good):
@@ -62,15 +67,14 @@ def self_test() -> None:
 
 
 def main() -> None:
-    """Check each user page."""
+    """Run the self test or check each user page."""
     if "--self-test" in sys.argv:
         self_test()
         return
     out = []
     names = pages()
     for name in names:
-        with open(os.path.join(ROOT, name), encoding="utf-8") as handle:
-            out += faults(name, handle.read())
+        out += faults(name, (ROOT / name).read_text(encoding="utf-8"))
     if out:
         sys.exit("\n".join(out))
     print(f"check_table_cells: ok, {len(names)} pages")
