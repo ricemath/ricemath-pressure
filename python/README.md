@@ -167,8 +167,8 @@ Pass a `Settings` with `settings=` to one call. An enum argument is a member (`S
 | `saddle_bending_moments(q, l, r, h, a)` | q N; lengths m; moments N m |
 | `saddle_longitudinal_stress(m, r, t, k1)` | N m; m; Pa |
 | `saddle_shear_stress(v, r, t)` | N; m; Pa |
-| `calibrations()` |  |
-| `as_doubles(values, name)` |  |
+| `calibrations()` | no unit; a dictionary of text (keys and citations) |
+| `as_doubles(values, name)` | values keep the unit of the caller; the result is floats with no unit |
 | `pipe_pressure_thickness_batch(p, d_o, s)` | p Pa, d_o m, s Pa -> m |
 | `pipe_pressure_thickness_simple_batch(p, d_o, s)` | p Pa, d_o m, s Pa -> m |
 | `pipe_bending_stress_batch(m_in, m_out, i_in, i_out, z)` | m_in N m, m_out N m, i_in factor, i_out factor, z m^3 -> Pa |

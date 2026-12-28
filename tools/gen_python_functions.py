@@ -203,7 +203,7 @@ def generate():
         else:
             o += [f'    return _call.record("{name}", {tup}, correlation, settings, {recs[out][0]})']
         o += ["", ""]
-    o += ["def calibrations() -> dict[str, str]:", '    """Keys of the calibration sets with their citation. No set is shipped yet (spec/calibrations/shipped.tsv)."""', "    return {}", "", ""]
+    o += ["def calibrations() -> dict[str, str]:", '    """Keys of the calibration sets with their citation. No set is shipped yet (spec/calibrations/shipped.tsv).\n\n    Units: no unit; a dictionary of text (keys and citations)"""', "    return {}", "", ""]
     names = sorted(list(funcs) + ["calibrations"] + list(enums) + [camel(s) for s in structs] + [camel(s) + "Uncertain" for s in structs])
     o += ["__all__ = [" + ", ".join(repr(n) for n in names) + "]", ""]
     return "\n".join(o)

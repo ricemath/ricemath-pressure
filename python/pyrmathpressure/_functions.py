@@ -1472,7 +1472,9 @@ def saddle_shear_stress(
 
 
 def calibrations() -> dict[str, str]:
-    """Keys of the calibration sets with their citation. No set is shipped yet (spec/calibrations/shipped.tsv)."""
+    """Keys of the calibration sets with their citation. No set is shipped yet (spec/calibrations/shipped.tsv).
+
+    Units: no unit; a dictionary of text (keys and citations)"""
     return {}
 
 
