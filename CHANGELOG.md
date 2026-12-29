@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The GitHub check runs in the shared tool image.
+
 - no_std Cargo example: built a temporary path-dependent crate with `default-features = false` for `thumbv7em-none-eabihf` using `cargo build --offline --locked`.
 
 - Python page: the two functions `calibrations()` and `as_doubles(values, name)` have their units in the function table of `python/README.md` (from their docstrings); `tools/check_table_cells.py` (a gate step, with a self test) fails for a table row that has a name and only empty cells. No result changes.
