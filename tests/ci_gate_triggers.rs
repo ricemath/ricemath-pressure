@@ -124,7 +124,9 @@ fn gate_runs_in_shared_image_after_fetch_setup() {
         "image: ghcr.io/ricemath/ricemath-gate@sha256:228e761ebd0252ddda32759ecacd9cf058e94b2e3def95fdd3ce17352bf61bed"
     ));
     assert!(text.contains("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"));
-    let setup = text.find("bash .github/workflows/gate-setup.sh").expect("setup step");
+    let setup = text
+        .find("bash .github/workflows/gate-setup.sh")
+        .expect("setup step");
     let gate = text.find("run: tools/gate.sh").expect("gate step");
     assert!(setup < gate);
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/workflows/gate-setup.sh");
