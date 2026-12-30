@@ -1,0 +1,1 @@
+- Review gate: with `SKYBUILD_REVIEW_BASE` set, `tools/gate.sh` leaves out the steps of the languages that the change does not touch (`tools/gate_scope.py`); the merge gate runs every step.
