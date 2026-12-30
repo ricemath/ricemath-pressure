@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 LIBRARY = "libricemath_pressure_capi.so"
 
 
-def compare(state: dict[str, bool], free_threaded: bool) -> list[str]:
+def compare(state: dict[str, bool], *, free_threaded: bool) -> list[str]:
     """Return the faults of a pair of GIL states."""
     out = []
     if state["before"] != state["after"]:
@@ -26,11 +26,11 @@ def compare(state: dict[str, bool], free_threaded: bool) -> list[str]:
 
 def test_compare_wrong_pairs() -> None:
     """A changed pair, and a lock on a free-threaded Python, are faults."""
-    assert compare({"before": False, "after": True}, False)
-    assert compare({"before": True, "after": False}, False)
-    assert compare({"before": True, "after": True}, True)
-    assert compare({"before": True, "after": True}, False) == []
-    assert compare({"before": False, "after": False}, True) == []
+    assert compare({"before": False, "after": True}, free_threaded=False)
+    assert compare({"before": True, "after": False}, free_threaded=False)
+    assert compare({"before": True, "after": True}, free_threaded=True)
+    assert compare({"before": True, "after": True}, free_threaded=False) == []
+    assert compare({"before": False, "after": False}, free_threaded=True) == []
 
 
 def test_gil_probe() -> None:
@@ -44,7 +44,7 @@ def test_gil_probe() -> None:
         [sys.executable, "-I", str(PROBE)], capture_output=True, text=True, check=True
     )
     free = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
-    assert compare(json.loads(done.stdout), free) == []
+    assert compare(json.loads(done.stdout), free_threaded=free) == []
 
 
 if __name__ == "__main__":
