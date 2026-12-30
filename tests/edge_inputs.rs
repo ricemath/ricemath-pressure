@@ -21,6 +21,7 @@ use ricemath_pressure::external::*;
 use ricemath_pressure::limit::*;
 use ricemath_pressure::piping::*;
 use ricemath_pressure::thickness::*;
+use ricemath_pressure::uncertain::{linear_from_log10, log10_from_linear};
 use ricemath_pressure::*;
 use std::panic::catch_unwind;
 
@@ -101,7 +102,7 @@ fn every_plain_function_with_edge_numbers() {
         largest_unsupported_length(p = 310000.0, e = 207000000000.0, nu = 0.293, t = 0.0113, d = 0.4137, design_factor = 0.37) => largest_unsupported_length(p, e, nu, t, d, design_factor);
         autofrettage_pressure(r_i = 0.1013, r_o = 0.2071, c = 0.1517, sy = 413000000.0) => autofrettage_pressure(r_i, r_o, c, sy, Criterion::Tresca);
         full_yield_pressure(r_i = 0.1013, r_o = 0.2071, sy = 413000000.0) => full_yield_pressure(r_i, r_o, sy, Criterion::VonMisesClosedEnds);
-        autofrettage_residual_stresses(r_i = 0.1013, r_o = 0.2071, c = 0.1517, sy = 413000000.0, r = 0.1317) => autofrettage_residual_stresses(r_i, r_o, c, sy, r, Criterion::Tresca);
+        autofrettage_residual_stresses(r_i = 0.1013, r_o = 0.2071, c = 0.1517, sy = 413000000.0, r = 0.1317) => autofrettage_residual_stresses(r_i, r_o, c, sy, Criterion::Tresca, r);
         thick_cylinder_thermal_stress(e = 207000000000.0, alpha = 1.17e-05, nu = 0.293, r_i = 0.1013, r_o = 0.2071, dt = 37.3, r = 0.1547) => thick_cylinder_thermal_stress(e, alpha, nu, r_i, r_o, dt, r);
         pipe_pressure_thickness(p = 3700000.0, d_o = 0.1683, s = 138000000.0) => pipe_pressure_thickness(p, d_o, s);
         pipe_pressure_thickness_simple(p = 3700000.0, d_o = 0.1683, s = 138000000.0) => pipe_pressure_thickness_simple(p, d_o, s);

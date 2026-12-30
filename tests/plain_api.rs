@@ -21,6 +21,7 @@ use ricemath_pressure::external::*;
 use ricemath_pressure::limit::*;
 use ricemath_pressure::piping::*;
 use ricemath_pressure::thickness::*;
+use ricemath_pressure::uncertain::{linear_from_log10, log10_from_linear};
 use ricemath_pressure::*;
 use std::collections::BTreeMap;
 
@@ -69,7 +70,7 @@ fn first_calls() -> Vec<(&'static str, String)> {
         largest_unsupported_length(310000.0, 207000000000.0, 0.293, 0.0113, 0.4137, 0.37);
         autofrettage_pressure(0.1013, 0.2071, 0.1517, 413000000.0, Criterion::Tresca);
         full_yield_pressure(0.1013, 0.2071, 413000000.0, Criterion::VonMisesClosedEnds);
-        autofrettage_residual_stresses(0.1013, 0.2071, 0.1517, 413000000.0, 0.1317, Criterion::Tresca);
+        autofrettage_residual_stresses(0.1013, 0.2071, 0.1517, 413000000.0, Criterion::Tresca, 0.1317);
         thick_cylinder_thermal_stress(207000000000.0, 1.17e-05, 0.293, 0.1013, 0.2071, 37.3, 0.1547);
         pipe_pressure_thickness(3700000.0, 0.1683, 138000000.0);
         pipe_pressure_thickness_simple(3700000.0, 0.1683, 138000000.0);
