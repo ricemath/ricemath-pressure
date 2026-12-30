@@ -10,7 +10,7 @@ $page = (string) file_get_contents($root . '/php/README.md');
 $n = 0;
 Check::that(!str_contains($page, '<!-- package: in preparation -->'), 'the page is still in preparation');
 $n++;
-$ok = preg_match('/```php\n(.*?)```\n+Output:\n+```text\n(.*?)```/s', $page, $m) === 1;
+$ok = preg_match('/```php\n(.*?)```.*?\nOutput:\n+```text\n(.*?)```/s', $page, $m) === 1;
 Check::that($ok, 'the page has no php example followed by "Output:" and a text block');
 if ($ok) {
     $dir = $root . '/target/php';

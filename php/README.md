@@ -3,6 +3,121 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-pressure/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-pressure/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-pressure/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-pressure/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-pressure/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-pressure/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-pressure/blob/main/perl/README.md) | [Java](https://github.com/ricemath/ricemath-pressure/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-pressure/blob/main/ada/README.md) | [Kotlin](https://github.com/ricemath/ricemath-pressure/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-pressure/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-pressure/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-pressure/blob/main/matlab/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-pressure/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-pressure/blob/main/excel/README.md) | [PHP](https://github.com/ricemath/ricemath-pressure/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-pressure/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-pressure/blob/main/vb/README.md)
 
+Formulas for pressure vessels, thick cylinders and process piping, for PHP 8.2 or later. You give plain
+numbers and get plain numbers. A number with a standard deviation gives a result with a standard
+deviation. Units are SI (Pa, m, N); angles are in radians. This is a calculation aid, not a code check.
+The package needs the PHP extension `ffi` and no other package. It calls the C library of this
+repository. The C library has no single precision (`float`) form, so each call uses `float` PHP
+numbers, which are double precision.
+
+## Install from the source folder
+
+The package is not in a registry. Copy the folder `php/` to your project, build the C library with
+cargo, and use a Composer path repository:
+
+```sh
+cargo build --release -p ricemath-pressure-capi
+```
+
+```json
+{
+    "repositories": [{"type": "path", "url": "php"}],
+    "require": {"ricemath/pressure": "*@dev"}
+}
+```
+
+Without Composer, use `require 'php/src/autoload.php';`.
+
+The package looks for the C library in this order: the variable `RICEMATH_PRESSURE_LIB` (the path of the
+file), the folder `php/lib/`, then the search of your system. When it finds none, the exception names
+each place that it tried.
+
+### The ffi setting and a web server
+
+The command line allows `ffi` when you start PHP with `-d ffi.enable=1`. A web server runs PHP with
+`ffi.enable=preload` by default, and then `FFI::cdef` is not allowed in a request. Choose one of these:
+
+- Set `ffi.enable=1` in the `php.ini` of the web server. This is the simple way.
+- Keep `ffi.enable=preload`. Write a preload script (the setting `opcache.preload`) that calls
+  `FFI::load` on a header file with `FFI_LIB` set to the C library, and use the preloaded library
+  in your own code.
+
+Use `ffi.enable=1` for the command line and for the tests of this package.
+
+## Example
+
+Run it from the folder that holds `php/`, with the variable `RICEMATH_PRESSURE_LIB` set:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require 'php/src/autoload.php';
+
+use RiceMath\Pressure\Measured;
+use RiceMath\Pressure\Pressure;
+use RiceMath\Pressure\PressureException;
+
+// A number gives a number: hoop stress at the bore of a thick cylinder, in Pa.
+$hoop = Pressure::lameHoopStress(50e6, 0.0, 0.05, 0.1, 0.05);
+printf("hoop stress: %.6e Pa\n", $hoop);
+
+// A Measured argument gives an uncertain result.
+$u = Pressure::lameHoopStressUncertain(
+    new Measured(50e6, 1e6),
+    Measured::exact(0.0),
+    Measured::exact(0.05),
+    Measured::exact(0.1),
+    Measured::exact(0.05),
+);
+printf("with uncertainty: %.6e Pa, standard deviation %.6e Pa\n", $u->value, $u->stdDev);
+
+// A wrong input throws a PressureException with kind, argument and reason.
+try {
+    Pressure::lameHoopStress(50e6, 0.0, 0.05, 0.1, 0.5);
+} catch (PressureException $e) {
+    echo 'error kind: ', $e->kind->name, "\n";
+}
+```
+
+Run it with `php -d ffi.enable=1 example.php`. The output is:
+
+Output:
+
+```text
+hoop stress: 8.333333e+7 Pa
+with uncertainty: 8.333333e+7 Pa, standard deviation 1.666667e+6 Pa
+error kind: OutOfRange
+```
+
+## Errors
+
+A wrong input throws `RiceMath\Pressure\PressureException`. It has these fields:
+
+- `kind`: the kind, an `ErrorKind` value, for example `OutOfRange`, `BadStdDev` or `BadCorrelation`.
+- `argument`: the name of the argument.
+- `reason`: the reason in words.
+- `configLine`, `start` and `end`: the place in a config text (the C fields `line`, `start`, `end`).
+- `badIndex`: for a `bulk` call, the index of the first bad row, or `null`.
+
+## Uncertain numbers
+
+Each function that has an uncertain form has a second method with the name that ends in `Uncertain`. It
+takes `Measured` arguments in place of numbers: `new Measured($value, $stdDev)` or
+`Measured::exact($value)`. The last argument is a correlation matrix, or `null` for independent
+numbers. The matrix is square, with one row for each `Measured` argument. The result is an `Uncertain`
+with `value`, `stdDev`, `warning` and `warningInput`, or an object with one `Uncertain` for each output.
+The note is `$u->note()`: an empty text when there is no warning, else `NearLimit` or
+`OutsideCalibration` and the name of the input.
+
+## Functions
+
+Each function is a static method of `RiceMath\Pressure\Pressure` in camel case. A result with several
+outputs is an object with named fields. The choices are enums (`Shape`, `Ends`, `CoverEdge`, `Criterion`).
+A `bulk` call (the name ends in `Batch`) takes one list of numbers for each input and gives a list of
+results. There is no `float` form: the table has the plain, uncertain and bulk forms on one line.
+
 <!-- functions:start -->
 | Call | What it does | Units | Other forms |
 | --- | --- | --- | --- |
@@ -58,7 +173,8 @@
 
 ## Release notes
 
-No release yet.
+- 0.1.0: first version. The formulas of the C header, the uncertain forms, the bulk calls and the
+  errors. The settings block of the C library is not in this version.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

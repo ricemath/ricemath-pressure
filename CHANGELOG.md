@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- PHP package `ricemath/pressure` (`php/`): FFI wrappers of all formulas written by `tools/gen_php.py`, uncertain and bulk forms, tests, page and `php/gate.sh`.
 - Pages for Kotlin, PHP, Swift and Visual Basic (package in preparation), their links in the Languages line, and a gate step for each folder.
 - The wheels workflow publishes pyrmathpressure to PyPI from a tag py-v<version> only (job `publish`, trusted publishing).
 
