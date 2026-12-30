@@ -115,6 +115,78 @@ pub fn largest_unsupported_length(
     }
 }
 
+/// The `_u` form of [`largest_unsupported_length`]: inputs `p, e, nu, t, d, design_factor`, each a
+/// `Measured`. The class [`LengthLimitU::AnyLength`] is decided by the nominal values.
+///
+/// # Errors
+/// The errors of the plain call, and `BadStdDev`.
+///
+/// ```
+/// use ricemath_pressure::limit::{largest_unsupported_length_u, LengthLimitU};
+/// use ricemath_pressure::Measured;
+/// let m = |v, s| Measured::new(v, s).unwrap();
+/// let r = largest_unsupported_length_u(m(1e6, 1e4), m(200e9, 0.0), m(0.3, 0.0), m(0.01, 0.0), m(1.0, 0.0), m(2.0, 0.0)).unwrap();
+/// assert!(matches!(r, LengthLimitU::Length(u) if u.std_dev > 0.0));
+/// ```
+pub fn largest_unsupported_length_u(
+    p: Measured<f64>,
+    e: Measured<f64>,
+    nu: Measured<f64>,
+    t: Measured<f64>,
+    d: Measured<f64>,
+    design_factor: Measured<f64>,
+) -> Result<LengthLimitU, UncertainError> {
+    let values = [
+        p.value(),
+        e.value(),
+        nu.value(),
+        t.value(),
+        d.value(),
+        design_factor.value(),
+    ];
+    let [pv, ev, nv, tv, dv, fv] = values;
+    if largest_unsupported_length(pv, ev, nv, tv, dv, fv)? == LengthLimit::AnyLength {
+        return Ok(LengthLimitU::AnyLength);
+    }
+    let r = one(propagate::<6, 1>(
+        &["p", "e", "nu", "t", "d", "design_factor"],
+        &[POS, POS, NU, POS, POS, POS],
+        &values,
+        &[
+            p.std_dev(),
+            e.std_dev(),
+            nu.std_dev(),
+            t.std_dev(),
+            d.std_dev(),
+            design_factor.std_dev(),
+        ],
+        None,
+        &ev_length,
+    )?)?;
+    Ok(LengthLimitU::Length(r.output))
+}
+
+/// The answer of [`largest_unsupported_length_u`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum LengthLimitU {
+    /// The long-tube pressure is already enough: any length is allowed.
+    AnyLength,
+    /// The longest unsupported length in m, with its standard deviation.
+    Length(Uncertain<f64>),
+}
+
+fn ev_length(v: &[f64; 6]) -> Result<Ev<6, 1>, Error> {
+    let [p, e, nu, t, d, f] = *v;
+    need_pos(p, "p")?;
+    need_pos(f, "design_factor")?;
+    crate::external::external_collapse_long(e, nu, t, d)?;
+    let x = Dual::<6>::var(t, 3) / Dual::var(d, 4);
+    let coef = finite_coefficient(Dual::var(e, 1), Dual::var(nu, 2), x);
+    let q = Dual::var(p, 0) * Dual::var(f, 5);
+    let length = Dual::var(d, 4) * (coef / q + Dual::k(OFFSET) * x.sqrt());
+    ev1(length, "p")
+}
+
 // ---------------------------------------------------------------- autofrettage pressure
 
 fn check_radii(r_i: f64, r_o: f64, c: f64) -> Result<(), Error> {

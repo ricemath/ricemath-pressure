@@ -1,0 +1,2 @@
+function	reason
+log10_from_linear	uncertain: the function is itself a first-order propagation: it takes a value and its standard deviation and returns a Measured; a second form would propagate a propagation

@@ -366,3 +366,114 @@ fn monte_carlo_limit_with_correlation() {
         Err(UncertainError::BadCorrelation { .. })
     ));
 }
+
+#[test]
+fn collapse_u_value_is_plain_and_matches_derivative() {
+    let m = |v, s| Measured::new(v, s).unwrap();
+    for length in [1.0, 1000.0] {
+        let plain = external_collapse(200e9, 0.3, 0.01, 1.0, length).unwrap();
+        let r = external_collapse_u(
+            m(200e9, 1e9),
+            m(0.3, 0.0),
+            m(0.01, 1e-4),
+            m(1.0, 0.0),
+            m(length, 0.0),
+        )
+        .unwrap();
+        assert_eq!(r.pressure.value.to_bits(), plain.pressure.to_bits());
+        assert_eq!(r.governing, plain.governing);
+        // analytic slope by central difference of the plain function, relative 1e-6
+        let h = 1e-6;
+        let dt = (external_collapse(200e9, 0.3, 0.01 + h * 0.01, 1.0, length)
+            .unwrap()
+            .pressure
+            - external_collapse(200e9, 0.3, 0.01 - h * 0.01, 1.0, length)
+                .unwrap()
+                .pressure)
+            / (2.0 * h * 0.01);
+        let de = plain.pressure / 200e9;
+        let want = libm_hypot(dt * 1e-4, de * 1e9);
+        assert!(
+            (r.pressure.std_dev - want).abs() <= 1e-6 * want,
+            "{} {}",
+            r.pressure.std_dev,
+            want
+        );
+    }
+    assert!(
+        external_collapse_u(
+            m(200e9, 0.0),
+            m(0.3, 0.0),
+            m(0.01, 0.0),
+            m(1.0, 0.0),
+            m(1.0, 0.0)
+        )
+        .is_ok()
+    );
+}
+
+fn libm_hypot(a: f64, b: f64) -> f64 {
+    a.hypot(b)
+}
+
+#[test]
+fn length_limit_u_value_is_plain_and_matches_derivative() {
+    let m = |v, s| Measured::new(v, s).unwrap();
+    let args = (1e6, 200e9, 0.3, 0.01, 1.0, 2.0);
+    let LengthLimit::Length(l) =
+        largest_unsupported_length(args.0, args.1, args.2, args.3, args.4, args.5).unwrap()
+    else {
+        panic!("a length is expected")
+    };
+    let r = largest_unsupported_length_u(
+        m(args.0, 1e4),
+        m(args.1, 0.0),
+        m(args.2, 0.0),
+        m(args.3, 1e-4),
+        m(args.4, 0.0),
+        m(args.5, 0.0),
+    )
+    .unwrap();
+    let LengthLimitU::Length(u) = r else {
+        panic!("a length is expected")
+    };
+    assert_eq!(u.value.to_bits(), l.to_bits());
+    let f = |p: f64, t: f64| match largest_unsupported_length(p, args.1, args.2, t, args.4, args.5)
+        .unwrap()
+    {
+        LengthLimit::Length(x) => x,
+        LengthLimit::AnyLength => f64::NAN,
+    };
+    let (hp, ht) = (1e-4 * args.0, 1e-4 * args.3);
+    let dp = (f(args.0 + hp, args.3) - f(args.0 - hp, args.3)) / (2.0 * hp);
+    let dt = (f(args.0, args.3 + ht) - f(args.0, args.3 - ht)) / (2.0 * ht);
+    let want = (dp * 1e4).hypot(dt * 1e-4);
+    assert!(
+        (u.std_dev - want).abs() <= 1e-6 * want,
+        "{} {}",
+        u.std_dev,
+        want
+    );
+    // class: any length
+    let any = largest_unsupported_length_u(
+        m(1.0, 0.1),
+        m(args.1, 0.0),
+        m(args.2, 0.0),
+        m(args.3, 0.0),
+        m(args.4, 0.0),
+        m(args.5, 0.0),
+    )
+    .unwrap();
+    assert_eq!(any, LengthLimitU::AnyLength);
+    assert!(
+        largest_unsupported_length_u(
+            m(-1.0, 0.0),
+            m(args.1, 0.0),
+            m(args.2, 0.0),
+            m(args.3, 0.0),
+            m(args.4, 0.0),
+            m(args.5, 0.0)
+        )
+        .is_err()
+    );
+}

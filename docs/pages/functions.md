@@ -113,7 +113,7 @@ These functions give the elastic collapse pressure of a long or a finite cylindr
 pressure, and the hoop strain at that pressure. A student or an engineer uses them to compare a tube with its
 buckling limit before looking at a full analysis. Units are SI (Pa, m); `d` is the diameter to the neutral
 axis. No function uses a setting, so there are no `_with` forms. Each real function has the plain call, `_u`
-and `_propagate`; `external_collapse` returns a value and the formula that governs, so it has the plain call only.
+and `_propagate`; `external_collapse` returns a value and the formula that governs; it has the plain call and `external_collapse_u`, which returns an `ExternalCollapseU` (the pressure with its standard deviation, and the governing formula).
 
 | Function | Gives |
 |---|---|
