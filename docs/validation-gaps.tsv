@@ -1,0 +1,64 @@
+# function	reason: the validation report has no row for a function that the generator does not take
+autofrettage_pressure	closed-form formula of src/limit.rs: compared with the oracle fixtures of tests/limit.rs and pinned bit for bit in tests/plain_api.rs
+autofrettage_residual_stresses	closed-form formula of src/limit.rs: compared with the oracle fixtures of tests/limit.rs and pinned bit for bit in tests/plain_api.rs
+compound_cylinder_interface_pressure	closed-form formula of src/cylinder.rs: compared with the oracle fixtures of tests/cylinder.rs and pinned bit for bit in tests/plain_api.rs
+compound_cylinder_stresses	closed-form formula of src/cylinder.rs: compared with the oracle fixtures of tests/cylinder.rs and pinned bit for bit in tests/plain_api.rs
+conical_shell_pressure	closed-form formula of src/thickness.rs: compared with the oracle fixtures of tests/thickness.rs and pinned bit for bit in tests/plain_api.rs
+conical_shell_stresses	closed-form formula of src/thickness.rs: compared with the oracle fixtures of tests/thickness.rs and pinned bit for bit in tests/plain_api.rs
+conical_shell_thickness	closed-form formula of src/thickness.rs: compared with the oracle fixtures of tests/thickness.rs and pinned bit for bit in tests/plain_api.rs
+cylinder_pressure_axial	closed-form formula of src/thickness.rs: compared with the oracle fixtures of tests/thickness.rs and pinned bit for bit in tests/plain_api.rs
+cylinder_pressure_hoop	closed-form formula of src/thickness.rs: compared with the oracle fixtures of tests/thickness.rs and pinned bit for bit in tests/plain_api.rs
+cylinder_thickness_axial	closed-form formula of src/thickness.rs: compared with the oracle fixtures of tests/thickness.rs and pinned bit for bit in tests/plain_api.rs
+cylinder_thickness_hoop	closed-form formula of src/thickness.rs: compared with the oracle fixtures of tests/thickness.rs and pinned bit for bit in tests/plain_api.rs
+ellipsoidal_head_pressure	closed-form formula of src/thickness.rs: compared with the oracle fixtures of tests/thickness.rs and pinned bit for bit in tests/plain_api.rs
+ellipsoidal_head_stresses	closed-form formula of src/thickness.rs: compared with the oracle fixtures of tests/thickness.rs and pinned bit for bit in tests/plain_api.rs
+ellipsoidal_head_thickness	closed-form formula of src/thickness.rs: compared with the oracle fixtures of tests/thickness.rs and pinned bit for bit in tests/plain_api.rs
+external_collapse	closed-form formula of src/external.rs: compared with the oracle fixtures of tests/external.rs and pinned bit for bit in tests/plain_api.rs
+external_collapse_finite	closed-form formula of src/external.rs: compared with the oracle fixtures of tests/external.rs and pinned bit for bit in tests/plain_api.rs
+external_collapse_long	closed-form formula of src/external.rs: compared with the oracle fixtures of tests/external.rs and pinned bit for bit in tests/plain_api.rs
+external_strain_factor	closed-form formula of src/external.rs: compared with the oracle fixtures of tests/external.rs and pinned bit for bit in tests/plain_api.rs
+flange_bolt_loads	closed-form formula of src/thickness.rs: compared with the oracle fixtures of tests/thickness.rs and pinned bit for bit in tests/plain_api.rs
+flat_circular_cover_pressure	closed-form formula of src/thickness.rs: compared with the oracle fixtures of tests/thickness.rs and pinned bit for bit in tests/plain_api.rs
+flat_circular_cover_thickness	closed-form formula of src/thickness.rs: compared with the oracle fixtures of tests/thickness.rs and pinned bit for bit in tests/plain_api.rs
+full_yield_pressure	closed-form formula of src/limit.rs: compared with the oracle fixtures of tests/limit.rs and pinned bit for bit in tests/plain_api.rs
+lame_hoop_stress	closed-form formula of src/cylinder.rs: compared with the oracle fixtures of tests/cylinder.rs and pinned bit for bit in tests/plain_api.rs
+lame_radial_displacement	closed-form formula of src/cylinder.rs: compared with the oracle fixtures of tests/cylinder.rs and pinned bit for bit in tests/plain_api.rs
+lame_radial_stress	closed-form formula of src/cylinder.rs: compared with the oracle fixtures of tests/cylinder.rs and pinned bit for bit in tests/plain_api.rs
+largest_unsupported_length	closed-form formula of src/limit.rs: compared with the oracle fixtures of tests/limit.rs and pinned bit for bit in tests/plain_api.rs
+opening_area_balance	closed-form formula of src/thickness.rs: compared with the oracle fixtures of tests/thickness.rs and pinned bit for bit in tests/plain_api.rs
+pipe_bending_stress	closed-form formula of src/piping.rs: compared with the oracle fixtures of tests/piping.rs and pinned bit for bit in tests/plain_api.rs
+pipe_displacement_stress	closed-form formula of src/piping.rs: compared with the oracle fixtures of tests/piping.rs and pinned bit for bit in tests/plain_api.rs
+pipe_order_thickness	closed-form formula of src/piping.rs: compared with the oracle fixtures of tests/piping.rs and pinned bit for bit in tests/plain_api.rs
+pipe_pressure_from_thickness	closed-form formula of src/piping.rs: compared with the oracle fixtures of tests/piping.rs and pinned bit for bit in tests/plain_api.rs
+pipe_pressure_thickness	closed-form formula of src/piping.rs: compared with the oracle fixtures of tests/piping.rs and pinned bit for bit in tests/plain_api.rs
+pipe_pressure_thickness_simple	closed-form formula of src/piping.rs: compared with the oracle fixtures of tests/piping.rs and pinned bit for bit in tests/plain_api.rs
+pipe_sustained_check	closed-form formula of src/piping.rs: compared with the oracle fixtures of tests/piping.rs and pinned bit for bit in tests/plain_api.rs
+pipe_sustained_stress	closed-form formula of src/piping.rs: compared with the oracle fixtures of tests/piping.rs and pinned bit for bit in tests/plain_api.rs
+pipe_thickness_with_allowances	closed-form formula of src/piping.rs: compared with the oracle fixtures of tests/piping.rs and pinned bit for bit in tests/plain_api.rs
+pipe_torsion_stress	closed-form formula of src/piping.rs: compared with the oracle fixtures of tests/piping.rs and pinned bit for bit in tests/plain_api.rs
+saddle_bending_moments	closed-form formula of src/piping.rs: compared with the oracle fixtures of tests/piping.rs and pinned bit for bit in tests/plain_api.rs
+saddle_longitudinal_stress	closed-form formula of src/piping.rs: compared with the oracle fixtures of tests/piping.rs and pinned bit for bit in tests/plain_api.rs
+saddle_shear_stress	closed-form formula of src/piping.rs: compared with the oracle fixtures of tests/piping.rs and pinned bit for bit in tests/plain_api.rs
+settings_align	settings function: gives a text, a count or a settings value; pinned through Settings in tests/plain_api.rs
+settings_apply_env_text	settings function: gives a text, a count or a settings value; pinned through Settings in tests/plain_api.rs
+settings_apply_env_var	settings function: gives a text, a count or a settings value; pinned through Settings in tests/plain_api.rs
+settings_apply_yaml	settings function: gives a text, a count or a settings value; pinned through Settings in tests/plain_api.rs
+settings_default	settings function: gives a text, a count or a settings value; pinned through Settings in tests/plain_api.rs
+settings_fingerprint	settings function: gives a text, a count or a settings value; pinned through Settings in tests/plain_api.rs
+settings_get	settings function: gives a text, a count or a settings value; pinned through Settings in tests/plain_api.rs
+settings_info	settings function: gives a text, a count or a settings value; pinned through Settings in tests/plain_api.rs
+settings_info_count	settings function: gives a text, a count or a settings value; pinned through Settings in tests/plain_api.rs
+settings_set	settings function: gives a text, a count or a settings value; pinned through Settings in tests/plain_api.rs
+settings_set_fraction	settings function: gives a text, a count or a settings value; pinned through Settings in tests/plain_api.rs
+settings_set_named	settings function: gives a text, a count or a settings value; pinned through Settings in tests/plain_api.rs
+settings_size	settings function: gives a text, a count or a settings value; pinned through Settings in tests/plain_api.rs
+settings_validate	settings function: gives a text, a count or a settings value; pinned through Settings in tests/plain_api.rs
+settings_yaml	settings function: gives a text, a count or a settings value; pinned through Settings in tests/plain_api.rs
+sphere_pressure	closed-form formula of src/thickness.rs: compared with the oracle fixtures of tests/thickness.rs and pinned bit for bit in tests/plain_api.rs
+sphere_thickness	closed-form formula of src/thickness.rs: compared with the oracle fixtures of tests/thickness.rs and pinned bit for bit in tests/plain_api.rs
+thick_cylinder_axial_stress	closed-form formula of src/cylinder.rs: compared with the oracle fixtures of tests/cylinder.rs and pinned bit for bit in tests/plain_api.rs
+thick_cylinder_bore_check	closed-form formula of src/cylinder.rs: compared with the oracle fixtures of tests/cylinder.rs and pinned bit for bit in tests/plain_api.rs
+thick_cylinder_thermal_stress	closed-form formula of src/limit.rs: compared with the oracle fixtures of tests/limit.rs and pinned bit for bit in tests/plain_api.rs
+thick_sphere_stresses	closed-form formula of src/cylinder.rs: compared with the oracle fixtures of tests/cylinder.rs and pinned bit for bit in tests/plain_api.rs
+thin_wall_membrane_stresses	closed-form formula of src/cylinder.rs: compared with the oracle fixtures of tests/cylinder.rs and pinned bit for bit in tests/plain_api.rs
+thin_wall_required_thickness	closed-form formula of src/cylinder.rs: compared with the oracle fixtures of tests/cylinder.rs and pinned bit for bit in tests/plain_api.rs

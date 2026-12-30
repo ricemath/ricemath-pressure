@@ -95,6 +95,7 @@ Module Program
     Private Sub Replay()
         Dim rows As Integer = 0
         For Each tsv As String In Directory.GetFiles(Path.Combine(FindRoot(), "tests", "data"), "*.tsv")
+            If Path.GetFileName(tsv) = "plain_api.tsv" Then Continue For ' the pins of tests/plain_api.rs have no oracle columns
             For Each line As String In File.ReadAllLines(tsv).Skip(1)
                 If line.Length = 0 Then Continue For
                 Dim c As String() = line.Split(ControlChars.Tab)

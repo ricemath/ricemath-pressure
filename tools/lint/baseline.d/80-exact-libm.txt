@@ -1,0 +1,2 @@
+tests/edge_inputs.rs 1
+tests/plain_api.rs 1

@@ -9,6 +9,7 @@ enum_tables <- list(shape = ricemathpressure:::.rm_enum_shape, ends = ricemathpr
 
 read_rows <- function() {
   files <- Sys.glob(file.path(repo_root(), "tests", "data", "*.tsv"))
+  files <- files[basename(files) != "plain_api.tsv"] # the pins of tests/plain_api.rs have no oracle columns
   skip_if(length(files) == 0L, "tests/data not found")
   rows <- do.call(rbind, lapply(files, function(f) read.delim(f, colClasses = "character", quote = "", na.strings = character())))
   rows

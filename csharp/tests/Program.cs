@@ -120,7 +120,7 @@ public static class Program
     private static void Replay()
     {
         int rows = 0;
-        foreach (string file in Directory.GetFiles(Path.Combine(Root, "tests", "data"), "*.tsv"))
+        foreach (string file in Directory.GetFiles(Path.Combine(Root, "tests", "data"), "*.tsv").Where(f => Path.GetFileName(f) != "plain_api.tsv")) // the pins of tests/plain_api.rs have no oracle columns
         {
             foreach (string line in File.ReadAllLines(file).Skip(1).Where(l => l.Length > 0))
             {
