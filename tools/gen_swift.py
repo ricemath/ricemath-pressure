@@ -344,7 +344,7 @@ def gen_batch(batch: Batch) -> list[str]:
 def gen_functions(header: Header) -> dict[str, list[str]]:
     """Write the three files of functions."""
     base = [BANNER, "", "import CRiceMathPressure", ""]
-    plain_out, unc_out, batch_out = list(base), list(base), list(base)
+    plain_out, unc_out, batch_out = base.copy(), base.copy(), base.copy()
     for func in header.funcs:
         plain_out += gen_plain(func)
         if func.name in header.fields:
