@@ -165,7 +165,8 @@ def gen_enums(header: Header) -> list[str]:
     for cls, members in header.enums.items():
         if cls == "WarningKind":
             continue
-        out += [f"/// A choice of the C library: {cls}.", f"public enum {cls}: Int32, Sendable, CaseIterable {{"]
+        out += [f"/// A choice of the C library: {cls}."]
+        out += [f"public enum {cls}: Int32, Sendable, CaseIterable {{"]
         out += [f"    case {lower_camel(n)} = {v}" for n, v in members]
         out += ["}", ""]
     return out
@@ -202,13 +203,15 @@ def gen_struct(header: Header, name: str) -> list[str]:
     cls = camel(name)
     out = [f"/// The result of a call: {name.replace('_', ' ')}."]
     out += [f"public struct {cls}: Sendable, Equatable {{"]
-    out += [f"    public let {lower_camel(f)}: {field_type(name, f, k, single=False)}" for f, k in fields]
+    for f, k in fields:
+        out.append(f"    public let {lower_camel(f)}: {field_type(name, f, k, single=False)}")
     out += [f"    init(_ c: rm_pressure_{name}) throws {{"]
     out += [f"        {lower_camel(f)} = {field_value(name, f, k)}" for f, k in fields]
     out += ["    }", "}", ""]
     out += [f"/// The result of a call with `Float` numbers: {name.replace('_', ' ')}."]
     out += [f"public struct {cls}Float: Sendable, Equatable {{"]
-    out += [f"    public let {lower_camel(f)}: {field_type(name, f, k, single=True)}" for f, k in fields]
+    for f, k in fields:
+        out.append(f"    public let {lower_camel(f)}: {field_type(name, f, k, single=True)}")
     out += [f"    init(_ d: {cls}) {{"]
     for f, k in fields:
         value = f"Float(d.{lower_camel(f)})" if k == "d" else f"d.{lower_camel(f)}"
@@ -292,11 +295,13 @@ def gen_uncertain(header: Header, func: Func) -> list[str]:
     ints = [f"{arg(n)}.rawValue" for n, k in func.args if k == "enum"]
     cu = ", ".join([*c_args(func, measured=True), "out", "detail"])
     cp = ", ".join(["values", "deviations", "matrix", *ints, "out", "gradient", "detail"])
-    out = doc_lines(func, "This form uses `Measured` numbers and gives a result with a standard deviation.")
+    note = "This form uses `Measured` numbers and gives a result with a standard deviation."
+    out = doc_lines(func, note)
     out += [f"public func {name}({', '.join(plist)}) throws -> {ret} {{"]
     out += ["    guard let correlation else {"]
     if scalar:
-        out += [f"        return try uncertainScalar {{ out, detail in rm_pressure_{func.name}_u({cu}) }}"]
+        out += ["        return try uncertainScalar { out, detail in",
+                f"            rm_pressure_{func.name}_u({cu})", "        }"]
     else:
         out += [f"        let u = try uncertainFields(count: {count}) {{ out, detail in",
                 f"            rm_pressure_{func.name}_u({cu})", "        }"]
@@ -324,10 +329,12 @@ def gen_batch(batch: Batch) -> list[str]:
     cargs = ", ".join(f"a[{i}]" for i in range(len(batch.inputs)))
     names = ", ".join(arg(n) for n in batch.inputs)
     fnames = ", ".join(f"{arg(n)}: {arg(n)}.map(Double.init)" for n in batch.inputs)
-    out = [f"/// {plain(batch.doc)}", "/// Each array has one number for each row; the arrays have the same length."]
+    out = [f"/// {plain(batch.doc)}",
+           "/// Each array has one number for each row; the arrays have the same length."]
     out += [f"public func {name}({plist}) throws -> [Double] {{"]
     out += [f"    try runBatch([{names}]) {{ a, n, out, bad, detail in",
-            f"        rm_pressure_{batch.name}_batch({cargs}, n, out, bad, detail)", "    }", "}", ""]
+            f"        rm_pressure_{batch.name}_batch({cargs}, n, out, bad, detail)",
+            "    }", "}", ""]
     out += [f"/// {plain(batch.doc)} This form uses `Float` numbers.",
             f"public func {name}({flist}) throws -> [Float] {{",
             f"    try {name}({fnames}).map(Float.init)", "}", ""]
@@ -387,7 +394,8 @@ def readme_rows(header: Header) -> list[str]:
         doc = plain(func.doc).rstrip(".")
         units = plain(spec.get("units", ""))
         names = ", ".join(arg(n) for n, _ in func.args)
-        out.append(f"| `{lower_camel(func.name)}({names})` | {doc}. Result unit: {units}. | {forms} |")
+        call = f"{lower_camel(func.name)}({names})"
+        out.append(f"| `{call}` | {doc}. Result unit: {units}. | {forms} |")
     for batch in header.batches:
         names = ", ".join(arg(n) for n in batch.inputs)
         doc = plain(batch.doc).rstrip(".")

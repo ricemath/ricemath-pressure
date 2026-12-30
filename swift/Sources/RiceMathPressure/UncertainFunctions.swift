@@ -24,7 +24,9 @@ public func thinWallMembraneStresses(p: Measured, r: Measured, t: Measured, shap
 /// Units: p, s Pa; r, t m. Range: p >= 0, r > 0, s > 0, 0 < eff <= 1.
 public func thinWallRequiredThickness(p: Measured, r: Measured, sigmaAllow: Measured, jointEfficiency: Measured, shape: Shape, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_thin_wall_required_thickness_u(cMeasured(p), cMeasured(r), cMeasured(sigmaAllow), cMeasured(jointEfficiency), shape.rawValue, out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_thin_wall_required_thickness_u(cMeasured(p), cMeasured(r), cMeasured(sigmaAllow), cMeasured(jointEfficiency), shape.rawValue, out, detail)
+        }
     }
     return try propagateScalar([p, r, sigmaAllow, jointEfficiency], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -37,7 +39,9 @@ public func thinWallRequiredThickness(p: Measured, r: Measured, sigmaAllow: Meas
 /// Units: p Pa; radii m; result Pa. Range: 0 < r_i < r_o, r_i <= r <= r_o.
 public func lameRadialStress(pI: Measured, pO: Measured, rI: Measured, rO: Measured, r: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_lame_radial_stress_u(cMeasured(pI), cMeasured(pO), cMeasured(rI), cMeasured(rO), cMeasured(r), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_lame_radial_stress_u(cMeasured(pI), cMeasured(pO), cMeasured(rI), cMeasured(rO), cMeasured(r), out, detail)
+        }
     }
     return try propagateScalar([pI, pO, rI, rO, r], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -50,7 +54,9 @@ public func lameRadialStress(pI: Measured, pO: Measured, rI: Measured, rO: Measu
 /// Units: p Pa; radii m; result Pa. Range: 0 < r_i < r_o, r_i <= r <= r_o.
 public func lameHoopStress(pI: Measured, pO: Measured, rI: Measured, rO: Measured, r: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_lame_hoop_stress_u(cMeasured(pI), cMeasured(pO), cMeasured(rI), cMeasured(rO), cMeasured(r), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_lame_hoop_stress_u(cMeasured(pI), cMeasured(pO), cMeasured(rI), cMeasured(rO), cMeasured(r), out, detail)
+        }
     }
     return try propagateScalar([pI, pO, rI, rO, r], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -63,7 +69,9 @@ public func lameHoopStress(pI: Measured, pO: Measured, rI: Measured, rO: Measure
 /// Units: p Pa; radii m; result Pa. Range: 0 < r_i < r_o; nu in [-1, 1/2].
 public func thickCylinderAxialStress(pI: Measured, pO: Measured, rI: Measured, rO: Measured, nu: Measured, ends: Ends, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_thick_cylinder_axial_stress_u(cMeasured(pI), cMeasured(pO), cMeasured(rI), cMeasured(rO), cMeasured(nu), ends.rawValue, out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_thick_cylinder_axial_stress_u(cMeasured(pI), cMeasured(pO), cMeasured(rI), cMeasured(rO), cMeasured(nu), ends.rawValue, out, detail)
+        }
     }
     return try propagateScalar([pI, pO, rI, rO, nu], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -76,7 +84,9 @@ public func thickCylinderAxialStress(pI: Measured, pO: Measured, rI: Measured, r
 /// Units: p, E Pa; radii m; u m. Range: 0 < r_i < r_o, r_i <= r <= r_o, E > 0, nu in [-1, 1/2].
 public func lameRadialDisplacement(pI: Measured, pO: Measured, rI: Measured, rO: Measured, r: Measured, eModulus: Measured, nu: Measured, ends: Ends, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_lame_radial_displacement_u(cMeasured(pI), cMeasured(pO), cMeasured(rI), cMeasured(rO), cMeasured(r), cMeasured(eModulus), cMeasured(nu), ends.rawValue, out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_lame_radial_displacement_u(cMeasured(pI), cMeasured(pO), cMeasured(rI), cMeasured(rO), cMeasured(r), cMeasured(eModulus), cMeasured(nu), ends.rawValue, out, detail)
+        }
     }
     return try propagateScalar([pI, pO, rI, rO, r, eModulus, nu], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -123,7 +133,9 @@ public func thickSphereStresses(pI: Measured, pO: Measured, rI: Measured, rO: Me
 /// Units: delta, radii m; E, p Pa. Range: delta >= 0, 0 < r_i < r_c < r_o, E > 0, nu in [-1, 1/2].
 public func compoundCylinderInterfacePressure(delta: Measured, rI: Measured, rC: Measured, rO: Measured, eInner: Measured, nuInner: Measured, eOuter: Measured, nuOuter: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_compound_cylinder_interface_pressure_u(cMeasured(delta), cMeasured(rI), cMeasured(rC), cMeasured(rO), cMeasured(eInner), cMeasured(nuInner), cMeasured(eOuter), cMeasured(nuOuter), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_compound_cylinder_interface_pressure_u(cMeasured(delta), cMeasured(rI), cMeasured(rC), cMeasured(rO), cMeasured(eInner), cMeasured(nuInner), cMeasured(eOuter), cMeasured(nuOuter), out, detail)
+        }
     }
     return try propagateScalar([delta, rI, rC, rO, eInner, nuInner, eOuter, nuOuter], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -153,7 +165,9 @@ public func compoundCylinderStresses(delta: Measured, pI: Measured, pO: Measured
 /// Units: p, s Pa; r, t m. Range: 0 <= p < s e, r > 0, s > 0, 0 < e <= 1.
 public func cylinderThicknessHoop(p: Measured, r: Measured, s: Measured, e: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_cylinder_thickness_hoop_u(cMeasured(p), cMeasured(r), cMeasured(s), cMeasured(e), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_cylinder_thickness_hoop_u(cMeasured(p), cMeasured(r), cMeasured(s), cMeasured(e), out, detail)
+        }
     }
     return try propagateScalar([p, r, s, e], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -166,7 +180,9 @@ public func cylinderThicknessHoop(p: Measured, r: Measured, s: Measured, e: Meas
 /// Units: t, r m; s, P Pa. Range: t >= 0, r > 0, s > 0, 0 < e <= 1.
 public func cylinderPressureHoop(t: Measured, r: Measured, s: Measured, e: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_cylinder_pressure_hoop_u(cMeasured(t), cMeasured(r), cMeasured(s), cMeasured(e), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_cylinder_pressure_hoop_u(cMeasured(t), cMeasured(r), cMeasured(s), cMeasured(e), out, detail)
+        }
     }
     return try propagateScalar([t, r, s, e], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -179,7 +195,9 @@ public func cylinderPressureHoop(t: Measured, r: Measured, s: Measured, e: Measu
 /// Units: p, s Pa; r, t m. Range: p >= 0, r > 0, s > 0, 0 < e <= 1.
 public func cylinderThicknessAxial(p: Measured, r: Measured, s: Measured, e: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_cylinder_thickness_axial_u(cMeasured(p), cMeasured(r), cMeasured(s), cMeasured(e), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_cylinder_thickness_axial_u(cMeasured(p), cMeasured(r), cMeasured(s), cMeasured(e), out, detail)
+        }
     }
     return try propagateScalar([p, r, s, e], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -192,7 +210,9 @@ public func cylinderThicknessAxial(p: Measured, r: Measured, s: Measured, e: Mea
 /// Units: t, r m; s, P Pa. Range: t >= 0, r > 0, s > 0, 0 < e <= 1.
 public func cylinderPressureAxial(t: Measured, r: Measured, s: Measured, e: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_cylinder_pressure_axial_u(cMeasured(t), cMeasured(r), cMeasured(s), cMeasured(e), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_cylinder_pressure_axial_u(cMeasured(t), cMeasured(r), cMeasured(s), cMeasured(e), out, detail)
+        }
     }
     return try propagateScalar([t, r, s, e], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -205,7 +225,9 @@ public func cylinderPressureAxial(t: Measured, r: Measured, s: Measured, e: Meas
 /// Units: p, s Pa; r, t m. Range: 0 <= p < 2 s e, r > 0, s > 0, 0 < e <= 1.
 public func sphereThickness(p: Measured, r: Measured, s: Measured, e: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_sphere_thickness_u(cMeasured(p), cMeasured(r), cMeasured(s), cMeasured(e), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_sphere_thickness_u(cMeasured(p), cMeasured(r), cMeasured(s), cMeasured(e), out, detail)
+        }
     }
     return try propagateScalar([p, r, s, e], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -218,7 +240,9 @@ public func sphereThickness(p: Measured, r: Measured, s: Measured, e: Measured, 
 /// Units: t, r m; s, P Pa. Range: t >= 0, r > 0, s > 0, 0 < e <= 1.
 public func spherePressure(t: Measured, r: Measured, s: Measured, e: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_sphere_pressure_u(cMeasured(t), cMeasured(r), cMeasured(s), cMeasured(e), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_sphere_pressure_u(cMeasured(t), cMeasured(r), cMeasured(s), cMeasured(e), out, detail)
+        }
     }
     return try propagateScalar([t, r, s, e], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -248,7 +272,9 @@ public func ellipsoidalHeadStresses(p: Measured, a: Measured, b: Measured, t: Me
 /// Units: p, s Pa; a, b, t m. Range: p >= 0, a, b > 0, s > 0, 0 < e <= 1.
 public func ellipsoidalHeadThickness(p: Measured, a: Measured, b: Measured, s: Measured, e: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_ellipsoidal_head_thickness_u(cMeasured(p), cMeasured(a), cMeasured(b), cMeasured(s), cMeasured(e), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_ellipsoidal_head_thickness_u(cMeasured(p), cMeasured(a), cMeasured(b), cMeasured(s), cMeasured(e), out, detail)
+        }
     }
     return try propagateScalar([p, a, b, s, e], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -261,7 +287,9 @@ public func ellipsoidalHeadThickness(p: Measured, a: Measured, b: Measured, s: M
 /// Units: t, a, b m; s, P Pa. Range: t >= 0, a, b > 0, s > 0, 0 < e <= 1.
 public func ellipsoidalHeadPressure(t: Measured, a: Measured, b: Measured, s: Measured, e: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_ellipsoidal_head_pressure_u(cMeasured(t), cMeasured(a), cMeasured(b), cMeasured(s), cMeasured(e), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_ellipsoidal_head_pressure_u(cMeasured(t), cMeasured(a), cMeasured(b), cMeasured(s), cMeasured(e), out, detail)
+        }
     }
     return try propagateScalar([t, a, b, s, e], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -291,7 +319,9 @@ public func conicalShellStresses(p: Measured, r: Measured, t: Measured, alpha: M
 /// Units: p, s Pa; r, t m; alpha rad. Range: p >= 0, r, s > 0, 0 < e <= 1, 0 <= alpha < pi/2.
 public func conicalShellThickness(p: Measured, r: Measured, s: Measured, e: Measured, alpha: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_conical_shell_thickness_u(cMeasured(p), cMeasured(r), cMeasured(s), cMeasured(e), cMeasured(alpha), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_conical_shell_thickness_u(cMeasured(p), cMeasured(r), cMeasured(s), cMeasured(e), cMeasured(alpha), out, detail)
+        }
     }
     return try propagateScalar([p, r, s, e, alpha], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -304,7 +334,9 @@ public func conicalShellThickness(p: Measured, r: Measured, s: Measured, e: Meas
 /// Units: t, r m; s, P Pa; alpha rad. Range: t >= 0, r, s > 0, 0 < e <= 1, 0 <= alpha < pi/2.
 public func conicalShellPressure(t: Measured, r: Measured, s: Measured, e: Measured, alpha: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_conical_shell_pressure_u(cMeasured(t), cMeasured(r), cMeasured(s), cMeasured(e), cMeasured(alpha), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_conical_shell_pressure_u(cMeasured(t), cMeasured(r), cMeasured(s), cMeasured(e), cMeasured(alpha), out, detail)
+        }
     }
     return try propagateScalar([t, r, s, e, alpha], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -317,7 +349,9 @@ public func conicalShellPressure(t: Measured, r: Measured, s: Measured, e: Measu
 /// Units: p, s Pa; a, t m. Range: p > 0, a, s > 0, 0 < e <= 1, -1 <= nu <= 0.5.
 public func flatCircularCoverThickness(p: Measured, a: Measured, s: Measured, e: Measured, nu: Measured, edge: CoverEdge, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_flat_circular_cover_thickness_u(cMeasured(p), cMeasured(a), cMeasured(s), cMeasured(e), cMeasured(nu), edge.rawValue, out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_flat_circular_cover_thickness_u(cMeasured(p), cMeasured(a), cMeasured(s), cMeasured(e), cMeasured(nu), edge.rawValue, out, detail)
+        }
     }
     return try propagateScalar([p, a, s, e, nu], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -330,7 +364,9 @@ public func flatCircularCoverThickness(p: Measured, a: Measured, s: Measured, e:
 /// Units: t, a m; s, P Pa. Range: t >= 0, a, s > 0, 0 < e <= 1, -1 <= nu <= 0.5.
 public func flatCircularCoverPressure(t: Measured, a: Measured, s: Measured, e: Measured, nu: Measured, edge: CoverEdge, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_flat_circular_cover_pressure_u(cMeasured(t), cMeasured(a), cMeasured(s), cMeasured(e), cMeasured(nu), edge.rawValue, out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_flat_circular_cover_pressure_u(cMeasured(t), cMeasured(a), cMeasured(s), cMeasured(e), cMeasured(nu), edge.rawValue, out, detail)
+        }
     }
     return try propagateScalar([t, a, s, e, nu], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -377,7 +413,9 @@ public func flangeBoltLoads(g: Measured, b: Measured, p: Measured, gasketStressO
 /// Units: E Pa; t, D m (D to the neutral axis); result Pa. Range: e>0, -1<=nu<=0.5, 0<t<d.
 public func externalCollapseLong(e: Measured, nu: Measured, t: Measured, d: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_external_collapse_long_u(cMeasured(e), cMeasured(nu), cMeasured(t), cMeasured(d), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_external_collapse_long_u(cMeasured(e), cMeasured(nu), cMeasured(t), cMeasured(d), out, detail)
+        }
     }
     return try propagateScalar([e, nu, t, d], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -390,7 +428,9 @@ public func externalCollapseLong(e: Measured, nu: Measured, t: Measured, d: Meas
 /// Units: E Pa; t, D, L m; result Pa. Range: as the long-tube formula, L/D > 0.45 sqrt(t/D).
 public func externalCollapseFinite(e: Measured, nu: Measured, t: Measured, d: Measured, length: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_external_collapse_finite_u(cMeasured(e), cMeasured(nu), cMeasured(t), cMeasured(d), cMeasured(length), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_external_collapse_finite_u(cMeasured(e), cMeasured(nu), cMeasured(t), cMeasured(d), cMeasured(length), out, detail)
+        }
     }
     return try propagateScalar([e, nu, t, d, length], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -403,7 +443,9 @@ public func externalCollapseFinite(e: Measured, nu: Measured, t: Measured, d: Me
 /// Units: lengths m; result has no unit. Range: 0<t<d, length>0.
 public func externalStrainFactor(nu: Measured, d: Measured, t: Measured, length: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_external_strain_factor_u(cMeasured(nu), cMeasured(d), cMeasured(t), cMeasured(length), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_external_strain_factor_u(cMeasured(nu), cMeasured(d), cMeasured(t), cMeasured(length), out, detail)
+        }
     }
     return try propagateScalar([nu, d, t, length], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -416,7 +458,9 @@ public func externalStrainFactor(nu: Measured, d: Measured, t: Measured, length:
 /// Units: radii m; Sy, p Pa. Range: 0<r_i<r_o, r_i<=c<=r_o, sy>0.
 public func autofrettagePressure(rI: Measured, rO: Measured, c: Measured, sy: Measured, criterion: Criterion, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_autofrettage_pressure_u(cMeasured(rI), cMeasured(rO), cMeasured(c), cMeasured(sy), criterion.rawValue, out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_autofrettage_pressure_u(cMeasured(rI), cMeasured(rO), cMeasured(c), cMeasured(sy), criterion.rawValue, out, detail)
+        }
     }
     return try propagateScalar([rI, rO, c, sy], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -446,7 +490,9 @@ public func autofrettageResidualStresses(rI: Measured, rO: Measured, c: Measured
 /// Units: radii m; Sy, p Pa. Range: 0<r_i<r_o, sy>0.
 public func fullYieldPressure(rI: Measured, rO: Measured, sy: Measured, criterion: Criterion, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_full_yield_pressure_u(cMeasured(rI), cMeasured(rO), cMeasured(sy), criterion.rawValue, out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_full_yield_pressure_u(cMeasured(rI), cMeasured(rO), cMeasured(sy), criterion.rawValue, out, detail)
+        }
     }
     return try propagateScalar([rI, rO, sy], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -476,7 +522,9 @@ public func thickCylinderThermalStress(e: Measured, alpha: Measured, nu: Measure
 /// Units: p, s Pa; d_o, t m. Range: 0 <= p < s, d_o > 0, s > 0.
 public func pipePressureThickness(p: Measured, dO: Measured, s: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_pipe_pressure_thickness_u(cMeasured(p), cMeasured(dO), cMeasured(s), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_pipe_pressure_thickness_u(cMeasured(p), cMeasured(dO), cMeasured(s), out, detail)
+        }
     }
     return try propagateScalar([p, dO, s], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -489,7 +537,9 @@ public func pipePressureThickness(p: Measured, dO: Measured, s: Measured, correl
 /// Units: p, s Pa; d_o, t m. Range: p >= 0, d_o > 0, s > 0.
 public func pipePressureThicknessSimple(p: Measured, dO: Measured, s: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_pipe_pressure_thickness_simple_u(cMeasured(p), cMeasured(dO), cMeasured(s), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_pipe_pressure_thickness_simple_u(cMeasured(p), cMeasured(dO), cMeasured(s), out, detail)
+        }
     }
     return try propagateScalar([p, dO, s], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -502,7 +552,9 @@ public func pipePressureThicknessSimple(p: Measured, dO: Measured, s: Measured, 
 /// Units: p, s Pa; d_o, t m. Range: 0 <= t < d_o / 2, d_o > 0, s > 0.
 public func pipePressureFromThickness(t: Measured, dO: Measured, s: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_pipe_pressure_from_thickness_u(cMeasured(t), cMeasured(dO), cMeasured(s), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_pipe_pressure_from_thickness_u(cMeasured(t), cMeasured(dO), cMeasured(s), out, detail)
+        }
     }
     return try propagateScalar([t, dO, s], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -515,7 +567,9 @@ public func pipePressureFromThickness(t: Measured, dO: Measured, s: Measured, co
 /// Units: m. Range: t >= 0, c >= 0.
 public func pipeThicknessWithAllowances(t: Measured, c: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_pipe_thickness_with_allowances_u(cMeasured(t), cMeasured(c), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_pipe_thickness_with_allowances_u(cMeasured(t), cMeasured(c), out, detail)
+        }
     }
     return try propagateScalar([t, c], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -528,7 +582,9 @@ public func pipeThicknessWithAllowances(t: Measured, c: Measured, correlation: [
 /// Units: m; tol no unit. Range: t_m >= 0, 0 <= tol < 1.
 public func pipeOrderThickness(tM: Measured, tol: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_pipe_order_thickness_u(cMeasured(tM), cMeasured(tol), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_pipe_order_thickness_u(cMeasured(tM), cMeasured(tol), out, detail)
+        }
     }
     return try propagateScalar([tM, tol], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -541,7 +597,9 @@ public func pipeOrderThickness(tM: Measured, tol: Measured, correlation: [[Doubl
 /// Units: moments N m; z m^3; stress Pa. Range: moments finite, factors >= 0, z > 0.
 public func pipeBendingStress(mIn: Measured, mOut: Measured, iIn: Measured, iOut: Measured, z: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_pipe_bending_stress_u(cMeasured(mIn), cMeasured(mOut), cMeasured(iIn), cMeasured(iOut), cMeasured(z), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_pipe_bending_stress_u(cMeasured(mIn), cMeasured(mOut), cMeasured(iIn), cMeasured(iOut), cMeasured(z), out, detail)
+        }
     }
     return try propagateScalar([mIn, mOut, iIn, iOut, z], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -554,7 +612,9 @@ public func pipeBendingStress(mIn: Measured, mOut: Measured, iIn: Measured, iOut
 /// Units: N m; m^3; Pa. Range: m_t finite, z > 0.
 public func pipeTorsionStress(mT: Measured, z: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_pipe_torsion_stress_u(cMeasured(mT), cMeasured(z), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_pipe_torsion_stress_u(cMeasured(mT), cMeasured(z), out, detail)
+        }
     }
     return try propagateScalar([mT, z], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -567,7 +627,9 @@ public func pipeTorsionStress(mT: Measured, z: Measured, correlation: [[Double]]
 /// Units: Pa. Range: s_b >= 0, others finite.
 public func pipeDisplacementStress(sA: Measured, sB: Measured, sT: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_pipe_displacement_stress_u(cMeasured(sA), cMeasured(sB), cMeasured(sT), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_pipe_displacement_stress_u(cMeasured(sA), cMeasured(sB), cMeasured(sT), out, detail)
+        }
     }
     return try propagateScalar([sA, sB, sT], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -580,7 +642,9 @@ public func pipeDisplacementStress(sA: Measured, sB: Measured, sT: Measured, cor
 /// Units: p Pa; d, t m; f_axial N; moments N m; area m^2; z m^3. Range: p >= 0, d > 2 t > 0, area > 0, z > 0, factors >= 0.
 public func pipeSustainedStress(p: Measured, d: Measured, t: Measured, fAxial: Measured, mIn: Measured, mOut: Measured, mT: Measured, iIn: Measured, iOut: Measured, area: Measured, z: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_pipe_sustained_stress_u(cMeasured(p), cMeasured(d), cMeasured(t), cMeasured(fAxial), cMeasured(mIn), cMeasured(mOut), cMeasured(mT), cMeasured(iIn), cMeasured(iOut), cMeasured(area), cMeasured(z), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_pipe_sustained_stress_u(cMeasured(p), cMeasured(d), cMeasured(t), cMeasured(fAxial), cMeasured(mIn), cMeasured(mOut), cMeasured(mT), cMeasured(iIn), cMeasured(iOut), cMeasured(area), cMeasured(z), out, detail)
+        }
     }
     return try propagateScalar([p, d, t, fAxial, mIn, mOut, mT, iIn, iOut, area, z], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -627,7 +691,9 @@ public func saddleBendingMoments(q: Measured, l: Measured, r: Measured, h: Measu
 /// Units: N m; m; Pa. Range: m finite, r, t, k1 > 0.
 public func saddleLongitudinalStress(m: Measured, r: Measured, t: Measured, k1: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_saddle_longitudinal_stress_u(cMeasured(m), cMeasured(r), cMeasured(t), cMeasured(k1), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_saddle_longitudinal_stress_u(cMeasured(m), cMeasured(r), cMeasured(t), cMeasured(k1), out, detail)
+        }
     }
     return try propagateScalar([m, r, t, k1], correlation) {
         values, deviations, matrix, out, gradient, detail in
@@ -640,7 +706,9 @@ public func saddleLongitudinalStress(m: Measured, r: Measured, t: Measured, k1: 
 /// Units: N; m; Pa. Range: v finite, r, t > 0.
 public func saddleShearStress(v: Measured, r: Measured, t: Measured, correlation: [[Double]]? = nil) throws -> Uncertain {
     guard let correlation else {
-        return try uncertainScalar { out, detail in rm_pressure_saddle_shear_stress_u(cMeasured(v), cMeasured(r), cMeasured(t), out, detail) }
+        return try uncertainScalar { out, detail in
+            rm_pressure_saddle_shear_stress_u(cMeasured(v), cMeasured(r), cMeasured(t), out, detail)
+        }
     }
     return try propagateScalar([v, r, t], correlation) {
         values, deviations, matrix, out, gradient, detail in
