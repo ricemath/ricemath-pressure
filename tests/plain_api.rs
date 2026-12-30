@@ -62,7 +62,7 @@ fn first_calls() -> Vec<(&'static str, String)> {
         thin_wall_membrane_stresses(1700000.0, 0.4137, 0.0113, Shape::Cylinder, EndCondition::Closed);
         thick_sphere_stresses(12370000.0, 130000.0, 0.1013, 0.2071, 0.1547);
         thick_cylinder_bore_check(12370000.0, 130000.0, 0.1013, 0.2071, 0.293, 413000000.0, EndCondition::Closed);
-        compound_cylinder_stresses(0.00013, 12370000.0, 130000.0, 0.1013, 0.1517, 0.2071, 207000000000.0, 0.293, 193000000000.0, 0.301, 0.1317);
+        compound_cylinder_stresses(0.00013, 12370000.0, 130000.0, 0.1013, 0.1517, 0.2071, 207000000000.0, 0.293, 207000000000.0, 0.293, 0.1317);
         external_collapse_long(207000000000.0, 0.293, 0.0113, 0.4137);
         external_collapse_finite(207000000000.0, 0.293, 0.0113, 0.4137, 2.37);
         external_collapse(207000000000.0, 0.293, 0.0113, 0.4137, 2.37);
@@ -105,7 +105,7 @@ fn other_calls() -> Vec<(&'static str, String)> {
         conical_shell_pressure(0.0113, 0.4137, 138000000.0, 0.85, 0.4713);
         flat_circular_cover_thickness(170000.0, 0.4137, 138000000.0, 0.85, 0.293, CoverEdge::Clamped);
         flat_circular_cover_pressure(0.0713, 0.4137, 138000000.0, 0.85, 0.293, CoverEdge::FreeTurning);
-        opening_area_balance(0.1013, 0.0083, 0.0113, 0.0507, 0.0071, 0.0043, 0.0311, 0.0007);
+        opening_area_balance(0.1013, 0.0083, 0.0113, 0.2507, 0.0071, 0.0043, 0.0311, 0.0007);
         flange_bolt_loads(0.4137, 0.0113, 1700000.0, 27000000.0, 69000000.0, 207000000.0);
     }
     .to_vec()

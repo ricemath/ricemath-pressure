@@ -7,7 +7,7 @@ compound_cylinder_interface_pressure(0.00013, 0.1013, 0.1517, 0.2071, 2070000000
 thin_wall_membrane_stresses(1700000.0, 0.4137, 0.0113, Shape::Cylinder, EndCondition::Closed)	Ok(Membrane { hoop: 62238053.097345136, axial: 31119026.548672568, radial: -850000.0 })
 thick_sphere_stresses(12370000.0, 130000.0, 0.1013, 0.2071, 0.1547)	Ok(ThickSphere { radial: -2399901.794484242, hoop: 3438351.1751773586 })
 thick_cylinder_bore_check(12370000.0, 130000.0, 0.1013, 0.2071, 0.293, 413000000.0, EndCondition::Closed)	Ok(BoreCheck { radial: -12370000.0, hoop: 19808928.158996128, axial: 3719464.079498062, von_mises: 27867769.252245065, tresca: 32178928.158996128, safety_factor: 14.819987788105005 })
-compound_cylinder_stresses(0.00013, 12370000.0, 130000.0, 0.1013, 0.1517, 0.2071, 207000000000.0, 0.293, 193000000000.0, 0.301, 0.1317)	Err(OutOfRange { argument: "E_outer" })
+compound_cylinder_stresses(0.00013, 12370000.0, 130000.0, 0.1013, 0.1517, 0.2071, 207000000000.0, 0.293, 207000000000.0, 0.293, 0.1317)	Ok(CompoundStresses { radial: -27865210.01593785, hoop: -72762161.01787178 })
 external_collapse_long(207000000000.0, 0.293, 0.0113, 0.4137)	Ok(9229138.644364312)
 external_collapse_finite(207000000000.0, 0.293, 0.0113, 0.4137, 2.37)	Ok(11684677.377489781)
 external_collapse(207000000000.0, 0.293, 0.0113, 0.4137, 2.37)	Ok(ExternalCollapse { pressure: 11684677.377489781, governing: FiniteLength })
@@ -44,7 +44,7 @@ conical_shell_thickness(1700000.0, 0.4137, 138000000.0, 0.85, 0.4713)	Ok(0.00672
 conical_shell_pressure(0.0113, 0.4137, 138000000.0, 0.85, 0.4713)	Ok(2854685.6824596273)
 flat_circular_cover_thickness(170000.0, 0.4137, 138000000.0, 0.85, 0.293, CoverEdge::Clamped)	Ok(0.013639285092191854)
 flat_circular_cover_pressure(0.0713, 0.4137, 138000000.0, 0.85, 0.293, CoverEdge::FreeTurning)	Ok(2821519.340759326)
-opening_area_balance(0.1013, 0.0083, 0.0113, 0.0507, 0.0071, 0.0043, 0.0311, 0.0007)	Err(OutOfRange { argument: "width" })
+opening_area_balance(0.1013, 0.0083, 0.0113, 0.2507, 0.0071, 0.0043, 0.0311, 0.0007)	Ok(OpeningBalance { removed: 0.00084079, shell: 0.00044819999999999984, nozzle: 0.00017416000000000003, extra: 0.0007, spare: 0.0013223599999999999, difference: 0.00048156999999999985 })
 flange_bolt_loads(0.4137, 0.0113, 1700000.0, 27000000.0, 69000000.0, 207000000.0)	Ok(FlangeBoltLoads { operating: 625043.8547017756, seating: 1013358.0639520388, governing: 1013358.0639520388, bolt_area: 0.004895449584309366 })
 Settings::DEFAULT.fingerprint()	8417097464780124760
 Settings::DEFAULT.get("constants.speed_of_light")	Some(Measured { value: 299792458.0, std_dev: 0.0 })

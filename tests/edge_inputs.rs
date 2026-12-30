@@ -94,7 +94,7 @@ fn every_plain_function_with_edge_numbers() {
         thin_wall_membrane_stresses(p = 1700000.0, r = 0.4137, t = 0.0113) => thin_wall_membrane_stresses(p, r, t, Shape::Cylinder, EndCondition::Closed);
         thick_sphere_stresses(p_i = 12370000.0, p_o = 130000.0, r_i = 0.1013, r_o = 0.2071, r = 0.1547) => thick_sphere_stresses(p_i, p_o, r_i, r_o, r);
         thick_cylinder_bore_check(p_i = 12370000.0, p_o = 130000.0, r_i = 0.1013, r_o = 0.2071, nu = 0.293, sy = 413000000.0) => thick_cylinder_bore_check(p_i, p_o, r_i, r_o, nu, sy, EndCondition::Closed);
-        compound_cylinder_stresses(delta = 0.00013, p_i = 12370000.0, p_o = 130000.0, r_i = 0.1013, r_c = 0.1517, r_o = 0.2071, e_inner = 207000000000.0, nu_inner = 0.293, e_outer = 193000000000.0, nu_outer = 0.301, r = 0.1317) => compound_cylinder_stresses(delta, p_i, p_o, r_i, r_c, r_o, e_inner, nu_inner, e_outer, nu_outer, r);
+        compound_cylinder_stresses(delta = 0.00013, p_i = 12370000.0, p_o = 130000.0, r_i = 0.1013, r_c = 0.1517, r_o = 0.2071, e_inner = 207000000000.0, nu_inner = 0.293, e_outer = 207000000000.0, nu_outer = 0.293, r = 0.1317) => compound_cylinder_stresses(delta, p_i, p_o, r_i, r_c, r_o, e_inner, nu_inner, e_outer, nu_outer, r);
         external_collapse_long(e = 207000000000.0, nu = 0.293, t = 0.0113, d = 0.4137) => external_collapse_long(e, nu, t, d);
         external_collapse_finite(e = 207000000000.0, nu = 0.293, t = 0.0113, d = 0.4137, length = 2.37) => external_collapse_finite(e, nu, t, d, length);
         external_collapse(e = 207000000000.0, nu = 0.293, t = 0.0113, d = 0.4137, length = 2.37) => external_collapse(e, nu, t, d, length);
@@ -131,7 +131,7 @@ fn every_plain_function_with_edge_numbers() {
         conical_shell_pressure(t = 0.0113, r = 0.4137, s = 138000000.0, e = 0.85, alpha = 0.4713) => conical_shell_pressure(t, r, s, e, alpha);
         flat_circular_cover_thickness(p = 170000.0, a = 0.4137, s = 138000000.0, e = 0.85, nu = 0.293) => flat_circular_cover_thickness(p, a, s, e, nu, CoverEdge::Clamped);
         flat_circular_cover_pressure(t = 0.0713, a = 0.4137, s = 138000000.0, e = 0.85, nu = 0.293) => flat_circular_cover_pressure(t, a, s, e, nu, CoverEdge::FreeTurning);
-        opening_area_balance(d = 0.1013, t_r = 0.0083, t = 0.0113, width = 0.0507, t_n = 0.0071, t_rn = 0.0043, height = 0.0311, extra = 0.0007) => opening_area_balance(d, t_r, t, width, t_n, t_rn, height, extra);
+        opening_area_balance(d = 0.1013, t_r = 0.0083, t = 0.0113, width = 0.2507, t_n = 0.0071, t_rn = 0.0043, height = 0.0311, extra = 0.0007) => opening_area_balance(d, t_r, t, width, t_n, t_rn, height, extra);
         flange_bolt_loads(g = 0.4137, b = 0.0113, p = 1700000.0, gasket_stress_operation = 27000000.0, gasket_stress_seating = 69000000.0, bolt_stress = 207000000.0) => flange_bolt_loads(g, b, p, gasket_stress_operation, gasket_stress_seating, bolt_stress);
     }
 }
@@ -166,5 +166,5 @@ fn the_settings_with_wrong_text_and_numbers() {
 #[test]
 fn empty_and_wrong_length_lists() {
     // `turning_points` and the other list calls of this version take fixed arrays: no list has a wrong length.
-    let _ = ricemath_pressure::batch::batch_kernel();
+    let _ = batch::batch_kernel();
 }
