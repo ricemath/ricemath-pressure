@@ -1,4 +1,4 @@
-/* DO NOT EDIT: written by tools/gen_php.py from capi/include/ricemath_pressure.h. */
+/* DO NOT EDIT: written by tools/gen_php.py from the C header. */
 
 typedef struct rm_pressure_detail {
     int32_t kind;

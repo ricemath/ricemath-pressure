@@ -129,7 +129,7 @@ def declarations(text: str) -> str:
     if len(types) != len(set(types)):
         message = "gen_php: a type is declared twice in the header"
         raise SystemExit(message)
-    head = "/* DO NOT EDIT: written by tools/gen_php.py from capi/include/ricemath_pressure.h. */\n"
+    head = "/* DO NOT EDIT: written by tools/gen_php.py from the C header. */\n"
     return head + "\n" + joined + "\n"
 
 
@@ -174,8 +174,8 @@ def plain_method(fn: Fn, structs: dict) -> list[str]:
     call = ", ".join(
         f"${lower_camel(n)}" if k == "float" else f"${lower_camel(n)}->value" for n, k in fn.args
     )
-    o = ["    /**", f"     * {doc_text(fn.doc) or fn.method}", "     *", "     * @throws PressureException",
-         "     */"]
+    what = doc_text(fn.doc) or fn.method
+    o = ["    /**", f"     * {what}", "     *", "     * @throws PressureException", "     */"]
     if fn.out == "double":
         o += signature(fn.method, fn.params(measured=False), "float")
         return [*o, f"        return Native::scalar('{fn.name}', [{call}]);", "    }", ""]
@@ -191,8 +191,9 @@ def uncertain_method(fn: Fn) -> list[str]:
     params = [*fn.params(measured=True), "?array $correlation = null"]
     meas = ", ".join(f"${lower_camel(n)}" for n, k in fn.args if k == "float")
     codes = "[" + fn.enums() + "]"
-    o = ["    /**", f"     * {doc_text(fn.doc) or fn.method}, with a standard deviation for each number.",
-         "     *", "     * @param array<int, array<int, float>>|null $correlation square matrix, or null",
+    what = doc_text(fn.doc) or fn.method
+    o = ["    /**", f"     * {what}, with a standard deviation for each number.", "     *",
+         "     * @param array<int, array<int, float>>|null $correlation square matrix, or null",
          "     * @throws PressureException", "     */"]
     head = f"'{fn.name}_propagate', [{meas}], $correlation, {codes}"
     if fn.out == "double":
@@ -210,8 +211,8 @@ def batch_method(fn: Fn, name: str, doc: str) -> list[str]:
     cols = [n for n, _k in fn.args]
     params = [f"array ${lower_camel(n)}" for n in cols]
     listing = ", ".join(f"${lower_camel(n)}" for n in cols)
-    o = ["    /**", f"     * {doc_text(doc)}", "     *", "     * @return list<float>", "     * @throws PressureException",
-         "     */"]
+    o = ["    /**", f"     * {doc_text(doc)}", "     *", "     * @return list<float>",
+         "     * @throws PressureException", "     */"]
     o += signature(fn.method + "Batch", params, "array")
     return [*o, f"        return Native::batch('{name}', [{listing}]);", "    }", ""]
 
@@ -272,7 +273,8 @@ def page_table(funcs: dict, props: dict, batches: dict) -> str:
             forms.append(f"`{fn.method}Batch`")
         units = str(spec(name).get("units", "")).replace("|", "/")
         what = doc_text(doc).replace("|", "/")
-        rows.append(f"| `Pressure::{fn.method}({sig})` | {what} | {units} | {', '.join(forms) or '-'} |")
+        other = ", ".join(forms) or "-"
+        rows.append(f"| `Pressure::{fn.method}({sig})` | {what} | {units} | {other} |")
     return "\n".join(rows)
 
 
