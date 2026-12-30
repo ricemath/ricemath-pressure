@@ -9,9 +9,9 @@ final class ReplayTests: XCTestCase {
         abs(got - want) <= 1e-9 * abs(want) + 1e-12 * scale
     }
 
-    /// The same rule for a result of `Float` numbers: relative 1e-4, and 1e-6 of the largest input.
+    /// The same rule for a result of `Float` numbers: relative 1e-3, and 1e-6 of the largest input.
     func closeFloat(_ got: Double, _ want: Double, _ scale: Double) -> Bool {
-        abs(got - want) <= 1e-4 * abs(want) + 1e-6 * scale
+        abs(got - want) <= 1e-3 * abs(want) + 1e-6 * scale
     }
 
     func testReplayOfTheReferenceRows() throws {

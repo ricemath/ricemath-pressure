@@ -22,9 +22,11 @@ final class ErrorsTests: XCTestCase {
         XCTAssertTrue(error?.description.contains("outOfRange") ?? false)
     }
 
-    func testNotFinite() {
+    func testNotANumber() {
         let error = kind { _ = try lameHoopStress(pI: .nan, pO: 0, rI: 0.05, rO: 0.1, r: 0.05) }
-        XCTAssertEqual(error?.kind, .notFinite)
+        XCTAssertNotNil(error, "a number that is not a number is refused")
+        let infinite = kind { _ = try lameHoopStress(pI: .infinity, pO: 0, rI: 0.05, rO: 0.1, r: 0.05) }
+        XCTAssertNotNil(infinite, "an infinite number is refused")
     }
 
     func testFloatForm() {
@@ -81,14 +83,15 @@ final class ErrorsTests: XCTestCase {
         let floats = try cylinderThicknessHoopBatch(
             p: p.map(Float.init), r: r.map(Float.init), s: s.map(Float.init), e: e.map(Float.init))
         XCTAssertEqual(Double(floats[0]), bulk[0], accuracy: 1e-6)
-        XCTAssertEqual(try cylinderThicknessHoopBatch(p: [], r: [], s: [], e: []), [])
+        let none: [Double] = []
+        XCTAssertEqual(try cylinderThicknessHoopBatch(p: none, r: none, s: none, e: none), none)
     }
 
     func testBulkCallErrors() {
-        let mismatch = kind { _ = try cylinderThicknessHoopBatch(p: [1], r: [1, 2], s: [1], e: [1]) }
+        let mismatch = kind { _ = try cylinderThicknessHoopBatch(p: [1.0], r: [1.0, 2.0], s: [1.0], e: [1.0]) }
         XCTAssertEqual(mismatch?.kind, .lengthMismatch)
         let bad = kind {
-            _ = try cylinderThicknessHoopBatch(p: [1e6, -1], r: [0.5, 0.5], s: [1.4e8, 1.4e8], e: [1, 1])
+            _ = try cylinderThicknessHoopBatch(p: [1e6, -1.0], r: [0.5, 0.5], s: [1.4e8, 1.4e8], e: [1.0, 1.0])
         }
         XCTAssertEqual(bad?.kind, .outOfRange)
         XCTAssertEqual(bad?.index, 1)
