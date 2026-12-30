@@ -56,7 +56,10 @@ fn publish_needs_the_wheel_job_and_runs_only_for_a_py_v_tag() {
     );
     assert!(job.contains("\n    environment: pypi\n"), "environment");
     assert!(text.contains("\n    tags: ['py-v*']\n"), "push tag filter");
-    assert!(text.contains("\n  workflow_dispatch:\n"), "manual run stays");
+    assert!(
+        text.contains("\n  workflow_dispatch:\n"),
+        "manual run stays"
+    );
 }
 
 #[test]
@@ -87,8 +90,7 @@ fn wheel_of_another_version_ends_the_version_step_with_an_error() {
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_nanos())
-            .unwrap_or(0)
+            .map_or(0, |d| d.as_nanos())
     ));
     let dist = base.join("dist");
     fs::create_dir_all(&dist).expect("temp dist");
