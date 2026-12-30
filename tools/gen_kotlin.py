@@ -12,7 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi" / "include" / "ricemath_pressure.h"
 JAVA = ROOT / "java" / "generated" / "com" / "ricemath" / "pressure" / "Pressure.java"
-KOTLIN_DIR = ROOT / "kotlin" / "src" / "main" / "kotlin" / "com" / "ricemath" / "pressure" / "kotlin"
+KOTLIN_DIR = ROOT / "kotlin" / "src" / "main" / "kotlin"
+KOTLIN_DIR = KOTLIN_DIR / "com" / "ricemath" / "pressure" / "kotlin"
 PAGE = ROOT / "kotlin" / "README.md"
 NOT_HERE = ROOT / "kotlin" / "not-in-this-package.tsv"
 START = "<!-- functions:start -->"
@@ -45,6 +46,8 @@ def read_methods(text: str) -> list[Method]:
                 kind, name = part.split()
                 params.append((kind, name))
         lines = [ln.strip().lstrip("*").strip() for ln in m.group(1).splitlines()]
+        if any(kind == "int" for kind, _ in params):
+            continue
         out.append(Method(m.group(3), m.group(2), params, [ln for ln in lines if ln]))
     return out
 
@@ -104,17 +107,19 @@ def signature(method: Method, extra: str) -> str:
     return ", ".join([*items, extra])
 
 
-def wrapper(method: Method, extra_name: str, extra: str) -> list[str]:
-    """Return the lines of one Kotlin wrapper function."""
+def wrapper(method: Method, doc: Method, extra: tuple[str, str]) -> list[str]:
+    """Return the lines of one Kotlin wrapper function; the text comes from the plain form."""
+    extra_name, extra_type = extra
     names = ", ".join(name for _, name in method.params)
     plain = f"Pressure.{method.name}({names})"
     full = f"Pressure.{method.name}({names}, {extra_name})"
-    head = f"fun {method.name}({signature(method, extra)}): {kotlin_type(method.ret)} ="
+    params = signature(method, f"{extra_name}: {extra_type}")
+    head = f"fun {method.name}({params}): {kotlin_type(method.ret)} ="
     return [
         "/**",
-        f" * {summary(method)}.",
+        f" * {summary(doc)}.",
         " *",
-        f" * Units: {units(method)}",
+        f" * Units: {units(doc)}",
         " */",
         head,
         f"    if ({extra_name} == null) {plain} else {full}",
@@ -134,13 +139,12 @@ def pressure_kt(forms: dict[str, dict[str, Method]]) -> str:
         "import com.ricemath.pressure.Uncertain",
         "",
     ]
-    for name in forms:
-        group = forms[name]
+    for group in forms.values():
         if "plain" in group:
-            out += wrapper(group["plain"], "settings", "settings: Settings? = null")
+            out += wrapper(group["plain"], group["plain"], ("settings", "Settings? = null"))
         if "uncertain" in group:
-            extra = "correlation: Array<DoubleArray>? = null"
-            out += wrapper(group["uncertain"], "correlation", extra)
+            extra = ("correlation", "Array<DoubleArray>? = null")
+            out += wrapper(group["uncertain"], group["plain"], extra)
     return "\n".join(out)
 
 
