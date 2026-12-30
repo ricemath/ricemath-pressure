@@ -1,1 +1,2 @@
 Plan: pin libm, add plain_api/edge_inputs/properties/api_names tests, fix faults found. Start by reading AGENTS.md.
+libm pinned; next generate tests via /tmp script
