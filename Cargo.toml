@@ -14,7 +14,7 @@ include = [
     "/CITATION.cff", "/Cargo.toml",
     # Tests of the repository (they read spec/ or tools/); not in the package.
     "!/tests/settings_data.rs", "!/tests/exact_numbers.rs", "!/tests/python_settings.rs", "!/tests/python_functions.rs", "!/tests/ci_workflows.rs",
-    "!/tests/ci_gate_triggers.rs", "!/tests/wheels_publish.rs", "!/tests/python_user.rs", "!/tests/fixtures/**",
+    "!/tests/ci_gate_triggers.rs", "!/tests/python_user.rs", "!/tests/fixtures/**",
     "!/tests/platform_workflow.rs", "!/tests/lint_standard.rs", "!/tests/user_pages.rs",
     "!/tests/notice_copies.rs",
 ]
