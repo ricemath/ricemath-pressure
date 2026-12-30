@@ -91,8 +91,8 @@ Module Program
 
     Private Sub Replay()
         Dim rows As Integer = 0
-        For Each file As String In Directory.GetFiles(Path.Combine(FindRoot(), "tests", "data"), "*.tsv")
-            For Each line As String In File.ReadAllLines(file).Skip(1)
+        For Each tsv As String In Directory.GetFiles(Path.Combine(FindRoot(), "tests", "data"), "*.tsv")
+            For Each line As String In File.ReadAllLines(tsv).Skip(1)
                 If line.Length = 0 Then Continue For
                 Dim c As String() = line.Split(ControlChars.Tab)
                 If c(2) <> "-" Then Continue For ' a row with an option is replayed by the C# tests
