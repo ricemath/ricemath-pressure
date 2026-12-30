@@ -30,7 +30,7 @@ FOLDERS = {
 PARTS = ("**Languages:**", "justanyone.com", "LICENSE-MIT", "LICENSE-APACHE")
 PREP = "<!-- package: in preparation -->"
 FUNCTION = re.compile(
-    r"`[A-Za-z_][\w.:]*\(|^### `|^## Functions|functions:start|rm_pressure_", re.M
+    r"`[A-Za-z_][\w.:]*\(|^### `|^## Functions|functions:start|rm_pressure_", re.MULTILINE
 )
 BANNED = re.compile(r"factory-progress|\bdev-0\d\d\b|PLAN\.md|/home/")
 
@@ -52,10 +52,10 @@ def faults(label: str, text: str, language: bool = False) -> list[str]:
 def self_test() -> None:
     """Check the rule for a page in preparation and a page that is ready."""
     page = "\n".join((MARK, "# X", PREP, *PARTS, "## Release notes", ""))
-    assert faults("x/README.md", page, True) == []
+    assert not faults("x/README.md", page, True)
     ready = page.replace(PREP, "")
     assert len(faults("x/README.md", ready, True)) == 2
-    assert faults("x/README.md", ready, False) == []
+    assert not faults("x/README.md", ready, False)
     print("check_pages: self-test ok")
 
 
