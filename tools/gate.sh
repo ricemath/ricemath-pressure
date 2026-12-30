@@ -33,6 +33,8 @@ python3 -I tools/gen_python_functions.py --check
 python3 -I tools/gen_python_describe.py --check
 step "Made files: third party notices"
 python3 -I tools/third_party_notices.py --check
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
 step "Python: public types are complete (pyright --verifytypes)"
 if ! command -v pyright >/dev/null 2>&1; then
     echo "gate: missing tool: pyright" >&2
@@ -355,4 +357,9 @@ step "Swift: package tests"
 if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
 step "Visual Basic: package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
 printf '\nGATE GREEN\n'
