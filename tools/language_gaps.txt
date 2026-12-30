@@ -1,0 +1,112 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+autofrettage_pressure_propagate: excel excel-xll java matlab perl python
+autofrettage_pressure_u: java matlab perl python r
+autofrettage_residual_stresses_propagate: excel excel-xll java matlab perl python
+autofrettage_residual_stresses_u: java matlab perl python r
+compound_cylinder_interface_pressure_propagate: excel excel-xll java matlab perl python
+compound_cylinder_interface_pressure_u: java matlab perl python r
+compound_cylinder_stresses_propagate: excel excel-xll java matlab perl python
+compound_cylinder_stresses_u: java matlab perl python r
+conical_shell_pressure_propagate: excel excel-xll java matlab perl python
+conical_shell_pressure_u: java matlab perl python r
+conical_shell_stresses_propagate: excel excel-xll java matlab perl python
+conical_shell_stresses_u: java matlab perl python r
+conical_shell_thickness_propagate: excel excel-xll java matlab perl python
+conical_shell_thickness_u: java matlab perl python r
+cylinder_pressure_axial_propagate: excel excel-xll java matlab perl python
+cylinder_pressure_axial_u: java matlab perl python r
+cylinder_pressure_hoop_batch: ada excel excel-xll go java matlab perl r
+cylinder_pressure_hoop_propagate: excel excel-xll java matlab perl python
+cylinder_pressure_hoop_u: java matlab perl python r
+cylinder_thickness_axial_propagate: excel excel-xll java matlab perl python
+cylinder_thickness_axial_u: java matlab perl python r
+cylinder_thickness_hoop_batch: ada excel excel-xll go java matlab perl r
+cylinder_thickness_hoop_propagate: excel excel-xll java matlab perl python
+cylinder_thickness_hoop_u: java matlab perl python r
+ellipsoidal_head_pressure_propagate: excel excel-xll java matlab perl python
+ellipsoidal_head_pressure_u: java matlab perl python r
+ellipsoidal_head_stresses_propagate: excel excel-xll java matlab perl python
+ellipsoidal_head_stresses_u: java matlab perl python r
+ellipsoidal_head_thickness_propagate: excel excel-xll java matlab perl python
+ellipsoidal_head_thickness_u: java matlab perl python r
+external_collapse_finite_propagate: excel excel-xll java matlab perl python
+external_collapse_finite_u: java matlab perl python r
+external_collapse_long_propagate: excel excel-xll java matlab perl python
+external_collapse_long_u: java matlab perl python r
+external_strain_factor_propagate: excel excel-xll java matlab perl python
+external_strain_factor_u: java matlab perl python r
+flange_bolt_loads_propagate: excel excel-xll java matlab perl python
+flange_bolt_loads_u: java matlab perl python r
+flat_circular_cover_pressure_propagate: excel excel-xll java matlab perl python
+flat_circular_cover_pressure_u: java matlab perl python r
+flat_circular_cover_thickness_propagate: excel excel-xll java matlab perl python
+flat_circular_cover_thickness_u: java matlab perl python r
+full_yield_pressure_propagate: excel excel-xll java matlab perl python
+full_yield_pressure_u: java matlab perl python r
+lame_hoop_stress_propagate: excel excel-xll java matlab perl python
+lame_hoop_stress_u: java matlab perl python r
+lame_radial_displacement_propagate: excel excel-xll java matlab perl python
+lame_radial_displacement_u: java matlab perl python r
+lame_radial_stress_propagate: excel excel-xll java matlab perl python
+lame_radial_stress_u: java matlab perl python r
+opening_area_balance_propagate: excel excel-xll java matlab perl python
+opening_area_balance_u: java matlab perl python r
+pipe_bending_stress_batch: ada excel excel-xll go java matlab perl r
+pipe_bending_stress_propagate: excel excel-xll java matlab perl python
+pipe_bending_stress_u: java matlab perl python r
+pipe_displacement_stress_batch: ada excel excel-xll go java matlab perl r
+pipe_displacement_stress_propagate: excel excel-xll java matlab perl python
+pipe_displacement_stress_u: java matlab perl python r
+pipe_order_thickness_propagate: excel excel-xll java matlab perl python
+pipe_order_thickness_u: java matlab perl python r
+pipe_pressure_from_thickness_propagate: excel excel-xll java matlab perl python
+pipe_pressure_from_thickness_u: java matlab perl python r
+pipe_pressure_thickness_batch: ada excel excel-xll go java matlab perl r
+pipe_pressure_thickness_propagate: excel excel-xll java matlab perl python
+pipe_pressure_thickness_simple_batch: ada excel excel-xll go java matlab perl r
+pipe_pressure_thickness_simple_propagate: excel excel-xll java matlab perl python
+pipe_pressure_thickness_simple_u: java matlab perl python r
+pipe_pressure_thickness_u: java matlab perl python r
+pipe_sustained_check_propagate: excel excel-xll java matlab perl python
+pipe_sustained_check_u: java matlab perl python r
+pipe_sustained_stress_propagate: excel excel-xll java matlab perl python
+pipe_sustained_stress_u: java matlab perl python r
+pipe_thickness_with_allowances_propagate: excel excel-xll java matlab perl python
+pipe_thickness_with_allowances_u: java matlab perl python r
+pipe_torsion_stress_propagate: excel excel-xll java matlab perl python
+pipe_torsion_stress_u: java matlab perl python r
+saddle_bending_moments_propagate: excel excel-xll java matlab perl python
+saddle_bending_moments_u: java matlab perl python r
+saddle_longitudinal_stress_batch: ada excel excel-xll go java matlab perl r
+saddle_longitudinal_stress_propagate: excel excel-xll java matlab perl python
+saddle_longitudinal_stress_u: java matlab perl python r
+saddle_shear_stress_batch: ada excel excel-xll go java matlab perl r
+saddle_shear_stress_propagate: excel excel-xll java matlab perl python
+saddle_shear_stress_u: java matlab perl python r
+settings_apply_yaml: ada excel go
+settings_default: ada excel go
+settings_fingerprint: ada excel excel-xll go wasm
+settings_get: ada go
+settings_info: ada go perl r
+settings_info_count: ada excel go perl r
+settings_set: ada go wasm
+settings_set_fraction: ada excel excel-xll go matlab wasm
+settings_set_named: ada excel excel-xll go wasm
+settings_validate: ada excel excel-xll go r wasm
+settings_yaml: ada go
+sphere_pressure_propagate: excel excel-xll java matlab perl python
+sphere_pressure_u: java matlab perl python r
+sphere_thickness_propagate: excel excel-xll java matlab perl python
+sphere_thickness_u: java matlab perl python r
+thick_cylinder_axial_stress_propagate: excel excel-xll java matlab perl python
+thick_cylinder_axial_stress_u: java matlab perl python r
+thick_cylinder_bore_check_propagate: excel excel-xll java matlab perl python
+thick_cylinder_bore_check_u: java matlab perl python r
+thick_cylinder_thermal_stress_propagate: excel excel-xll java matlab perl python
+thick_cylinder_thermal_stress_u: java matlab perl python r
+thick_sphere_stresses_propagate: excel excel-xll java matlab perl python
+thick_sphere_stresses_u: java matlab perl python r
+thin_wall_membrane_stresses_propagate: excel excel-xll java matlab perl python
+thin_wall_membrane_stresses_u: java matlab perl python r
+thin_wall_required_thickness_propagate: excel excel-xll java matlab perl python
+thin_wall_required_thickness_u: java matlab perl python r
