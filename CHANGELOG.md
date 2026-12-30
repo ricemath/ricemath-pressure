@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The wheels workflow publishes pyrmathpressure to PyPI from a tag py-v<version> only (job `publish`, trusted publishing).
+
 - The GitHub check runs in the shared tool image.
 
 - no_std Cargo example: built a temporary path-dependent crate with `default-features = false` for `thumbv7em-none-eabihf` using `cargo build --offline --locked`.
