@@ -1,0 +1,23 @@
+rm_pressure_settings_size	Settings: use the class Settings of the Java package, which this package keeps
+rm_pressure_settings_align	Settings: use the class Settings of the Java package, which this package keeps
+rm_pressure_settings_default	Settings: use the class Settings of the Java package, which this package keeps
+rm_pressure_settings_get	Settings: use the class Settings of the Java package, which this package keeps
+rm_pressure_settings_set	Settings: use the class Settings of the Java package, which this package keeps
+rm_pressure_settings_set_fraction	Settings: use the class Settings of the Java package, which this package keeps
+rm_pressure_settings_set_named	Settings: use the class Settings of the Java package, which this package keeps
+rm_pressure_settings_apply_yaml	Settings: use the class Settings of the Java package, which this package keeps
+rm_pressure_settings_apply_env_text	Settings: use the class Settings of the Java package, which this package keeps
+rm_pressure_settings_apply_env_var	Settings: use the class Settings of the Java package, which this package keeps
+rm_pressure_settings_yaml	Settings: use the class Settings of the Java package, which this package keeps
+rm_pressure_settings_fingerprint	Settings: use the class Settings of the Java package, which this package keeps
+rm_pressure_settings_validate	Settings: use the class Settings of the Java package, which this package keeps
+rm_pressure_settings_info_count	Settings: use the class Settings of the Java package, which this package keeps
+rm_pressure_settings_info	Settings: use the class Settings of the Java package, which this package keeps
+rm_pressure_pipe_pressure_thickness_batch	The Java package has no call on a whole column
+rm_pressure_pipe_pressure_thickness_simple_batch	The Java package has no call on a whole column
+rm_pressure_pipe_bending_stress_batch	The Java package has no call on a whole column
+rm_pressure_pipe_displacement_stress_batch	The Java package has no call on a whole column
+rm_pressure_saddle_shear_stress_batch	The Java package has no call on a whole column
+rm_pressure_saddle_longitudinal_stress_batch	The Java package has no call on a whole column
+rm_pressure_cylinder_thickness_hoop_batch	The Java package has no call on a whole column
+rm_pressure_cylinder_pressure_hoop_batch	The Java package has no call on a whole column
