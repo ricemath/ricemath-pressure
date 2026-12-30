@@ -1,0 +1,5 @@
+module CRiceMathPressure [system] {
+    header "../../../capi/include/ricemath_pressure.h"
+    link "ricemath_pressure_capi"
+    export *
+}
