@@ -2,6 +2,7 @@
 
 import pathlib
 import re
+import subprocess
 import sys
 import tomllib
 
@@ -65,7 +66,13 @@ def main() -> None:
     text += "".join(f"{name} {n}\n" for name, n in sorted(counts.items()))
     if "--write" in sys.argv:
         BASE.write_text(text, encoding="utf-8")
-    old = BASE.read_text(encoding="utf-8") if BASE.is_file() else ""
+    if (ROOT / "tools/lint/baseline.d/_frame.txt").is_file():
+        shown = subprocess.run(
+            [sys.executable, "-I", "tools/parts.py", "--show", "tools/lint/baseline.txt"],
+            cwd=ROOT, capture_output=True, text=True, check=True)
+        old = shown.stdout
+    else:
+        old = BASE.read_text(encoding="utf-8") if BASE.is_file() else ""
     lines = [x for x in old.splitlines() if x and x[0] != "#"]
     if sorted(lines) != sorted(text.splitlines()[1:]):
         bad.append("tools/lint/baseline.txt: does not agree with the expect attributes")
