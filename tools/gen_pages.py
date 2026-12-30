@@ -74,23 +74,7 @@ def with_parts(text: str) -> str:
 def under_construction() -> str:
     """Return the page for the languages with no folder."""
     old = UNDER.read_text(encoding="utf-8") if UNDER.is_file() else ""
-    if old:
-        return old
-    texts = {
-        "kotlin": ("Kotlin", "It will call the C library from Kotlin on the Java virtual machine.",
-                   "Use the Java package in `java/README.md` now."),
-        "php": ("PHP", "It will call the C library from PHP.",
-                "Use the C library in `docs/c-api.md` now."),
-        "swift": ("Swift", "It will call the C library from Swift.",
-                  "Use the C library in `docs/c-api.md` now."),
-        "vb": ("Visual Basic", "It will call the C library from Visual Basic.",
-               "Use the C# package in `csharp/README.md` now."),
-    }
-    out = ["# Languages under construction", ""]
-    for anchor, (name, what, use) in texts.items():
-        sentences = f"Under construction. {what} {use}"
-        out += [f'<a id="{anchor}"></a>', "", f"## {name}", "", sentences, ""]
-    return "\n".join(out)
+    return old or "# Languages under construction\n\nEach language has its own page.\n"
 
 
 def main() -> None:
