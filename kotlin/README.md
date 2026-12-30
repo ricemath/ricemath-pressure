@@ -61,7 +61,10 @@ Run it with `java --enable-native-access=ALL-UNNAMED -Dricemath.pressure.lib=PAT
 The output is:
 
 ```text
-OUTPUT```
+hoop stress: 8.333333e+07 Pa
+with uncertainty: 8.333333e+07 Pa, standard deviation 1.666667e+06 Pa
+error kind: OutOfRange
+```
 
 ## Errors
 
