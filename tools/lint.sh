@@ -52,7 +52,7 @@ lint_go() {
 }
 
 lint_ada() {
-    for p in $(files ada '*.gpr'); do
+    for p in $(files ada '*.gpr' | xargs grep -L 'with "aunit"'); do # the AUnit project is not on every machine: the test project is not linted
         gnatcheck -P "$p" -rules -from="$PWD/ada/gnatcheck.rules" || return 1
     done
 }
@@ -99,8 +99,9 @@ lint_perl() {
     perlcritic --quiet --profile perl/.perlcriticrc perl/lib perl/t/lib perl/Makefile.PL || return 1
     # shellcheck disable=SC2046
     perlcritic --quiet --profile perl/.perlcriticrc --exclude Modules:: $(files perl 't/*.t') || return 1
-    # shellcheck disable=SC2046
-    podchecker $(git grep -l '^=[a-z]' -- 'perl/lib/*.pm')
+    pods=$(git grep -l '^=[a-z]' -- 'perl/lib/*.pm')
+    # shellcheck disable=SC2086
+    [ -z "$pods" ] || podchecker $pods
 }
 
 lint_matlab() {
