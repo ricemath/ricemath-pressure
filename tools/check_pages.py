@@ -35,7 +35,7 @@ FUNCTION = re.compile(
 BANNED = re.compile(r"factory-progress|\bdev-0\d\d\b|PLAN\.md|/home/")
 
 
-def faults(label: str, text: str, language: bool = False) -> list[str]:
+def faults(label: str, text: str, *, language: bool = False) -> list[str]:
     """Return the faults of one page; a language page that is ready needs more."""
     out = [f"{label}: missing: {part}" for part in (MARK, *PARTS) if part not in text]
     out += [f"{label}: not for a user page: {m}" for m in sorted(set(BANNED.findall(text)))]
@@ -52,10 +52,10 @@ def faults(label: str, text: str, language: bool = False) -> list[str]:
 def self_test() -> None:
     """Check the rule for a page in preparation and a page that is ready."""
     page = "\n".join((MARK, "# X", PREP, *PARTS, "## Release notes", ""))
-    assert not faults("x/README.md", page, True)
+    assert not faults("x/README.md", page, language=True)
     ready = page.replace(PREP, "")
-    assert len(faults("x/README.md", ready, True)) == 2
-    assert not faults("x/README.md", ready, False)
+    assert len(faults("x/README.md", ready, language=True)) == 2
+    assert not faults("x/README.md", ready, language=False)
     print("check_pages: self-test ok")
 
 
@@ -74,7 +74,7 @@ def main() -> None:
     for name in pages:
         path = ROOT / name
         if path.is_file():
-            out += faults(name, path.read_text(encoding="utf-8"), name in languages)
+            out += faults(name, path.read_text(encoding="utf-8"), language=name in languages)
         else:
             out.append(f"{name}: missing")
     if out:
