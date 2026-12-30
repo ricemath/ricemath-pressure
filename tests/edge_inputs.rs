@@ -7,10 +7,7 @@
 // are the methods of `Settings`; the last test gives them wrong text and wrong numbers.
 
 #![expect(
-    clippy::unwrap_used,
-    clippy::panic,
     clippy::unreadable_literal,
-    clippy::too_many_lines,
     reason = "test code: the rules of src/ do not fit here"
 )]
 

@@ -1,11 +1,6 @@
 //! The names of the plain public functions: each one is in the pins, in the edge test and in the validation report.
 //! A name that is not there needs a line `// not here: NAME: REASON` in the test, or a row in `docs/validation-gaps.tsv`.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "test code: the rules of src/ do not fit here"
-)]
-
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;

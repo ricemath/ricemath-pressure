@@ -1,4 +1,2 @@
-tests/api_names.rs 1
-tests/edge_inputs.rs 4
-tests/plain_api.rs 3
-tests/properties.rs 4
+tests/edge_inputs.rs 1
+tests/plain_api.rs 1

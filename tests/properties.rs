@@ -3,14 +3,6 @@
 //! `libm` has an error below 1 ulp, so `1e-11` relative holds for a round trip that divides by a small
 //! difference of at most 1e-2 of the sum.
 
-#![expect(
-    clippy::unwrap_used,
-    clippy::panic,
-    clippy::many_single_char_names,
-    clippy::unreadable_literal,
-    reason = "test code: the rules of src/ do not fit here"
-)]
-
 use ricemath_pressure::cylinder::*;
 use ricemath_pressure::external::*;
 use ricemath_pressure::limit::*;

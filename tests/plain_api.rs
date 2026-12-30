@@ -9,9 +9,7 @@
 // The kernel name of the batch calls changes with the processor, so no pin has it.
 
 #![expect(
-    clippy::unwrap_used,
     clippy::unreadable_literal,
-    clippy::too_many_lines,
     reason = "test code: the rules of src/ do not fit here"
 )]
 
