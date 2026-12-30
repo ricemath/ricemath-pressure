@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # The gate of the Swift package: generated files, build (warnings are errors), XCTest tests, example.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
 command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 echo "Swift: generated files"
 python3 -I tools/gen_swift.py --check
@@ -49,6 +49,7 @@ import re
 import sys
 
 page = open("swift/README.md", encoding="utf-8").read()
+page = page[page.index("\n## Example\n") :]
 code = re.search(r"```swift\n(.*?)```", page, re.DOTALL)
 want = re.search(r"```text\n(.*?)```", page, re.DOTALL)
 if not code or not want:

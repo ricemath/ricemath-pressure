@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Pages for Kotlin, PHP, Swift and Visual Basic (package in preparation), their links in the Languages line, and a gate step for each folder.
+- Swift package `swift/` (Swift 6, Linux) over the C library: wrappers written by `tools/gen_swift.py` (`Double`, `Float`, `Measured` and bulk forms), XCTest tests (coverage of the C header, replay of `tests/data`, errors, four threads), the example and the page of `swift/README.md`, and `swift/gate.sh`.
 - The wheels workflow publishes pyrmathpressure to PyPI from a tag py-v<version> only (job `publish`, trusted publishing).
 
 - The GitHub check runs in the shared tool image.
