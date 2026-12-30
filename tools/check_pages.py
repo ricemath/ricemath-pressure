@@ -29,7 +29,9 @@ FOLDERS = {
 }
 PARTS = ("**Languages:**", "justanyone.com", "LICENSE-MIT", "LICENSE-APACHE")
 PREP = "<!-- package: in preparation -->"
-FUNCTION = re.compile(r"`[A-Za-z_][\w.:]*\(|^### `|^## Functions|functions:start", re.M)
+FUNCTION = re.compile(
+    r"`[A-Za-z_][\w.:]*\(|^### `|^## Functions|functions:start|rm_pressure_", re.M
+)
 BANNED = re.compile(r"factory-progress|\bdev-0\d\d\b|PLAN\.md|/home/")
 
 
