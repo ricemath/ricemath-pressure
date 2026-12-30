@@ -1,0 +1,1 @@
+- `tools/check_language_functions.py` compares each language folder with the C header (`--self-test`, `--exports` for the library names); `tools/language_gaps.txt` lists functions not written yet and `docs/language-coverage.md` the exceptions. `tools/check_c_page.py` compiles and runs the complete C programs of `docs/c-api.md`. Gate step `tools/gate.d/97-language-functions.sh`.
