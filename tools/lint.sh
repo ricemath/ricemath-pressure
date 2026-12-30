@@ -100,7 +100,7 @@ lint_perl() {
     # shellcheck disable=SC2046
     perlcritic --quiet --profile perl/.perlcriticrc --exclude Modules:: $(files perl 't/*.t') || return 1
     # shellcheck disable=SC2046
-    podchecker $(files perl 'lib/*.pm')
+    podchecker $(git grep -l '^=[a-z]' -- 'perl/lib/*.pm')
 }
 
 lint_matlab() {
