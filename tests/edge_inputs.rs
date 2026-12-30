@@ -139,7 +139,14 @@ fn every_plain_function_with_edge_numbers() {
 #[test]
 fn the_settings_with_wrong_text_and_numbers() {
     let mut s = Settings::DEFAULT;
-    for text in ["", "\u{0}", "a: [", "constants:\n  speed_of_light: nan\n", "::\n\t-", "x=y"] {
+    for text in [
+        "",
+        "\u{0}",
+        "a: [",
+        "constants:\n  speed_of_light: nan\n",
+        "::\n\t-",
+        "x=y",
+    ] {
         let _ = s.apply_yaml(text);
         let _ = s.apply_env_text(text);
         let _ = s.apply_env_var(text, text);
@@ -157,7 +164,13 @@ fn the_settings_with_wrong_text_and_numbers() {
         let _ = log10_from_linear(x, 1.0);
         let _ = log10_from_linear(1.0, x);
     }
-    for (num, den) in [(0, 0), (1, 0), (-1, 0), (i64::MIN, -1), (i64::MAX, i64::MIN)] {
+    for (num, den) in [
+        (0, 0),
+        (1, 0),
+        (-1, 0),
+        (i64::MIN, -1),
+        (i64::MAX, i64::MIN),
+    ] {
         let _ = s.set_fraction("constants.speed_of_light", num, den);
     }
     let _ = s.validate();

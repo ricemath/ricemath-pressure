@@ -65,9 +65,19 @@ fn thickness_and_pressure_are_inverse_functions() {
         [(1.0e5, 1.0e7), (0.1, 2.0), (5.0e7, 2.0e8), (0.6, 1.0)],
         |[p, r, s, e]| {
             let t = cylinder_thickness_hoop(p, r, s, e).unwrap();
-            close("hoop", cylinder_pressure_hoop(t, r, s, e).unwrap(), p, 1e-10);
+            close(
+                "hoop",
+                cylinder_pressure_hoop(t, r, s, e).unwrap(),
+                p,
+                1e-10,
+            );
             let t = cylinder_thickness_axial(p, r, s, e).unwrap();
-            close("axial", cylinder_pressure_axial(t, r, s, e).unwrap(), p, 1e-10);
+            close(
+                "axial",
+                cylinder_pressure_axial(t, r, s, e).unwrap(),
+                p,
+                1e-10,
+            );
             let t = sphere_thickness(p, r, s, e).unwrap();
             close("sphere", sphere_pressure(t, r, s, e).unwrap(), p, 1e-10);
         },
@@ -132,7 +142,12 @@ fn a_pipe_thickness_and_its_pressure_are_inverse_functions() {
         [(1.0e5, 1.0e7), (0.1, 1.0), (5.0e7, 2.0e8)],
         |[p, d_o, s]| {
             let t = pipe_pressure_thickness(p, d_o, s).unwrap();
-            close("pipe", pipe_pressure_from_thickness(t, d_o, s).unwrap(), p, 1e-10);
+            close(
+                "pipe",
+                pipe_pressure_from_thickness(t, d_o, s).unwrap(),
+                p,
+                1e-10,
+            );
         },
     );
 }
@@ -141,8 +156,18 @@ fn a_pipe_thickness_and_its_pressure_are_inverse_functions() {
 fn the_torsion_stress_is_odd_and_linear() {
     law(99, [(1.0e2, 1.0e5), (1.0e-5, 1.0e-3)], |[m, z]| {
         let a = pipe_torsion_stress(m, z).unwrap();
-        close("odd", pipe_torsion_stress(-m, z).unwrap().abs(), a.abs(), 1e-15);
-        close("linear", pipe_torsion_stress(4.0 * m, z).unwrap(), 4.0 * a, 1e-15);
+        close(
+            "odd",
+            pipe_torsion_stress(-m, z).unwrap().abs(),
+            a.abs(),
+            1e-15,
+        );
+        close(
+            "linear",
+            pipe_torsion_stress(4.0 * m, z).unwrap(),
+            4.0 * a,
+            1e-15,
+        );
     });
 }
 
@@ -152,7 +177,10 @@ fn a_linear_value_and_its_log10_are_inverse_functions() {
         let m = log10_from_linear(v, v * rel).unwrap();
         let (back, low, high) = linear_from_log10(m);
         close("round trip", back, v, 1e-13);
-        assert!(low <= back && back <= high, "the bounds order {low} {back} {high}");
+        assert!(
+            low <= back && back <= high,
+            "the bounds order {low} {back} {high}"
+        );
     });
 }
 
