@@ -29,8 +29,8 @@ def main() -> None:
             source.write_text(code, encoding="utf-8")
             build = [*FLAGS, f"-I{ROOT / 'capi/include'}", str(source), library]
             build += ["-lpthread", "-ldl", "-lm", "-o", str(binary)]
-            subprocess.run(build, check=True)
-            done = subprocess.run([str(binary)], capture_output=True, text=True, check=True)
+            subprocess.run(build, check=True)  # noqa: S603, RUF100
+            done = subprocess.run([str(binary)], capture_output=True, text=True, check=True)  # noqa: S603, RUF100
             if not expected:
                 sys.exit(f"program {number} has no output block")
             if done.stdout != expected:
