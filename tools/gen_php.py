@@ -7,6 +7,7 @@ Run: python3 -I tools/gen_php.py          (write)
 import importlib
 import re
 import sys
+from typing import Any
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,7 +28,7 @@ SETTINGS_REASON = "The settings block is not in this package; every call uses th
 U_REASON = "The uncertain form of the formula calls the propagate function of the same formula."
 
 
-def lib() -> object:
+def lib() -> Any:
     """Load the module that reads the header for the Python package."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     return importlib.import_module("gen_python_functions")
