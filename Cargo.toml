@@ -16,7 +16,7 @@ include = [
     "!/tests/settings_data.rs", "!/tests/exact_numbers.rs", "!/tests/python_settings.rs", "!/tests/python_functions.rs", "!/tests/ci_workflows.rs",
     "!/tests/ci_gate_triggers.rs", "!/tests/python_user.rs", "!/tests/fixtures/**",
     "!/tests/platform_workflow.rs", "!/tests/lint_standard.rs", "!/tests/user_pages.rs",
-    "!/tests/notice_copies.rs",
+    "!/tests/notice_copies.rs", "!/tests/wheels_publish.rs",
 ]
 publish = false
 
