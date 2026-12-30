@@ -74,7 +74,10 @@ Module Program
         Dim plain As Double = Pressure.CylinderThicknessHoop(2.0E6, 0.5, 138.0E6, 0.85)
         Dim u As Uncertain = Pressure.CylinderThicknessHoopUncertain(New Measured(2.0E6, 100000.0), 0.5, 138.0E6, 0.85)
         Expect(u.Value = plain, "value of the measured call")
-        Expect(Close(u.StdDev, plain * 0.05), "standard deviation " & u.StdDev.ToString("R", CultureInfo.InvariantCulture))
+        ' First-order check: the slope of the plain call times the standard deviation of the input.
+        Dim slope As Double = (Pressure.CylinderThicknessHoop(2.0E6 + 1000.0, 0.5, 138.0E6, 0.85) -
+                               Pressure.CylinderThicknessHoop(2.0E6 - 1000.0, 0.5, 138.0E6, 0.85)) / 2000.0
+        Expect(Math.Abs(u.StdDev - Math.Abs(slope) * 100000.0) <= 1.0E-4 * u.StdDev, "standard deviation " & u.StdDev.ToString("R", CultureInfo.InvariantCulture))
     End Sub
 
     Private Sub RejectedInput()
