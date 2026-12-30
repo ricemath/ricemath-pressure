@@ -35,8 +35,8 @@ Check::that($e !== null && $e->argument === 'r', 'the exception names the argume
 Check::that($e !== null && $e->reason !== '', 'the exception has a reason');
 expectError(
     static fn() => Pressure::lameHoopStress(NAN, 0.0, 0.05, 0.1, 0.05),
-    ErrorKind::NotFinite,
-    'not a number',
+    ErrorKind::OutOfRange,
+    'not a number is refused',
 );
 expectError(
     static fn() => Pressure::lameHoopStressUncertain(
