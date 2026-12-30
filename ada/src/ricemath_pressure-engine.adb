@@ -89,6 +89,8 @@ package body Ricemath_Pressure.Engine is
       return Success;
    end Check_Correlation;
 
+   pragma Annotate (Gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity",
+                    "one propagation loop over all input forms; a split would hide its form");
    function Propagate
      (Input_Names : Name_Array;
       Ranges      : Range_Array;
@@ -199,5 +201,6 @@ package body Ricemath_Pressure.Engine is
       end;
       return Result;
    end Propagate;
+   pragma Annotate (Gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 
 end Ricemath_Pressure.Engine;

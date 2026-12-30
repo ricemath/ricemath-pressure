@@ -760,6 +760,8 @@ package body Ricemath_Pressure.Cylinder is
    ---------------------------------------------------------------------------
    --  Bore check
 
+   pragma Annotate (Gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity",
+                    "one formula with its range checks; a split would hide its form");
    function Ev_Bore (V : Real_Array; Ends : End_Condition) return Evaluation is
       E     : Evaluation;
       Check : Outcome;
@@ -881,6 +883,7 @@ package body Ricemath_Pressure.Cylinder is
       end loop;
       return E;
    end Ev_Bore;
+   pragma Annotate (Gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 
    function Ev_Bore_Open (V : Real_Array) return Evaluation is (Ev_Bore (V, Open));
    function Ev_Bore_Closed (V : Real_Array) return Evaluation is (Ev_Bore (V, Closed));
