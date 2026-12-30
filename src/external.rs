@@ -380,6 +380,72 @@ pub fn external_collapse(
     }
 }
 
+/// The `_u` form of [`external_collapse`]: the pressure with its standard deviation, and the formula that
+/// governs. Inputs in the order of the plain call. The slope is that of the formula that governs; at the
+/// length where the two formulas are equal the slope has a corner and the value is only a first-order guide.
+///
+/// # Errors
+/// The errors of the plain call, and `BadStdDev`.
+///
+/// ```
+/// use ricemath_pressure::external::{external_collapse_u, CollapseMode};
+/// use ricemath_pressure::Measured;
+/// let m = |v, s| Measured::new(v, s).unwrap();
+/// let c = external_collapse_u(m(200e9, 1e9), m(0.3, 0.0), m(0.01, 1e-4), m(1.0, 0.0), m(1.0, 0.01)).unwrap();
+/// assert_eq!(c.governing, CollapseMode::FiniteLength);
+/// assert!(c.pressure.std_dev > 0.0);
+/// ```
+pub fn external_collapse_u(
+    e: Measured<f64>,
+    nu: Measured<f64>,
+    t: Measured<f64>,
+    d: Measured<f64>,
+    length: Measured<f64>,
+) -> Result<ExternalCollapseU, UncertainError> {
+    let values = [e.value(), nu.value(), t.value(), d.value(), length.value()];
+    let plain = external_collapse(values[0], values[1], values[2], values[3], values[4])?;
+    let p = one(propagate::<5, 1>(
+        &NAMES5,
+        &RANGES5,
+        &values,
+        &[
+            e.std_dev(),
+            nu.std_dev(),
+            t.std_dev(),
+            d.std_dev(),
+            length.std_dev(),
+        ],
+        None,
+        &|v| ev_collapse(v, plain.governing),
+    )?)?;
+    Ok(ExternalCollapseU {
+        pressure: p.output,
+        governing: plain.governing,
+    })
+}
+
+/// The result of [`external_collapse_u`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ExternalCollapseU {
+    /// The collapse pressure in Pa with its standard deviation.
+    pub pressure: Uncertain<f64>,
+    /// The formula that gave it.
+    pub governing: CollapseMode,
+}
+
+fn ev_collapse(v: &[f64; 5], mode: CollapseMode) -> Result<Ev<5, 1>, Error> {
+    match mode {
+        CollapseMode::LongTube => {
+            let [e, nu, t, d, length] = *v;
+            check_shell(e, nu, t, d)?;
+            need_pos(length, "length")?;
+            let x = Dual::<5>::var(t, 2) / Dual::var(d, 3);
+            ev1(long_dual(Dual::var(e, 0), Dual::var(nu, 1), x), "t")
+        }
+        CollapseMode::FiniteLength => ev_finite(v),
+    }
+}
+
 // ---------------------------------------------------------------- strain factor
 
 fn ev_strain(v: &[f64; 4], mode: Option<CollapseMode>) -> Result<Ev<4, 1>, Error> {
