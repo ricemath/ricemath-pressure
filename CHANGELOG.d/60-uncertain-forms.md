@@ -1,0 +1,1 @@
+- Forms with uncertainty `external_collapse_u` and `largest_unsupported_length_u`; `log10_from_linear` has a written reason in `docs/number-forms/uncertain.tsv`.
