@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Kotlin package over the Java package: wrappers made by `tools/gen_kotlin.py`, tests and example run by `kotlin/gate.sh`, and the page `kotlin/README.md`.
+- Visual Basic package over the C# assembly: example and test program in `vb/`, run by `vb/gate.sh`, and the page `vb/README.md`.
 - Pages for Kotlin, PHP, Swift and Visual Basic (package in preparation), their links in the Languages line, and a gate step for each folder.
 - The wheels workflow publishes pyrmathpressure to PyPI from a tag py-v<version> only (job `publish`, trusted publishing).
 
