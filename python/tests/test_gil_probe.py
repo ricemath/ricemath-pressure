@@ -29,8 +29,8 @@ def test_compare_wrong_pairs() -> None:
     assert compare({"before": False, "after": True}, free_threaded=False)
     assert compare({"before": True, "after": False}, free_threaded=False)
     assert compare({"before": True, "after": True}, free_threaded=True)
-    assert compare({"before": True, "after": True}, free_threaded=False) == []
-    assert compare({"before": False, "after": False}, free_threaded=True) == []
+    assert not compare({"before": True, "after": True}, free_threaded=False)
+    assert not compare({"before": False, "after": False}, free_threaded=True)
 
 
 def test_gil_probe() -> None:
@@ -40,11 +40,11 @@ def test_gil_probe() -> None:
     if sys.platform == "linux" and not any(p.is_file() for p in found):
         print("skip: no C library built")
         return
-    done = subprocess.run(  # noqa: S603
+    done = subprocess.run(
         [sys.executable, "-I", str(PROBE)], capture_output=True, text=True, check=True
     )
     free = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
-    assert compare(json.loads(done.stdout), free_threaded=free) == []
+    assert not compare(json.loads(done.stdout), free_threaded=free)
 
 
 if __name__ == "__main__":

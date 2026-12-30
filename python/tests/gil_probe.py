@@ -18,7 +18,7 @@ def main() -> None:
     """Read the state, import the package, read the state again."""
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     before = gil_state()
-    import pyrmathpressure  # noqa: F401, PLC0415
+    import pyrmathpressure  # noqa: F401
 
     print(json.dumps({"before": before, "after": gil_state()}))
 
