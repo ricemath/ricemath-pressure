@@ -1,0 +1,1 @@
+- Repository basics: `tools/check_basics.py` (gate step), `.gitattributes`, `repository` in the package files, parts list (SBOM) and build proof in the release workflows, pkg-config file of the C archives, a check of the crate file, and a GIL probe for the Python package.

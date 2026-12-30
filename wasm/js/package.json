@@ -10,6 +10,7 @@
     "./ricemath_pressure.wasm": "./ricemath_pressure.wasm"
   },
   "license": "MIT OR Apache-2.0",
+  "repository": "https://github.com/ricemath/ricemath-pressure",
   "sideEffects": false,
   "private": true,
   "files": [

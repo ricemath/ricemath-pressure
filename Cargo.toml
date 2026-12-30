@@ -6,6 +6,7 @@ rust-version = "1.85"
 description = "Formulas for pressure vessels, thick cylinders and process piping with stated limits and uncertainty."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
+repository = "https://github.com/ricemath/ricemath-pressure"
 keywords = ["pressure", "vessel", "piping", "lame", "cylinder"]
 categories = ["science", "mathematics", "no-std"]
 include = [

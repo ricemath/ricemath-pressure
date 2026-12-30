@@ -58,7 +58,7 @@ The settings are in [docs/pages/settings.md](docs/pages/settings.md).
 
 - Unreleased: formulas for thin and thick cylinders, heads, external pressure, autofrettage, pipe stress and saddle supports, with settings that carry a citation and results with an uncertainty.
 - Packages for Python, JavaScript, C, R, Perl, Java, Ada, Fortran, COBOL, MATLAB, C# and Excel, and a Go version, over the same core.
-- The full list is in [CHANGELOG.md](CHANGELOG.md).
+- The full list is in [CHANGELOG.md](CHANGELOG.d/_frame.md).
 
 ## Why
 

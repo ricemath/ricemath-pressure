@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (unreleased)
 
 <!-- parts -->
 - Kotlin package over the Java package: wrappers made by `tools/gen_kotlin.py`, tests and example run by `kotlin/gate.sh`, and the page `kotlin/README.md`.
