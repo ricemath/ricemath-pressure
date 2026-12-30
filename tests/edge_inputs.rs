@@ -21,7 +21,7 @@ use ricemath_pressure::external::*;
 use ricemath_pressure::limit::*;
 use ricemath_pressure::piping::*;
 use ricemath_pressure::thickness::*;
-use ricemath_pressure::uncertain::{linear_from_log10, log10_from_linear};
+use ricemath_pressure::uncertain::log10_from_linear;
 use ricemath_pressure::*;
 use std::panic::catch_unwind;
 
@@ -166,5 +166,5 @@ fn the_settings_with_wrong_text_and_numbers() {
 #[test]
 fn empty_and_wrong_length_lists() {
     // `turning_points` and the other list calls of this version take fixed arrays: no list has a wrong length.
-    let _ = batch_kernel();
+    let _ = ricemath_pressure::batch::batch_kernel();
 }
