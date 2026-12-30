@@ -95,7 +95,10 @@ fn package_names_are_those_of_the_cargo_files() {
     assert!(wheels.contains(&format!("library-stem: {stem}\n")));
     assert!(wheels.contains("package-kind: ctypes\n"));
     assert!(wheels.contains("c-library-dir: capi\n"));
-    assert!(!wheels.contains("publish"), "wheels.yml has a publish job");
+    assert!(
+        wheels.contains("publish:\n"),
+        "wheels.yml has no publish job"
+    );
     let c = workflow("c-release.yml");
     assert!(c.contains(&format!("LIB_CAPI_PACKAGE: {capi}\n")));
     assert!(c.contains(&format!("LIB_CAPI_FILE: {stem}\n")));
