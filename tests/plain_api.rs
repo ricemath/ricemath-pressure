@@ -2,11 +2,11 @@
 //! `{:?}` of a float is the shortest text that gives the same bits. The gate runs this test on x86-64 and on
 //! ARM64, so the file also proves the same bits on both. After a wanted change run it with `WRITE_PINS=1`.
 //!
-//! The C functions of the settings (settings_default, settings_get, settings_set, settings_set_fraction,
-//! settings_set_named, settings_validate, settings_info, settings_info_count, settings_size, settings_align,
-//! settings_yaml, settings_fingerprint, settings_apply_yaml, settings_apply_env_text, settings_apply_env_var)
-//! are the methods of `Settings`; the pins use `Settings::DEFAULT`, `get`, `info`, `yaml` and `fingerprint`.
-//! The kernel name of the batch calls changes with the processor, so no pin has it.
+// The C functions of the settings (settings_default, settings_get, settings_set, settings_set_fraction,
+// settings_set_named, settings_validate, settings_info, settings_info_count, settings_size, settings_align,
+// settings_yaml, settings_fingerprint, settings_apply_yaml, settings_apply_env_text, settings_apply_env_var)
+// are the methods of `Settings`; the pins use `Settings::DEFAULT`, `get`, `info`, `yaml` and `fingerprint`.
+// The kernel name of the batch calls changes with the processor, so no pin has it.
 
 #![expect(
     clippy::unwrap_used,

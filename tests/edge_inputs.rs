@@ -1,10 +1,10 @@
 //! Edge inputs: NaN, infinity, -0.0, the smallest and the largest numbers in each argument of each plain function,
 //! and wrong lengths. The result is an error or a value without NaN, never a panic. The message names the function.
 //!
-//! The C names of the settings functions (settings_default, settings_get, settings_set, settings_set_fraction,
-//! settings_set_named, settings_validate, settings_info, settings_info_count, settings_size, settings_align,
-//! settings_yaml, settings_fingerprint, settings_apply_yaml, settings_apply_env_text, settings_apply_env_var)
-//! are the methods of `Settings`; the last test gives them wrong text and wrong numbers.
+// The C names of the settings functions (settings_default, settings_get, settings_set, settings_set_fraction,
+// settings_set_named, settings_validate, settings_info, settings_info_count, settings_size, settings_align,
+// settings_yaml, settings_fingerprint, settings_apply_yaml, settings_apply_env_text, settings_apply_env_var)
+// are the methods of `Settings`; the last test gives them wrong text and wrong numbers.
 
 #![expect(
     clippy::unwrap_used,
