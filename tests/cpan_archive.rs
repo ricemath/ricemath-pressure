@@ -26,7 +26,7 @@ fn cpan_archive_has_metadata_and_installation_files() {
         assert!(makefile.contains(required), "missing metadata: {required}");
     }
     for file in ["MANIFEST", "Changes", "LICENSE", "README.md"] {
-        assert!(!repo_text("perl", file).expect("Perl directory").is_empty());
+        assert_ne!(repo_text("perl", file).expect("Perl directory"), "");
     }
 }
 
