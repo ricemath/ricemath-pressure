@@ -18,15 +18,27 @@ fn index_links_at_least_four_complete_guides() {
     // Given the index, when its links are read, then at least four complete guides exist.
     let Some(root) = repository() else { return };
     let index = fs::read_to_string(root.join("docs/guide/index.md")).expect("guide index");
-    let guides: Vec<_> = index.split("](").skip(1)
+    let guides: Vec<_> = index
+        .split("](")
+        .skip(1)
         .filter_map(|part| part.split_once(')'))
         .map(|(target, _)| target)
         .filter(|target| target.ends_with(".md") && !target.contains('/'))
-        .collect::<std::collections::BTreeSet<_>>().into_iter().collect();
+        .collect::<std::collections::BTreeSet<_>>()
+        .into_iter()
+        .collect();
     assert!(guides.len() >= 4, "index needs at least four guides");
     for guide in guides {
         let text = fs::read_to_string(root.join("docs/guide").join(guide)).expect("linked guide");
-        for required in ["```rust\n", "fn main()", "```python\n", "```text\n# output\n", "| Input |", "## Errors", "## Pitfalls"] {
+        for required in [
+            "```rust\n",
+            "fn main()",
+            "```python\n",
+            "```text\n# output\n",
+            "| Input |",
+            "## Errors",
+            "## Pitfalls",
+        ] {
             assert!(text.contains(required), "{guide}: missing {required}");
         }
     }
@@ -43,10 +55,18 @@ fn examples(text: &str) -> Vec<Example> {
     let mut lines = text.lines();
     let mut result = Vec::new();
     while let Some(line) = lines.next() {
-        let Some(language) = line.strip_prefix("```") else { continue };
-        assert!(["rust", "python"].contains(&language), "unsupported block: {line}");
+        let Some(language) = line.strip_prefix("```") else {
+            continue;
+        };
+        assert!(
+            ["rust", "python"].contains(&language),
+            "unsupported block: {line}"
+        );
         let code: Vec<_> = lines.by_ref().take_while(|line| *line != "```").collect();
-        assert_eq!(lines.by_ref().find(|line| !line.is_empty()), Some("```text"));
+        assert_eq!(
+            lines.by_ref().find(|line| !line.is_empty()),
+            Some("```text")
+        );
         assert_eq!(lines.next(), Some("# output"));
         let output: Vec<_> = lines.by_ref().take_while(|line| *line != "```").collect();
         assert!(!output.is_empty(), "every example needs its printed result");
@@ -72,27 +92,46 @@ fn libraries(folder: &Path, found: &mut Vec<PathBuf>) {
 
 fn rust_program(code: &str, folder: &Path) -> Command {
     let exe = std::env::current_exe().expect("test executable");
-    let profile = exe.ancestors().find(|path| {
-        path.file_name().is_some_and(|name| name == "debug" || name == "release")
-    }).expect("Cargo profile folder");
+    let profile = exe
+        .ancestors()
+        .find(|path| {
+            path.file_name()
+                .is_some_and(|name| name == "debug" || name == "release")
+        })
+        .expect("Cargo profile folder");
     let mut libs = Vec::new();
     libraries(profile, &mut libs);
-    let library = libs.iter().filter(|path| {
-        path.file_name().is_some_and(|name| name.to_string_lossy().starts_with("libricemath_pressure-"))
-    }).max_by_key(|path| fs::metadata(path).and_then(|meta| meta.modified()).ok())
+    let library = libs
+        .iter()
+        .filter(|path| {
+            path.file_name()
+                .is_some_and(|name| name.to_string_lossy().starts_with("libricemath_pressure-"))
+        })
+        .max_by_key(|path| fs::metadata(path).and_then(|meta| meta.modified()).ok())
         .expect("compiled ricemath_pressure library");
     let source = folder.join("example.rs");
     let binary = folder.join("example");
     fs::write(&source, code).expect("example source");
     let mut compiler = Command::new("rustc");
-    compiler.arg("--edition=2024").arg(&source).arg("--extern")
+    compiler
+        .arg("--edition=2024")
+        .arg(&source)
+        .arg("--extern")
         .arg(format!("ricemath_pressure={}", library.display()))
-        .arg("-o").arg(&binary);
+        .arg("-o")
+        .arg(&binary);
     for lib in &libs {
-        compiler.arg("-L").arg(format!("dependency={}", lib.parent().expect("library parent").display()));
+        compiler.arg("-L").arg(format!(
+            "dependency={}",
+            lib.parent().expect("library parent").display()
+        ));
     }
     let output = compiler.output().expect("compile Rust example");
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     Command::new(binary)
 }
 
@@ -101,14 +140,22 @@ fn check_example(root: &Path, example: &Example, folder: &Path) -> Result<(), St
         rust_program(&example.code, folder)
     } else {
         let mut command = Command::new("python3");
-        command.arg("-I").arg("-c").arg(
-            "import os, sys; sys.path.insert(0, sys.argv[1]); \
+        command
+            .arg("-I")
+            .arg("-c")
+            .arg(
+                "import os, sys; sys.path.insert(0, sys.argv[1]); \
              [os.environ.pop(k) for k in list(os.environ) if k.startswith('RICEMATH_')]; \
-             exec(sys.argv[2])"
-        ).arg(root.join("python")).arg(&example.code);
+             exec(sys.argv[2])",
+            )
+            .arg(root.join("python"))
+            .arg(&example.code);
         command
     };
-    let output = command.current_dir(folder).output().expect("run guide example");
+    let output = command
+        .current_dir(folder)
+        .output()
+        .expect("run guide example");
     if !output.status.success() {
         return Err(String::from_utf8_lossy(&output.stderr).into_owned());
     }
@@ -127,10 +174,18 @@ fn every_guide_program_matches_its_printed_result() {
     fs::create_dir_all(&folder).expect("example folder");
     for entry in fs::read_dir(root.join("docs/guide")).expect("guide folder") {
         let path = entry.expect("guide entry").path();
-        if path.extension().is_none_or(|ext| ext != "md") { continue; }
+        if path.extension().is_none_or(|ext| ext != "md") {
+            continue;
+        }
         let text = fs::read_to_string(&path).expect("guide page");
         for example in examples(&text) {
-            assert_eq!(check_example(&root, &example, &folder), Ok(()), "{} ({})", path.display(), example.language);
+            assert_eq!(
+                check_example(&root, &example, &folder),
+                Ok(()),
+                "{} ({})",
+                path.display(),
+                example.language
+            );
         }
     }
 }
@@ -146,7 +201,10 @@ fn wrong_guide_results_fail_for_both_languages() {
     for mut example in examples(&page) {
         example.expected.push_str("wrong\n");
         let result = check_example(&root, &example, &folder);
-        assert!(result.is_err_and(|error| error.starts_with("got ")), "must fail on result mismatch");
+        assert!(
+            result.is_err_and(|error| error.starts_with("got ")),
+            "must fail on result mismatch"
+        );
         checked.push(example.language);
     }
     assert_eq!(checked, ["rust", "python"]);
