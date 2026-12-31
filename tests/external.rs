@@ -1,14 +1,7 @@
 //! Tests of the modules `external` and `limit`: fixtures of tools/oracle/external.py, the checks of the
 //! task text, the uncertainty rules and a fixed-seed Monte Carlo test for each module.
 
-#![expect(
-    clippy::unreadable_literal,
-    clippy::many_single_char_names,
-    clippy::cast_precision_loss,
-    clippy::inconsistent_digit_grouping,
-    clippy::manual_midpoint,
-    reason = "numeric and C-boundary code: the rule does not fit here"
-)]
+type FixtureOutput = (Vec<f64>, Vec<(f64, Vec<f64>)>);
 
 use ricemath_pressure::external::*;
 use ricemath_pressure::limit::*;
@@ -24,7 +17,7 @@ fn crit(s: &str) -> Criterion {
 }
 
 /// Plain values, and (value, gradient) rows of the `_propagate` form, for one fixture group.
-fn run(function: &str, opt: &str, x: &[f64]) -> (Vec<f64>, Vec<(f64, Vec<f64>)>) {
+fn run(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
     macro_rules! arr {
         ($n:literal) => {{
             let mut a = [0.0; $n];
@@ -134,7 +127,7 @@ fn fixtures_values_and_gradients() {
                 "{what}: same bits as the plain call"
             );
             let g: Vec<f64> = row[6].split(';').map(|v| v.parse().unwrap()).collect();
-            let gmax = g.iter().fold(0.0_f64, |a, b| a.max(b.abs()));
+            let gmax = g.iter().fold(0.0f64, |a, b| a.max(b.abs()));
             for (j, (got, want)) in grads[k].1.iter().zip(&g).enumerate() {
                 close(*got, *want, 1e-9 * gmax, &format!("{what} d/dx{j}"));
             }
@@ -147,16 +140,16 @@ fn fixtures_values_and_gradients() {
 #[test]
 fn task_text_values() {
     let a = external_collapse_long(200e9, 0.3, 0.01, 1.0).unwrap();
-    assert!((a - 439_560.43956).abs() < 1e-4);
+    assert!((a - 439_560.439_56).abs() < 1e-4);
     let b = external_collapse_finite(200e9, 0.3, 0.01, 1.0, 1.0).unwrap();
-    assert!((b - 5_439_524.60811).abs() < 1e-3);
+    assert!((b - 5_439_524.608_11).abs() < 1e-3);
     let c = external_collapse(200e9, 0.3, 0.01, 1.0, 1.0).unwrap();
     assert_eq!((c.pressure, c.governing), (b, CollapseMode::FiniteLength));
     let c = external_collapse(200e9, 0.3, 0.01, 1.0, 1e3).unwrap();
     assert_eq!((c.pressure, c.governing), (a, CollapseMode::LongTube));
     // r_o/r_i = 2
     let first = autofrettage_pressure(1.0, 2.0, 1.0, 1.0, Criterion::VonMisesClosedEnds).unwrap();
-    assert!((first - 0.433012701892).abs() < 1e-11);
+    assert!((first - 0.433_012_701_892).abs() < 1e-11);
     let full = autofrettage_pressure(1.0, 2.0, 2.0, 1.0, Criterion::VonMisesClosedEnds).unwrap();
     let f = full_yield_pressure(1.0, 2.0, 1.0, Criterion::VonMisesClosedEnds).unwrap();
     assert!((full - f).abs() < 1e-14);
@@ -251,7 +244,8 @@ fn seam_gives_larger_deviation_and_warning() {
     let mut lo = 0.5;
     let mut hi = 100.0;
     for _ in 0..200 {
-        let mid = 0.5 * (lo + hi);
+        let sum = lo + hi;
+        let mid = 0.5 * sum;
         if external_collapse(200e9, nu, t, d, mid).unwrap().governing == CollapseMode::FiniteLength
         {
             lo = mid;
@@ -275,9 +269,14 @@ impl Rng {
     fn unit(&mut self) -> f64 {
         self.0 = self
             .0
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        {
+            let bits = self.0 >> 11;
+            let high = u32::try_from(bits >> 32).unwrap();
+            let low = u32::try_from(bits & u64::from(u32::MAX)).unwrap();
+            (f64::from(high) * 4_294_967_296.0 + f64::from(low) + 0.5) / 9_007_199_254_740_992.0
+        }
     }
     fn normal(&mut self) -> f64 {
         (-2.0 * self.unit().ln()).sqrt() * (2.0 * core::f64::consts::PI * self.unit()).cos()
@@ -370,7 +369,7 @@ fn monte_carlo_limit_with_correlation() {
 #[test]
 fn collapse_u_value_is_plain_and_matches_derivative() {
     let m = |v, s| Measured::new(v, s).unwrap();
-    for length in [1.0, 1000.0] {
+    for length in [1.0, 1_000.0] {
         let plain = external_collapse(200e9, 0.3, 0.01, 1.0, length).unwrap();
         let r = external_collapse_u(
             m(200e9, 1e9),

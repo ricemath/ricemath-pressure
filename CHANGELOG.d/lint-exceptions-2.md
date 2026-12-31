@@ -1,0 +1,1 @@
+- Removed 54 lint exceptions from ten complete test and example files; 53 exceptions remain. Replaced replay indexing and parsing with checked results, split fixture dispatch and null-pointer cases, isolated unsafe C calls, and preserved exact RNG conversions and result-bit checks.

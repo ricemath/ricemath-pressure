@@ -2,18 +2,10 @@
 //! must give the same bits as the Rust call, and the same status for an invalid input. The
 //! modules `cylinder` and `thickness` have no `_with` calls: no function takes a settings block.
 
-#![expect(
-    clippy::too_many_lines,
-    clippy::type_complexity,
-    reason = "numeric and C-boundary code: the rule does not fit here"
-)]
-#![expect(
-    clippy::indexing_slicing,
-    clippy::panic,
-    clippy::multiple_unsafe_ops_per_block,
-    clippy::unwrap_used,
-    reason = "a replay test: it reads the rows in order and calls the exports through raw pointers"
-)]
+type TestResult<T> = Result<T, Box<dyn core::error::Error>>;
+type CallOutput = (Vec<&'static str>, Pair);
+type Row = (String, String, Vec<f64>, Vec<(String, f64)>);
+type Case = (String, String, String, Vec<f64>, Vec<(String, f64)>);
 
 use core::ptr::null_mut;
 use ricemath_pressure::Error;
@@ -57,11 +49,43 @@ fn code(e: &Error) -> i32 {
 /// The status and the output of the C export, and the result of the Rust call.
 type Pair = (i32, Vec<f64>, Result<Vec<f64>, Error>);
 
-fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
-    let _ = (ends_of, shape_of, edge_of);
+fn call(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
     match function {
+        "thin_wall_membrane_stresses" | "thin_wall_required_thickness" => {
+            call_group_0(function, opt, x)
+        }
+        "lame_radial_stress" | "lame_hoop_stress" => call_group_1(function, opt, x),
+        "thick_cylinder_axial_stress" | "lame_radial_displacement" => {
+            call_group_2(function, opt, x)
+        }
+        "thick_cylinder_bore_check" | "thick_sphere_stresses" => call_group_3(function, opt, x),
+        "compound_cylinder_interface_pressure" | "compound_cylinder_stresses" => {
+            call_group_4(function, opt, x)
+        }
+        "cylinder_thickness_hoop" | "cylinder_pressure_hoop" => call_group_5(function, opt, x),
+        "cylinder_thickness_axial" | "cylinder_pressure_axial" => call_group_6(function, opt, x),
+        "sphere_thickness" | "sphere_pressure" => call_group_7(function, opt, x),
+        "ellipsoidal_head_stresses" | "ellipsoidal_head_thickness" => {
+            call_group_8(function, opt, x)
+        }
+        "ellipsoidal_head_pressure" | "conical_shell_stresses" => call_group_9(function, opt, x),
+        "conical_shell_thickness" | "conical_shell_pressure" => call_group_10(function, opt, x),
+        "flat_circular_cover_thickness" | "flat_circular_cover_pressure" => {
+            call_group_11(function, opt, x)
+        }
+        "opening_area_balance" | "flange_bolt_loads" => call_group_12(function, opt, x),
+        other => Err(format!("unknown function {other}").into()),
+    }
+}
+
+fn call_group_0(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let _ = (ends_of, shape_of, edge_of);
+    Ok(match function {
         "thin_wall_membrane_stresses" => {
-            let (sh, en) = opt.split_once(':').unwrap();
+            let [x0, x1, x2, ..] = x else {
+                return Err("missing input".into());
+            };
+            let (sh, en) = opt.split_once(':').ok_or("missing shape and ends")?;
             let (cs, rs) = shape_of(sh);
             let (ce, re) = ends_of(en);
             let mut o = rm_pressure_membrane {
@@ -72,16 +96,16 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
                 rm_pressure_thin_wall_membrane_stresses(
-                    x[0],
-                    x[1],
-                    x[2],
+                    *x0,
+                    *x1,
+                    *x2,
                     cs,
                     ce,
                     &raw mut o,
                     null_mut(),
                 )
             };
-            let r = cylinder::thin_wall_membrane_stresses(x[0], x[1], x[2], rs, re)
+            let r = cylinder::thin_wall_membrane_stresses(*x0, *x1, *x2, rs, re)
                 .map(|s| vec![s.hoop, s.axial, s.radial]);
             (
                 ["hoop", "axial", "radial"].to_vec(),
@@ -89,86 +113,123 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             )
         }
         "thin_wall_required_thickness" => {
+            let [x0, x1, x2, x3, ..] = x else {
+                return Err("missing input".into());
+            };
             let (cs, rs) = shape_of(opt);
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
                 rm_pressure_thin_wall_required_thickness(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
+                    *x0,
+                    *x1,
+                    *x2,
+                    *x3,
                     cs,
                     &raw mut o,
                     null_mut(),
                 )
             };
-            let r =
-                cylinder::thin_wall_required_thickness(x[0], x[1], x[2], x[3], rs).map(|s| vec![s]);
+            let r = cylinder::thin_wall_required_thickness(*x0, *x1, *x2, *x3, rs).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_1(function: &str, _opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let _ = (ends_of, shape_of, edge_of);
+    Ok(match function {
         "lame_radial_stress" => {
+            let [x0, x1, x2, x3, x4, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_lame_radial_stress(x[0], x[1], x[2], x[3], x[4], &raw mut o, null_mut())
+                rm_pressure_lame_radial_stress(*x0, *x1, *x2, *x3, *x4, &raw mut o, null_mut())
             };
-            let r = cylinder::lame_radial_stress(x[0], x[1], x[2], x[3], x[4]).map(|s| vec![s]);
+            let r = cylinder::lame_radial_stress(*x0, *x1, *x2, *x3, *x4).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
         "lame_hoop_stress" => {
+            let [x0, x1, x2, x3, x4, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_lame_hoop_stress(x[0], x[1], x[2], x[3], x[4], &raw mut o, null_mut())
+                rm_pressure_lame_hoop_stress(*x0, *x1, *x2, *x3, *x4, &raw mut o, null_mut())
             };
-            let r = cylinder::lame_hoop_stress(x[0], x[1], x[2], x[3], x[4]).map(|s| vec![s]);
+            let r = cylinder::lame_hoop_stress(*x0, *x1, *x2, *x3, *x4).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_2(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let _ = (ends_of, shape_of, edge_of);
+    Ok(match function {
         "thick_cylinder_axial_stress" => {
+            let [x0, x1, x2, x3, x4, ..] = x else {
+                return Err("missing input".into());
+            };
             let (cs, rs) = ends_of(opt);
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
                 rm_pressure_thick_cylinder_axial_stress(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    x[4],
-                    cs,
-                    &raw mut o,
-                    null_mut(),
-                )
-            };
-            let r = cylinder::thick_cylinder_axial_stress(x[0], x[1], x[2], x[3], x[4], rs)
-                .map(|s| vec![s]);
-            (["value"].to_vec(), (st, vec![o], r))
-        }
-        "lame_radial_displacement" => {
-            let (cs, rs) = ends_of(opt);
-            let mut o = 0.0;
-            // SAFETY: `o` is writable and a NULL detail is allowed.
-            let st = unsafe {
-                rm_pressure_lame_radial_displacement(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    x[4],
-                    x[5],
-                    x[6],
+                    *x0,
+                    *x1,
+                    *x2,
+                    *x3,
+                    *x4,
                     cs,
                     &raw mut o,
                     null_mut(),
                 )
             };
             let r =
-                cylinder::lame_radial_displacement(x[0], x[1], x[2], x[3], x[4], x[5], x[6], rs)
-                    .map(|s| vec![s]);
+                cylinder::thick_cylinder_axial_stress(*x0, *x1, *x2, *x3, *x4, rs).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        "lame_radial_displacement" => {
+            let [x0, x1, x2, x3, x4, x5, x6, ..] = x else {
+                return Err("missing input".into());
+            };
+            let (cs, rs) = ends_of(opt);
+            let mut o = 0.0;
+            // SAFETY: `o` is writable and a NULL detail is allowed.
+            let st = unsafe {
+                rm_pressure_lame_radial_displacement(
+                    *x0,
+                    *x1,
+                    *x2,
+                    *x3,
+                    *x4,
+                    *x5,
+                    *x6,
+                    cs,
+                    &raw mut o,
+                    null_mut(),
+                )
+            };
+            let r = cylinder::lame_radial_displacement(*x0, *x1, *x2, *x3, *x4, *x5, *x6, rs)
+                .map(|s| vec![s]);
+            (["value"].to_vec(), (st, vec![o], r))
+        }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_3(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let _ = (ends_of, shape_of, edge_of);
+    Ok(match function {
         "thick_cylinder_bore_check" => {
+            let [x0, x1, x2, x3, x4, x5, ..] = x else {
+                return Err("missing input".into());
+            };
             let (cs, rs) = ends_of(opt);
             let mut o = rm_pressure_bore_check {
                 radial: 0.0,
@@ -181,19 +242,19 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
                 rm_pressure_thick_cylinder_bore_check(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    x[4],
-                    x[5],
+                    *x0,
+                    *x1,
+                    *x2,
+                    *x3,
+                    *x4,
+                    *x5,
                     cs,
                     &raw mut o,
                     null_mut(),
                 )
             };
-            let r = cylinder::thick_cylinder_bore_check(x[0], x[1], x[2], x[3], x[4], x[5], rs)
-                .map(|s| {
+            let r =
+                cylinder::thick_cylinder_bore_check(*x0, *x1, *x2, *x3, *x4, *x5, rs).map(|s| {
                     vec![
                         s.radial,
                         s.hoop,
@@ -228,50 +289,58 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             )
         }
         "thick_sphere_stresses" => {
+            let [x0, x1, x2, x3, x4, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = rm_pressure_thick_sphere {
                 radial: 0.0,
                 hoop: 0.0,
             };
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_thick_sphere_stresses(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    x[4],
-                    &raw mut o,
-                    null_mut(),
-                )
+                rm_pressure_thick_sphere_stresses(*x0, *x1, *x2, *x3, *x4, &raw mut o, null_mut())
             };
-            let r = cylinder::thick_sphere_stresses(x[0], x[1], x[2], x[3], x[4])
+            let r = cylinder::thick_sphere_stresses(*x0, *x1, *x2, *x3, *x4)
                 .map(|s| vec![s.radial, s.hoop]);
             (["radial", "hoop"].to_vec(), (st, vec![o.radial, o.hoop], r))
         }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_4(function: &str, _opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let _ = (ends_of, shape_of, edge_of);
+    Ok(match function {
         "compound_cylinder_interface_pressure" => {
+            let [x0, x1, x2, x3, x4, x5, x6, x7, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
                 rm_pressure_compound_cylinder_interface_pressure(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    x[4],
-                    x[5],
-                    x[6],
-                    x[7],
+                    *x0,
+                    *x1,
+                    *x2,
+                    *x3,
+                    *x4,
+                    *x5,
+                    *x6,
+                    *x7,
                     &raw mut o,
                     null_mut(),
                 )
             };
             let r = cylinder::compound_cylinder_interface_pressure(
-                x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7],
+                *x0, *x1, *x2, *x3, *x4, *x5, *x6, *x7,
             )
             .map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
         "compound_cylinder_stresses" => {
+            let [x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = rm_pressure_compound_stresses {
                 radial: 0.0,
                 hoop: 0.0,
@@ -279,82 +348,129 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
                 rm_pressure_compound_cylinder_stresses(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    x[4],
-                    x[5],
-                    x[6],
-                    x[7],
-                    x[8],
-                    x[9],
-                    x[10],
+                    *x0,
+                    *x1,
+                    *x2,
+                    *x3,
+                    *x4,
+                    *x5,
+                    *x6,
+                    *x7,
+                    *x8,
+                    *x9,
+                    *x10,
                     &raw mut o,
                     null_mut(),
                 )
             };
             let r = cylinder::compound_cylinder_stresses(
-                x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10],
+                *x0, *x1, *x2, *x3, *x4, *x5, *x6, *x7, *x8, *x9, *x10,
             )
             .map(|s| vec![s.radial, s.hoop]);
             (["radial", "hoop"].to_vec(), (st, vec![o.radial, o.hoop], r))
         }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_5(function: &str, _opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let _ = (ends_of, shape_of, edge_of);
+    Ok(match function {
         "cylinder_thickness_hoop" => {
+            let [x0, x1, x2, x3, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_cylinder_thickness_hoop(x[0], x[1], x[2], x[3], &raw mut o, null_mut())
+                rm_pressure_cylinder_thickness_hoop(*x0, *x1, *x2, *x3, &raw mut o, null_mut())
             };
-            let r = thickness::cylinder_thickness_hoop(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
+            let r = thickness::cylinder_thickness_hoop(*x0, *x1, *x2, *x3).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
         "cylinder_pressure_hoop" => {
+            let [x0, x1, x2, x3, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_cylinder_pressure_hoop(x[0], x[1], x[2], x[3], &raw mut o, null_mut())
+                rm_pressure_cylinder_pressure_hoop(*x0, *x1, *x2, *x3, &raw mut o, null_mut())
             };
-            let r = thickness::cylinder_pressure_hoop(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
+            let r = thickness::cylinder_pressure_hoop(*x0, *x1, *x2, *x3).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_6(function: &str, _opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let _ = (ends_of, shape_of, edge_of);
+    Ok(match function {
         "cylinder_thickness_axial" => {
+            let [x0, x1, x2, x3, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_cylinder_thickness_axial(x[0], x[1], x[2], x[3], &raw mut o, null_mut())
+                rm_pressure_cylinder_thickness_axial(*x0, *x1, *x2, *x3, &raw mut o, null_mut())
             };
-            let r = thickness::cylinder_thickness_axial(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
+            let r = thickness::cylinder_thickness_axial(*x0, *x1, *x2, *x3).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
         "cylinder_pressure_axial" => {
+            let [x0, x1, x2, x3, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_cylinder_pressure_axial(x[0], x[1], x[2], x[3], &raw mut o, null_mut())
+                rm_pressure_cylinder_pressure_axial(*x0, *x1, *x2, *x3, &raw mut o, null_mut())
             };
-            let r = thickness::cylinder_pressure_axial(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
+            let r = thickness::cylinder_pressure_axial(*x0, *x1, *x2, *x3).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_7(function: &str, _opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let _ = (ends_of, shape_of, edge_of);
+    Ok(match function {
         "sphere_thickness" => {
+            let [x0, x1, x2, x3, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
-            let st = unsafe {
-                rm_pressure_sphere_thickness(x[0], x[1], x[2], x[3], &raw mut o, null_mut())
-            };
-            let r = thickness::sphere_thickness(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
+            let st =
+                unsafe { rm_pressure_sphere_thickness(*x0, *x1, *x2, *x3, &raw mut o, null_mut()) };
+            let r = thickness::sphere_thickness(*x0, *x1, *x2, *x3).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
         "sphere_pressure" => {
+            let [x0, x1, x2, x3, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
-            let st = unsafe {
-                rm_pressure_sphere_pressure(x[0], x[1], x[2], x[3], &raw mut o, null_mut())
-            };
-            let r = thickness::sphere_pressure(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
+            let st =
+                unsafe { rm_pressure_sphere_pressure(*x0, *x1, *x2, *x3, &raw mut o, null_mut()) };
+            let r = thickness::sphere_pressure(*x0, *x1, *x2, *x3).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_8(function: &str, _opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let _ = (ends_of, shape_of, edge_of);
+    Ok(match function {
         "ellipsoidal_head_stresses" => {
+            let [x0, x1, x2, x3, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = rm_pressure_head_stresses {
                 crown: 0.0,
                 equator_meridian: 0.0,
@@ -362,16 +478,9 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             };
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_ellipsoidal_head_stresses(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    &raw mut o,
-                    null_mut(),
-                )
+                rm_pressure_ellipsoidal_head_stresses(*x0, *x1, *x2, *x3, &raw mut o, null_mut())
             };
-            let r = thickness::ellipsoidal_head_stresses(x[0], x[1], x[2], x[3])
+            let r = thickness::ellipsoidal_head_stresses(*x0, *x1, *x2, *x3)
                 .map(|s| vec![s.crown, s.equator_meridian, s.equator_hoop]);
             (
                 ["crown", "equator_meridian", "equator_hoop"].to_vec(),
@@ -379,134 +488,166 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             )
         }
         "ellipsoidal_head_thickness" => {
+            let [x0, x1, x2, x3, x4, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
                 rm_pressure_ellipsoidal_head_thickness(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    x[4],
+                    *x0,
+                    *x1,
+                    *x2,
+                    *x3,
+                    *x4,
                     &raw mut o,
                     null_mut(),
                 )
             };
-            let r = thickness::ellipsoidal_head_thickness(x[0], x[1], x[2], x[3], x[4])
-                .map(|s| vec![s]);
+            let r = thickness::ellipsoidal_head_thickness(*x0, *x1, *x2, *x3, *x4).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_9(function: &str, _opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let _ = (ends_of, shape_of, edge_of);
+    Ok(match function {
         "ellipsoidal_head_pressure" => {
+            let [x0, x1, x2, x3, x4, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
                 rm_pressure_ellipsoidal_head_pressure(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    x[4],
+                    *x0,
+                    *x1,
+                    *x2,
+                    *x3,
+                    *x4,
                     &raw mut o,
                     null_mut(),
                 )
             };
-            let r =
-                thickness::ellipsoidal_head_pressure(x[0], x[1], x[2], x[3], x[4]).map(|s| vec![s]);
+            let r = thickness::ellipsoidal_head_pressure(*x0, *x1, *x2, *x3, *x4).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
         "conical_shell_stresses" => {
+            let [x0, x1, x2, x3, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = rm_pressure_cone_stresses {
                 hoop: 0.0,
                 meridian: 0.0,
             };
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_conical_shell_stresses(x[0], x[1], x[2], x[3], &raw mut o, null_mut())
+                rm_pressure_conical_shell_stresses(*x0, *x1, *x2, *x3, &raw mut o, null_mut())
             };
-            let r = thickness::conical_shell_stresses(x[0], x[1], x[2], x[3])
+            let r = thickness::conical_shell_stresses(*x0, *x1, *x2, *x3)
                 .map(|s| vec![s.hoop, s.meridian]);
             (
                 ["hoop", "meridian"].to_vec(),
                 (st, vec![o.hoop, o.meridian], r),
             )
         }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_10(function: &str, _opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let _ = (ends_of, shape_of, edge_of);
+    Ok(match function {
         "conical_shell_thickness" => {
+            let [x0, x1, x2, x3, x4, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_conical_shell_thickness(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    x[4],
-                    &raw mut o,
-                    null_mut(),
-                )
+                rm_pressure_conical_shell_thickness(*x0, *x1, *x2, *x3, *x4, &raw mut o, null_mut())
             };
-            let r =
-                thickness::conical_shell_thickness(x[0], x[1], x[2], x[3], x[4]).map(|s| vec![s]);
+            let r = thickness::conical_shell_thickness(*x0, *x1, *x2, *x3, *x4).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
         "conical_shell_pressure" => {
+            let [x0, x1, x2, x3, x4, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_conical_shell_pressure(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    x[4],
-                    &raw mut o,
-                    null_mut(),
-                )
+                rm_pressure_conical_shell_pressure(*x0, *x1, *x2, *x3, *x4, &raw mut o, null_mut())
             };
-            let r =
-                thickness::conical_shell_pressure(x[0], x[1], x[2], x[3], x[4]).map(|s| vec![s]);
+            let r = thickness::conical_shell_pressure(*x0, *x1, *x2, *x3, *x4).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_11(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let _ = (ends_of, shape_of, edge_of);
+    Ok(match function {
         "flat_circular_cover_thickness" => {
+            let [x0, x1, x2, x3, x4, ..] = x else {
+                return Err("missing input".into());
+            };
             let (cs, rs) = edge_of(opt);
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
                 rm_pressure_flat_circular_cover_thickness(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    x[4],
+                    *x0,
+                    *x1,
+                    *x2,
+                    *x3,
+                    *x4,
                     cs,
                     &raw mut o,
                     null_mut(),
                 )
             };
-            let r = thickness::flat_circular_cover_thickness(x[0], x[1], x[2], x[3], x[4], rs)
+            let r = thickness::flat_circular_cover_thickness(*x0, *x1, *x2, *x3, *x4, rs)
                 .map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
         "flat_circular_cover_pressure" => {
+            let [x0, x1, x2, x3, x4, ..] = x else {
+                return Err("missing input".into());
+            };
             let (cs, rs) = edge_of(opt);
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
                 rm_pressure_flat_circular_cover_pressure(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    x[4],
+                    *x0,
+                    *x1,
+                    *x2,
+                    *x3,
+                    *x4,
                     cs,
                     &raw mut o,
                     null_mut(),
                 )
             };
-            let r = thickness::flat_circular_cover_pressure(x[0], x[1], x[2], x[3], x[4], rs)
+            let r = thickness::flat_circular_cover_pressure(*x0, *x1, *x2, *x3, *x4, rs)
                 .map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_12(function: &str, _opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let _ = (ends_of, shape_of, edge_of);
+    Ok(match function {
         "opening_area_balance" => {
+            let [x0, x1, x2, x3, x4, x5, x6, x7, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = rm_pressure_opening_balance {
                 removed: 0.0,
                 shell: 0.0,
@@ -518,19 +659,19 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
                 rm_pressure_opening_area_balance(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    x[4],
-                    x[5],
-                    x[6],
-                    x[7],
+                    *x0,
+                    *x1,
+                    *x2,
+                    *x3,
+                    *x4,
+                    *x5,
+                    *x6,
+                    *x7,
                     &raw mut o,
                     null_mut(),
                 )
             };
-            let r = thickness::opening_area_balance(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7])
+            let r = thickness::opening_area_balance(*x0, *x1, *x2, *x3, *x4, *x5, *x6, *x7)
                 .map(|s| vec![s.removed, s.shell, s.nozzle, s.extra, s.spare, s.difference]);
             (
                 ["removed", "shell", "nozzle", "extra", "spare", "difference"].to_vec(),
@@ -542,6 +683,9 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             )
         }
         "flange_bolt_loads" => {
+            let [x0, x1, x2, x3, x4, x5, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = rm_pressure_bolt_loads {
                 operating: 0.0,
                 seating: 0.0,
@@ -550,18 +694,9 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             };
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_flange_bolt_loads(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    x[4],
-                    x[5],
-                    &raw mut o,
-                    null_mut(),
-                )
+                rm_pressure_flange_bolt_loads(*x0, *x1, *x2, *x3, *x4, *x5, &raw mut o, null_mut())
             };
-            let r = thickness::flange_bolt_loads(x[0], x[1], x[2], x[3], x[4], x[5])
+            let r = thickness::flange_bolt_loads(*x0, *x1, *x2, *x3, *x4, *x5)
                 .map(|s| vec![s.operating, s.seating, s.governing, s.bolt_area]);
             (
                 ["operating", "seating", "governing", "bolt_area"].to_vec(),
@@ -572,41 +707,47 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                 ),
             )
         }
-        other => panic!("unknown function {other}"),
-    }
+        other => return Err(format!("unknown function {other}").into()),
+    })
 }
 
 const FILES: [&str; 2] = ["tests/data/cylinder.tsv", "tests/data/thickness.tsv"];
 
 /// Rows of the reference files: function, option, inputs, then (output name, value) pairs.
-fn rows(path: &str) -> Vec<(String, String, Vec<f64>, Vec<(String, f64)>)> {
-    let text =
-        std::fs::read_to_string(format!("{}/../{path}", env!("CARGO_MANIFEST_DIR"))).unwrap();
-    let mut cases: Vec<(String, String, String, Vec<f64>, Vec<(String, f64)>)> = vec![];
+fn rows(path: &str) -> TestResult<Vec<Row>> {
+    let text = std::fs::read_to_string(format!("{}/../{path}", env!("CARGO_MANIFEST_DIR")))?;
+    let mut cases: Vec<Case> = vec![];
     for line in text.lines().skip(1) {
-        let c: Vec<&str> = line.split('\t').collect();
-        let x: Vec<f64> = c[3].split(';').map(|v| v.parse().unwrap()).collect();
-        let key = format!("{}|{}|{}", c[0], c[1], c[2]);
-        let row = (c[4].to_string(), c[5].parse().unwrap());
+        let columns: Vec<&str> = line.split('\t').collect();
+        let [function, case, option, inputs, output, value, ..] = columns.as_slice() else {
+            return Err("short fixture row".into());
+        };
+        let _ = case;
+        let x: Vec<f64> = inputs
+            .split(';')
+            .map(str::parse)
+            .collect::<Result<_, _>>()?;
+        let key = format!("{function}|{case}|{option}");
+        let row = (output.to_string(), value.parse()?);
         if let Some(last) = cases.last_mut() {
             if last.0 == key {
                 last.4.push(row);
                 continue;
             }
         }
-        cases.push((key, c[0].to_string(), c[2].to_string(), x, vec![row]));
+        cases.push((key, function.to_string(), option.to_string(), x, vec![row]));
     }
-    cases.into_iter().map(|c| (c.1, c.2, c.3, c.4)).collect()
+    Ok(cases.into_iter().map(|c| (c.1, c.2, c.3, c.4)).collect())
 }
 
 #[test]
 fn the_exports_replay_the_reference_files_with_the_bits_of_the_rust_call() {
     let mut seen = std::collections::BTreeSet::new();
     for path in FILES {
-        let all = rows(path);
+        let all = rows(path).unwrap();
         assert!(all.len() > 40, "{path}");
         for (function, opt, x, refs) in all {
-            let (names, (st, got, want)) = call(&function, &opt, &x);
+            let (names, (st, got, want)) = call(&function, &opt, &x).unwrap();
             assert_eq!(st, 0, "{function} {opt}");
             let want = want.unwrap();
             for (g, w) in got.iter().zip(&want) {
@@ -635,14 +776,14 @@ fn the_exports_replay_the_reference_files_with_the_bits_of_the_rust_call() {
 fn each_function_gives_the_status_of_the_rust_error_and_leaves_the_output() {
     for path in FILES {
         let mut done = std::collections::BTreeSet::new();
-        for (function, opt, x, _) in rows(path) {
+        for (function, opt, x, _) in rows(path).unwrap() {
             if !done.insert(function.clone()) {
                 continue;
             }
             for bad in [f64::NAN, -1e300] {
                 let mut y = x.clone();
                 y[0] = bad;
-                let (_, (st, got, want)) = call(&function, &opt, &y);
+                let (_, (st, got, want)) = call(&function, &opt, &y).unwrap();
                 match want {
                     Err(e) => {
                         assert_eq!(st, code(&e), "{function}");
@@ -659,7 +800,11 @@ fn each_function_gives_the_status_of_the_rust_error_and_leaves_the_output() {
             }
             let mut y = x.clone();
             y[0] = f64::NAN;
-            assert_ne!(call(&function, &opt, &y).1.0, 0, "{function} accepts NaN");
+            assert_ne!(
+                call(&function, &opt, &y).unwrap().1.0,
+                0,
+                "{function} accepts NaN"
+            );
         }
     }
 }
@@ -669,8 +814,10 @@ fn an_unnamed_enum_value_and_a_null_output_are_errors() {
     let mut d = core::mem::MaybeUninit::<rm_pressure_detail>::zeroed();
     let mut o = 0.0;
     // SAFETY: `o` and `d` are writable.
-    unsafe {
-        let st = rm_pressure_thin_wall_required_thickness(
+
+    let st =
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_thin_wall_required_thickness(
             1e6,
             0.5,
             100e6,
@@ -678,10 +825,19 @@ fn an_unnamed_enum_value_and_a_null_output_are_errors() {
             7,
             &raw mut o,
             d.as_mut_ptr(),
-        );
-        assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
-        assert_eq!(d.assume_init().argument[..5], *b"shape");
-        let st = rm_pressure_thick_cylinder_axial_stress(
+        ) };
+    assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
+    assert_eq!(
+        {
+            // SAFETY: the preceding call initialized the detail on this error path.
+            unsafe { d.assume_init() }
+        }
+        .argument[..5],
+        *b"shape"
+    );
+    let st =
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_thick_cylinder_axial_stress(
             1e6,
             0.0,
             0.5,
@@ -690,9 +846,11 @@ fn an_unnamed_enum_value_and_a_null_output_are_errors() {
             -1,
             &raw mut o,
             null_mut(),
-        );
-        assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
-        let st = rm_pressure_flat_circular_cover_thickness(
+        ) };
+    assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
+    let st =
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_flat_circular_cover_thickness(
             1e6,
             0.3,
             100e6,
@@ -701,10 +859,12 @@ fn an_unnamed_enum_value_and_a_null_output_are_errors() {
             2,
             &raw mut o,
             null_mut(),
-        );
-        assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
-        let st = rm_pressure_lame_hoop_stress(1e6, 0.0, 0.5, 1.0, 0.7, null_mut(), d.as_mut_ptr());
-        assert_eq!(st, RM_PRESSURE_ERR_NULL_POINTER);
-    }
+        ) };
+    assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
+    let st =
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_lame_hoop_stress(1e6, 0.0, 0.5, 1.0, 0.7, null_mut(), d.as_mut_ptr()) };
+    assert_eq!(st, RM_PRESSURE_ERR_NULL_POINTER);
+
     assert_eq!(o.to_bits(), 0);
 }

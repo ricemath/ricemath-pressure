@@ -1,11 +1,4 @@
 //! Tests of the C batch calls: same bits as the plain functions, errors, 4 threads.
-#![expect(
-    clippy::pedantic,
-    unsafe_code,
-    clippy::undocumented_unsafe_blocks,
-    clippy::indexing_slicing,
-    reason = "a test of the C boundary: it calls the exports through raw pointers"
-)]
 
 use core::ffi::{c_char, c_void};
 use ricemath_pressure::settings::Settings;
@@ -24,20 +17,22 @@ fn detail() -> rm_pressure_detail {
     }
 }
 
-fn column(n: usize, base: f64, step: f64) -> Vec<f64> {
-    (0..n).map(|i| base + step * i as f64).collect()
+fn column(n: u32, base: f64, step: f64) -> Vec<f64> {
+    (0..n).map(|i| base + step * f64::from(i)).collect()
 }
 
 /// Runs the thickness batch and the saddle batch; returns all result bits.
-fn run_all(n: usize) -> Vec<u64> {
+fn run_all(count: u32) -> Vec<u64> {
+    let n = usize::try_from(count).unwrap_or(usize::MAX);
     let (p, d, s) = (
-        column(n, 1.0e6, 1.0e4),
-        column(n, 0.2, 0.001),
-        column(n, 1.4e8, 1.0e5),
+        column(count, 1.0e6, 1.0e4),
+        column(count, 0.2, 0.001),
+        column(count, 1.4e8, 1.0e5),
     );
     let mut out = vec![0.0; n];
     let mut bits = Vec::new();
     let mut det = detail();
+    // SAFETY: pointers are null or refer to live values with the required lengths.
     let st = unsafe {
         rm_pressure_pipe_pressure_thickness_batch(
             p.as_ptr(),
@@ -46,25 +41,27 @@ fn run_all(n: usize) -> Vec<u64> {
             n,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
-            &mut det,
+            &raw mut det,
         )
     };
     assert_eq!(st, 0);
-    for i in 0..n {
+    for (((pressure, diameter), stress), expected) in p.iter().zip(&d).zip(&s).zip(&out) {
         let mut one = 0.0;
         let mut dd = detail();
         let st =
-            unsafe { rm_pressure_pipe_pressure_thickness(p[i], d[i], s[i], &mut one, &mut dd) };
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_pipe_pressure_thickness(*pressure, *diameter, *stress, &raw mut one, &raw mut dd) };
         assert_eq!(st, 0);
-        assert_eq!(one.to_bits(), out[i].to_bits());
+        assert_eq!(one.to_bits(), expected.to_bits());
     }
     bits.extend(out.iter().map(|x| x.to_bits()));
     let (m, r, t, k1) = (
-        column(n, 5.0e4, 10.0),
-        column(n, 1.0, 0.01),
-        column(n, 0.01, 0.0001),
-        column(n, 0.1, 0.001),
+        column(count, 5.0e4, 10.0),
+        column(count, 1.0, 0.01),
+        column(count, 0.01, 0.0001),
+        column(count, 0.1, 0.001),
     );
+    // SAFETY: pointers are null or refer to live values with the required lengths.
     let st = unsafe {
         rm_pressure_saddle_longitudinal_stress_batch(
             m.as_ptr(),
@@ -74,18 +71,28 @@ fn run_all(n: usize) -> Vec<u64> {
             n,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
-            &mut det,
+            &raw mut det,
         )
     };
     assert_eq!(st, 0);
-    for i in 0..n {
+    for ((((moment, radius), wall), factor), expected) in
+        m.iter().zip(&r).zip(&t).zip(&k1).zip(&out)
+    {
         let mut one = 0.0;
         let mut dd = detail();
+        // SAFETY: pointers are null or refer to live values with the required lengths.
         let st = unsafe {
-            rm_pressure_saddle_longitudinal_stress(m[i], r[i], t[i], k1[i], &mut one, &mut dd)
+            rm_pressure_saddle_longitudinal_stress(
+                *moment,
+                *radius,
+                *wall,
+                *factor,
+                &raw mut one,
+                &raw mut dd,
+            )
         };
         assert_eq!(st, 0);
-        assert_eq!(one.to_bits(), out[i].to_bits());
+        assert_eq!(one.to_bits(), expected.to_bits());
     }
     bits.extend(out.iter().map(|x| x.to_bits()));
     bits
@@ -95,7 +102,7 @@ fn run_all(n: usize) -> Vec<u64> {
 fn batch_has_the_bits_of_the_plain_calls() {
     // 150 elements: more than two chunks of 64.
     assert_eq!(run_all(150).len(), 300);
-    assert!(run_all(0).is_empty());
+    assert_eq!(run_all(0).len(), 0);
 }
 
 #[test]
@@ -103,6 +110,7 @@ fn null_pointer_and_bad_element() {
     let mut out = [7.0_f64; 3];
     let mut det = detail();
     let v = [1.0e6; 3];
+    // SAFETY: pointers are null or refer to live values with the required lengths.
     let st = unsafe {
         rm_pressure_pipe_pressure_thickness_batch(
             v.as_ptr(),
@@ -111,7 +119,7 @@ fn null_pointer_and_bad_element() {
             3,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
-            &mut det,
+            &raw mut det,
         )
     };
     assert_eq!(st, RM_PRESSURE_ERR_NULL_POINTER);
@@ -119,6 +127,7 @@ fn null_pointer_and_bad_element() {
     // Element 1 has a negative diameter.
     let (p, d, s) = ([1.0e6; 3], [0.2, -0.2, 0.2], [1.4e8; 3]);
     let mut bad = usize::MAX;
+    // SAFETY: pointers are null or refer to live values with the required lengths.
     let st = unsafe {
         rm_pressure_pipe_pressure_thickness_batch(
             p.as_ptr(),
@@ -126,8 +135,8 @@ fn null_pointer_and_bad_element() {
             s.as_ptr(),
             3,
             out.as_mut_ptr(),
-            &mut bad,
-            &mut det,
+            &raw mut bad,
+            &raw mut det,
         )
     };
     assert_ne!(st, 0);
@@ -146,24 +155,29 @@ fn four_threads_with_own_settings_get_the_single_thread_result() {
                 let mut det = detail();
                 let blk = (&raw mut s).cast::<c_void>();
                 assert_eq!(
-                    unsafe { rm_pressure_settings_default(blk, size_of::<Settings>(), &mut det) },
+                    // SAFETY: pointers are null or refer to live values with the required lengths.
+                    unsafe {
+                        rm_pressure_settings_default(blk, size_of::<Settings>(), &raw mut det)
+                    },
                     0
                 );
                 let text = "pressure:\n  constants:\n    speed_of_light: 3e8\n";
                 let mut applied = 0usize;
+                // SAFETY: pointers are null or refer to live values with the required lengths.
                 let st = unsafe {
                     rm_pressure_settings_apply_yaml(
                         blk,
                         text.as_ptr().cast::<c_char>(),
                         text.len(),
-                        &mut applied,
-                        &mut det,
+                        &raw mut applied,
+                        &raw mut det,
                     )
                 };
                 let _ = st;
                 let mut fp = 0u64;
                 assert_eq!(
-                    unsafe { rm_pressure_settings_fingerprint(blk, &mut fp, &mut det) },
+                    // SAFETY: pointers are null or refer to live values with the required lengths.
+                    unsafe { rm_pressure_settings_fingerprint(blk, &raw mut fp, &raw mut det) },
                     0
                 );
                 (fp, run_all(100))

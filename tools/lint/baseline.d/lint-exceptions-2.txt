@@ -1,0 +1,10 @@
+-tests/cylinder.rs
+-tests/external.rs
+-tests/piping.rs
+-tests/thickness.rs
+-capi/tests/replay.rs
+-capi/tests/replay_other.rs
+-capi/tests/replay_u.rs
+-capi/tests/capi.rs
+-capi/tests/batch.rs
+-examples/thickness_hoop.rs

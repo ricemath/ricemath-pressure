@@ -1,15 +1,8 @@
 //! Tests of the module `cylinder`: fixtures of tools/oracle/cylinder.py, the checks of the task text,
 //! the uncertainty rules and a fixed-seed Monte Carlo test.
 
-#![expect(
-    clippy::inconsistent_digit_grouping,
-    clippy::unreadable_literal,
-    clippy::many_single_char_names,
-    clippy::too_many_lines,
-    clippy::type_complexity,
-    clippy::cast_precision_loss,
-    reason = "numeric and C-boundary code: the rule does not fit here"
-)]
+type FixtureOutput = (Vec<f64>, Vec<(f64, Vec<f64>)>);
+type FixtureCase = (String, String, Vec<f64>, Vec<(String, f64, Vec<f64>)>);
 
 use ricemath_pressure::cylinder::*;
 use ricemath_pressure::{Error, Measured, UncertainError, WarningKind};
@@ -23,7 +16,23 @@ fn ends_of(s: &str) -> EndCondition {
 }
 
 /// Plain values and (value, gradient) rows of one fixture line group.
-fn run(function: &str, opt: &str, x: &[f64]) -> (Vec<f64>, Vec<(f64, Vec<f64>)>) {
+fn run(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
+    match function {
+        "lame_radial_stress" | "lame_hoop_stress" | "thick_sphere_stresses" => {
+            run_group_0(function, opt, x)
+        }
+        "thick_cylinder_axial_stress"
+        | "lame_radial_displacement"
+        | "thick_cylinder_bore_check" => run_group_1(function, opt, x),
+        "thin_wall_membrane_stresses"
+        | "thin_wall_required_thickness"
+        | "compound_cylinder_interface_pressure" => run_group_2(function, opt, x),
+        "compound_cylinder_stresses" => run_group_3(function, opt, x),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn run_group_0(function: &str, _opt: &str, x: &[f64]) -> FixtureOutput {
     let z = |n: usize| vec![0.0; n];
     macro_rules! arr {
         ($n:literal) => {{
@@ -71,6 +80,43 @@ fn run(function: &str, opt: &str, x: &[f64]) -> (Vec<f64>, Vec<(f64, Vec<f64>)>)
             thick_sphere_stresses_propagate(&arr!(5), &[0.0; 5], None),
             [radial, hoop]
         ),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn run_group_1(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
+    let z = |n: usize| vec![0.0; n];
+    macro_rules! arr {
+        ($n:literal) => {{
+            let mut a = [0.0; $n];
+            a.copy_from_slice(x);
+            a
+        }};
+    }
+    macro_rules! single {
+        ($plain:expr, $prop:expr, $n:literal) => {{
+            let p = $prop.unwrap();
+            let _ = $n;
+            (
+                vec![$plain.unwrap()],
+                vec![(p.output.value, p.gradient.to_vec())],
+            )
+        }};
+    }
+    macro_rules! multi {
+        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
+            let p = $prop.unwrap();
+            let q = $plain.unwrap();
+            let mut plain = vec![];
+            let mut rows = vec![];
+            let mut k = 0;
+            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
+            let _ = k;
+            (plain, rows)
+        }};
+    }
+    let _ = z;
+    match function {
         "thick_cylinder_axial_stress" => single!(
             thick_cylinder_axial_stress(x[0], x[1], x[2], x[3], x[4], ends_of(opt)),
             thick_cylinder_axial_stress_propagate(&arr!(5), &[0.0; 5], None, ends_of(opt)),
@@ -86,6 +132,43 @@ fn run(function: &str, opt: &str, x: &[f64]) -> (Vec<f64>, Vec<(f64, Vec<f64>)>)
             thick_cylinder_bore_check_propagate(&arr!(6), &[0.0; 6], None, ends_of(opt)),
             [radial, hoop, axial, von_mises, tresca, safety_factor]
         ),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn run_group_2(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
+    let z = |n: usize| vec![0.0; n];
+    macro_rules! arr {
+        ($n:literal) => {{
+            let mut a = [0.0; $n];
+            a.copy_from_slice(x);
+            a
+        }};
+    }
+    macro_rules! single {
+        ($plain:expr, $prop:expr, $n:literal) => {{
+            let p = $prop.unwrap();
+            let _ = $n;
+            (
+                vec![$plain.unwrap()],
+                vec![(p.output.value, p.gradient.to_vec())],
+            )
+        }};
+    }
+    macro_rules! multi {
+        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
+            let p = $prop.unwrap();
+            let q = $plain.unwrap();
+            let mut plain = vec![];
+            let mut rows = vec![];
+            let mut k = 0;
+            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
+            let _ = k;
+            (plain, rows)
+        }};
+    }
+    let _ = z;
+    match function {
         "thin_wall_membrane_stresses" => {
             let (sh, en) = opt.split_once(':').unwrap();
             let shape = if sh == "sphere" {
@@ -122,6 +205,33 @@ fn run(function: &str, opt: &str, x: &[f64]) -> (Vec<f64>, Vec<(f64, Vec<f64>)>)
             compound_cylinder_interface_pressure_propagate(&arr!(8), &[0.0; 8], None),
             8
         ),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn run_group_3(function: &str, _opt: &str, x: &[f64]) -> FixtureOutput {
+    let z = |n: usize| vec![0.0; n];
+    macro_rules! arr {
+        ($n:literal) => {{
+            let mut a = [0.0; $n];
+            a.copy_from_slice(x);
+            a
+        }};
+    }
+    macro_rules! multi {
+        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
+            let p = $prop.unwrap();
+            let q = $plain.unwrap();
+            let mut plain = vec![];
+            let mut rows = vec![];
+            let mut k = 0;
+            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
+            let _ = k;
+            (plain, rows)
+        }};
+    }
+    let _ = z;
+    match function {
         "compound_cylinder_stresses" => multi!(
             compound_cylinder_stresses(
                 x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10]
@@ -143,7 +253,7 @@ fn close(a: f64, b: f64, floor: f64, what: &str) {
 #[test]
 fn fixtures_values_and_derivatives_match_the_oracle() {
     let text = std::fs::read_to_string("tests/data/cylinder.tsv").unwrap();
-    let mut cases: Vec<(String, String, Vec<f64>, Vec<(String, f64, Vec<f64>)>)> = vec![];
+    let mut cases: Vec<FixtureCase> = vec![];
     for line in text.lines().skip(1) {
         let c: Vec<&str> = line.split('\t').collect();
         let x: Vec<f64> = c[3].split(';').map(|v| v.parse().unwrap()).collect();
@@ -191,8 +301,8 @@ fn planner_numbers_at_the_bore() {
     let c =
         thick_cylinder_bore_check(50e6, 0.0, 0.05, 0.1, 0.3, 400e6, EndCondition::Closed).unwrap();
     assert_eq!(c.radial, -50e6);
-    assert!((c.hoop - 83_333_333.3333).abs() < 1e-3);
-    assert!((c.axial - 16_666_666.6667).abs() < 1e-3);
+    assert!((c.hoop - 83_333_333.333_3).abs() < 1e-3);
+    assert!((c.axial - 16_666_666.666_7).abs() < 1e-3);
     assert!((c.von_mises - 115_470_053.838).abs() < 1e-2);
     assert!((c.tresca - (c.hoop - c.radial)).abs() < 1e-6);
     assert!((c.safety_factor - 400e6 / c.von_mises).abs() < 1e-12);
@@ -234,12 +344,12 @@ fn interface_pressure_closes_the_interference() {
         |r: f64| compound_cylinder_stresses(d, 0.0, 0.0, ri, rc, ro, e1, n1, e1, n1, r).unwrap();
     let pc = compound_cylinder_interface_pressure(d, ri, rc, ro, e1, n1, e1, n1).unwrap();
     assert!((one(rc).radial + pc).abs() <= 1e-9 * pc);
-    assert!((one(rc * 1.0000001).radial + pc).abs() <= 1e-5 * pc);
+    assert!((one(rc * 1.000_000_1).radial + pc).abs() <= 1e-5 * pc);
 }
 
 #[test]
 fn thin_and_thick_agree_for_a_thin_wall() {
-    let (p, rm, t) = (1e6, 0.5, 0.0005); // t/r = 0.001
+    let (p, rm, t) = (1e6, 0.5, 0.000_5); // t/r = 0.001
     let thin =
         thin_wall_membrane_stresses(p, rm, t, Shape::Cylinder, EndCondition::Closed).unwrap();
     let thick = lame_hoop_stress(p, 0.0, rm - t / 2.0, rm + t / 2.0, rm).unwrap();
@@ -399,7 +509,12 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        {
+            let bits = self.0 >> 11;
+            let high = u32::try_from(bits >> 32).unwrap();
+            let low = u32::try_from(bits & u64::from(u32::MAX)).unwrap();
+            (f64::from(high) * 4_294_967_296.0 + f64::from(low) + 0.5) / 9_007_199_254_740_992.0
+        }
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());

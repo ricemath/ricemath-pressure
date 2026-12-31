@@ -3,19 +3,10 @@
 //! same status for an invalid input. These modules use no setting, so there are no `_with` calls; a
 //! changed criterion changes the result of the C call as it does in Rust.
 
-#![expect(
-    clippy::too_many_lines,
-    clippy::float_cmp,
-    clippy::type_complexity,
-    reason = "numeric and C-boundary code: the rule does not fit here"
-)]
-#![expect(
-    clippy::indexing_slicing,
-    clippy::panic,
-    clippy::multiple_unsafe_ops_per_block,
-    clippy::unwrap_used,
-    reason = "a replay test: it reads the rows in order and calls the exports through raw pointers"
-)]
+type TestResult<T> = Result<T, Box<dyn core::error::Error>>;
+type CallOutput = (Vec<&'static str>, Pair);
+type Row = (String, String, Vec<f64>, Vec<(String, f64)>);
+type Case = (String, String, String, Vec<f64>, Vec<(String, f64)>);
 
 use core::ptr::null_mut;
 use ricemath_pressure::Error;
@@ -47,201 +38,311 @@ fn code(e: &Error) -> i32 {
 /// The status and the output of the C export, and the result of the Rust call.
 type Pair = (i32, Vec<f64>, Result<Vec<f64>, Error>);
 
-fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+fn call(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    match function {
+        "external_collapse_long" | "external_collapse_finite" => call_group_0(function, opt, x),
+        "external_strain_factor" | "autofrettage_pressure" => call_group_1(function, opt, x),
+        "full_yield_pressure" | "pipe_pressure_thickness" => call_group_2(function, opt, x),
+        "pipe_pressure_thickness_simple" | "pipe_pressure_from_thickness" => {
+            call_group_3(function, opt, x)
+        }
+        "pipe_thickness_with_allowances" | "pipe_order_thickness" => call_group_4(function, opt, x),
+        "pipe_bending_stress" | "pipe_torsion_stress" => call_group_5(function, opt, x),
+        "pipe_displacement_stress" | "pipe_sustained_stress" => call_group_6(function, opt, x),
+        "saddle_longitudinal_stress" | "saddle_shear_stress" => call_group_7(function, opt, x),
+        "autofrettage_residual_stresses" | "thick_cylinder_thermal_stress" => {
+            call_group_8(function, opt, x)
+        }
+        "pipe_sustained_check" | "saddle_bending_moments" => call_group_9(function, opt, x),
+        "external_collapse" | "largest_unsupported_length" => call_group_10(function, opt, x),
+        other => Err(format!("unknown function {other}").into()),
+    }
+}
+
+fn call_group_0(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
     let (cc, rc) = crit_of(opt);
     let _ = (cc, rc);
-    match function {
+    Ok(match function {
         "external_collapse_long" => {
+            let [x0, x1, x2, x3, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_external_collapse_long(x[0], x[1], x[2], x[3], &raw mut o, null_mut())
+                rm_pressure_external_collapse_long(*x0, *x1, *x2, *x3, &raw mut o, null_mut())
             };
-            let r = external::external_collapse_long(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
+            let r = external::external_collapse_long(*x0, *x1, *x2, *x3).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
         "external_collapse_finite" => {
+            let [x0, x1, x2, x3, x4, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
                 rm_pressure_external_collapse_finite(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    x[4],
+                    *x0,
+                    *x1,
+                    *x2,
+                    *x3,
+                    *x4,
                     &raw mut o,
                     null_mut(),
                 )
             };
-            let r =
-                external::external_collapse_finite(x[0], x[1], x[2], x[3], x[4]).map(|s| vec![s]);
+            let r = external::external_collapse_finite(*x0, *x1, *x2, *x3, *x4).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_1(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let (cc, rc) = crit_of(opt);
+    let _ = (cc, rc);
+    Ok(match function {
         "external_strain_factor" => {
+            let [x0, x1, x2, x3, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_external_strain_factor(x[0], x[1], x[2], x[3], &raw mut o, null_mut())
+                rm_pressure_external_strain_factor(*x0, *x1, *x2, *x3, &raw mut o, null_mut())
             };
-            let r = external::external_strain_factor(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
+            let r = external::external_strain_factor(*x0, *x1, *x2, *x3).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
         "autofrettage_pressure" => {
+            let [x0, x1, x2, x3, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_autofrettage_pressure(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    cc,
-                    &raw mut o,
-                    null_mut(),
-                )
+                rm_pressure_autofrettage_pressure(*x0, *x1, *x2, *x3, cc, &raw mut o, null_mut())
             };
-            let r = limit::autofrettage_pressure(x[0], x[1], x[2], x[3], rc).map(|s| vec![s]);
+            let r = limit::autofrettage_pressure(*x0, *x1, *x2, *x3, rc).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_2(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let (cc, rc) = crit_of(opt);
+    let _ = (cc, rc);
+    Ok(match function {
         "full_yield_pressure" => {
+            let [x0, x1, x2, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_full_yield_pressure(x[0], x[1], x[2], cc, &raw mut o, null_mut())
+                rm_pressure_full_yield_pressure(*x0, *x1, *x2, cc, &raw mut o, null_mut())
             };
-            let r = limit::full_yield_pressure(x[0], x[1], x[2], rc).map(|s| vec![s]);
+            let r = limit::full_yield_pressure(*x0, *x1, *x2, rc).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
         "pipe_pressure_thickness" => {
+            let [x0, x1, x2, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_pipe_pressure_thickness(x[0], x[1], x[2], &raw mut o, null_mut())
+                rm_pressure_pipe_pressure_thickness(*x0, *x1, *x2, &raw mut o, null_mut())
             };
-            let r = piping::pipe_pressure_thickness(x[0], x[1], x[2]).map(|s| vec![s]);
+            let r = piping::pipe_pressure_thickness(*x0, *x1, *x2).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_3(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let (cc, rc) = crit_of(opt);
+    let _ = (cc, rc);
+    Ok(match function {
         "pipe_pressure_thickness_simple" => {
+            let [x0, x1, x2, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_pipe_pressure_thickness_simple(x[0], x[1], x[2], &raw mut o, null_mut())
+                rm_pressure_pipe_pressure_thickness_simple(*x0, *x1, *x2, &raw mut o, null_mut())
             };
-            let r = piping::pipe_pressure_thickness_simple(x[0], x[1], x[2]).map(|s| vec![s]);
+            let r = piping::pipe_pressure_thickness_simple(*x0, *x1, *x2).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
         "pipe_pressure_from_thickness" => {
+            let [x0, x1, x2, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_pipe_pressure_from_thickness(x[0], x[1], x[2], &raw mut o, null_mut())
+                rm_pressure_pipe_pressure_from_thickness(*x0, *x1, *x2, &raw mut o, null_mut())
             };
-            let r = piping::pipe_pressure_from_thickness(x[0], x[1], x[2]).map(|s| vec![s]);
+            let r = piping::pipe_pressure_from_thickness(*x0, *x1, *x2).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_4(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let (cc, rc) = crit_of(opt);
+    let _ = (cc, rc);
+    Ok(match function {
         "pipe_thickness_with_allowances" => {
+            let [x0, x1, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_pipe_thickness_with_allowances(x[0], x[1], &raw mut o, null_mut())
+                rm_pressure_pipe_thickness_with_allowances(*x0, *x1, &raw mut o, null_mut())
             };
-            let r = piping::pipe_thickness_with_allowances(x[0], x[1]).map(|s| vec![s]);
+            let r = piping::pipe_thickness_with_allowances(*x0, *x1).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
         "pipe_order_thickness" => {
+            let [x0, x1, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
-            let st =
-                unsafe { rm_pressure_pipe_order_thickness(x[0], x[1], &raw mut o, null_mut()) };
-            let r = piping::pipe_order_thickness(x[0], x[1]).map(|s| vec![s]);
+            let st = unsafe { rm_pressure_pipe_order_thickness(*x0, *x1, &raw mut o, null_mut()) };
+            let r = piping::pipe_order_thickness(*x0, *x1).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_5(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let (cc, rc) = crit_of(opt);
+    let _ = (cc, rc);
+    Ok(match function {
         "pipe_bending_stress" => {
+            let [x0, x1, x2, x3, x4, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_pipe_bending_stress(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    x[4],
-                    &raw mut o,
-                    null_mut(),
-                )
+                rm_pressure_pipe_bending_stress(*x0, *x1, *x2, *x3, *x4, &raw mut o, null_mut())
             };
-            let r = piping::pipe_bending_stress(x[0], x[1], x[2], x[3], x[4]).map(|s| vec![s]);
+            let r = piping::pipe_bending_stress(*x0, *x1, *x2, *x3, *x4).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
         "pipe_torsion_stress" => {
+            let [x0, x1, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
-            let st = unsafe { rm_pressure_pipe_torsion_stress(x[0], x[1], &raw mut o, null_mut()) };
-            let r = piping::pipe_torsion_stress(x[0], x[1]).map(|s| vec![s]);
+            let st = unsafe { rm_pressure_pipe_torsion_stress(*x0, *x1, &raw mut o, null_mut()) };
+            let r = piping::pipe_torsion_stress(*x0, *x1).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_6(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let (cc, rc) = crit_of(opt);
+    let _ = (cc, rc);
+    Ok(match function {
         "pipe_displacement_stress" => {
+            let [x0, x1, x2, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_pipe_displacement_stress(x[0], x[1], x[2], &raw mut o, null_mut())
+                rm_pressure_pipe_displacement_stress(*x0, *x1, *x2, &raw mut o, null_mut())
             };
-            let r = piping::pipe_displacement_stress(x[0], x[1], x[2]).map(|s| vec![s]);
+            let r = piping::pipe_displacement_stress(*x0, *x1, *x2).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
         "pipe_sustained_stress" => {
+            let [x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
                 rm_pressure_pipe_sustained_stress(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    x[4],
-                    x[5],
-                    x[6],
-                    x[7],
-                    x[8],
-                    x[9],
-                    x[10],
+                    *x0,
+                    *x1,
+                    *x2,
+                    *x3,
+                    *x4,
+                    *x5,
+                    *x6,
+                    *x7,
+                    *x8,
+                    *x9,
+                    *x10,
                     &raw mut o,
                     null_mut(),
                 )
             };
             let r = piping::pipe_sustained_stress(
-                x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10],
+                *x0, *x1, *x2, *x3, *x4, *x5, *x6, *x7, *x8, *x9, *x10,
             )
             .map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_7(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let (cc, rc) = crit_of(opt);
+    let _ = (cc, rc);
+    Ok(match function {
         "saddle_longitudinal_stress" => {
+            let [x0, x1, x2, x3, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_saddle_longitudinal_stress(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    &raw mut o,
-                    null_mut(),
-                )
+                rm_pressure_saddle_longitudinal_stress(*x0, *x1, *x2, *x3, &raw mut o, null_mut())
             };
-            let r = piping::saddle_longitudinal_stress(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
+            let r = piping::saddle_longitudinal_stress(*x0, *x1, *x2, *x3).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
         "saddle_shear_stress" => {
+            let [x0, x1, x2, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
-            let st = unsafe {
-                rm_pressure_saddle_shear_stress(x[0], x[1], x[2], &raw mut o, null_mut())
-            };
-            let r = piping::saddle_shear_stress(x[0], x[1], x[2]).map(|s| vec![s]);
+            let st =
+                unsafe { rm_pressure_saddle_shear_stress(*x0, *x1, *x2, &raw mut o, null_mut()) };
+            let r = piping::saddle_shear_stress(*x0, *x1, *x2).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_8(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let (cc, rc) = crit_of(opt);
+    let _ = (cc, rc);
+    Ok(match function {
         "autofrettage_residual_stresses" => {
+            let [x0, x1, x2, x3, x4, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = rm_pressure_autofrettage_residual {
                 radial: 0.0,
                 hoop: 0.0,
@@ -250,17 +351,17 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
                 rm_pressure_autofrettage_residual_stresses(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
+                    *x0,
+                    *x1,
+                    *x2,
+                    *x3,
                     cc,
-                    x[4],
+                    *x4,
                     &raw mut o,
                     null_mut(),
                 )
             };
-            let r = limit::autofrettage_residual_stresses(x[0], x[1], x[2], x[3], rc, x[4])
+            let r = limit::autofrettage_residual_stresses(*x0, *x1, *x2, *x3, rc, *x4)
                 .map(|s| vec![s.radial, s.hoop, f64::from(u8::from(s.bore_reyields))]);
             (
                 ["radial", "hoop"].to_vec(),
@@ -268,6 +369,9 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             )
         }
         "thick_cylinder_thermal_stress" => {
+            let [x0, x1, x2, x3, x4, x5, x6, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = rm_pressure_thermal_stresses {
                 radial: 0.0,
                 hoop: 0.0,
@@ -276,72 +380,88 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
                 rm_pressure_thick_cylinder_thermal_stress(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    x[4],
-                    x[5],
-                    x[6],
+                    *x0,
+                    *x1,
+                    *x2,
+                    *x3,
+                    *x4,
+                    *x5,
+                    *x6,
                     &raw mut o,
                     null_mut(),
                 )
             };
-            let r = limit::thick_cylinder_thermal_stress(x[0], x[1], x[2], x[3], x[4], x[5], x[6])
+            let r = limit::thick_cylinder_thermal_stress(*x0, *x1, *x2, *x3, *x4, *x5, *x6)
                 .map(|s| vec![s.radial, s.hoop, s.axial]);
             (
                 ["radial", "hoop", "axial"].to_vec(),
                 (st, vec![o.radial, o.hoop, o.axial], r),
             )
         }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_9(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let (cc, rc) = crit_of(opt);
+    let _ = (cc, rc);
+    Ok(match function {
         "pipe_sustained_check" => {
+            let [x0, x1, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = rm_pressure_sustained_check {
                 ratio: 0.0,
                 margin: 0.0,
             };
             // SAFETY: `o` is writable and a NULL detail is allowed.
-            let st =
-                unsafe { rm_pressure_pipe_sustained_check(x[0], x[1], &raw mut o, null_mut()) };
-            let r = piping::pipe_sustained_check(x[0], x[1]).map(|s| vec![s.ratio, s.margin]);
+            let st = unsafe { rm_pressure_pipe_sustained_check(*x0, *x1, &raw mut o, null_mut()) };
+            let r = piping::pipe_sustained_check(*x0, *x1).map(|s| vec![s.ratio, s.margin]);
             (
                 ["ratio", "margin"].to_vec(),
                 (st, vec![o.ratio, o.margin], r),
             )
         }
         "saddle_bending_moments" => {
+            let [x0, x1, x2, x3, x4, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = rm_pressure_saddle_moments {
                 midspan: 0.0,
                 saddle: 0.0,
             };
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_saddle_bending_moments(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    x[4],
-                    &raw mut o,
-                    null_mut(),
-                )
+                rm_pressure_saddle_bending_moments(*x0, *x1, *x2, *x3, *x4, &raw mut o, null_mut())
             };
-            let r = piping::saddle_bending_moments(x[0], x[1], x[2], x[3], x[4])
+            let r = piping::saddle_bending_moments(*x0, *x1, *x2, *x3, *x4)
                 .map(|s| vec![s.midspan, s.saddle]);
             (
                 ["midspan", "saddle"].to_vec(),
                 (st, vec![o.midspan, o.saddle], r),
             )
         }
+        other => return Err(format!("unknown function {other}").into()),
+    })
+}
+
+fn call_group_10(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+    let (cc, rc) = crit_of(opt);
+    let _ = (cc, rc);
+    Ok(match function {
         "external_collapse" => {
+            let [x0, x1, x2, x3, x4, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = rm_pressure_collapse_result {
                 pressure: 0.0,
                 governing: -1,
             };
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
-                rm_pressure_external_collapse(x[0], x[1], x[2], x[3], x[4], &raw mut o, null_mut())
+                rm_pressure_external_collapse(*x0, *x1, *x2, *x3, *x4, &raw mut o, null_mut())
             };
-            let r = external::external_collapse(x[0], x[1], x[2], x[3], x[4]).map(|s| {
+            let r = external::external_collapse(*x0, *x1, *x2, *x3, *x4).map(|s| {
                 vec![
                     s.pressure,
                     if s.governing == CollapseMode::LongTube {
@@ -357,6 +477,9 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             )
         }
         "largest_unsupported_length" => {
+            let [x0, x1, x2, x3, x4, x5, ..] = x else {
+                return Err("missing input".into());
+            };
             let mut o = rm_pressure_length_limit {
                 kind: -1,
                 length: 0.0,
@@ -364,51 +487,55 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             // SAFETY: `o` is writable and a NULL detail is allowed.
             let st = unsafe {
                 rm_pressure_largest_unsupported_length(
-                    x[0],
-                    x[1],
-                    x[2],
-                    x[3],
-                    x[4],
-                    x[5],
+                    *x0,
+                    *x1,
+                    *x2,
+                    *x3,
+                    *x4,
+                    *x5,
                     &raw mut o,
                     null_mut(),
                 )
             };
             let r =
-                limit::largest_unsupported_length(x[0], x[1], x[2], x[3], x[4], x[5]).map(|s| {
-                    match s {
-                        LengthLimit::AnyLength => vec![0.0, 0.0],
-                        LengthLimit::Length(l) => vec![1.0, l],
-                    }
+                limit::largest_unsupported_length(*x0, *x1, *x2, *x3, *x4, *x5).map(|s| match s {
+                    LengthLimit::AnyLength => vec![0.0, 0.0],
+                    LengthLimit::Length(l) => vec![1.0, l],
                 });
             (
                 ["length"].to_vec(),
                 (st, vec![f64::from(o.kind.max(0)), o.length], r),
             )
         }
-        other => panic!("unknown function {other}"),
-    }
+        other => return Err(format!("unknown function {other}").into()),
+    })
 }
 
 /// Rows of a reference file: function, option, inputs, then (output name, value) pairs.
-fn rows(path: &str) -> Vec<(String, String, Vec<f64>, Vec<(String, f64)>)> {
-    let text =
-        std::fs::read_to_string(format!("{}/../{path}", env!("CARGO_MANIFEST_DIR"))).unwrap();
-    let mut cases: Vec<(String, String, String, Vec<f64>, Vec<(String, f64)>)> = vec![];
+fn rows(path: &str) -> TestResult<Vec<Row>> {
+    let text = std::fs::read_to_string(format!("{}/../{path}", env!("CARGO_MANIFEST_DIR")))?;
+    let mut cases: Vec<Case> = vec![];
     for line in text.lines().skip(1) {
-        let c: Vec<&str> = line.split('\t').collect();
-        let x: Vec<f64> = c[3].split(';').map(|v| v.parse().unwrap()).collect();
-        let key = format!("{}|{}|{}", c[0], c[1], c[2]);
-        let row = (c[4].to_string(), c[5].parse().unwrap());
+        let columns: Vec<&str> = line.split('\t').collect();
+        let [function, case, option, inputs, output, value, ..] = columns.as_slice() else {
+            return Err("short fixture row".into());
+        };
+        let _ = case;
+        let x: Vec<f64> = inputs
+            .split(';')
+            .map(str::parse)
+            .collect::<Result<_, _>>()?;
+        let key = format!("{function}|{case}|{option}");
+        let row = (output.to_string(), value.parse()?);
         if let Some(last) = cases.last_mut() {
             if last.0 == key {
                 last.4.push(row);
                 continue;
             }
         }
-        cases.push((key, c[0].to_string(), c[2].to_string(), x, vec![row]));
+        cases.push((key, function.to_string(), option.to_string(), x, vec![row]));
     }
-    cases.into_iter().map(|c| (c.1, c.2, c.3, c.4)).collect()
+    Ok(cases.into_iter().map(|c| (c.1, c.2, c.3, c.4)).collect())
 }
 
 const FILES: [&str; 2] = ["tests/data/external.tsv", "tests/data/piping.tsv"];
@@ -417,10 +544,10 @@ const FILES: [&str; 2] = ["tests/data/external.tsv", "tests/data/piping.tsv"];
 fn the_exports_replay_the_reference_files_with_the_bits_of_the_rust_call() {
     let mut seen = std::collections::BTreeSet::new();
     for path in FILES {
-        let all = rows(path);
+        let all = rows(path).unwrap();
         assert!(all.len() > 20, "{path}");
         for (function, opt, x, refs) in all {
-            let (names, (st, got, want)) = call(&function, &opt, &x);
+            let (names, (st, got, want)) = call(&function, &opt, &x).unwrap();
             assert_eq!(st, 0, "{function} {opt}");
             let want = want.unwrap();
             for (g, w) in got.iter().zip(&want) {
@@ -475,7 +602,7 @@ fn the_calls_without_a_reference_row_give_the_bits_of_the_rust_call() {
             vec![1.0, 200e9, 0.3, 0.01, 1.0, 2.0],
         ),
     ] {
-        let (_, (st, got, want)) = call(f, "-", &x);
+        let (_, (st, got, want)) = call(f, "-", &x).unwrap();
         assert_eq!(st, 0, "{f}");
         let want = want.unwrap();
         assert_eq!(got.len(), want.len());
@@ -483,13 +610,15 @@ fn the_calls_without_a_reference_row_give_the_bits_of_the_rust_call() {
             assert_eq!(g.to_bits(), w.to_bits(), "{f}");
         }
     }
-    let (_, (_, got, _)) = call("external_collapse", "-", &[200e9, 0.3, 0.01, 1.0, 1000.0]);
+    let (_, (_, got, _)) =
+        call("external_collapse", "-", &[200e9, 0.3, 0.01, 1.0, 1000.0]).unwrap();
     assert_eq!(got[1], 0.0);
     let (_, (_, got, _)) = call(
         "largest_unsupported_length",
         "-",
         &[1.0, 200e9, 0.3, 0.01, 1.0, 2.0],
-    );
+    )
+    .unwrap();
     assert_eq!(got[0], 0.0);
 }
 
@@ -498,7 +627,7 @@ fn each_function_gives_the_status_of_the_rust_error_and_leaves_the_output() {
     let mut items: Vec<(String, String, Vec<f64>)> = vec![];
     for path in FILES {
         let mut done = std::collections::BTreeSet::new();
-        for (function, opt, x, _) in rows(path) {
+        for (function, opt, x, _) in rows(path).unwrap() {
             if done.insert(function.clone()) {
                 items.push((function, opt, x));
             }
@@ -519,12 +648,13 @@ fn each_function_gives_the_status_of_the_rust_error_and_leaves_the_output() {
         for bad in [f64::NAN, -1e300] {
             let mut y = x.clone();
             y[0] = bad;
-            let (_, (st, got, want)) = call(&function, &opt, &y);
+            let (_, (st, got, want)) = call(&function, &opt, &y).unwrap();
             match want {
                 Err(e) => {
                     assert_eq!(st, code(&e), "{function}");
                     assert!(
-                        got.iter().all(|v| v.to_bits() == 0 || *v == -1.0),
+                        got.iter()
+                            .all(|v| v.to_bits() == 0 || v.to_bits() == (-1.0_f64).to_bits()),
                         "{function} output changed"
                     );
                 }
@@ -536,7 +666,11 @@ fn each_function_gives_the_status_of_the_rust_error_and_leaves_the_output() {
         }
         let mut y = x.clone();
         y[0] = f64::NAN;
-        assert_ne!(call(&function, &opt, &y).1.0, 0, "{function} accepts NaN");
+        assert_ne!(
+            call(&function, &opt, &y).unwrap().1.0,
+            0,
+            "{function} accepts NaN"
+        );
     }
 }
 
@@ -545,34 +679,41 @@ fn a_changed_criterion_changes_the_result_as_in_rust_and_an_unnamed_one_is_an_er
     let mut a = 0.0;
     let mut b = 0.0;
     // SAFETY: `a` and `b` are writable and a NULL detail is allowed.
-    unsafe {
-        assert_eq!(
+
+    assert_eq!(
+        // SAFETY: pointers are null or refer to live values with the required lengths.
+        unsafe {
             rm_pressure_full_yield_pressure(
                 0.1,
                 0.25,
                 250e6,
                 RM_PRESSURE_CRITERION_TRESCA,
                 &raw mut a,
-                null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(
+        // SAFETY: pointers are null or refer to live values with the required lengths.
+        unsafe {
             rm_pressure_full_yield_pressure(
                 0.1,
                 0.25,
                 250e6,
                 RM_PRESSURE_CRITERION_VON_MISES_CLOSED_ENDS,
                 &raw mut b,
-                null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            rm_pressure_full_yield_pressure(0.1, 0.25, 250e6, 9, &raw mut b, null_mut()),
-            RM_PRESSURE_ERR_OUT_OF_RANGE
-        );
-    }
+                null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(
+        // SAFETY: pointers are null or refer to live values with the required lengths.
+        unsafe { rm_pressure_full_yield_pressure(0.1, 0.25, 250e6, 9, &raw mut b, null_mut()) },
+        RM_PRESSURE_ERR_OUT_OF_RANGE
+    );
+
     assert_eq!(
         a.to_bits(),
         limit::full_yield_pressure(0.1, 0.25, 250e6, Criterion::Tresca)
