@@ -4,3 +4,4 @@ Add bundled native extraction, platform replay, POM version guard and package do
 Run focused checks only; full gate belongs to merge review.
 Inspected binding: loader searches local build trees; Maven POM and workflow are absent. Empty CodeGraph index requires file reads. Next: failing Rust packaging contracts, then jar loader and standalone gate part.
 Wrote failing Rust packaging contracts; implementing default jar extraction and version guard. Existing Java source layout is preserved in Maven compiler configuration.
+- 2026-12-31T09:25:13Z launcher: no commit for 60 s; 243 s elapsed. Files changed so far: docs/worker-notes/demand-ceaac98e301e4c1e9b0b4a47bbd3cb1b.md, java/pom.xml, java/src/com/ricemath/pressure/Native.java, java/test/com/ricemath/pressure/NativeLoaderTest.java, java/test/com/ricemath/pressure/ReplayTest.java, tests/ci_workflows.rs, tests/java_maven.rs, tools/check_java_version.sh, tools/gate.d/45-java-maven.sh, tools/gate.sh.
