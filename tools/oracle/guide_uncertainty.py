@@ -4,7 +4,8 @@ import re
 import sys
 from pathlib import Path
 
-from mpmath import mp, mpf
+from mpmath import mp
+from mpmath.ctx_mp_python import mpf
 
 mp.dps = 50
 ROOT = Path(__file__).resolve().parents[2]
