@@ -29,7 +29,9 @@ jobs:
             echo "the tag ${REF_NAME} is not npm-v${v} (wasm/js/package.json)" >&2
             exit 1
           fi
-      - run: sh wasm/build.sh
+      - run: |
+          nice -n 10 cargo fetch --locked
+          sh wasm/build.sh
       - run: nice -n 10 cargo test --offline --locked -j 2 -p ricemath-pressure-wasm --test host expected_bits
       - run: node wasm/node/replay.mjs
       - run: node --test wasm/js/test/archive.test.mjs
@@ -54,6 +56,8 @@ jobs:
           node-version: 22
           registry-url: https://registry.npmjs.org
       - run: npm install -g npm@11.5.1
-      - run: sh wasm/build.sh
+      - run: |
+          nice -n 10 cargo fetch --locked
+          sh wasm/build.sh
       - run: npm publish --provenance --access public
         working-directory: wasm/js

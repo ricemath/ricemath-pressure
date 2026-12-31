@@ -15,6 +15,7 @@ test("Given an npm archive, when installed outside the repo, then load() matches
   const temp = mkdtempSync(join(tmpdir(), "pressure-npm-"));
   const run = (command, args, cwd = temp) => execFileSync(command, args, {
     cwd, encoding: "utf8", timeout: 20_000,
+    env: { ...process.env, npm_config_cache: join(temp, "cache") },
   });
   try {
     const [pack] = JSON.parse(run("npm", ["pack", "--offline", "--json", "--ignore-scripts", "--pack-destination", temp], join(root, "wasm/js")));
