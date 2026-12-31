@@ -15,7 +15,7 @@ test("Given an npm archive, when installed outside the repo, then load() matches
   const temp = mkdtempSync(join(tmpdir(), "pressure-npm-"));
   const run = (command, args, cwd = temp) => execFileSync(command, args, {
     cwd, encoding: "utf8", timeout: 20_000,
-    env: { ...process.env, npm_config_cache: join(temp, "cache") },
+    env: { ...process.env, npm_config_cache: join(temp, "cache"), npm_config_update_notifier: "false" },
   });
   try {
     const [pack] = JSON.parse(run("npm", ["pack", "--offline", "--json", "--ignore-scripts", "--pack-destination", temp], join(root, "wasm/js")));
@@ -81,4 +81,40 @@ test("Given manual dispatch on a branch or tag, then the publish job is disabled
     assert.equal(enabled({ event_name: event, ref_type: type, ref_name: name },
       (value, prefix) => value.startsWith(prefix)), expected, `${event}: ${type} ${name}`);
   }
+});
+
+test("Given a browser module URL, then load fetches the adjacent wasm and reports HTTP errors", () => {
+  execFileSync(process.execPath, ["--experimental-vm-modules", "--input-type=module", "-e", `
+    import assert from "node:assert/strict";
+    import { readFileSync } from "node:fs";
+    import { createContext, SourceTextModule } from "node:vm";
+    const [runtimePath, wasmPath] = process.argv.slice(1);
+    const bytes = readFileSync(wasmPath);
+    let requests = 0;
+    const context = createContext({
+      URL, WebAssembly, ArrayBuffer, Uint8Array, DataView, TextEncoder, TextDecoder,
+      fetch: async (url) => {
+        assert.equal(url.href, "https://example.invalid/package/ricemath_pressure.wasm");
+        requests += 1;
+        return new Response(bytes);
+      },
+    });
+    const runtime = new SourceTextModule(readFileSync(runtimePath, "utf8"), {
+      context,
+      initializeImportMeta(meta) { meta.url = "https://example.invalid/package/runtime.js"; },
+    });
+    await runtime.link(() => { throw new Error("browser must not import Node modules"); });
+    await runtime.evaluate();
+    await runtime.namespace.load();
+    assert.equal(requests, 1);
+    assert.equal(runtime.namespace.wasm().rm_pressure_wasm_live_blocks(), 0);
+    await runtime.namespace.load(Promise.resolve(bytes));
+    await runtime.namespace.load(await WebAssembly.compile(bytes));
+    await runtime.namespace.load(new Response(bytes));
+    assert.equal(requests, 1, "explicit sources must not fetch");
+    context.fetch = async () => new Response("", { status: 404 });
+    await assert.rejects(runtime.namespace.load(), /module fetch failed \\(404\\)/);
+  `, join(root, "wasm/js/runtime.js"), join(root, "wasm/js/ricemath_pressure.wasm")], {
+    encoding: "utf8", timeout: 20_000, stdio: ["ignore", "pipe", "pipe"],
+  });
 });

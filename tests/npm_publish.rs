@@ -2,12 +2,12 @@
 use std::{fs, path::Path};
 
 fn workflow() -> Option<String> {
-    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/workflows");
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join(".github");
     if !folder.is_dir() {
-        eprintln!("npm workflow check skipped: no .github/workflows in crate archive");
+        eprintln!("npm workflow check skipped: no .github in crate archive");
         return None;
     }
-    Some(fs::read_to_string(folder.join("npm.yml")).expect("npm workflow must exist"))
+    Some(fs::read_to_string(folder.join("workflows/npm.yml")).expect("npm workflow must exist"))
 }
 
 #[test]
@@ -41,11 +41,14 @@ fn version_check_accepts_matching_tag_and_rejects_other_versions() {
         .split_once("        run: |\n")
         .expect("run script")
         .1;
-    let script: String = block
+    let mut script = String::new();
+    for line in block
         .lines()
         .take_while(|line| line.starts_with("          "))
-        .map(|line| format!("{}\n", line.trim_start()))
-        .collect();
+    {
+        script.push_str(line.trim_start());
+        script.push('\n');
+    }
     assert!(script.contains("exit 1"));
     for (reference, expected) in [
         (format!("npm-v{}", env!("CARGO_PKG_VERSION")), true),
