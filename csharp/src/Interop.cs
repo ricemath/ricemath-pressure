@@ -34,7 +34,8 @@ internal static unsafe class Interop
         string file = OperatingSystem.IsWindows() ? "ricemath_pressure_capi.dll"
             : OperatingSystem.IsMacOS() ? "libricemath_pressure_capi.dylib" : "libricemath_pressure_capi.so";
         string local = Path.Combine(AppContext.BaseDirectory, file);
-        return NativeLibrary.Load(File.Exists(local) ? local : file);
+        return File.Exists(local) ? NativeLibrary.Load(local)
+            : NativeLibrary.Load(LibraryName, assembly, path);
     }
 
     internal static string Text(byte* p, int max)
