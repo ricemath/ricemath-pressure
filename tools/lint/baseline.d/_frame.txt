@@ -24,6 +24,5 @@ src/uncertain.rs 3
 tests/cylinder.rs 6
 tests/external.rs 5
 tests/piping.rs 4
-tests/settings_rules.rs 1
 tests/thickness.rs 5
 wasm/tests/host.rs 3

@@ -18,10 +18,6 @@ fn err_of(text: &str) -> ricemath_pressure::ConfigError {
 }
 
 #[test]
-#[expect(
-    clippy::cognitive_complexity,
-    reason = "one test lists every error kind with its line and byte range"
-)]
 fn error_kinds_give_line_and_byte_range() {
     let t = "pressure:\n  constants.gravity: 1\n";
     let e = err_of(t);
@@ -55,7 +51,10 @@ fn error_kinds_give_line_and_byte_range() {
         &t[e.start as usize..e.end as usize],
         "constants.speed_of_light"
     );
+}
 
+#[test]
+fn structure_error_kinds_give_line_and_byte_range() {
     let t = "pressure:\npressure:\n";
     let e = err_of(t);
     assert_eq!((e.kind, e.line), (K::DuplicateSection, 2));
