@@ -53,6 +53,7 @@ t = 8.599 mm +/- 0.434 mm
 
 See [docs/pages/functions.md](docs/pages/functions.md) for the types and each function, with units and range.
 The settings are in [docs/pages/settings.md](docs/pages/settings.md).
+For common tasks, start with the [calculation guides](docs/guide/index.md).
 
 ## Release notes
 
