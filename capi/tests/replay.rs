@@ -2,7 +2,7 @@
 //! must give the same bits as the Rust call, and the same status for an invalid input. The
 //! modules `cylinder` and `thickness` have no `_with` calls: no function takes a settings block.
 
-type TestResult<T> = Result<T, Box<dyn std::error::Error>>;
+type TestResult<T> = Result<T, Box<dyn core::error::Error>>;
 type CallOutput = (Vec<&'static str>, Pair);
 type Row = (String, String, Vec<f64>, Vec<(String, f64)>);
 type Case = (String, String, String, Vec<f64>, Vec<(String, f64)>);
@@ -727,7 +727,7 @@ fn rows(path: &str) -> TestResult<Vec<Row>> {
             .split(';')
             .map(str::parse)
             .collect::<Result<_, _>>()?;
-        let key = format!("{}|{}|{}", function, case, option);
+        let key = format!("{function}|{case}|{option}");
         let row = (output.to_string(), value.parse()?);
         if let Some(last) = cases.last_mut() {
             if last.0 == key {
@@ -814,8 +814,8 @@ fn an_unnamed_enum_value_and_a_null_output_are_errors() {
     let mut d = core::mem::MaybeUninit::<rm_pressure_detail>::zeroed();
     let mut o = 0.0;
     // SAFETY: `o` and `d` are writable.
-    
-        let st = 
+
+    let st = 
             // SAFETY: pointers are null or refer to live values with the required lengths.
             unsafe { rm_pressure_thin_wall_required_thickness(
             1e6,
@@ -826,12 +826,16 @@ fn an_unnamed_enum_value_and_a_null_output_are_errors() {
             &raw mut o,
             d.as_mut_ptr(),
         ) };
-        assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
-        assert_eq!({
+    assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
+    assert_eq!(
+        {
             // SAFETY: the preceding call initialized the detail on this error path.
             unsafe { d.assume_init() }
-        }.argument[..5], *b"shape");
-        let st = 
+        }
+        .argument[..5],
+        *b"shape"
+    );
+    let st = 
             // SAFETY: pointers are null or refer to live values with the required lengths.
             unsafe { rm_pressure_thick_cylinder_axial_stress(
             1e6,
@@ -843,8 +847,8 @@ fn an_unnamed_enum_value_and_a_null_output_are_errors() {
             &raw mut o,
             null_mut(),
         ) };
-        assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
-        let st = 
+    assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
+    let st = 
             // SAFETY: pointers are null or refer to live values with the required lengths.
             unsafe { rm_pressure_flat_circular_cover_thickness(
             1e6,
@@ -856,11 +860,11 @@ fn an_unnamed_enum_value_and_a_null_output_are_errors() {
             &raw mut o,
             null_mut(),
         ) };
-        assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
-        let st = 
+    assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
+    let st = 
             // SAFETY: pointers are null or refer to live values with the required lengths.
             unsafe { rm_pressure_lame_hoop_stress(1e6, 0.0, 0.5, 1.0, 0.7, null_mut(), d.as_mut_ptr()) };
-        assert_eq!(st, RM_PRESSURE_ERR_NULL_POINTER);
-    
+    assert_eq!(st, RM_PRESSURE_ERR_NULL_POINTER);
+
     assert_eq!(o.to_bits(), 0);
 }

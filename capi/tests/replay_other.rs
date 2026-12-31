@@ -3,7 +3,7 @@
 //! same status for an invalid input. These modules use no setting, so there are no `_with` calls; a
 //! changed criterion changes the result of the C call as it does in Rust.
 
-type TestResult<T> = Result<T, Box<dyn std::error::Error>>;
+type TestResult<T> = Result<T, Box<dyn core::error::Error>>;
 type CallOutput = (Vec<&'static str>, Pair);
 type Row = (String, String, Vec<f64>, Vec<(String, f64)>);
 type Case = (String, String, String, Vec<f64>, Vec<(String, f64)>);
@@ -525,7 +525,7 @@ fn rows(path: &str) -> TestResult<Vec<Row>> {
             .split(';')
             .map(str::parse)
             .collect::<Result<_, _>>()?;
-        let key = format!("{}|{}|{}", function, case, option);
+        let key = format!("{function}|{case}|{option}");
         let row = (output.to_string(), value.parse()?);
         if let Some(last) = cases.last_mut() {
             if last.0 == key {
@@ -678,40 +678,41 @@ fn a_changed_criterion_changes_the_result_as_in_rust_and_an_unnamed_one_is_an_er
     let mut a = 0.0;
     let mut b = 0.0;
     // SAFETY: `a` and `b` are writable and a NULL detail is allowed.
-    
-        assert_eq!(
-            
-            // SAFETY: pointers are null or refer to live values with the required lengths.
-            unsafe { rm_pressure_full_yield_pressure(
+
+    assert_eq!(
+        // SAFETY: pointers are null or refer to live values with the required lengths.
+        unsafe {
+            rm_pressure_full_yield_pressure(
                 0.1,
                 0.25,
                 250e6,
                 RM_PRESSURE_CRITERION_TRESCA,
                 &raw mut a,
-                null_mut()
-            ) },
-            0
-        );
-        assert_eq!(
-            
-            // SAFETY: pointers are null or refer to live values with the required lengths.
-            unsafe { rm_pressure_full_yield_pressure(
+                null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(
+        // SAFETY: pointers are null or refer to live values with the required lengths.
+        unsafe {
+            rm_pressure_full_yield_pressure(
                 0.1,
                 0.25,
                 250e6,
                 RM_PRESSURE_CRITERION_VON_MISES_CLOSED_ENDS,
                 &raw mut b,
-                null_mut()
-            ) },
-            0
-        );
-        assert_eq!(
-            
-            // SAFETY: pointers are null or refer to live values with the required lengths.
-            unsafe { rm_pressure_full_yield_pressure(0.1, 0.25, 250e6, 9, &raw mut b, null_mut()) },
-            RM_PRESSURE_ERR_OUT_OF_RANGE
-        );
-    
+                null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(
+        // SAFETY: pointers are null or refer to live values with the required lengths.
+        unsafe { rm_pressure_full_yield_pressure(0.1, 0.25, 250e6, 9, &raw mut b, null_mut()) },
+        RM_PRESSURE_ERR_OUT_OF_RANGE
+    );
+
     assert_eq!(
         a.to_bits(),
         limit::full_yield_pressure(0.1, 0.25, 250e6, Criterion::Tresca)
