@@ -234,7 +234,6 @@ if ! command -v dotnet >/dev/null 2>&1; then
     exit 1
 fi
 python3 -I tools/gen_csharp.py --check
-dotnet format csharp/tests/Ricemath.Pressure.Tests.csproj --verify-no-changes --exclude csharp/generated
 dotnet build csharp/tests/Ricemath.Pressure.Tests.csproj -warnaserror --nologo -v q
 RICEMATH_PRESSURE_LIB="$PWD/target/debug/libricemath_pressure_capi.so" dotnet run --no-build --project csharp/tests
 step "MATLAB: package, generated files, MEX build, Octave tests, user page"
@@ -287,15 +286,13 @@ for tool in gfortran fpm perl prove perlcritic perltidy; do
 done
 python3 -I tools/gen_fortran.py --check
 (cd fortran && fpm test --flag "-std=f2018 -Wall -Wextra -Werror" --link-flag "-L$PWD/../target/debug -Wl,-rpath,$PWD/../target/debug")
-step "Perl: package, tools, perlcritic, perltidy, prove"
+step "Perl: package, tools, perltidy, prove (perlcritic: tools/lint.sh)"
 if ! perl -MFFI::Platypus -MTest2::V0 -e1 2>/dev/null; then
     echo "gate: missing Perl module: FFI::Platypus or Test2::V0" >&2
     exit 1
 fi
 (
     cd perl
-    perlcritic --profile .perlcriticrc lib t/lib Makefile.PL
-    perlcritic --profile .perlcriticrc --exclude Modules:: t/*.t
     # The generated file is not formatted by hand; the other files must equal their perltidy output.
     for f in lib/Math/RiceMath/Pressure.pm lib/Math/RiceMath/Pressure/Error.pm lib/Math/RiceMath/Pressure/Settings.pm \
         t/*.t t/lib/PressureTest.pm Makefile.PL; do
@@ -324,7 +321,7 @@ python3 -I tools/gen_excel_xll.py --check
 sh excel-xll/build.sh
 target/excel-xll/replay .
 python3 -I tools/check_excel_xll_readme.py
-step "Go: library, gofmt, go vet, golangci-lint, go test -race"
+step "Go: library, go test -race (lint: tools/lint.sh)"
 for tool in go golangci-lint; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "gate: missing tool: $tool" >&2
@@ -332,11 +329,7 @@ for tool in go golangci-lint; do
     fi
 done
 python3 -I tools/gen_go_forms.py --check
-if [ -n "$(gofmt -l go)" ]; then
-    echo "gate: gofmt differs in go/" >&2
-    exit 1
-fi
-(cd go && go vet ./... && golangci-lint run --config .golangci.yml ./... && go test -race -count=1 ./...)
+(cd go && go test -race -count=1 ./...)
 step "Ada: library, build (warnings are errors), AUnit tests"
 for tool in gprbuild gnatmake; do
     if ! command -v "$tool" >/dev/null 2>&1; then

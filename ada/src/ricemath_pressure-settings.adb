@@ -481,6 +481,8 @@ package body Ricemath_Pressure.Settings is
       Stop  : Natural;
    end record;
 
+   pragma Annotate (Gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity",
+                    "one table-driven reader of all settings keys; a split would hide its form");
    procedure Apply_Yaml (Item : in out Settings; Text : String; Result : out Apply_Result) is
       Entries      : Entry_Vectors.Vector;
       Seen_Keys    : Unbounded_String;      --  keys, each one with a LF after it
@@ -678,6 +680,7 @@ package body Ricemath_Pressure.Settings is
       end if;
       Result := Apply_Entries (Item, Entries);
    end Apply_Yaml;
+   pragma Annotate (Gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 
    ---------------------------------------------------------------------------
    --  The .env form
@@ -803,6 +806,7 @@ package body Ricemath_Pressure.Settings is
       Apply_Yaml (Item, To_String (Text), Result);
    exception
       when Ada.Text_IO.Name_Error | Ada.Text_IO.Use_Error | Ada.Text_IO.Status_Error | Ada.Text_IO.Data_Error =>
+         Item := Defaults;
          Result := (Status => Failure (Bad_Setting, "path", "the file cannot be read"), Error => <>, Applied => 0);
    end From_File;
 

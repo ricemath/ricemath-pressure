@@ -1,0 +1,1 @@
+- `tools/lint.sh` lints the languages other than Rust and Python (no argument: the languages this branch changed; `--all`: every language; `--list`). A missing tool is an error. `ada/gnatcheck.rules` holds the Ada rules. The gate runs `sh tools/lint.sh --all` (`tools/gate.d/05-lint.sh`) and tests the script in a temporary repository (`tools/gate.d/06-lint-test.sh`).
