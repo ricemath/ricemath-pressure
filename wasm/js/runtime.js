@@ -1,5 +1,5 @@
 // Runtime of @ricemath/pressure: memory of the caller, errors and the generic call.
-// The package reads no file and no environment. Call `init(source)` once before any other call.
+// Call `load()` once before any other call; explicit module bytes are also accepted.
 
 const KINDS = {
   1: "OutOfRange", 2: "NotFinite", 3: "BadSetting", 10: "BadStdDev", 11: "BadCorrelation",
@@ -37,15 +37,26 @@ export const wasm = () => {
   if (X === null) throw new Error("@ricemath/pressure: call init() first");
   return X;
 };
-/** Loads the module from bytes, a `WebAssembly.Module` or a `Response`. */
+/** Loads the adjacent module by default, or bytes, a `WebAssembly.Module` or a `Response`. */
 export async function init(source) {
-  const s = await source;
+  let s = await source;
+  if (s === undefined) {
+    const url = new URL("./ricemath_pressure.wasm", import.meta.url);
+    if (url.protocol === "file:") {
+      const { readFile } = await import("node:fs/promises");
+      s = await readFile(url);
+    } else {
+      s = await fetch(url);
+      if (!s.ok) throw new Error(`@ricemath/pressure: module fetch failed (${s.status})`);
+    }
+  }
   let module = s;
   if (!(s instanceof WebAssembly.Module)) {
     module = await WebAssembly.compile(typeof s.arrayBuffer === "function" && !(s instanceof ArrayBuffer) && !ArrayBuffer.isView(s) ? await s.arrayBuffer() : s);
   }
   X = (await WebAssembly.instantiate(module, {})).exports;
 }
+export const load = init;
 export const view = () => new DataView(wasm().memory.buffer);
 export const bytes = () => new Uint8Array(wasm().memory.buffer);
 

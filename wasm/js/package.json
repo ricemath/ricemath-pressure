@@ -6,18 +6,40 @@
   "main": "index.js",
   "types": "index.d.ts",
   "exports": {
-    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
     "./ricemath_pressure.wasm": "./ricemath_pressure.wasm"
   },
   "license": "MIT OR Apache-2.0",
-  "repository": "https://github.com/ricemath/ricemath-pressure",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-pressure.git",
+    "directory": "wasm/js"
+  },
   "sideEffects": false,
-  "private": true,
   "files": [
-    "index.js", "index.d.ts", "runtime.js", "settings.js", "functions.js", "functions.d.ts",
-    "types.d.ts", "ricemath_pressure.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"
+    "index.js",
+    "index.d.ts",
+    "runtime.js",
+    "settings.js",
+    "functions.js",
+    "functions.d.ts",
+    "types.d.ts",
+    "ricemath_pressure.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
   ],
   "scripts": {
     "test": "node --test test/"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

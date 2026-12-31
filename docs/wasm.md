@@ -35,6 +35,15 @@ each call: the memory can grow.
 
 ## JavaScript package
 
-`wasm/js/` is the package `@ricemath/pressure` (not published). `sh wasm/build.sh` also copies the `.wasm` file there. The functions `wasm/js/functions.js` and `functions.d.ts` are written by `python3 -I tools/gen_js.py` from `capi/include/ricemath_pressure.h`; the gate fails when they differ. The gate checks the types with `tsc -p wasm/js` (strict mode), runs `node --test wasm/js/test/package.test.mjs` and compares the output of the example in `wasm/js/README.md` (`node wasm/js/test/readme.mjs`). The user page is `wasm/js/README.md`.
+`wasm/js/` is the package `@ricemath/pressure` (not published).
+`sh wasm/build.sh` copies the `.wasm` file and licence files there.
+Install with `npm install @ricemath/pressure`, then call `await load()` from the
+package before a calculation. Node reads the adjacent module; browsers fetch it.
+You can also pass bytes to `load(source)` or `init(source)`.
+
+The functions `wasm/js/functions.js` and `functions.d.ts` are written by
+`python3 -I tools/gen_js.py` from `capi/include/ricemath_pressure.h`.
+See `wasm/js/README.md` for the calls, settings and an example.
+
 
 Left out: the plain calls have no `_with` form because the C library has none; the functions do not take a `Settings` object.

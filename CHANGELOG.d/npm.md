@@ -1,0 +1,1 @@
+- Prepare the npm archive with its WebAssembly module, default `load()` and `init()` calls, and trusted publishing for version tags; manual workflow runs only check a dry run.
