@@ -2,7 +2,7 @@
 //! the uncertainty rules and a fixed-seed Monte Carlo test.
 
 type FixtureOutput = (Vec<f64>, Vec<(f64, Vec<f64>)>);
-type FixtureCase = (String, String, Vec<f64>, Vec<(String, f64, Vec<f64>)>);
+type FixtureCase = (String, Vec<f64>, Vec<(String, f64, Vec<f64>)>);
 
 use ricemath_pressure::piping::*;
 use ricemath_pressure::{Error, Measured, UncertainError, WarningKind};
@@ -43,18 +43,6 @@ fn run_group_0(function: &str, x: &[f64]) -> FixtureOutput {
             )
         }};
     }
-    macro_rules! multi {
-        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
-            let p = $prop.unwrap();
-            let q = $plain.unwrap();
-            let mut plain = vec![];
-            let mut rows = vec![];
-            let mut k = 0;
-            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
-            let _ = k;
-            (plain, rows)
-        }};
-    }
     match function {
         "pipe_pressure_thickness" => single!(
             pipe_pressure_thickness(x[0], x[1], x[2]),
@@ -89,18 +77,6 @@ fn run_group_1(function: &str, x: &[f64]) -> FixtureOutput {
             )
         }};
     }
-    macro_rules! multi {
-        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
-            let p = $prop.unwrap();
-            let q = $plain.unwrap();
-            let mut plain = vec![];
-            let mut rows = vec![];
-            let mut k = 0;
-            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
-            let _ = k;
-            (plain, rows)
-        }};
-    }
     match function {
         "pipe_thickness_with_allowances" => single!(
             pipe_thickness_with_allowances(x[0], x[1]),
@@ -133,18 +109,6 @@ fn run_group_2(function: &str, x: &[f64]) -> FixtureOutput {
                 vec![$plain.unwrap()],
                 vec![(p.output.value, p.gradient.to_vec())],
             )
-        }};
-    }
-    macro_rules! multi {
-        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
-            let p = $prop.unwrap();
-            let q = $plain.unwrap();
-            let mut plain = vec![];
-            let mut rows = vec![];
-            let mut k = 0;
-            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
-            let _ = k;
-            (plain, rows)
         }};
     }
     match function {
@@ -231,18 +195,6 @@ fn run_group_4(function: &str, x: &[f64]) -> FixtureOutput {
             )
         }};
     }
-    macro_rules! multi {
-        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
-            let p = $prop.unwrap();
-            let q = $plain.unwrap();
-            let mut plain = vec![];
-            let mut rows = vec![];
-            let mut k = 0;
-            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
-            let _ = k;
-            (plain, rows)
-        }};
-    }
     match function {
         "saddle_shear_stress" => single!(
             saddle_shear_stress(x[0], x[1], x[2]),
@@ -262,7 +214,7 @@ fn close(a: f64, b: f64, floor: f64, what: &str) {
 #[test]
 fn fixtures_values_and_derivatives_match_the_oracle() {
     let text = std::fs::read_to_string("tests/data/piping.tsv").unwrap();
-    let mut cases: Vec<(String, Vec<f64>, Vec<(String, f64, Vec<f64>)>)> = vec![];
+    let mut cases: Vec<FixtureCase> = vec![];
     for line in text.lines().skip(1) {
         let c: Vec<&str> = line.split('\t').collect();
         let x: Vec<f64> = c[3].split(';').map(|v| v.parse().unwrap()).collect();

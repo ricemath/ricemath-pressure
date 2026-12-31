@@ -32,7 +32,7 @@ fn run(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
     }
 }
 
-fn run_group_0(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
+fn run_group_0(function: &str, _opt: &str, x: &[f64]) -> FixtureOutput {
     let z = |n: usize| vec![0.0; n];
     macro_rules! arr {
         ($n:literal) => {{
@@ -209,23 +209,13 @@ fn run_group_2(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
     }
 }
 
-fn run_group_3(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
+fn run_group_3(function: &str, _opt: &str, x: &[f64]) -> FixtureOutput {
     let z = |n: usize| vec![0.0; n];
     macro_rules! arr {
         ($n:literal) => {{
             let mut a = [0.0; $n];
             a.copy_from_slice(x);
             a
-        }};
-    }
-    macro_rules! single {
-        ($plain:expr, $prop:expr, $n:literal) => {{
-            let p = $prop.unwrap();
-            let _ = $n;
-            (
-                vec![$plain.unwrap()],
-                vec![(p.output.value, p.gradient.to_vec())],
-            )
         }};
     }
     macro_rules! multi {

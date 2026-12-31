@@ -38,7 +38,7 @@ fn run(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
     }
 }
 
-fn run_group_0(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
+fn run_group_0(function: &str, _opt: &str, x: &[f64]) -> FixtureOutput {
     macro_rules! arr {
         ($n:literal) => {{
             let mut a = [0.0; $n];
@@ -55,37 +55,9 @@ fn run_group_0(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
             )
         }};
     }
-    macro_rules! multi {
-        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
-            let p = $prop.unwrap();
-            let q = $plain.unwrap();
-            let mut plain = vec![];
-            let mut rows = vec![];
-            let mut k = 0;
-            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
-            let _ = k;
-            (plain, rows)
-        }};
-    }
     macro_rules! four {
         ($f:ident, $fp:ident) => {
             single!($f(x[0], x[1], x[2], x[3]), $fp(&arr!(4), &[0.0; 4], None))
-        };
-    }
-    macro_rules! five {
-        ($f:ident, $fp:ident) => {
-            single!(
-                $f(x[0], x[1], x[2], x[3], x[4]),
-                $fp(&arr!(5), &[0.0; 5], None)
-            )
-        };
-    }
-    macro_rules! cover {
-        ($f:ident, $fp:ident) => {
-            single!(
-                $f(x[0], x[1], x[2], x[3], x[4], edge_of(opt)),
-                $fp(&arr!(5), &[0.0; 5], None, edge_of(opt))
-            )
         };
     }
     match function {
@@ -100,7 +72,7 @@ fn run_group_0(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
     }
 }
 
-fn run_group_1(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
+fn run_group_1(function: &str, _opt: &str, x: &[f64]) -> FixtureOutput {
     macro_rules! arr {
         ($n:literal) => {{
             let mut a = [0.0; $n];
@@ -117,37 +89,9 @@ fn run_group_1(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
             )
         }};
     }
-    macro_rules! multi {
-        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
-            let p = $prop.unwrap();
-            let q = $plain.unwrap();
-            let mut plain = vec![];
-            let mut rows = vec![];
-            let mut k = 0;
-            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
-            let _ = k;
-            (plain, rows)
-        }};
-    }
     macro_rules! four {
         ($f:ident, $fp:ident) => {
             single!($f(x[0], x[1], x[2], x[3]), $fp(&arr!(4), &[0.0; 4], None))
-        };
-    }
-    macro_rules! five {
-        ($f:ident, $fp:ident) => {
-            single!(
-                $f(x[0], x[1], x[2], x[3], x[4]),
-                $fp(&arr!(5), &[0.0; 5], None)
-            )
-        };
-    }
-    macro_rules! cover {
-        ($f:ident, $fp:ident) => {
-            single!(
-                $f(x[0], x[1], x[2], x[3], x[4], edge_of(opt)),
-                $fp(&arr!(5), &[0.0; 5], None, edge_of(opt))
-            )
         };
     }
     match function {
@@ -160,7 +104,7 @@ fn run_group_1(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
     }
 }
 
-fn run_group_2(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
+fn run_group_2(function: &str, _opt: &str, x: &[f64]) -> FixtureOutput {
     macro_rules! arr {
         ($n:literal) => {{
             let mut a = [0.0; $n];
@@ -189,24 +133,11 @@ fn run_group_2(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
             (plain, rows)
         }};
     }
-    macro_rules! four {
-        ($f:ident, $fp:ident) => {
-            single!($f(x[0], x[1], x[2], x[3]), $fp(&arr!(4), &[0.0; 4], None))
-        };
-    }
     macro_rules! five {
         ($f:ident, $fp:ident) => {
             single!(
                 $f(x[0], x[1], x[2], x[3], x[4]),
                 $fp(&arr!(5), &[0.0; 5], None)
-            )
-        };
-    }
-    macro_rules! cover {
-        ($f:ident, $fp:ident) => {
-            single!(
-                $f(x[0], x[1], x[2], x[3], x[4], edge_of(opt)),
-                $fp(&arr!(5), &[0.0; 5], None, edge_of(opt))
             )
         };
     }
@@ -228,7 +159,7 @@ fn run_group_2(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
     }
 }
 
-fn run_group_3(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
+fn run_group_3(function: &str, _opt: &str, x: &[f64]) -> FixtureOutput {
     macro_rules! arr {
         ($n:literal) => {{
             let mut a = [0.0; $n];
@@ -257,24 +188,11 @@ fn run_group_3(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
             (plain, rows)
         }};
     }
-    macro_rules! four {
-        ($f:ident, $fp:ident) => {
-            single!($f(x[0], x[1], x[2], x[3]), $fp(&arr!(4), &[0.0; 4], None))
-        };
-    }
     macro_rules! five {
         ($f:ident, $fp:ident) => {
             single!(
                 $f(x[0], x[1], x[2], x[3], x[4]),
                 $fp(&arr!(5), &[0.0; 5], None)
-            )
-        };
-    }
-    macro_rules! cover {
-        ($f:ident, $fp:ident) => {
-            single!(
-                $f(x[0], x[1], x[2], x[3], x[4], edge_of(opt)),
-                $fp(&arr!(5), &[0.0; 5], None, edge_of(opt))
             )
         };
     }
@@ -321,19 +239,6 @@ fn run_group_4(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
             (plain, rows)
         }};
     }
-    macro_rules! four {
-        ($f:ident, $fp:ident) => {
-            single!($f(x[0], x[1], x[2], x[3]), $fp(&arr!(4), &[0.0; 4], None))
-        };
-    }
-    macro_rules! five {
-        ($f:ident, $fp:ident) => {
-            single!(
-                $f(x[0], x[1], x[2], x[3], x[4]),
-                $fp(&arr!(5), &[0.0; 5], None)
-            )
-        };
-    }
     macro_rules! cover {
         ($f:ident, $fp:ident) => {
             single!(
@@ -360,21 +265,12 @@ fn run_group_4(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
     }
 }
 
-fn run_group_5(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
+fn run_group_5(function: &str, _opt: &str, x: &[f64]) -> FixtureOutput {
     macro_rules! arr {
         ($n:literal) => {{
             let mut a = [0.0; $n];
             a.copy_from_slice(x);
             a
-        }};
-    }
-    macro_rules! single {
-        ($plain:expr, $prop:expr) => {{
-            let p = $prop.unwrap();
-            (
-                vec![$plain.unwrap()],
-                vec![(p.output.value, p.gradient.to_vec())],
-            )
         }};
     }
     macro_rules! multi {
@@ -388,27 +284,6 @@ fn run_group_5(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
             let _ = k;
             (plain, rows)
         }};
-    }
-    macro_rules! four {
-        ($f:ident, $fp:ident) => {
-            single!($f(x[0], x[1], x[2], x[3]), $fp(&arr!(4), &[0.0; 4], None))
-        };
-    }
-    macro_rules! five {
-        ($f:ident, $fp:ident) => {
-            single!(
-                $f(x[0], x[1], x[2], x[3], x[4]),
-                $fp(&arr!(5), &[0.0; 5], None)
-            )
-        };
-    }
-    macro_rules! cover {
-        ($f:ident, $fp:ident) => {
-            single!(
-                $f(x[0], x[1], x[2], x[3], x[4], edge_of(opt)),
-                $fp(&arr!(5), &[0.0; 5], None, edge_of(opt))
-            )
-        };
     }
     match function {
         "flange_bolt_loads" => multi!(
