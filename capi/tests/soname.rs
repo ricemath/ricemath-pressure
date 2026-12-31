@@ -2,6 +2,7 @@
 //! keeps only the short name. Needs `cargo build -p ricemath-pressure-capi` first.
 #![cfg(target_os = "linux")]
 
+use std::io::Write;
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -29,7 +30,9 @@ fn library_path() -> Result<Option<PathBuf>, String> {
     }
     let cross = env!("RM_CAPI_BUILD_HOST") != triple;
     if cfg!(target_env = "musl") || cross {
-        println!(
+        // Written through io::Write so the test output stays one line without a print macro.
+        let _ = writeln!(
+            std::io::stderr(),
             "soname: no shared library for target {triple} (musl or cross build), test skipped"
         );
         return Ok(None);
