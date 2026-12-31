@@ -38,6 +38,7 @@ public readonly record struct SustainedCheckUncertain(Uncertain Ratio, Uncertain
 /// <summary>Uncertain form of <see cref="SaddleMoments"/>.</summary>
 public readonly record struct SaddleMomentsUncertain(Uncertain Midspan, Uncertain Saddle);
 
+/// <summary>Pressure vessel and piping formulas in SI units.</summary>
 public static unsafe partial class Pressure
 {
     /// <summary>C function rm_pressure_thin_wall_membrane_stresses.</summary>

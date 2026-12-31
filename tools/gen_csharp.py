@@ -101,7 +101,7 @@ def gen_types(structs, defines, errors):
     for g in GROUPS:
         o.append(fmt("/// <summary>Enum of the C library: %s.</summary>\npublic enum %s\n{\n", GROUP_NAME[g], GROUP_NAME[g]))
         for nm, v in defines[g]:
-            o.append(fmt("    %s = %d,\n", pascal(nm), v))
+            o.append(fmt("    /// <summary>The %s option.</summary>\n    %s = %d,\n", nm.lower().replace("_", " "), pascal(nm), v))
         o.append("}\n\n")
     for name, fields in structs.items():
         if name in SKIP_STRUCTS:
@@ -254,7 +254,7 @@ def gen_functions(structs, funcs):
             done.add(c.rec)
             o.append(fmt("/// <summary>Uncertain form of <see cref=\"%s\"/>.</summary>\npublic readonly record struct %sUncertain(%s);\n\n",
                          pascal(c.rec), pascal(c.rec), ", ".join(fmt("Uncertain %s", pascal(x)) for x in c.names)))
-    o.append("public static unsafe partial class Pressure\n{\n")
+    o.append("/// <summary>Pressure vessel and piping formulas in SI units.</summary>\npublic static unsafe partial class Pressure\n{\n")
     for c in ctxs:
         if c.kind == "plain":
             text, body, doubles = gen_plain(c, structs)
