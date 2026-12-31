@@ -23,11 +23,27 @@ fn index_links_at_least_four_complete_guides() {
         .skip(1)
         .filter_map(|part| part.split_once(')'))
         .map(|(target, _)| target)
-        .filter(|target| target.ends_with(".md") && !target.contains('/'))
+        .filter(|target| {
+            Path::new(target)
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("md"))
+                && !target.contains('/')
+        })
         .collect::<std::collections::BTreeSet<_>>()
         .into_iter()
         .collect();
-    assert!(guides.len() >= 4, "index needs at least four guides");
+    assert!(
+        (4..=8).contains(&guides.len()),
+        "index needs four to eight guides"
+    );
+    assert!(index.contains("## Which function do I need?"));
+    assert!(index.contains("](use-numbers-with-uncertainty.md)"));
+    let readme = fs::read_to_string(root.join("README.md")).expect("README");
+    let install = readme.find("## Install").expect("install heading");
+    let link = readme
+        .find("](docs/guide/index.md)")
+        .expect("README guide link");
+    assert!(link > install, "guide link follows Install");
     for guide in guides {
         let text = fs::read_to_string(root.join("docs/guide").join(guide)).expect("linked guide");
         for required in [
@@ -199,7 +215,18 @@ fn wrong_guide_results_fail_for_both_languages() {
     let page = fs::read_to_string(root.join("docs/guide/size-a-cylinder-wall.md")).expect("guide");
     let mut checked = Vec::new();
     for mut example in examples(&page) {
-        example.expected.push_str("wrong\n");
+        let first_digit = example
+            .expected
+            .find(|ch: char| ch.is_ascii_digit())
+            .expect("numeric result");
+        let digit = example
+            .expected
+            .get(first_digit..=first_digit)
+            .expect("digit");
+        let wrong = if digit == "9" { "0" } else { "9" };
+        example
+            .expected
+            .replace_range(first_digit..=first_digit, wrong);
         let result = check_example(&root, &example, &folder);
         assert!(
             result.is_err_and(|error| error.starts_with("got ")),

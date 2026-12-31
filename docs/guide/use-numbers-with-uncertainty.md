@@ -4,9 +4,7 @@ Use a measured value and its standard deviation to carry input uncertainty into 
 Rust uses the `_u` function. Python accepts `Measured` under the plain function name.
 
 ## Example
-
 Rust:
-
 ```rust
 use ricemath_pressure::{Measured, UncertainError};
 use ricemath_pressure::thickness::cylinder_thickness_hoop_u;
@@ -25,7 +23,6 @@ wall = 8.599083 +/- 0.434055 mm
 ```
 
 Python (install [pyrmathpressure](../../python/README.md)):
-
 ```python
 import pyrmathpressure as rm
 wall = rm.cylinder_thickness_hoop(rm.Measured(2e6, 1e5),
