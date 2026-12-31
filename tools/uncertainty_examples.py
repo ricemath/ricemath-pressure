@@ -3,9 +3,9 @@
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
+from importlib import import_module
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,19 +14,8 @@ LIB = ROOT / "target/debug"
 
 def run(args: list[str], cwd: Path, env: dict[str, str]) -> str:
     """Run one build or program, keeping build chatter off the example's stdout."""
-    result = subprocess.run(
-        ["/usr/bin/nice", "-n", "10", *args],
-        cwd=cwd,
-        env=env,
-        text=True,
-        capture_output=True,
-        check=False,
-        timeout=55,
-    )
-    if result.returncode:
-        message = f"{args[0]} failed:\n{result.stdout}\n{result.stderr}"
-        raise RuntimeError(message)
-    return result.stdout
+    runner = import_module("document_examples")
+    return runner.run_program(args, cwd, env)
 
 
 def example_c(language: str, code: str, work: Path, env: dict[str, str]) -> str:
@@ -93,12 +82,11 @@ def example_c(language: str, code: str, work: Path, env: dict[str, str]) -> str:
     return run(command, work, env)
 
 
-def example_go(language: str, code: str, work: Path, env: dict[str, str]) -> str:
+def example_go(_language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented go snippet."""
     source = work / "guide"
-    binary = work / "guide-bin"
-    static = str(LIB / "libricemath_pressure_capi.a")
-    link = [static, "-lpthread", "-ldl", "-lm"]
+    work / "guide-bin"
+    str(LIB / "libricemath_pressure_capi.a")
     command = None
     (work / "go.mod").write_text(
         "module guide\ngo 1.23\nrequire github.com/ricemath/ricemath-pressure/go v0.0.0\n"
@@ -113,12 +101,11 @@ def example_go(language: str, code: str, work: Path, env: dict[str, str]) -> str
     return run(command, work, env)
 
 
-def example_php(language: str, code: str, work: Path, env: dict[str, str]) -> str:
+def example_php(_language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented php snippet."""
     source = work / "guide"
-    binary = work / "guide-bin"
-    static = str(LIB / "libricemath_pressure_capi.a")
-    link = [static, "-lpthread", "-ldl", "-lm"]
+    work / "guide-bin"
+    str(LIB / "libricemath_pressure_capi.a")
     command = None
     source = source.with_suffix(".php")
     source.write_text(code, encoding="utf-8")
@@ -126,12 +113,11 @@ def example_php(language: str, code: str, work: Path, env: dict[str, str]) -> st
     return run(command, work, env)
 
 
-def example_perl(language: str, code: str, work: Path, env: dict[str, str]) -> str:
+def example_perl(_language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented perl snippet."""
     source = work / "guide"
-    binary = work / "guide-bin"
-    static = str(LIB / "libricemath_pressure_capi.a")
-    link = [static, "-lpthread", "-ldl", "-lm"]
+    work / "guide-bin"
+    str(LIB / "libricemath_pressure_capi.a")
     command = None
     source = source.with_suffix(".pl")
     source.write_text(code, encoding="utf-8")
@@ -142,9 +128,8 @@ def example_perl(language: str, code: str, work: Path, env: dict[str, str]) -> s
 def example_java(language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented java, kotlin snippet."""
     source = work / "guide"
-    binary = work / "guide-bin"
-    static = str(LIB / "libricemath_pressure_capi.a")
-    link = [static, "-lpthread", "-ldl", "-lm"]
+    work / "guide-bin"
+    str(LIB / "libricemath_pressure_capi.a")
     command = None
     classes = work / "classes"
     classes.mkdir()
@@ -194,9 +179,8 @@ def example_java(language: str, code: str, work: Path, env: dict[str, str]) -> s
 def example_csharp(language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented csharp, vb snippet."""
     source = work / "guide"
-    binary = work / "guide-bin"
-    static = str(LIB / "libricemath_pressure_capi.a")
-    link = [static, "-lpthread", "-ldl", "-lm"]
+    work / "guide-bin"
+    str(LIB / "libricemath_pressure_capi.a")
     command = None
     suffix = "cs" if language == "csharp" else "vb"
     source = work / ("Guide." + suffix)
@@ -219,12 +203,11 @@ def example_csharp(language: str, code: str, work: Path, env: dict[str, str]) ->
     return run(command, work, env)
 
 
-def example_swift(language: str, code: str, work: Path, env: dict[str, str]) -> str:
+def example_swift(_language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented swift snippet."""
     source = work / "guide"
     binary = work / "guide-bin"
-    static = str(LIB / "libricemath_pressure_capi.a")
-    link = [static, "-lpthread", "-ldl", "-lm"]
+    str(LIB / "libricemath_pressure_capi.a")
     command = None
     module = work / "module"
     module.mkdir()
@@ -279,12 +262,11 @@ def example_swift(language: str, code: str, work: Path, env: dict[str, str]) -> 
     return run(command, work, env)
 
 
-def example_js(language: str, code: str, work: Path, env: dict[str, str]) -> str:
+def example_js(_language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented js snippet."""
     source = work / "guide"
-    binary = work / "guide-bin"
-    static = str(LIB / "libricemath_pressure_capi.a")
-    link = [static, "-lpthread", "-ldl", "-lm"]
+    work / "guide-bin"
+    str(LIB / "libricemath_pressure_capi.a")
     command = None
     source = source.with_suffix(".mjs")
     source.write_text(
@@ -346,10 +328,10 @@ def example_excel(language: str, code: str, work: Path, env: dict[str, str]) -> 
     return run(command, work, env)
 
 
-def example_matlab(language: str, code: str, work: Path, env: dict[str, str]) -> str:
+def example_matlab(_language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented matlab snippet."""
     source = work / "guide"
-    binary = work / "guide-bin"
+    work / "guide-bin"
     static = str(LIB / "libricemath_pressure_capi.a")
     link = [static, "-lpthread", "-ldl", "-lm"]
     command = None
@@ -379,12 +361,11 @@ def example_matlab(language: str, code: str, work: Path, env: dict[str, str]) ->
     return run(command, work, env)
 
 
-def example_r(language: str, code: str, work: Path, env: dict[str, str]) -> str:
+def example_r(_language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented r snippet."""
     source = work / "guide"
-    binary = work / "guide-bin"
+    work / "guide-bin"
     static = str(LIB / "libricemath_pressure_capi.a")
-    link = [static, "-lpthread", "-ldl", "-lm"]
     command = None
     package = work / "r"
     shutil.copytree(ROOT / "r", package)
@@ -431,6 +412,7 @@ def execute(language: str, code: str, work: Path, env: dict[str, str]) -> str:
 
 def main() -> None:
     """Read one snippet on stdin; only its program output goes to stdout."""
+    sys.path.insert(0, str(ROOT / "tools"))
     env = {key: value for key, value in os.environ.items() if not key.startswith("RICEMATH_")}
     env["RICEMATH_PRESSURE_LIB"] = str(LIB / "libricemath_pressure_capi.so")
     env["LD_LIBRARY_PATH"] = str(LIB)
