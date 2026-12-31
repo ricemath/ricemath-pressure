@@ -14,8 +14,7 @@ LIB = ROOT / "target/debug"
 
 def run(args: list[str], cwd: Path, env: dict[str, str]) -> str:
     """Run one build or program, keeping build chatter off the example's stdout."""
-    runner = import_module("document_examples")
-    return runner.run_program(args, cwd, env)
+    return import_module("document_examples").run_program(args, cwd, env)
 
 
 def example_c(language: str, code: str, work: Path, env: dict[str, str]) -> str:
@@ -102,11 +101,9 @@ def example_go(_language: str, code: str, work: Path, env: dict[str, str]) -> st
 def example_php(_language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented php snippet."""
     source = work / "guide"
-    command = None
     source = source.with_suffix(".php")
     source.write_text(code, encoding="utf-8")
     return run(["php", "-d", "ffi.enable=1", str(source)], ROOT, env)
-    return run(command, work, env)
 
 
 def example_perl(_language: str, code: str, work: Path, env: dict[str, str]) -> str:
