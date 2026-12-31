@@ -1,4 +1,4 @@
-//! NuGet packaging contracts; repository-only checks skip in the unpacked Rust crate.
+//! `NuGet` packaging contracts; repository-only checks skip in the unpacked Rust crate.
 use std::{fs, path::Path};
 
 fn read(folder: &str, name: &str) -> Option<String> {
