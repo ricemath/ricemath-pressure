@@ -3,7 +3,6 @@
 //! same status for an invalid input. These modules use no setting, so there are no `_with` calls; a
 //! changed criterion changes the result of the C call as it does in Rust.
 
-
 use core::ptr::null_mut;
 use ricemath_pressure::Error;
 use ricemath_pressure::external::{self, CollapseMode};
@@ -35,6 +34,27 @@ fn code(e: &Error) -> i32 {
 type Pair = (i32, Vec<f64>, Result<Vec<f64>, Error>);
 
 fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    match function {
+        "external_collapse_long" | "external_collapse_finite" => call_group_0(function, opt, x),
+        "external_strain_factor" | "autofrettage_pressure" => call_group_1(function, opt, x),
+        "full_yield_pressure" | "pipe_pressure_thickness" => call_group_2(function, opt, x),
+        "pipe_pressure_thickness_simple" | "pipe_pressure_from_thickness" => {
+            call_group_3(function, opt, x)
+        }
+        "pipe_thickness_with_allowances" | "pipe_order_thickness" => call_group_4(function, opt, x),
+        "pipe_bending_stress" | "pipe_torsion_stress" => call_group_5(function, opt, x),
+        "pipe_displacement_stress" | "pipe_sustained_stress" => call_group_6(function, opt, x),
+        "saddle_longitudinal_stress" | "saddle_shear_stress" => call_group_7(function, opt, x),
+        "autofrettage_residual_stresses" | "thick_cylinder_thermal_stress" => {
+            call_group_8(function, opt, x)
+        }
+        "pipe_sustained_check" | "saddle_bending_moments" => call_group_9(function, opt, x),
+        "external_collapse" | "largest_unsupported_length" => call_group_10(function, opt, x),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_0(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
     let (cc, rc) = crit_of(opt);
     let _ = (cc, rc);
     match function {
@@ -65,6 +85,14 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                 external::external_collapse_finite(x[0], x[1], x[2], x[3], x[4]).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_1(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let (cc, rc) = crit_of(opt);
+    let _ = (cc, rc);
+    match function {
         "external_strain_factor" => {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
@@ -91,6 +119,14 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             let r = limit::autofrettage_pressure(x[0], x[1], x[2], x[3], rc).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_2(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let (cc, rc) = crit_of(opt);
+    let _ = (cc, rc);
+    match function {
         "full_yield_pressure" => {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
@@ -109,6 +145,14 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             let r = piping::pipe_pressure_thickness(x[0], x[1], x[2]).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_3(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let (cc, rc) = crit_of(opt);
+    let _ = (cc, rc);
+    match function {
         "pipe_pressure_thickness_simple" => {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
@@ -127,6 +171,14 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             let r = piping::pipe_pressure_from_thickness(x[0], x[1], x[2]).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_4(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let (cc, rc) = crit_of(opt);
+    let _ = (cc, rc);
+    match function {
         "pipe_thickness_with_allowances" => {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
@@ -144,6 +196,14 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             let r = piping::pipe_order_thickness(x[0], x[1]).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_5(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let (cc, rc) = crit_of(opt);
+    let _ = (cc, rc);
+    match function {
         "pipe_bending_stress" => {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
@@ -168,6 +228,14 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             let r = piping::pipe_torsion_stress(x[0], x[1]).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_6(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let (cc, rc) = crit_of(opt);
+    let _ = (cc, rc);
+    match function {
         "pipe_displacement_stress" => {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
@@ -203,6 +271,14 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             .map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_7(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let (cc, rc) = crit_of(opt);
+    let _ = (cc, rc);
+    match function {
         "saddle_longitudinal_stress" => {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
@@ -228,6 +304,14 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             let r = piping::saddle_shear_stress(x[0], x[1], x[2]).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_8(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let (cc, rc) = crit_of(opt);
+    let _ = (cc, rc);
+    match function {
         "autofrettage_residual_stresses" => {
             let mut o = rm_pressure_autofrettage_residual {
                 radial: 0.0,
@@ -281,6 +365,14 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                 (st, vec![o.radial, o.hoop, o.axial], r),
             )
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_9(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let (cc, rc) = crit_of(opt);
+    let _ = (cc, rc);
+    match function {
         "pipe_sustained_check" => {
             let mut o = rm_pressure_sustained_check {
                 ratio: 0.0,
@@ -319,6 +411,14 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                 (st, vec![o.midspan, o.saddle], r),
             )
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_10(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let (cc, rc) = crit_of(opt);
+    let _ = (cc, rc);
+    match function {
         "external_collapse" => {
             let mut o = rm_pressure_collapse_result {
                 pressure: 0.0,

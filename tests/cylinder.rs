@@ -1,7 +1,6 @@
 //! Tests of the module `cylinder`: fixtures of tools/oracle/cylinder.py, the checks of the task text,
 //! the uncertainty rules and a fixed-seed Monte Carlo test.
 
-
 type FixtureOutput = (Vec<f64>, Vec<(f64, Vec<f64>)>);
 type FixtureCase = (String, String, Vec<f64>, Vec<(String, f64, Vec<f64>)>);
 
@@ -18,6 +17,22 @@ fn ends_of(s: &str) -> EndCondition {
 
 /// Plain values and (value, gradient) rows of one fixture line group.
 fn run(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
+    match function {
+        "lame_radial_stress" | "lame_hoop_stress" | "thick_sphere_stresses" => {
+            run_group_0(function, opt, x)
+        }
+        "thick_cylinder_axial_stress"
+        | "lame_radial_displacement"
+        | "thick_cylinder_bore_check" => run_group_1(function, opt, x),
+        "thin_wall_membrane_stresses"
+        | "thin_wall_required_thickness"
+        | "compound_cylinder_interface_pressure" => run_group_2(function, opt, x),
+        "compound_cylinder_stresses" => run_group_3(function, opt, x),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn run_group_0(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
     let z = |n: usize| vec![0.0; n];
     macro_rules! arr {
         ($n:literal) => {{
@@ -65,6 +80,43 @@ fn run(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
             thick_sphere_stresses_propagate(&arr!(5), &[0.0; 5], None),
             [radial, hoop]
         ),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn run_group_1(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
+    let z = |n: usize| vec![0.0; n];
+    macro_rules! arr {
+        ($n:literal) => {{
+            let mut a = [0.0; $n];
+            a.copy_from_slice(x);
+            a
+        }};
+    }
+    macro_rules! single {
+        ($plain:expr, $prop:expr, $n:literal) => {{
+            let p = $prop.unwrap();
+            let _ = $n;
+            (
+                vec![$plain.unwrap()],
+                vec![(p.output.value, p.gradient.to_vec())],
+            )
+        }};
+    }
+    macro_rules! multi {
+        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
+            let p = $prop.unwrap();
+            let q = $plain.unwrap();
+            let mut plain = vec![];
+            let mut rows = vec![];
+            let mut k = 0;
+            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
+            let _ = k;
+            (plain, rows)
+        }};
+    }
+    let _ = z;
+    match function {
         "thick_cylinder_axial_stress" => single!(
             thick_cylinder_axial_stress(x[0], x[1], x[2], x[3], x[4], ends_of(opt)),
             thick_cylinder_axial_stress_propagate(&arr!(5), &[0.0; 5], None, ends_of(opt)),
@@ -80,6 +132,43 @@ fn run(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
             thick_cylinder_bore_check_propagate(&arr!(6), &[0.0; 6], None, ends_of(opt)),
             [radial, hoop, axial, von_mises, tresca, safety_factor]
         ),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn run_group_2(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
+    let z = |n: usize| vec![0.0; n];
+    macro_rules! arr {
+        ($n:literal) => {{
+            let mut a = [0.0; $n];
+            a.copy_from_slice(x);
+            a
+        }};
+    }
+    macro_rules! single {
+        ($plain:expr, $prop:expr, $n:literal) => {{
+            let p = $prop.unwrap();
+            let _ = $n;
+            (
+                vec![$plain.unwrap()],
+                vec![(p.output.value, p.gradient.to_vec())],
+            )
+        }};
+    }
+    macro_rules! multi {
+        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
+            let p = $prop.unwrap();
+            let q = $plain.unwrap();
+            let mut plain = vec![];
+            let mut rows = vec![];
+            let mut k = 0;
+            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
+            let _ = k;
+            (plain, rows)
+        }};
+    }
+    let _ = z;
+    match function {
         "thin_wall_membrane_stresses" => {
             let (sh, en) = opt.split_once(':').unwrap();
             let shape = if sh == "sphere" {
@@ -116,6 +205,43 @@ fn run(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
             compound_cylinder_interface_pressure_propagate(&arr!(8), &[0.0; 8], None),
             8
         ),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn run_group_3(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
+    let z = |n: usize| vec![0.0; n];
+    macro_rules! arr {
+        ($n:literal) => {{
+            let mut a = [0.0; $n];
+            a.copy_from_slice(x);
+            a
+        }};
+    }
+    macro_rules! single {
+        ($plain:expr, $prop:expr, $n:literal) => {{
+            let p = $prop.unwrap();
+            let _ = $n;
+            (
+                vec![$plain.unwrap()],
+                vec![(p.output.value, p.gradient.to_vec())],
+            )
+        }};
+    }
+    macro_rules! multi {
+        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
+            let p = $prop.unwrap();
+            let q = $plain.unwrap();
+            let mut plain = vec![];
+            let mut rows = vec![];
+            let mut k = 0;
+            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
+            let _ = k;
+            (plain, rows)
+        }};
+    }
+    let _ = z;
+    match function {
         "compound_cylinder_stresses" => multi!(
             compound_cylinder_stresses(
                 x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10]
@@ -397,8 +523,7 @@ impl Rng {
             let bits = self.0 >> 11;
             let high = u32::try_from(bits >> 32).unwrap();
             let low = u32::try_from(bits & u64::from(u32::MAX)).unwrap();
-            (f64::from(high) * 4_294_967_296.0 + f64::from(low) + 0.5)
-                / 9_007_199_254_740_992.0
+            (f64::from(high) * 4_294_967_296.0 + f64::from(low) + 0.5) / 9_007_199_254_740_992.0
         }
     }
     fn normal(&mut self) -> f64 {

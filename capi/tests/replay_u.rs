@@ -3,7 +3,6 @@
 //! matrix, and the same status for an error. A test compares the table of the exports with the
 //! public functions of the crate.
 
-
 use core::ptr::null;
 use ricemath_pressure::cylinder::{self, EndCondition, Shape};
 use ricemath_pressure::external;

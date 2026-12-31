@@ -1,7 +1,6 @@
 //! Tests of the modules `external` and `limit`: fixtures of tools/oracle/external.py, the checks of the
 //! task text, the uncertainty rules and a fixed-seed Monte Carlo test for each module.
 
-
 type FixtureOutput = (Vec<f64>, Vec<(f64, Vec<f64>)>);
 type FixtureCase = (String, String, Vec<f64>, Vec<(String, f64, Vec<f64>)>);
 
@@ -270,14 +269,13 @@ impl Rng {
     fn unit(&mut self) -> f64 {
         self.0 = self
             .0
-            .wrapping_mul(6364136223846793005)
+            .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1442695040888963407);
         {
             let bits = self.0 >> 11;
             let high = u32::try_from(bits >> 32).unwrap();
             let low = u32::try_from(bits & u64::from(u32::MAX)).unwrap();
-            (f64::from(high) * 4_294_967_296.0 + f64::from(low) + 0.5)
-                / 9_007_199_254_740_992.0
+            (f64::from(high) * 4_294_967_296.0 + f64::from(low) + 0.5) / 9_007_199_254_740_992.0
         }
     }
     fn normal(&mut self) -> f64 {

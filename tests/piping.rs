@@ -1,7 +1,6 @@
 //! Tests of the module `piping`: fixtures of tools/oracle/piping.py, the checks of the task text,
 //! the uncertainty rules and a fixed-seed Monte Carlo test.
 
-
 type FixtureOutput = (Vec<f64>, Vec<(f64, Vec<f64>)>);
 type FixtureCase = (String, String, Vec<f64>, Vec<(String, f64, Vec<f64>)>);
 
@@ -9,6 +8,25 @@ use ricemath_pressure::piping::*;
 use ricemath_pressure::{Error, Measured, UncertainError, WarningKind};
 
 fn run(function: &str, x: &[f64]) -> FixtureOutput {
+    match function {
+        "pipe_pressure_thickness"
+        | "pipe_pressure_thickness_simple"
+        | "pipe_pressure_from_thickness" => run_group_0(function, x),
+        "pipe_thickness_with_allowances" | "pipe_order_thickness" | "pipe_bending_stress" => {
+            run_group_1(function, x)
+        }
+        "pipe_torsion_stress" | "pipe_displacement_stress" | "pipe_sustained_stress" => {
+            run_group_2(function, x)
+        }
+        "pipe_sustained_check" | "saddle_bending_moments" | "saddle_longitudinal_stress" => {
+            run_group_3(function, x)
+        }
+        "saddle_shear_stress" => run_group_4(function, x),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn run_group_0(function: &str, x: &[f64]) -> FixtureOutput {
     macro_rules! arr {
         ($n:literal) => {{
             let mut a = [0.0; $n];
@@ -50,6 +68,40 @@ fn run(function: &str, x: &[f64]) -> FixtureOutput {
             pipe_pressure_from_thickness(x[0], x[1], x[2]),
             pipe_pressure_from_thickness_propagate(&arr!(3), &[0.0; 3], None)
         ),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn run_group_1(function: &str, x: &[f64]) -> FixtureOutput {
+    macro_rules! arr {
+        ($n:literal) => {{
+            let mut a = [0.0; $n];
+            a.copy_from_slice(x);
+            a
+        }};
+    }
+    macro_rules! single {
+        ($plain:expr, $prop:expr) => {{
+            let p = $prop.unwrap();
+            (
+                vec![$plain.unwrap()],
+                vec![(p.output.value, p.gradient.to_vec())],
+            )
+        }};
+    }
+    macro_rules! multi {
+        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
+            let p = $prop.unwrap();
+            let q = $plain.unwrap();
+            let mut plain = vec![];
+            let mut rows = vec![];
+            let mut k = 0;
+            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
+            let _ = k;
+            (plain, rows)
+        }};
+    }
+    match function {
         "pipe_thickness_with_allowances" => single!(
             pipe_thickness_with_allowances(x[0], x[1]),
             pipe_thickness_with_allowances_propagate(&arr!(2), &[0.0; 2], None)
@@ -62,6 +114,40 @@ fn run(function: &str, x: &[f64]) -> FixtureOutput {
             pipe_bending_stress(x[0], x[1], x[2], x[3], x[4]),
             pipe_bending_stress_propagate(&arr!(5), &[0.0; 5], None)
         ),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn run_group_2(function: &str, x: &[f64]) -> FixtureOutput {
+    macro_rules! arr {
+        ($n:literal) => {{
+            let mut a = [0.0; $n];
+            a.copy_from_slice(x);
+            a
+        }};
+    }
+    macro_rules! single {
+        ($plain:expr, $prop:expr) => {{
+            let p = $prop.unwrap();
+            (
+                vec![$plain.unwrap()],
+                vec![(p.output.value, p.gradient.to_vec())],
+            )
+        }};
+    }
+    macro_rules! multi {
+        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
+            let p = $prop.unwrap();
+            let q = $plain.unwrap();
+            let mut plain = vec![];
+            let mut rows = vec![];
+            let mut k = 0;
+            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
+            let _ = k;
+            (plain, rows)
+        }};
+    }
+    match function {
         "pipe_torsion_stress" => single!(
             pipe_torsion_stress(x[0], x[1]),
             pipe_torsion_stress_propagate(&arr!(2), &[0.0; 2], None)
@@ -76,6 +162,40 @@ fn run(function: &str, x: &[f64]) -> FixtureOutput {
             ),
             pipe_sustained_stress_propagate(&arr!(11), &[0.0; 11], None)
         ),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn run_group_3(function: &str, x: &[f64]) -> FixtureOutput {
+    macro_rules! arr {
+        ($n:literal) => {{
+            let mut a = [0.0; $n];
+            a.copy_from_slice(x);
+            a
+        }};
+    }
+    macro_rules! single {
+        ($plain:expr, $prop:expr) => {{
+            let p = $prop.unwrap();
+            (
+                vec![$plain.unwrap()],
+                vec![(p.output.value, p.gradient.to_vec())],
+            )
+        }};
+    }
+    macro_rules! multi {
+        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
+            let p = $prop.unwrap();
+            let q = $plain.unwrap();
+            let mut plain = vec![];
+            let mut rows = vec![];
+            let mut k = 0;
+            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
+            let _ = k;
+            (plain, rows)
+        }};
+    }
+    match function {
         "pipe_sustained_check" => multi!(
             pipe_sustained_check(x[0], x[1]),
             pipe_sustained_check_propagate(&arr!(2), &[0.0; 2], None),
@@ -90,6 +210,40 @@ fn run(function: &str, x: &[f64]) -> FixtureOutput {
             saddle_longitudinal_stress(x[0], x[1], x[2], x[3]),
             saddle_longitudinal_stress_propagate(&arr!(4), &[0.0; 4], None)
         ),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn run_group_4(function: &str, x: &[f64]) -> FixtureOutput {
+    macro_rules! arr {
+        ($n:literal) => {{
+            let mut a = [0.0; $n];
+            a.copy_from_slice(x);
+            a
+        }};
+    }
+    macro_rules! single {
+        ($plain:expr, $prop:expr) => {{
+            let p = $prop.unwrap();
+            (
+                vec![$plain.unwrap()],
+                vec![(p.output.value, p.gradient.to_vec())],
+            )
+        }};
+    }
+    macro_rules! multi {
+        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
+            let p = $prop.unwrap();
+            let q = $plain.unwrap();
+            let mut plain = vec![];
+            let mut rows = vec![];
+            let mut k = 0;
+            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
+            let _ = k;
+            (plain, rows)
+        }};
+    }
+    match function {
         "saddle_shear_stress" => single!(
             saddle_shear_stress(x[0], x[1], x[2]),
             saddle_shear_stress_propagate(&arr!(3), &[0.0; 3], None)
@@ -324,8 +478,7 @@ impl Rng {
             let bits = self.0 >> 11;
             let high = u32::try_from(bits >> 32).unwrap();
             let low = u32::try_from(bits & u64::from(u32::MAX)).unwrap();
-            (f64::from(high) * 4_294_967_296.0 + f64::from(low) + 0.5)
-                / 9_007_199_254_740_992.0
+            (f64::from(high) * 4_294_967_296.0 + f64::from(low) + 0.5) / 9_007_199_254_740_992.0
         }
     }
     fn normal(&mut self) -> f64 {

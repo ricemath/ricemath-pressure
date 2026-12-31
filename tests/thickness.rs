@@ -1,7 +1,6 @@
 //! Tests of the module `thickness`: fixtures of tools/oracle/thickness.py, the checks of the task text,
 //! the uncertainty rules and a fixed-seed Monte Carlo test.
 
-
 type FixtureOutput = (Vec<f64>, Vec<(f64, Vec<f64>)>);
 type FixtureCase = (String, String, Vec<f64>, Vec<(String, f64, Vec<f64>)>);
 
@@ -18,6 +17,28 @@ fn edge_of(s: &str) -> CoverEdge {
 
 /// Plain values and (value, gradient) rows of one fixture group.
 fn run(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
+    match function {
+        "cylinder_thickness_hoop" | "cylinder_pressure_hoop" | "cylinder_thickness_axial" => {
+            run_group_0(function, opt, x)
+        }
+        "cylinder_pressure_axial" | "sphere_thickness" | "sphere_pressure" => {
+            run_group_1(function, opt, x)
+        }
+        "ellipsoidal_head_stresses"
+        | "ellipsoidal_head_thickness"
+        | "ellipsoidal_head_pressure" => run_group_2(function, opt, x),
+        "conical_shell_stresses" | "conical_shell_thickness" | "conical_shell_pressure" => {
+            run_group_3(function, opt, x)
+        }
+        "flat_circular_cover_thickness"
+        | "flat_circular_cover_pressure"
+        | "opening_area_balance" => run_group_4(function, opt, x),
+        "flange_bolt_loads" => run_group_5(function, opt, x),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn run_group_0(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
     macro_rules! arr {
         ($n:literal) => {{
             let mut a = [0.0; $n];
@@ -75,11 +96,121 @@ fn run(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
         "cylinder_thickness_axial" => {
             four!(cylinder_thickness_axial, cylinder_thickness_axial_propagate)
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn run_group_1(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
+    macro_rules! arr {
+        ($n:literal) => {{
+            let mut a = [0.0; $n];
+            a.copy_from_slice(x);
+            a
+        }};
+    }
+    macro_rules! single {
+        ($plain:expr, $prop:expr) => {{
+            let p = $prop.unwrap();
+            (
+                vec![$plain.unwrap()],
+                vec![(p.output.value, p.gradient.to_vec())],
+            )
+        }};
+    }
+    macro_rules! multi {
+        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
+            let p = $prop.unwrap();
+            let q = $plain.unwrap();
+            let mut plain = vec![];
+            let mut rows = vec![];
+            let mut k = 0;
+            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
+            let _ = k;
+            (plain, rows)
+        }};
+    }
+    macro_rules! four {
+        ($f:ident, $fp:ident) => {
+            single!($f(x[0], x[1], x[2], x[3]), $fp(&arr!(4), &[0.0; 4], None))
+        };
+    }
+    macro_rules! five {
+        ($f:ident, $fp:ident) => {
+            single!(
+                $f(x[0], x[1], x[2], x[3], x[4]),
+                $fp(&arr!(5), &[0.0; 5], None)
+            )
+        };
+    }
+    macro_rules! cover {
+        ($f:ident, $fp:ident) => {
+            single!(
+                $f(x[0], x[1], x[2], x[3], x[4], edge_of(opt)),
+                $fp(&arr!(5), &[0.0; 5], None, edge_of(opt))
+            )
+        };
+    }
+    match function {
         "cylinder_pressure_axial" => {
             four!(cylinder_pressure_axial, cylinder_pressure_axial_propagate)
         }
         "sphere_thickness" => four!(sphere_thickness, sphere_thickness_propagate),
         "sphere_pressure" => four!(sphere_pressure, sphere_pressure_propagate),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn run_group_2(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
+    macro_rules! arr {
+        ($n:literal) => {{
+            let mut a = [0.0; $n];
+            a.copy_from_slice(x);
+            a
+        }};
+    }
+    macro_rules! single {
+        ($plain:expr, $prop:expr) => {{
+            let p = $prop.unwrap();
+            (
+                vec![$plain.unwrap()],
+                vec![(p.output.value, p.gradient.to_vec())],
+            )
+        }};
+    }
+    macro_rules! multi {
+        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
+            let p = $prop.unwrap();
+            let q = $plain.unwrap();
+            let mut plain = vec![];
+            let mut rows = vec![];
+            let mut k = 0;
+            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
+            let _ = k;
+            (plain, rows)
+        }};
+    }
+    macro_rules! four {
+        ($f:ident, $fp:ident) => {
+            single!($f(x[0], x[1], x[2], x[3]), $fp(&arr!(4), &[0.0; 4], None))
+        };
+    }
+    macro_rules! five {
+        ($f:ident, $fp:ident) => {
+            single!(
+                $f(x[0], x[1], x[2], x[3], x[4]),
+                $fp(&arr!(5), &[0.0; 5], None)
+            )
+        };
+    }
+    macro_rules! cover {
+        ($f:ident, $fp:ident) => {
+            single!(
+                $f(x[0], x[1], x[2], x[3], x[4], edge_of(opt)),
+                $fp(&arr!(5), &[0.0; 5], None, edge_of(opt))
+            )
+        };
+    }
+    match function {
         "ellipsoidal_head_stresses" => multi!(
             ellipsoidal_head_stresses(x[0], x[1], x[2], x[3]),
             ellipsoidal_head_stresses_propagate(&arr!(4), &[0.0; 4], None),
@@ -93,6 +224,61 @@ fn run(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
             ellipsoidal_head_pressure,
             ellipsoidal_head_pressure_propagate
         ),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn run_group_3(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
+    macro_rules! arr {
+        ($n:literal) => {{
+            let mut a = [0.0; $n];
+            a.copy_from_slice(x);
+            a
+        }};
+    }
+    macro_rules! single {
+        ($plain:expr, $prop:expr) => {{
+            let p = $prop.unwrap();
+            (
+                vec![$plain.unwrap()],
+                vec![(p.output.value, p.gradient.to_vec())],
+            )
+        }};
+    }
+    macro_rules! multi {
+        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
+            let p = $prop.unwrap();
+            let q = $plain.unwrap();
+            let mut plain = vec![];
+            let mut rows = vec![];
+            let mut k = 0;
+            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
+            let _ = k;
+            (plain, rows)
+        }};
+    }
+    macro_rules! four {
+        ($f:ident, $fp:ident) => {
+            single!($f(x[0], x[1], x[2], x[3]), $fp(&arr!(4), &[0.0; 4], None))
+        };
+    }
+    macro_rules! five {
+        ($f:ident, $fp:ident) => {
+            single!(
+                $f(x[0], x[1], x[2], x[3], x[4]),
+                $fp(&arr!(5), &[0.0; 5], None)
+            )
+        };
+    }
+    macro_rules! cover {
+        ($f:ident, $fp:ident) => {
+            single!(
+                $f(x[0], x[1], x[2], x[3], x[4], edge_of(opt)),
+                $fp(&arr!(5), &[0.0; 5], None, edge_of(opt))
+            )
+        };
+    }
+    match function {
         "conical_shell_stresses" => multi!(
             conical_shell_stresses(x[0], x[1], x[2], x[3]),
             conical_shell_stresses_propagate(&arr!(4), &[0.0; 4], None),
@@ -102,6 +288,61 @@ fn run(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
             five!(conical_shell_thickness, conical_shell_thickness_propagate)
         }
         "conical_shell_pressure" => five!(conical_shell_pressure, conical_shell_pressure_propagate),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn run_group_4(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
+    macro_rules! arr {
+        ($n:literal) => {{
+            let mut a = [0.0; $n];
+            a.copy_from_slice(x);
+            a
+        }};
+    }
+    macro_rules! single {
+        ($plain:expr, $prop:expr) => {{
+            let p = $prop.unwrap();
+            (
+                vec![$plain.unwrap()],
+                vec![(p.output.value, p.gradient.to_vec())],
+            )
+        }};
+    }
+    macro_rules! multi {
+        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
+            let p = $prop.unwrap();
+            let q = $plain.unwrap();
+            let mut plain = vec![];
+            let mut rows = vec![];
+            let mut k = 0;
+            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
+            let _ = k;
+            (plain, rows)
+        }};
+    }
+    macro_rules! four {
+        ($f:ident, $fp:ident) => {
+            single!($f(x[0], x[1], x[2], x[3]), $fp(&arr!(4), &[0.0; 4], None))
+        };
+    }
+    macro_rules! five {
+        ($f:ident, $fp:ident) => {
+            single!(
+                $f(x[0], x[1], x[2], x[3], x[4]),
+                $fp(&arr!(5), &[0.0; 5], None)
+            )
+        };
+    }
+    macro_rules! cover {
+        ($f:ident, $fp:ident) => {
+            single!(
+                $f(x[0], x[1], x[2], x[3], x[4], edge_of(opt)),
+                $fp(&arr!(5), &[0.0; 5], None, edge_of(opt))
+            )
+        };
+    }
+    match function {
         "flat_circular_cover_thickness" => cover!(
             flat_circular_cover_thickness,
             flat_circular_cover_thickness_propagate
@@ -115,6 +356,61 @@ fn run(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
             opening_area_balance_propagate(&arr!(8), &[0.0; 8], None),
             [removed, shell, nozzle, extra, spare, difference]
         ),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn run_group_5(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
+    macro_rules! arr {
+        ($n:literal) => {{
+            let mut a = [0.0; $n];
+            a.copy_from_slice(x);
+            a
+        }};
+    }
+    macro_rules! single {
+        ($plain:expr, $prop:expr) => {{
+            let p = $prop.unwrap();
+            (
+                vec![$plain.unwrap()],
+                vec![(p.output.value, p.gradient.to_vec())],
+            )
+        }};
+    }
+    macro_rules! multi {
+        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
+            let p = $prop.unwrap();
+            let q = $plain.unwrap();
+            let mut plain = vec![];
+            let mut rows = vec![];
+            let mut k = 0;
+            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
+            let _ = k;
+            (plain, rows)
+        }};
+    }
+    macro_rules! four {
+        ($f:ident, $fp:ident) => {
+            single!($f(x[0], x[1], x[2], x[3]), $fp(&arr!(4), &[0.0; 4], None))
+        };
+    }
+    macro_rules! five {
+        ($f:ident, $fp:ident) => {
+            single!(
+                $f(x[0], x[1], x[2], x[3], x[4]),
+                $fp(&arr!(5), &[0.0; 5], None)
+            )
+        };
+    }
+    macro_rules! cover {
+        ($f:ident, $fp:ident) => {
+            single!(
+                $f(x[0], x[1], x[2], x[3], x[4], edge_of(opt)),
+                $fp(&arr!(5), &[0.0; 5], None, edge_of(opt))
+            )
+        };
+    }
+    match function {
         "flange_bolt_loads" => multi!(
             flange_bolt_loads(x[0], x[1], x[2], x[3], x[4], x[5]),
             flange_bolt_loads_propagate(&arr!(6), &[0.0; 6], None),
@@ -419,8 +715,7 @@ impl Rng {
             let bits = self.0 >> 11;
             let high = u32::try_from(bits >> 32).unwrap();
             let low = u32::try_from(bits & u64::from(u32::MAX)).unwrap();
-            (f64::from(high) * 4_294_967_296.0 + f64::from(low) + 0.5)
-                / 9_007_199_254_740_992.0
+            (f64::from(high) * 4_294_967_296.0 + f64::from(low) + 0.5) / 9_007_199_254_740_992.0
         }
     }
     fn normal(&mut self) -> f64 {

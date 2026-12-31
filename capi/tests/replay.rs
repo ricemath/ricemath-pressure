@@ -2,7 +2,6 @@
 //! must give the same bits as the Rust call, and the same status for an invalid input. The
 //! modules `cylinder` and `thickness` have no `_with` calls: no function takes a settings block.
 
-
 use core::ptr::null_mut;
 use ricemath_pressure::Error;
 use ricemath_pressure::cylinder::{self, EndCondition, Shape};
@@ -46,6 +45,35 @@ fn code(e: &Error) -> i32 {
 type Pair = (i32, Vec<f64>, Result<Vec<f64>, Error>);
 
 fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    match function {
+        "thin_wall_membrane_stresses" | "thin_wall_required_thickness" => {
+            call_group_0(function, opt, x)
+        }
+        "lame_radial_stress" | "lame_hoop_stress" => call_group_1(function, opt, x),
+        "thick_cylinder_axial_stress" | "lame_radial_displacement" => {
+            call_group_2(function, opt, x)
+        }
+        "thick_cylinder_bore_check" | "thick_sphere_stresses" => call_group_3(function, opt, x),
+        "compound_cylinder_interface_pressure" | "compound_cylinder_stresses" => {
+            call_group_4(function, opt, x)
+        }
+        "cylinder_thickness_hoop" | "cylinder_pressure_hoop" => call_group_5(function, opt, x),
+        "cylinder_thickness_axial" | "cylinder_pressure_axial" => call_group_6(function, opt, x),
+        "sphere_thickness" | "sphere_pressure" => call_group_7(function, opt, x),
+        "ellipsoidal_head_stresses" | "ellipsoidal_head_thickness" => {
+            call_group_8(function, opt, x)
+        }
+        "ellipsoidal_head_pressure" | "conical_shell_stresses" => call_group_9(function, opt, x),
+        "conical_shell_thickness" | "conical_shell_pressure" => call_group_10(function, opt, x),
+        "flat_circular_cover_thickness" | "flat_circular_cover_pressure" => {
+            call_group_11(function, opt, x)
+        }
+        "opening_area_balance" | "flange_bolt_loads" => call_group_12(function, opt, x),
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_0(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
     let _ = (ends_of, shape_of, edge_of);
     match function {
         "thin_wall_membrane_stresses" => {
@@ -95,6 +123,13 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                 cylinder::thin_wall_required_thickness(x[0], x[1], x[2], x[3], rs).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_1(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let _ = (ends_of, shape_of, edge_of);
+    match function {
         "lame_radial_stress" => {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
@@ -113,6 +148,13 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             let r = cylinder::lame_hoop_stress(x[0], x[1], x[2], x[3], x[4]).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_2(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let _ = (ends_of, shape_of, edge_of);
+    match function {
         "thick_cylinder_axial_stress" => {
             let (cs, rs) = ends_of(opt);
             let mut o = 0.0;
@@ -156,6 +198,13 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                     .map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_3(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let _ = (ends_of, shape_of, edge_of);
+    match function {
         "thick_cylinder_bore_check" => {
             let (cs, rs) = ends_of(opt);
             let mut o = rm_pressure_bore_check {
@@ -236,6 +285,13 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                 .map(|s| vec![s.radial, s.hoop]);
             (["radial", "hoop"].to_vec(), (st, vec![o.radial, o.hoop], r))
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_4(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let _ = (ends_of, shape_of, edge_of);
+    match function {
         "compound_cylinder_interface_pressure" => {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
@@ -288,6 +344,13 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             .map(|s| vec![s.radial, s.hoop]);
             (["radial", "hoop"].to_vec(), (st, vec![o.radial, o.hoop], r))
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_5(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let _ = (ends_of, shape_of, edge_of);
+    match function {
         "cylinder_thickness_hoop" => {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
@@ -306,6 +369,13 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             let r = thickness::cylinder_pressure_hoop(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_6(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let _ = (ends_of, shape_of, edge_of);
+    match function {
         "cylinder_thickness_axial" => {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
@@ -324,6 +394,13 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             let r = thickness::cylinder_pressure_axial(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_7(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let _ = (ends_of, shape_of, edge_of);
+    match function {
         "sphere_thickness" => {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
@@ -342,6 +419,13 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
             let r = thickness::sphere_pressure(x[0], x[1], x[2], x[3]).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_8(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let _ = (ends_of, shape_of, edge_of);
+    match function {
         "ellipsoidal_head_stresses" => {
             let mut o = rm_pressure_head_stresses {
                 crown: 0.0,
@@ -384,6 +468,13 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                 .map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_9(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let _ = (ends_of, shape_of, edge_of);
+    match function {
         "ellipsoidal_head_pressure" => {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
@@ -418,6 +509,13 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                 (st, vec![o.hoop, o.meridian], r),
             )
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_10(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let _ = (ends_of, shape_of, edge_of);
+    match function {
         "conical_shell_thickness" => {
             let mut o = 0.0;
             // SAFETY: `o` is writable and a NULL detail is allowed.
@@ -454,6 +552,13 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                 thickness::conical_shell_pressure(x[0], x[1], x[2], x[3], x[4]).map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_11(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let _ = (ends_of, shape_of, edge_of);
+    match function {
         "flat_circular_cover_thickness" => {
             let (cs, rs) = edge_of(opt);
             let mut o = 0.0;
@@ -494,6 +599,13 @@ fn call(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
                 .map(|s| vec![s]);
             (["value"].to_vec(), (st, vec![o], r))
         }
+        other => panic!("unknown function {other}"),
+    }
+}
+
+fn call_group_12(function: &str, opt: &str, x: &[f64]) -> (Vec<&'static str>, Pair) {
+    let _ = (ends_of, shape_of, edge_of);
+    match function {
         "opening_area_balance" => {
             let mut o = rm_pressure_opening_balance {
                 removed: 0.0,
