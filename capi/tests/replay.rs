@@ -2,18 +2,6 @@
 //! must give the same bits as the Rust call, and the same status for an invalid input. The
 //! modules `cylinder` and `thickness` have no `_with` calls: no function takes a settings block.
 
-#![expect(
-    clippy::too_many_lines,
-    clippy::type_complexity,
-    reason = "numeric and C-boundary code: the rule does not fit here"
-)]
-#![expect(
-    clippy::indexing_slicing,
-    clippy::panic,
-    clippy::multiple_unsafe_ops_per_block,
-    clippy::unwrap_used,
-    reason = "a replay test: it reads the rows in order and calls the exports through raw pointers"
-)]
 
 use core::ptr::null_mut;
 use ricemath_pressure::Error;

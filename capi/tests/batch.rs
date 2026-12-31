@@ -1,11 +1,4 @@
 //! Tests of the C batch calls: same bits as the plain functions, errors, 4 threads.
-#![expect(
-    clippy::pedantic,
-    unsafe_code,
-    clippy::undocumented_unsafe_blocks,
-    clippy::indexing_slicing,
-    reason = "a test of the C boundary: it calls the exports through raw pointers"
-)]
 
 use core::ffi::{c_char, c_void};
 use ricemath_pressure::settings::Settings;

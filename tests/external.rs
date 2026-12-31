@@ -1,14 +1,6 @@
 //! Tests of the modules `external` and `limit`: fixtures of tools/oracle/external.py, the checks of the
 //! task text, the uncertainty rules and a fixed-seed Monte Carlo test for each module.
 
-#![expect(
-    clippy::unreadable_literal,
-    clippy::many_single_char_names,
-    clippy::cast_precision_loss,
-    clippy::inconsistent_digit_grouping,
-    clippy::manual_midpoint,
-    reason = "numeric and C-boundary code: the rule does not fit here"
-)]
 
 use ricemath_pressure::external::*;
 use ricemath_pressure::limit::*;

@@ -1,14 +1,4 @@
 //! Tests of the C calls: the cases of spec/config_cases.tsv, and each NULL pointer.
-#![expect(
-    clippy::pedantic,
-    unsafe_code,
-    clippy::undocumented_unsafe_blocks,
-    clippy::cognitive_complexity,
-    clippy::panic,
-    trivial_numeric_casts,
-    clippy::multiple_unsafe_ops_per_block,
-    reason = "a test of the C boundary: it calls the exports through raw pointers"
-)]
 
 use core::ffi::{c_char, c_void};
 use ricemath_pressure::settings::Settings;

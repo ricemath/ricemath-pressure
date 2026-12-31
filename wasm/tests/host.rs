@@ -2,12 +2,6 @@
 //! the rows of tests/data/*.tsv and writes `target/wasm-expected.tsv` (status and bits per row);
 //! `wasm/node/replay.mjs` replays the same rows through the `.wasm` file and compares.
 
-#![expect(
-    clippy::too_many_lines,
-    clippy::indexing_slicing,
-    clippy::undocumented_unsafe_blocks,
-    reason = "a host test: the rows are read in order, and each unsafe call is a plain export call"
-)]
 
 use core::fmt::Write as _;
 use core::ptr::null_mut;
