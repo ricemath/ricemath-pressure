@@ -1,0 +1,1 @@
+- Split one long lint-exempt test into two in tests/settings_rules.rs and removed its lint exception from the baseline.
