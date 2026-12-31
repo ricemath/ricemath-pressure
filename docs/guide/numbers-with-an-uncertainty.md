@@ -149,3 +149,327 @@ These calculations do not establish compliance with a vessel or piping code.
 [Uncertainty rules and correlated calls](../../spec/uncertainty.md).
 [Plain wall sizing and range](size-a-cylinder-wall.md).
 [Choose another task](index.md). [Settings](../pages/settings.md).
+
+## The same wall in the language packages
+
+Each program below prints three numbers in mm: the plain wall, the uncertain
+wall's nominal value, and its standard deviation. Build or install the package
+as described in its README first. The calls are adjacent so that you can compare
+them. Each package has the uncertain call shown here now.
+
+R supplies standard deviations by argument name. MATLAB and Octave supply an
+array in argument order. The other programs supply a measured number for each
+input with uncertainty. A zero standard deviation marks every exact input.
+
+### C
+
+```c
+#include <stdio.h>
+#include "ricemath_pressure.h"
+int main(void) {
+    double plain;
+    rm_pressure_uncertain wall;
+    rm_pressure_detail detail;
+    if (rm_pressure_cylinder_thickness_hoop(2e6, .5, 138e6, .85, &plain, &detail)) return 1;
+    if (rm_pressure_cylinder_thickness_hoop_u(
+        (rm_pressure_measured){2e6, 1e5}, (rm_pressure_measured){.5, .001},
+        (rm_pressure_measured){138e6, 0}, (rm_pressure_measured){.85, 0}, &wall, &detail)) return 1;
+    printf("%.6f %.6f %.6f\n", plain*1e3, wall.value*1e3, wall.std_dev*1e3);
+}
+```
+```text
+# output
+8.599083 8.599083 0.434055
+```
+
+### Go
+
+```go
+package main
+import (
+    "fmt"
+    pressure "github.com/ricemath/ricemath-pressure/go"
+)
+func main() {
+    plain, err := pressure.CylinderThicknessHoop(2e6, .5, 138e6, .85)
+    if err != nil { panic(err) }
+    p, err := pressure.NewMeasured(2e6, 1e5)
+    if err != nil { panic(err) }
+    r, err := pressure.NewMeasured(.5, .001)
+    if err != nil { panic(err) }
+    wall, err := pressure.CylinderThicknessHoopU(p, r, pressure.Exact(138e6), pressure.Exact(.85))
+    if err != nil { panic(err) }
+    fmt.Printf("%.6f %.6f %.6f\n", plain*1e3, wall.Value*1e3, wall.StdDev*1e3)
+}
+```
+```text
+# output
+8.599083 8.599083 0.434055
+```
+
+### PHP
+
+```php
+<?php
+require 'php/src/autoload.php';
+use RiceMath\Pressure\Measured;
+use RiceMath\Pressure\Pressure;
+$plain = Pressure::cylinderThicknessHoop(2e6, .5, 138e6, .85);
+$wall = Pressure::cylinderThicknessHoopUncertain(
+    new Measured(2e6, 1e5), new Measured(.5, .001), 138e6, .85);
+printf("%.6f %.6f %.6f\n", $plain*1e3, $wall->value*1e3, $wall->stdDev*1e3);
+```
+```text
+# output
+8.599083 8.599083 0.434055
+```
+
+### Java
+
+```java
+import com.ricemath.pressure.*;
+public class Guide {
+    public static void main(String[] args) {
+        double plain = Pressure.cylinderThicknessHoop(2e6, .5, 138e6, .85);
+        Uncertain wall = Pressure.cylinderThicknessHoop(new Measured(2e6, 1e5),
+            new Measured(.5, .001), Measured.exact(138e6), Measured.exact(.85));
+        System.out.printf(java.util.Locale.ROOT, "%.6f %.6f %.6f%n",
+            plain*1e3, wall.value()*1e3, wall.stdDev()*1e3);
+    }
+}
+```
+```text
+# output
+8.599083 8.599083 0.434055
+```
+
+### Kotlin
+
+```kotlin
+import com.ricemath.pressure.kotlin.*
+import java.util.Locale
+fun main() {
+    val plain = cylinderThicknessHoop(2e6, .5, 138e6, .85)
+    val wall = cylinderThicknessHoop(measured(2e6, 1e5), measured(.5, .001),
+        measured(138e6), measured(.85))
+    println("%.6f %.6f %.6f".format(Locale.ROOT, plain*1e3, wall.value*1e3, wall.stdDev*1e3))
+}
+```
+```text
+# output
+8.599083 8.599083 0.434055
+```
+
+### C#
+
+```csharp
+using System;
+using System.Globalization;
+using Ricemath.Pressure;
+class Guide {
+    static void Main() {
+        double plain = Pressure.CylinderThicknessHoop(2e6, .5, 138e6, .85);
+        var wall = Pressure.CylinderThicknessHoopUncertain(
+            new Measured(2e6, 1e5), new Measured(.5, .001), 138e6, .85);
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0:F6} {1:F6} {2:F6}",
+            plain*1e3, wall.Value*1e3, wall.StdDev*1e3));
+    }
+}
+```
+```text
+# output
+8.599083 8.599083 0.434055
+```
+
+### Visual Basic
+
+```vb
+Imports System
+Imports System.Globalization
+Imports Ricemath.Pressure
+Module Guide
+    Sub Main()
+        Dim plain = Pressure.CylinderThicknessHoop(2.0E6, 0.5, 138.0E6, 0.85)
+        Dim wall = Pressure.CylinderThicknessHoopUncertain(
+            New Measured(2.0E6, 1.0E5), New Measured(0.5, 0.001), 138.0E6, 0.85)
+        Console.WriteLine(String.Format(CultureInfo.InvariantCulture, "{0:F6} {1:F6} {2:F6}",
+            plain*1.0E3, wall.Value*1.0E3, wall.StdDev*1.0E3))
+    End Sub
+End Module
+```
+```text
+# output
+8.599083 8.599083 0.434055
+```
+
+### Swift
+
+```swift
+import Foundation
+import RiceMathPressure
+let plain = try cylinderThicknessHoop(p: Double(2e6), r: .5, s: 138e6, e: .85)
+let wall = try cylinderThicknessHoop(p: Measured(2e6, stdDev: 1e5),
+    r: Measured(.5, stdDev: .001), s: .exact(138e6), e: .exact(.85))
+print(String(format: "%.6f %.6f %.6f", locale: Locale(identifier: "en_US_POSIX"),
+    plain*1e3, wall.value*1e3, wall.stdDev*1e3))
+```
+```text
+# output
+8.599083 8.599083 0.434055
+```
+
+### JavaScript (WebAssembly)
+
+```js
+import { load, cylinderThicknessHoop } from "@ricemath/pressure";
+await load();
+const plain = cylinderThicknessHoop({p: 2e6, r: .5, s: 138e6, e: .85});
+const wall = cylinderThicknessHoop({p: {value: 2e6, stdDev: 1e5},
+    r: {value: .5, stdDev: .001}, s: 138e6, e: .85});
+console.log([plain, wall.value, wall.stdDev].map(x => (x*1e3).toFixed(6)).join(" "));
+```
+```text
+# output
+8.599083 8.599083 0.434055
+```
+
+### R
+
+```r
+library(ricemathpressure)
+plain <- cylinder_thickness_hoop(2e6, .5, 138e6, .85)
+wall <- cylinder_thickness_hoop(2e6, .5, 138e6, .85, std_dev = c(p=1e5, r=.001))
+cat(sprintf("%.6f %.6f %.6f\n", plain*1e3, wall$value*1e3, wall$std_dev*1e3))
+```
+```text
+# output
+8.599083 8.599083 0.434055
+```
+
+### MATLAB and Octave
+
+```matlab
+plain = ricemath.pressure.cylinder_thickness_hoop(2e6, .5, 138e6, .85);
+[~, wall] = ricemath.pressure.cylinder_thickness_hoop(2e6, .5, 138e6, .85, ...
+    'StdDev', [1e5 .001 0 0]);
+fprintf('%.6f %.6f %.6f\n', plain*1e3, wall.value*1e3, wall.std_dev*1e3);
+```
+```text
+# output
+8.599083 8.599083 0.434055
+```
+
+### Fortran
+
+```fortran
+program guide
+  use, intrinsic :: iso_c_binding, only: c_double
+  use ricemath_pressure
+  implicit none
+  real(c_double) :: plain
+  type(uncertain) :: wall
+  call cylinder_thickness_hoop(2e6_c_double, .5_c_double, 138e6_c_double, .85_c_double, plain)
+  call cylinder_thickness_hoop(measured(2e6_c_double, 1e5_c_double), &
+       measured(.5_c_double, .001_c_double), measured(138e6_c_double, 0.0_c_double), &
+       measured(.85_c_double, 0.0_c_double), wall)
+  print '(f0.6,1x,f0.6,1x,f0.6)', plain*1e3, wall%value*1e3, wall%std_dev*1e3
+end program guide
+```
+```text
+# output
+8.599083 8.599083 0.434055
+```
+
+### Perl
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Pressure qw(cylinder_thickness_hoop measured);
+my $plain = cylinder_thickness_hoop(2e6, .5, 138e6, .85);
+my $wall = cylinder_thickness_hoop(measured(2e6, 1e5), measured(.5, .001), 138e6, .85);
+printf "%.6f %.6f %.6f\n", $plain*1e3, $wall->{value}*1e3, $wall->{std_dev}*1e3;
+```
+```text
+# output
+8.599083 8.599083 0.434055
+```
+
+### Ada
+
+```ada
+with Ada.Text_IO;
+with Ricemath_Pressure; use Ricemath_Pressure;
+with Ricemath_Pressure.Thickness; use Ricemath_Pressure.Thickness;
+procedure Guide is
+   package IO is new Ada.Text_IO.Float_IO (Real);
+   Plain : constant Real_Result := Cylinder_Thickness_Hoop (2.0e6, 0.5, 138.0e6, 0.85);
+   Wall : constant Uncertain_Result := Cylinder_Thickness_Hoop_U
+     (Make_Measured (2.0e6, 1.0e5).Item, Make_Measured (0.5, 0.001).Item,
+      Exact (138.0e6), Exact (0.85));
+begin
+   if Plain.Status.Status /= Ok or Wall.Status.Status /= Ok then
+      raise Program_Error;
+   end if;
+   IO.Put (Plain.Value * 1.0e3, Fore => 1, Aft => 6, Exp => 0);
+   Ada.Text_IO.Put (" ");
+   IO.Put (Wall.Item.Value * 1.0e3, Fore => 1, Aft => 6, Exp => 0);
+   Ada.Text_IO.Put (" ");
+   IO.Put (Wall.Item.Std_Dev * 1.0e3, Fore => 1, Aft => 6, Exp => 0);
+   Ada.Text_IO.New_Line;
+end Guide;
+```
+```text
+# output
+8.599083 8.599083 0.434055
+```
+
+### COBOL
+
+```cobol
+       identification division.
+       program-id. guide.
+       data division.
+       working-storage section.
+       copy "structs.cpy".
+       01 p comp-2 value 2000000.
+       01 r comp-2 value 0.5.
+       01 s comp-2 value 138000000.
+       01 e comp-2 value 0.85.
+       01 plain comp-2.
+       01 mp.
+          02 pv comp-2 value 2000000.
+          02 ps comp-2 value 100000.
+       01 mr.
+          02 rv comp-2 value 0.5.
+          02 rs comp-2 value 0.001.
+       01 ms.
+          02 sv comp-2 value 138000000.
+          02 ss comp-2 value 0.
+       01 me.
+          02 ev comp-2 value 0.85.
+          02 es comp-2 value 0.
+       01 rc binary-long.
+       01 a pic 9.999999.
+       01 b pic 9.999999.
+       01 c pic 9.999999.
+       procedure division.
+           call "rm_pressure_cylinder_thickness_hoop" using
+               by value p r s e by reference plain pressure-detail
+               returning rc
+           if rc not = 0 move 1 to return-code goback end-if
+           call "rmc_cylinder_thickness_hoop_u" using
+               by reference mp mr ms me pressure-uncertain
+               pressure-detail returning rc
+           if rc not = 0 move 1 to return-code goback end-if
+           compute a = plain * 1000
+           compute b = pressure-uncertain-value * 1000
+           compute c = pressure-uncertain-std-dev * 1000
+           display a " " b " " c
+           stop run.
+```
+```text
+# output
+8.599083 8.599083 0.434055
+```
+
