@@ -870,6 +870,20 @@ package body Ricemath_Pressure.Settings is
       while Length (Digits_Text) > 1 and then Element (Digits_Text, Length (Digits_Text)) = '0' loop
          Delete (Digits_Text, Length (Digits_Text), Length (Digits_Text));
       end loop;
+      --  Prefer the smallest denominator when a long decimal is an exact ratio.
+      if Length (Digits_Text) > 15 and then Point < Length (Digits_Text)
+        and then abs V <= Real (Two_53) / 100_000.0
+      then
+         for Den in 1 .. 100_000 loop
+            declare
+               Num : constant Long_Long_Integer := Long_Long_Integer (V * Real (Den));
+            begin
+               if Real (Num) / Real (Den) = V then
+                  return Trim (Long_Long_Integer'Image (Num)) & "/" & Trim (Integer'Image (Den));
+               end if;
+            end;
+         end loop;
+      end if;
       if Negative then
          Append (Result, '-');
       end if;
@@ -908,7 +922,7 @@ package body Ricemath_Pressure.Settings is
          begin
             Append (Text, "    " & Name & ": " & Shortest (M.Value) & "  # " & Names.To_String (Item.Constants.Key) & LF);
             if M.Std_Dev /= 0.0 then
-               Append (Text, "    " & Name & "_sd: " & Shortest (M.Std_Dev) & LF);
+               Append (Text, "    " & Name & "_sd: " & Shortest (M.Std_Dev) & "  # " & Names.To_String (Item.Constants.Key) & LF);
             end if;
          end;
       end loop;

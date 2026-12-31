@@ -958,14 +958,9 @@ package body Pressure_Tests is
                   if Last < Line'Last and then Line (Last + 1) = '(' then
                      declare
                         Base : constant String := Line (Start + Prefix'Length .. Last);
-                        Len  : Natural := Base'Length;
+                        Len  : constant Natural := Base'Length;
                      begin
-                        --  Only the _batch forms are left out. The _u and _propagate
-                        --  forms are counted by their full name.
-                        if Len > 6 and then Base (Base'First + Len - 6 .. Base'First + Len - 1) = "_batch"
-                        then
-                           Len := 0;
-                        end if;
+                        --  Plain, uncertain and batch forms are counted by their full names.
                         declare
                            Stem : constant String := Base (Base'First .. Base'First + Len - 1);
                         begin
@@ -1002,6 +997,8 @@ package body Pressure_Tests is
          then Full_Name (Full_Name'First .. Full_Name'Last - 10)
          elsif Full_Name'Length > 2 and then Full_Name (Full_Name'Last - 1 .. Full_Name'Last) = "_u"
          then Full_Name (Full_Name'First .. Full_Name'Last - 2)
+         elsif Full_Name'Length > 6 and then Full_Name (Full_Name'Last - 5 .. Full_Name'Last) = "_batch"
+         then Full_Name (Full_Name'First .. Full_Name'Last - 6)
          else Full_Name);
       Search : Ada.Directories.Search_Type;
       Dir    : Ada.Directories.Directory_Entry_Type;
@@ -1036,6 +1033,8 @@ package body Pressure_Tests is
       then Name (Name'First .. Name'Last - 10)
       elsif Name'Length > 2 and then Name (Name'Last - 1 .. Name'Last) = "_u"
       then Name (Name'First .. Name'Last - 2)
+      elsif Name'Length > 6 and then Name (Name'Last - 5 .. Name'Last) = "_batch"
+      then Name (Name'First .. Name'Last - 6)
       else Name);
 
    --  The functions that the Ada package specifications declare (lower case names).
@@ -1057,10 +1056,14 @@ package body Pressure_Tests is
                     Ada.Strings.Fixed.Trim
                       (Ada.Strings.Unbounded.To_String (Ada.Text_IO.Unbounded_IO.Get_Line (File)),
                        Ada.Strings.Left);
-                  Start : constant Positive := Line'First + 9;
+                  Is_Procedure : constant Boolean := Line'Length > 10
+                    and then Line (Line'First .. Line'First + 9) = "procedure ";
+                  Start : constant Positive := Line'First + (if Is_Procedure then 10 else 9);
                   Last  : Natural := Start - 1;
                begin
-                  if Line'Length > 9 and then Line (Line'First .. Line'First + 8) = "function " then
+                  if Is_Procedure or else
+                    (Line'Length > 9 and then Line (Line'First .. Line'First + 8) = "function ")
+                  then
                      while Last < Line'Last
                        and then Line (Last + 1) in 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_'
                      loop
@@ -1257,6 +1260,7 @@ package body Pressure_Tests is
                         begin
                            Batch.Cylinder_Thickness_Hoop_Batch (A1, A2, A3, A4, Output, Result);
                            Assert (Result.Status.Status = Ok, Fn & " status");
+                           Assert (Output (7) = Thickness.Cylinder_Thickness_Hoop (X (1), X (2), X (3), X (4)).Value, Fn & " scalar bits");
                            Assert (Close (Output (7), Want) and then Output (7) = Output (8), Fn & " oracle");
                            A2 (A2'Last) := -1.0;
                            Output := (others => -1.0);
@@ -1283,6 +1287,7 @@ package body Pressure_Tests is
                         begin
                            Batch.Cylinder_Pressure_Hoop_Batch (A1, A2, A3, A4, Output, Result);
                            Assert (Result.Status.Status = Ok, Fn & " status");
+                           Assert (Output (7) = Thickness.Cylinder_Pressure_Hoop (X (1), X (2), X (3), X (4)).Value, Fn & " scalar bits");
                            Assert (Close (Output (7), Want) and then Output (7) = Output (8), Fn & " oracle");
                            A2 (A2'Last) := -1.0;
                            Output := (others => -1.0);
@@ -1308,6 +1313,7 @@ package body Pressure_Tests is
                         begin
                            Batch.Pipe_Pressure_Thickness_Batch (A1, A2, A3, Output, Result);
                            Assert (Result.Status.Status = Ok, Fn & " status");
+                           Assert (Output (7) = Piping.Pipe_Pressure_Thickness (X (1), X (2), X (3)).Value, Fn & " scalar bits");
                            Assert (Close (Output (7), Want) and then Output (7) = Output (8), Fn & " oracle");
                            A2 (A2'Last) := -1.0;
                            Output := (others => -1.0);
@@ -1333,6 +1339,7 @@ package body Pressure_Tests is
                         begin
                            Batch.Pipe_Pressure_Thickness_Simple_Batch (A1, A2, A3, Output, Result);
                            Assert (Result.Status.Status = Ok, Fn & " status");
+                           Assert (Output (7) = Piping.Pipe_Pressure_Thickness_Simple (X (1), X (2), X (3)).Value, Fn & " scalar bits");
                            Assert (Close (Output (7), Want) and then Output (7) = Output (8), Fn & " oracle");
                            A2 (A2'Last) := -1.0;
                            Output := (others => -1.0);
@@ -1360,6 +1367,7 @@ package body Pressure_Tests is
                         begin
                            Batch.Pipe_Bending_Stress_Batch (A1, A2, A3, A4, A5, Output, Result);
                            Assert (Result.Status.Status = Ok, Fn & " status");
+                           Assert (Output (7) = Piping.Pipe_Bending_Stress (X (1), X (2), X (3), X (4), X (5)).Value, Fn & " scalar bits");
                            Assert (Close (Output (7), Want) and then Output (7) = Output (8), Fn & " oracle");
                            A5 (A5'Last) := -1.0;
                            Output := (others => -1.0);
@@ -1385,6 +1393,7 @@ package body Pressure_Tests is
                         begin
                            Batch.Pipe_Displacement_Stress_Batch (A1, A2, A3, Output, Result);
                            Assert (Result.Status.Status = Ok, Fn & " status");
+                           Assert (Output (7) = Piping.Pipe_Displacement_Stress (X (1), X (2), X (3)).Value, Fn & " scalar bits");
                            Assert (Close (Output (7), Want) and then Output (7) = Output (8), Fn & " oracle");
                            A2 (A2'Last) := -1.0;
                            Output := (others => -1.0);
@@ -1410,6 +1419,7 @@ package body Pressure_Tests is
                         begin
                            Batch.Saddle_Shear_Stress_Batch (A1, A2, A3, Output, Result);
                            Assert (Result.Status.Status = Ok, Fn & " status");
+                           Assert (Output (7) = Piping.Saddle_Shear_Stress (X (1), X (2), X (3)).Value, Fn & " scalar bits");
                            Assert (Close (Output (7), Want) and then Output (7) = Output (8), Fn & " oracle");
                            A2 (A2'Last) := -1.0;
                            Output := (others => -1.0);
@@ -1436,6 +1446,7 @@ package body Pressure_Tests is
                         begin
                            Batch.Saddle_Longitudinal_Stress_Batch (A1, A2, A3, A4, Output, Result);
                            Assert (Result.Status.Status = Ok, Fn & " status");
+                           Assert (Output (7) = Piping.Saddle_Longitudinal_Stress (X (1), X (2), X (3), X (4)).Value, Fn & " scalar bits");
                            Assert (Close (Output (7), Want) and then Output (7) = Output (8), Fn & " oracle");
                            A2 (A2'Last) := -1.0;
                            Output := (others => -1.0);
@@ -1477,7 +1488,7 @@ package body Pressure_Tests is
             F : constant String_Vectors.Vector := Split (Ada.Text_IO.Get_Line (File), ASCII.HT);
          begin
             if F (1) = "Settings::DEFAULT.fingerprint()" then
-               Assert (RS.Fingerprint (Item) = Interfaces.Unsigned_64'Value (F (2)), "fingerprint pin: " & RS.Yaml (Item));
+               Assert (RS.Fingerprint (Item) = Interfaces.Unsigned_64'Value (F (2)), "fingerprint pin");
                Pins := Pins + 1;
             elsif F (1) = "Settings::DEFAULT.yaml().to_string()" then
                declare
@@ -1515,6 +1526,13 @@ package body Pressure_Tests is
       Assert (Result.Status.Status = Ok and then RS.Get (Item, "constants.speed_of_light").Item = Exact (1.0 / 3.0),
               "set fraction");
       declare
+         Again : RS.Settings;
+      begin
+         RS.From_Yaml (RS.Yaml (Item), Again, Result);
+         Assert (Result.Status.Status = Ok and then Again = Item, "fraction yaml round trip");
+         Assert (Ada.Strings.Fixed.Index (RS.Yaml (Item), "1/3") > 0, "fraction written as ratio");
+      end;
+      declare
          Saved : constant RS.Settings := Item;
       begin
          RS.Set_Fraction (Item, "constants.speed_of_light", 1, 0, Result);
@@ -1528,6 +1546,10 @@ package body Pressure_Tests is
          RS.Set_Fraction (Item, "constants.speed_of_light", -1, 3, Result);
          Assert (Result.Error.Kind = RS.Out_Of_Range and then Item = Saved, "fraction range");
          Assert (RS.Fingerprint (Item) /= RS.Fingerprint (RS.Defaults), "changed fingerprint");
+         RS.Set_Named (Item, "constants", "codata2022", Result);
+         Assert (Result.Status.Status = Ok and then Item = RS.Defaults, "named set");
+         RS.Set_Named (Item, "constants", "unknown", Result);
+         Assert (Result.Error.Kind = RS.Unknown_Set and then Item = RS.Defaults, "unknown set rollback");
       end;
    end Settings_Parity;
 
