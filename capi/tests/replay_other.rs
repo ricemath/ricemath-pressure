@@ -678,34 +678,40 @@ fn a_changed_criterion_changes_the_result_as_in_rust_and_an_unnamed_one_is_an_er
     let mut a = 0.0;
     let mut b = 0.0;
     // SAFETY: `a` and `b` are writable and a NULL detail is allowed.
-    unsafe {
+    
         assert_eq!(
-            rm_pressure_full_yield_pressure(
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_full_yield_pressure(
                 0.1,
                 0.25,
                 250e6,
                 RM_PRESSURE_CRITERION_TRESCA,
                 &raw mut a,
                 null_mut()
-            ),
+            ) },
             0
         );
         assert_eq!(
-            rm_pressure_full_yield_pressure(
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_full_yield_pressure(
                 0.1,
                 0.25,
                 250e6,
                 RM_PRESSURE_CRITERION_VON_MISES_CLOSED_ENDS,
                 &raw mut b,
                 null_mut()
-            ),
+            ) },
             0
         );
         assert_eq!(
-            rm_pressure_full_yield_pressure(0.1, 0.25, 250e6, 9, &raw mut b, null_mut()),
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_full_yield_pressure(0.1, 0.25, 250e6, 9, &raw mut b, null_mut()) },
             RM_PRESSURE_ERR_OUT_OF_RANGE
         );
-    }
+    
     assert_eq!(
         a.to_bits(),
         limit::full_yield_pressure(0.1, 0.25, 250e6, Criterion::Tresca)

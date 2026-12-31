@@ -42,6 +42,7 @@ fn fresh() -> Settings {
     let mut d = detail();
     let p = (&raw mut s).cast::<c_void>();
     assert_eq!(
+        // SAFETY: pointers are null or refer to live values with the required lengths.
         unsafe { rm_pressure_settings_default(p, size_of::<Settings>(), &mut d) },
         0
     );
@@ -67,25 +68,29 @@ fn config_cases_give_the_same_result_through_c() {
         let p = (&raw mut s).cast::<c_void>();
         let mut applied = 0usize;
         let mut d = detail();
-        let status = unsafe {
+        let status = 
             if form == "yaml" {
-                rm_pressure_settings_apply_yaml(
+                
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_apply_yaml(
                     p,
                     body.as_ptr().cast::<c_char>(),
                     body.len(),
                     &mut applied,
                     &mut d,
-                )
+                ) }
             } else {
-                rm_pressure_settings_apply_env_text(
+                
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_apply_env_text(
                     p,
                     body.as_ptr().cast::<c_char>(),
                     body.len(),
                     &mut applied,
                     &mut d,
-                )
+                ) }
             }
-        };
+        ;
         let words: Vec<&str> = expect.split(' ').collect();
         if words[0] == "ok" {
             assert_eq!(status, 0, "{id}");
@@ -103,6 +108,7 @@ fn config_cases_give_the_same_result_through_c() {
                 value: 0.0,
                 std_dev: 0.0,
             };
+            // SAFETY: pointers are null or refer to live values with the required lengths.
             let st = unsafe {
                 rm_pressure_settings_get(p, key.as_ptr().cast(), key.len(), &mut m, &mut d)
             };
@@ -133,113 +139,179 @@ fn each_null_pointer_gives_its_status() {
     let mut buf = [0 as c_char; 16];
     let nul = RM_PRESSURE_ERR_NULL_POINTER;
     let none = core::ptr::null_mut::<rm_pressure_detail>();
-    unsafe {
+    
         let n = core::ptr::null_mut::<c_void>();
         let nc = core::ptr::null::<c_char>();
-        assert_eq!(rm_pressure_settings_size(core::ptr::null_mut()), nul);
-        assert_eq!(rm_pressure_settings_align(core::ptr::null_mut()), nul);
-        assert_eq!(rm_pressure_settings_info_count(core::ptr::null_mut()), nul);
-        assert_eq!(rm_pressure_settings_default(n, 1024, none), nul);
-        assert_eq!(rm_pressure_settings_get(n, kp, k.len(), &mut m, none), nul);
-        assert_eq!(rm_pressure_settings_get(p, nc, 0, &mut m, none), nul);
         assert_eq!(
-            rm_pressure_settings_get(p, kp, k.len(), core::ptr::null_mut(), none),
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_size(core::ptr::null_mut()) }, nul);
+        assert_eq!(
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_align(core::ptr::null_mut()) }, nul);
+        assert_eq!(
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_info_count(core::ptr::null_mut()) }, nul);
+        assert_eq!(
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_default(n, 1024, none) }, nul);
+        assert_eq!(
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_get(n, kp, k.len(), &mut m, none) }, nul);
+        assert_eq!(
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_get(p, nc, 0, &mut m, none) }, nul);
+        assert_eq!(
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_get(p, kp, k.len(), core::ptr::null_mut(), none) },
             nul
         );
         assert_eq!(
-            rm_pressure_settings_set(n, kp, k.len(), 1.0, 0.0, none),
-            nul
-        );
-        assert_eq!(rm_pressure_settings_set(p, nc, 0, 1.0, 0.0, none), nul);
-        assert_eq!(
-            rm_pressure_settings_set_fraction(n, kp, k.len(), 1, 2, none),
-            nul
-        );
-        assert_eq!(rm_pressure_settings_set_fraction(p, nc, 0, 1, 2, none), nul);
-        assert_eq!(
-            rm_pressure_settings_set_named(n, kp, k.len(), kp, 1, none),
-            nul
-        );
-        assert_eq!(rm_pressure_settings_set_named(p, nc, 0, kp, 1, none), nul);
-        assert_eq!(
-            rm_pressure_settings_set_named(p, kp, k.len(), nc, 0, none),
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_set(n, kp, k.len(), 1.0, 0.0, none) },
             nul
         );
         assert_eq!(
-            rm_pressure_settings_apply_yaml(n, kp, 1, &mut usz, none),
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_set(p, nc, 0, 1.0, 0.0, none) }, nul);
+        assert_eq!(
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_set_fraction(n, kp, k.len(), 1, 2, none) },
             nul
         );
         assert_eq!(
-            rm_pressure_settings_apply_yaml(p, nc, 0, &mut usz, none),
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_set_fraction(p, nc, 0, 1, 2, none) }, nul);
+        assert_eq!(
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_set_named(n, kp, k.len(), kp, 1, none) },
             nul
         );
         assert_eq!(
-            rm_pressure_settings_apply_yaml(p, kp, 0, core::ptr::null_mut(), none),
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_set_named(p, nc, 0, kp, 1, none) }, nul);
+        assert_eq!(
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_set_named(p, kp, k.len(), nc, 0, none) },
             nul
         );
         assert_eq!(
-            rm_pressure_settings_apply_env_text(n, kp, 1, &mut usz, none),
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_apply_yaml(n, kp, 1, &mut usz, none) },
             nul
         );
         assert_eq!(
-            rm_pressure_settings_apply_env_text(p, nc, 0, &mut usz, none),
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_apply_yaml(p, nc, 0, &mut usz, none) },
             nul
         );
         assert_eq!(
-            rm_pressure_settings_apply_env_text(p, kp, 0, core::ptr::null_mut(), none),
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_apply_yaml(p, kp, 0, core::ptr::null_mut(), none) },
             nul
         );
         assert_eq!(
-            rm_pressure_settings_apply_env_var(n, kp, 1, kp, 1, &mut fl, none),
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_apply_env_text(n, kp, 1, &mut usz, none) },
             nul
         );
         assert_eq!(
-            rm_pressure_settings_apply_env_var(p, nc, 0, kp, 1, &mut fl, none),
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_apply_env_text(p, nc, 0, &mut usz, none) },
             nul
         );
         assert_eq!(
-            rm_pressure_settings_apply_env_var(p, kp, 1, nc, 0, &mut fl, none),
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_apply_env_text(p, kp, 0, core::ptr::null_mut(), none) },
             nul
         );
         assert_eq!(
-            rm_pressure_settings_apply_env_var(p, kp, 1, kp, 1, core::ptr::null_mut(), none),
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_apply_env_var(n, kp, 1, kp, 1, &mut fl, none) },
             nul
         );
         assert_eq!(
-            rm_pressure_settings_yaml(n, buf.as_mut_ptr(), 16, &mut usz, none),
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_apply_env_var(p, nc, 0, kp, 1, &mut fl, none) },
             nul
         );
         assert_eq!(
-            rm_pressure_settings_yaml(p, core::ptr::null_mut(), 16, &mut usz, none),
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_apply_env_var(p, kp, 1, nc, 0, &mut fl, none) },
             nul
         );
         assert_eq!(
-            rm_pressure_settings_yaml(p, buf.as_mut_ptr(), 16, core::ptr::null_mut(), none),
-            nul
-        );
-        assert_eq!(rm_pressure_settings_fingerprint(n, &mut u, none), nul);
-        assert_eq!(
-            rm_pressure_settings_fingerprint(p, core::ptr::null_mut(), none),
-            nul
-        );
-        assert_eq!(rm_pressure_settings_validate(n, none), nul);
-        assert_eq!(
-            rm_pressure_settings_info(0, 0, core::ptr::null_mut(), 16, &mut usz, none),
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_apply_env_var(p, kp, 1, kp, 1, core::ptr::null_mut(), none) },
             nul
         );
         assert_eq!(
-            rm_pressure_settings_info(0, 0, buf.as_mut_ptr(), 16, core::ptr::null_mut(), none),
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_yaml(n, buf.as_mut_ptr(), 16, &mut usz, none) },
+            nul
+        );
+        assert_eq!(
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_yaml(p, core::ptr::null_mut(), 16, &mut usz, none) },
+            nul
+        );
+        assert_eq!(
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_yaml(p, buf.as_mut_ptr(), 16, core::ptr::null_mut(), none) },
+            nul
+        );
+        assert_eq!(
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_fingerprint(n, &mut u, none) }, nul);
+        assert_eq!(
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_fingerprint(p, core::ptr::null_mut(), none) },
+            nul
+        );
+        assert_eq!(
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_validate(n, none) }, nul);
+        assert_eq!(
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_info(0, 0, core::ptr::null_mut(), 16, &mut usz, none) },
+            nul
+        );
+        assert_eq!(
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_info(0, 0, buf.as_mut_ptr(), 16, core::ptr::null_mut(), none) },
             nul
         );
         // The detail names the argument.
         let mut d = detail();
         assert_eq!(
-            rm_pressure_settings_get(n, kp, k.len(), &mut m, &mut d),
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_get(n, kp, k.len(), &mut m, &mut d) },
             nul
         );
         assert_eq!(d.kind, nul);
         assert_eq!(&d.argument[..8], b"settings");
-    }
+    
 }
 
 #[test]
@@ -248,37 +320,45 @@ fn buffer_protocol_and_errors_keep_outputs() {
     let p = (&raw const s).cast::<c_void>();
     let mut needed = 0usize;
     let mut buf = [7 as c_char; 4];
-    unsafe {
+    
         let st =
-            rm_pressure_settings_yaml(p, buf.as_mut_ptr(), 4, &mut needed, core::ptr::null_mut());
+            
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_yaml(p, buf.as_mut_ptr(), 4, &mut needed, core::ptr::null_mut()) };
         assert_eq!(st, RM_PRESSURE_ERR_BUFFER_TOO_SMALL);
         assert_eq!(buf, [7; 4]);
         assert_eq!(needed, s.yaml().to_string().len() + 1);
-        let st = rm_pressure_settings_info(
+        let st = 
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_info(
             99,
             0,
             buf.as_mut_ptr(),
             4,
             &mut needed,
             core::ptr::null_mut(),
-        );
+        ) };
         assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
-        let st = rm_pressure_settings_info(
+        let st = 
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_info(
             0,
             99,
             buf.as_mut_ptr(),
             4,
             &mut needed,
             core::ptr::null_mut(),
-        );
+        ) };
         assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
         let bad = [0xffu8, 0xfe];
         let mut m = rm_pressure_measured {
             value: 5.0,
             std_dev: 6.0,
         };
-        let st = rm_pressure_settings_get(p, bad.as_ptr().cast(), 2, &mut m, core::ptr::null_mut());
+        let st = 
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_settings_get(p, bad.as_ptr().cast(), 2, &mut m, core::ptr::null_mut()) };
         assert_eq!(st, RM_PRESSURE_CFG_BAD_SYNTAX);
         assert_eq!((m.value, m.std_dev), (5.0, 6.0));
-    }
+    
 }

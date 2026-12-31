@@ -31,6 +31,7 @@ fn run_all(n: usize) -> Vec<u64> {
     let mut out = vec![0.0; n];
     let mut bits = Vec::new();
     let mut det = detail();
+    // SAFETY: pointers are null or refer to live values with the required lengths.
     let st = unsafe {
         rm_pressure_pipe_pressure_thickness_batch(
             p.as_ptr(),
@@ -47,6 +48,7 @@ fn run_all(n: usize) -> Vec<u64> {
         let mut one = 0.0;
         let mut dd = detail();
         let st =
+            // SAFETY: pointers are null or refer to live values with the required lengths.
             unsafe { rm_pressure_pipe_pressure_thickness(p[i], d[i], s[i], &mut one, &mut dd) };
         assert_eq!(st, 0);
         assert_eq!(one.to_bits(), out[i].to_bits());
@@ -58,6 +60,7 @@ fn run_all(n: usize) -> Vec<u64> {
         column(n, 0.01, 0.0001),
         column(n, 0.1, 0.001),
     );
+    // SAFETY: pointers are null or refer to live values with the required lengths.
     let st = unsafe {
         rm_pressure_saddle_longitudinal_stress_batch(
             m.as_ptr(),
@@ -74,6 +77,7 @@ fn run_all(n: usize) -> Vec<u64> {
     for i in 0..n {
         let mut one = 0.0;
         let mut dd = detail();
+        // SAFETY: pointers are null or refer to live values with the required lengths.
         let st = unsafe {
             rm_pressure_saddle_longitudinal_stress(m[i], r[i], t[i], k1[i], &mut one, &mut dd)
         };
@@ -96,6 +100,7 @@ fn null_pointer_and_bad_element() {
     let mut out = [7.0_f64; 3];
     let mut det = detail();
     let v = [1.0e6; 3];
+    // SAFETY: pointers are null or refer to live values with the required lengths.
     let st = unsafe {
         rm_pressure_pipe_pressure_thickness_batch(
             v.as_ptr(),
@@ -112,6 +117,7 @@ fn null_pointer_and_bad_element() {
     // Element 1 has a negative diameter.
     let (p, d, s) = ([1.0e6; 3], [0.2, -0.2, 0.2], [1.4e8; 3]);
     let mut bad = usize::MAX;
+    // SAFETY: pointers are null or refer to live values with the required lengths.
     let st = unsafe {
         rm_pressure_pipe_pressure_thickness_batch(
             p.as_ptr(),
@@ -139,11 +145,13 @@ fn four_threads_with_own_settings_get_the_single_thread_result() {
                 let mut det = detail();
                 let blk = (&raw mut s).cast::<c_void>();
                 assert_eq!(
+                    // SAFETY: pointers are null or refer to live values with the required lengths.
                     unsafe { rm_pressure_settings_default(blk, size_of::<Settings>(), &mut det) },
                     0
                 );
                 let text = "pressure:\n  constants:\n    speed_of_light: 3e8\n";
                 let mut applied = 0usize;
+                // SAFETY: pointers are null or refer to live values with the required lengths.
                 let st = unsafe {
                     rm_pressure_settings_apply_yaml(
                         blk,
@@ -156,6 +164,7 @@ fn four_threads_with_own_settings_get_the_single_thread_result() {
                 let _ = st;
                 let mut fp = 0u64;
                 assert_eq!(
+                    // SAFETY: pointers are null or refer to live values with the required lengths.
                     unsafe { rm_pressure_settings_fingerprint(blk, &mut fp, &mut det) },
                     0
                 );

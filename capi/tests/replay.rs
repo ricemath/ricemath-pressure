@@ -814,8 +814,10 @@ fn an_unnamed_enum_value_and_a_null_output_are_errors() {
     let mut d = core::mem::MaybeUninit::<rm_pressure_detail>::zeroed();
     let mut o = 0.0;
     // SAFETY: `o` and `d` are writable.
-    unsafe {
-        let st = rm_pressure_thin_wall_required_thickness(
+    
+        let st = 
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_thin_wall_required_thickness(
             1e6,
             0.5,
             100e6,
@@ -823,10 +825,15 @@ fn an_unnamed_enum_value_and_a_null_output_are_errors() {
             7,
             &raw mut o,
             d.as_mut_ptr(),
-        );
+        ) };
         assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
-        assert_eq!(d.assume_init().argument[..5], *b"shape");
-        let st = rm_pressure_thick_cylinder_axial_stress(
+        assert_eq!({
+            // SAFETY: the preceding call initialized the detail on this error path.
+            unsafe { d.assume_init() }
+        }.argument[..5], *b"shape");
+        let st = 
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_thick_cylinder_axial_stress(
             1e6,
             0.0,
             0.5,
@@ -835,9 +842,11 @@ fn an_unnamed_enum_value_and_a_null_output_are_errors() {
             -1,
             &raw mut o,
             null_mut(),
-        );
+        ) };
         assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
-        let st = rm_pressure_flat_circular_cover_thickness(
+        let st = 
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_flat_circular_cover_thickness(
             1e6,
             0.3,
             100e6,
@@ -846,10 +855,12 @@ fn an_unnamed_enum_value_and_a_null_output_are_errors() {
             2,
             &raw mut o,
             null_mut(),
-        );
+        ) };
         assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
-        let st = rm_pressure_lame_hoop_stress(1e6, 0.0, 0.5, 1.0, 0.7, null_mut(), d.as_mut_ptr());
+        let st = 
+            // SAFETY: pointers are null or refer to live values with the required lengths.
+            unsafe { rm_pressure_lame_hoop_stress(1e6, 0.0, 0.5, 1.0, 0.7, null_mut(), d.as_mut_ptr()) };
         assert_eq!(st, RM_PRESSURE_ERR_NULL_POINTER);
-    }
+    
     assert_eq!(o.to_bits(), 0);
 }
