@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 from mpmath import mp
-from mpmath.ctx_mp_python import mpf
+from mpmath.ctx_mp_python import _mpf
 
 mp.dps = 50
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,7 +15,7 @@ def main() -> None:
     """Replace example output markers with independently calculated wall and spread."""
     p, r, s, e = map(mp.mpf, ("2000000", "0.5", "138000000", "0.85"))
 
-    def wall(p: mpf, r: mpf, s: mpf, e: mpf) -> mpf:
+    def wall(p: _mpf, r: _mpf, s: _mpf, e: _mpf) -> _mpf:
         return r * (mp.sqrt((s * e + p) / (s * e - p)) - 1)
 
     value = wall(p, r, s, e)
