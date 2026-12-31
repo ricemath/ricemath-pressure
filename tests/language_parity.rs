@@ -4,6 +4,13 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+/// The unpacked crate has no tools folder and may have no python3: the tests then skip.
+fn available() -> bool {
+    let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+    here.join("tools/check_language_functions.py").is_file()
+        && Command::new("python3").arg("-V").output().is_ok()
+}
+
 fn tree(name: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!("rm_parity_{name}_{}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
@@ -61,6 +68,9 @@ fn read(root: &Path, lang: &str) -> String {
 
 #[test]
 fn write_makes_the_folder_and_then_adds_no_line() {
+    if !available() {
+        return;
+    }
     let root = tree("make");
     assert!(!run(&root, &[]).0, "absent functions must be an error");
     let (ok, text) = run(&root, &["--write"]);
@@ -80,6 +90,9 @@ fn write_makes_the_folder_and_then_adds_no_line() {
 
 #[test]
 fn a_function_that_is_there_is_taken_out_of_its_language_only() {
+    if !available() {
+        return;
+    }
     let root = tree("there");
     fs::write(root.join("go/b.go"), "gamma delta").unwrap();
     fs::write(root.join("java/B.java"), "").unwrap();
@@ -106,6 +119,9 @@ fn a_function_that_is_there_is_taken_out_of_its_language_only() {
 
 #[test]
 fn wrong_file_name_and_old_single_file_are_errors() {
+    if !available() {
+        return;
+    }
     let root = tree("wrong");
     fs::write(root.join("java/B.java"), "gamma delta").unwrap();
     fs::write(root.join("go/b.go"), "gamma delta").unwrap();
@@ -139,6 +155,9 @@ fn git(root: &Path, args: &[&str]) -> Option<(bool, String)> {
 
 #[test]
 fn two_branches_with_the_same_function_in_two_languages_merge() {
+    if !available() {
+        return;
+    }
     if git(Path::new("."), &["--version"]).is_none() {
         return;
     }
