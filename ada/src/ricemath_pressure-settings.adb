@@ -872,9 +872,10 @@ package body Ricemath_Pressure.Settings is
       end loop;
       --  Prefer the smallest denominator when a long decimal is an exact ratio.
       if Length (Digits_Text) > 15 and then Point < Length (Digits_Text)
-        and then abs V <= Real (Two_53) / 100_000.0
+        and then abs V <= Real (Two_53)
       then
          for Den in 1 .. 100_000 loop
+            exit when abs V > Real (Two_53) / Real (Den);
             declare
                Num : constant Long_Long_Integer := Long_Long_Integer (V * Real (Den));
             begin

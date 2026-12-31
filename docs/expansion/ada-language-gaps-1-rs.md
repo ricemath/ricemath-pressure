@@ -22,6 +22,9 @@ bounds, length mismatches, failure indices and the written prefix. Settings test
 replay the generated YAML and fingerprint pins in `tests/data/plain_api.tsv`,
 compare metadata to `spec/settings.tsv`, and exercise fraction rollback and round trips.
 
+The focused AUnit run passed all 14 tests, including exact scalar equality for every
+replayed batch row and exact equality with both generated settings pins.
+
 No Rust result, C header, mathematical formula or calibration value changes.
 No C-header function in the assigned set is omitted. The full project gate belongs
 to merge tests in this run.
