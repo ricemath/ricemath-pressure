@@ -653,7 +653,8 @@ fn each_function_gives_the_status_of_the_rust_error_and_leaves_the_output() {
                 Err(e) => {
                     assert_eq!(st, code(&e), "{function}");
                     assert!(
-                        got.iter().all(|v| v.to_bits() == 0 || *v == -1.0),
+                        got.iter()
+                            .all(|v| v.to_bits() == 0 || v.to_bits() == (-1.0_f64).to_bits()),
                         "{function} output changed"
                     );
                 }

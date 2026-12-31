@@ -137,7 +137,7 @@ fn call_group_0(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> 
     })
 }
 
-fn call_group_1(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+fn call_group_1(function: &str, _opt: &str, x: &[f64]) -> TestResult<CallOutput> {
     let _ = (ends_of, shape_of, edge_of);
     Ok(match function {
         "lame_radial_stress" => {
@@ -308,7 +308,7 @@ fn call_group_3(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> 
     })
 }
 
-fn call_group_4(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+fn call_group_4(function: &str, _opt: &str, x: &[f64]) -> TestResult<CallOutput> {
     let _ = (ends_of, shape_of, edge_of);
     Ok(match function {
         "compound_cylinder_interface_pressure" => {
@@ -373,7 +373,7 @@ fn call_group_4(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> 
     })
 }
 
-fn call_group_5(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+fn call_group_5(function: &str, _opt: &str, x: &[f64]) -> TestResult<CallOutput> {
     let _ = (ends_of, shape_of, edge_of);
     Ok(match function {
         "cylinder_thickness_hoop" => {
@@ -404,7 +404,7 @@ fn call_group_5(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> 
     })
 }
 
-fn call_group_6(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+fn call_group_6(function: &str, _opt: &str, x: &[f64]) -> TestResult<CallOutput> {
     let _ = (ends_of, shape_of, edge_of);
     Ok(match function {
         "cylinder_thickness_axial" => {
@@ -435,7 +435,7 @@ fn call_group_6(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> 
     })
 }
 
-fn call_group_7(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+fn call_group_7(function: &str, _opt: &str, x: &[f64]) -> TestResult<CallOutput> {
     let _ = (ends_of, shape_of, edge_of);
     Ok(match function {
         "sphere_thickness" => {
@@ -464,7 +464,7 @@ fn call_group_7(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> 
     })
 }
 
-fn call_group_8(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+fn call_group_8(function: &str, _opt: &str, x: &[f64]) -> TestResult<CallOutput> {
     let _ = (ends_of, shape_of, edge_of);
     Ok(match function {
         "ellipsoidal_head_stresses" => {
@@ -511,7 +511,7 @@ fn call_group_8(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> 
     })
 }
 
-fn call_group_9(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+fn call_group_9(function: &str, _opt: &str, x: &[f64]) -> TestResult<CallOutput> {
     let _ = (ends_of, shape_of, edge_of);
     Ok(match function {
         "ellipsoidal_head_pressure" => {
@@ -557,7 +557,7 @@ fn call_group_9(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> 
     })
 }
 
-fn call_group_10(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+fn call_group_10(function: &str, _opt: &str, x: &[f64]) -> TestResult<CallOutput> {
     let _ = (ends_of, shape_of, edge_of);
     Ok(match function {
         "conical_shell_thickness" => {
@@ -641,7 +641,7 @@ fn call_group_11(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput>
     })
 }
 
-fn call_group_12(function: &str, opt: &str, x: &[f64]) -> TestResult<CallOutput> {
+fn call_group_12(function: &str, _opt: &str, x: &[f64]) -> TestResult<CallOutput> {
     let _ = (ends_of, shape_of, edge_of);
     Ok(match function {
         "opening_area_balance" => {
@@ -815,7 +815,7 @@ fn an_unnamed_enum_value_and_a_null_output_are_errors() {
     let mut o = 0.0;
     // SAFETY: `o` and `d` are writable.
 
-    let st = 
+    let st =
             // SAFETY: pointers are null or refer to live values with the required lengths.
             unsafe { rm_pressure_thin_wall_required_thickness(
             1e6,
@@ -835,7 +835,7 @@ fn an_unnamed_enum_value_and_a_null_output_are_errors() {
         .argument[..5],
         *b"shape"
     );
-    let st = 
+    let st =
             // SAFETY: pointers are null or refer to live values with the required lengths.
             unsafe { rm_pressure_thick_cylinder_axial_stress(
             1e6,
@@ -848,7 +848,7 @@ fn an_unnamed_enum_value_and_a_null_output_are_errors() {
             null_mut(),
         ) };
     assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
-    let st = 
+    let st =
             // SAFETY: pointers are null or refer to live values with the required lengths.
             unsafe { rm_pressure_flat_circular_cover_thickness(
             1e6,
@@ -861,7 +861,7 @@ fn an_unnamed_enum_value_and_a_null_output_are_errors() {
             null_mut(),
         ) };
     assert_eq!(st, RM_PRESSURE_ERR_OUT_OF_RANGE);
-    let st = 
+    let st =
             // SAFETY: pointers are null or refer to live values with the required lengths.
             unsafe { rm_pressure_lame_hoop_stress(1e6, 0.0, 0.5, 1.0, 0.7, null_mut(), d.as_mut_ptr()) };
     assert_eq!(st, RM_PRESSURE_ERR_NULL_POINTER);

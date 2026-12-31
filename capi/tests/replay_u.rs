@@ -195,27 +195,28 @@ fn check_fields<const N: usize, const K: usize>(
     }
 }
 
-macro_rules! corr {
-    ($n:literal) => {{
-        let mut m = [[0.0; $n]; $n];
-        for (i, row) in m.iter_mut().enumerate() {
-            for (j, c) in row.iter_mut().enumerate() {
-                *c = if i == j {
-                    1.0
-                } else {
-                    0.25 / (1.0 + f64::from(u32::try_from(i.abs_diff(j))?))
-                };
-            }
+fn correlation<const N: usize>() -> TestResult<[[f64; N]; N]> {
+    let mut matrix = [[0.0; N]; N];
+    for (i, row) in matrix.iter_mut().enumerate() {
+        for (j, entry) in row.iter_mut().enumerate() {
+            *entry = if i == j {
+                1.0
+            } else {
+                0.25 / (1.0 + f64::from(u32::try_from(i.abs_diff(j))?))
+            };
         }
-        m
-    }};
+    }
+    Ok(matrix)
 }
+
 macro_rules! single {
-        ($function:ident, $opt:ident, $x:ident, $sd:ident, $with_corr:ident, $m:ident, $rp:path, $n:literal, [$(($cx:expr, $rx:expr)),*]) => {{
-            let v: [f64; $n] = $x.get(..$n).ok_or("short input")?.try_into()?;
-            let s: [f64; $n] = $sd.get(..$n).ok_or("short deviation")?.try_into()?;
-            let c = corr!($n);
-            let cp = if $with_corr { c.as_ptr().cast::<f64>() } else { null() };
+        ($context:expr, $m:ident, $rp:path, $n:literal, [$(($cx:expr, $rx:expr)),*]) => {{
+            let (function, opt, x, sd, with_corr) = $context;
+            let v: [f64; $n] = x.get(..$n).ok_or("short input")?.try_into()?;
+            let s: [f64; $n] = sd.get(..$n).ok_or("short deviation")?.try_into()?;
+            let c = correlation::<$n>()?;
+            let corr = with_corr.then_some(&c);
+            let cp = corr.map_or(null(), |matrix| matrix.as_ptr().cast::<f64>());
             let mut o = blank_u();
             let mut g = [0.0; $n];
             let mut d = blank_detail();
@@ -223,17 +224,19 @@ macro_rules! single {
             let st = unsafe {
                 calls_u::$m::propagate(v.as_ptr(), s.as_ptr(), cp, $($cx,)* &raw mut o, g.as_mut_ptr(), &raw mut d)
             };
-            check_single($function, st, &o, &g, &d,
-                $rp(&v, &s, if $with_corr { Some(&c) } else { None }, $($rx),*));
+            check_single(function, st, &o, &g, &d,
+                $rp(&v, &s, corr, $($rx),*));
 
         }};
     }
 macro_rules! multi {
-        ($function:ident, $opt:ident, $x:ident, $sd:ident, $with_corr:ident, $m:ident, $rp:path, $n:literal, [$(($cx:expr, $rx:expr)),*], [$($f:ident),+]) => {{
-            let v: [f64; $n] = $x.get(..$n).ok_or("short input")?.try_into()?;
-            let s: [f64; $n] = $sd.get(..$n).ok_or("short deviation")?.try_into()?;
-            let c = corr!($n);
-            let cp = if $with_corr { c.as_ptr().cast::<f64>() } else { null() };
+        ($context:expr, $m:ident, $rp:path, $n:literal, [$(($cx:expr, $rx:expr)),*], [$($f:ident),+]) => {{
+            let (function, opt, x, sd, with_corr) = $context;
+            let v: [f64; $n] = x.get(..$n).ok_or("short input")?.try_into()?;
+            let s: [f64; $n] = sd.get(..$n).ok_or("short deviation")?.try_into()?;
+            let c = correlation::<$n>()?;
+            let corr = with_corr.then_some(&c);
+            let cp = corr.map_or(null(), |matrix| matrix.as_ptr().cast::<f64>());
             let names = [$(stringify!($f)),+];
             let mut o = [blank_field(); [$(stringify!($f)),+].len()];
             let mut g = [0.0; [$(stringify!($f)),+].len() * $n];
@@ -242,14 +245,14 @@ macro_rules! multi {
             let st = unsafe {
                 calls_u::$m::propagate(v.as_ptr(), s.as_ptr(), cp, $($cx,)* o.as_mut_ptr(), g.as_mut_ptr(), &raw mut d)
             };
-            let want = $rp(&v, &s, if $with_corr { Some(&c) } else { None }, $($rx),*);
+            let want = $rp(&v, &s, corr, $($rx),*);
             match want {
                 Ok(p) => {
-                    assert_eq!(st, 0, "{} {}", $function, $opt);
-                    check_fields($function, &names, &o, &g, &d, &[$(p.outputs.$f),+], &p.gradient);
+                    assert_eq!(st, 0, "{} {}", function, opt);
+                    check_fields(function, &names, &o, &g, &d, &[$(p.outputs.$f),+], &p.gradient);
                 }
                 Err(e) => {
-                    assert_eq!(st, code(&e), "{} {}", $function, $opt);
+                    assert_eq!(st, code(&e), "{} {}", function, opt);
                     assert_eq!(o.first().ok_or("missing output")?.status, -1, "outputs unchanged after an error");
                 }
             }
@@ -305,7 +308,7 @@ fn replay(function: &str, opt: &str, x: &[f64], sd: &[f64], with_corr: bool) -> 
         | "saddle_shear_stress"
         | "pipe_sustained_check"
         | "saddle_bending_moments" => replay_group_6(function, opt, x, sd, with_corr),
-        other => return Err(format!("no replay for {other}").into()),
+        other => Err(format!("no replay for {other}").into()),
     }
 }
 
@@ -316,68 +319,45 @@ fn replay_group_0(
     sd: &[f64],
     with_corr: bool,
 ) -> TestResult<()> {
+    let context = (function, opt, x, sd, with_corr);
     match function {
         "lame_radial_stress" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             lame_radial_stress,
             cylinder::lame_radial_stress_propagate,
             5,
             []
         ),
         "lame_hoop_stress" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             lame_hoop_stress,
             cylinder::lame_hoop_stress_propagate,
             5,
             []
         ),
         "thick_cylinder_axial_stress" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             thick_cylinder_axial_stress,
             cylinder::thick_cylinder_axial_stress_propagate,
             5,
             [(ends_of(opt).0, ends_of(opt).1)]
         ),
         "lame_radial_displacement" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             lame_radial_displacement,
             cylinder::lame_radial_displacement_propagate,
             7,
             [(ends_of(opt).0, ends_of(opt).1)]
         ),
         "thin_wall_required_thickness" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             thin_wall_required_thickness,
             cylinder::thin_wall_required_thickness_propagate,
             4,
             [(shape_of(opt).0, shape_of(opt).1)]
         ),
         "compound_cylinder_interface_pressure" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             compound_cylinder_interface_pressure,
             cylinder::compound_cylinder_interface_pressure_propagate,
             8,
@@ -386,11 +366,7 @@ fn replay_group_0(
         "thin_wall_membrane_stresses" => {
             let (sh, en) = opt.split_once(':').ok_or("missing shape and ends")?;
             multi!(
-                function,
-                opt,
-                x,
-                sd,
-                with_corr,
+                context,
                 thin_wall_membrane_stresses,
                 cylinder::thin_wall_membrane_stresses_propagate,
                 3,
@@ -413,13 +389,10 @@ fn replay_group_1(
     sd: &[f64],
     with_corr: bool,
 ) -> TestResult<()> {
+    let context = (function, opt, x, sd, with_corr);
     match function {
         "thick_sphere_stresses" => multi!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             thick_sphere_stresses,
             cylinder::thick_sphere_stresses_propagate,
             5,
@@ -427,11 +400,7 @@ fn replay_group_1(
             [radial, hoop]
         ),
         "thick_cylinder_bore_check" => multi!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             thick_cylinder_bore_check,
             cylinder::thick_cylinder_bore_check_propagate,
             6,
@@ -439,11 +408,7 @@ fn replay_group_1(
             [radial, hoop, axial, von_mises, tresca, safety_factor]
         ),
         "compound_cylinder_stresses" => multi!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             compound_cylinder_stresses,
             cylinder::compound_cylinder_stresses_propagate,
             11,
@@ -451,44 +416,28 @@ fn replay_group_1(
             [radial, hoop]
         ),
         "cylinder_thickness_hoop" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             cylinder_thickness_hoop,
             thickness::cylinder_thickness_hoop_propagate,
             4,
             []
         ),
         "cylinder_thickness_axial" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             cylinder_thickness_axial,
             thickness::cylinder_thickness_axial_propagate,
             4,
             []
         ),
         "sphere_thickness" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             sphere_thickness,
             thickness::sphere_thickness_propagate,
             4,
             []
         ),
         "cylinder_pressure_hoop" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             cylinder_pressure_hoop,
             thickness::cylinder_pressure_hoop_propagate,
             4,
@@ -506,79 +455,52 @@ fn replay_group_2(
     sd: &[f64],
     with_corr: bool,
 ) -> TestResult<()> {
+    let context = (function, opt, x, sd, with_corr);
     match function {
         "cylinder_pressure_axial" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             cylinder_pressure_axial,
             thickness::cylinder_pressure_axial_propagate,
             4,
             []
         ),
         "sphere_pressure" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             sphere_pressure,
             thickness::sphere_pressure_propagate,
             4,
             []
         ),
         "ellipsoidal_head_thickness" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             ellipsoidal_head_thickness,
             thickness::ellipsoidal_head_thickness_propagate,
             5,
             []
         ),
         "ellipsoidal_head_pressure" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             ellipsoidal_head_pressure,
             thickness::ellipsoidal_head_pressure_propagate,
             5,
             []
         ),
         "conical_shell_thickness" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             conical_shell_thickness,
             thickness::conical_shell_thickness_propagate,
             5,
             []
         ),
         "conical_shell_pressure" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             conical_shell_pressure,
             thickness::conical_shell_pressure_propagate,
             5,
             []
         ),
         "flat_circular_cover_thickness" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             flat_circular_cover_thickness,
             thickness::flat_circular_cover_thickness_propagate,
             5,
@@ -596,24 +518,17 @@ fn replay_group_3(
     sd: &[f64],
     with_corr: bool,
 ) -> TestResult<()> {
+    let context = (function, opt, x, sd, with_corr);
     match function {
         "flat_circular_cover_pressure" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             flat_circular_cover_pressure,
             thickness::flat_circular_cover_pressure_propagate,
             5,
             [(edge_of(opt).0, edge_of(opt).1)]
         ),
         "ellipsoidal_head_stresses" => multi!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             ellipsoidal_head_stresses,
             thickness::ellipsoidal_head_stresses_propagate,
             4,
@@ -621,11 +536,7 @@ fn replay_group_3(
             [crown, equator_meridian, equator_hoop]
         ),
         "conical_shell_stresses" => multi!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             conical_shell_stresses,
             thickness::conical_shell_stresses_propagate,
             4,
@@ -633,11 +544,7 @@ fn replay_group_3(
             [hoop, meridian]
         ),
         "opening_area_balance" => multi!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             opening_area_balance,
             thickness::opening_area_balance_propagate,
             8,
@@ -645,11 +552,7 @@ fn replay_group_3(
             [removed, shell, nozzle, extra, spare, difference]
         ),
         "flange_bolt_loads" => multi!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             flange_bolt_loads,
             thickness::flange_bolt_loads_propagate,
             6,
@@ -657,22 +560,14 @@ fn replay_group_3(
             [operating, seating, governing, bolt_area]
         ),
         "external_collapse_long" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             external_collapse_long,
             external::external_collapse_long_propagate,
             4,
             []
         ),
         "external_collapse_finite" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             external_collapse_finite,
             external::external_collapse_finite_propagate,
             5,
@@ -690,46 +585,31 @@ fn replay_group_4(
     sd: &[f64],
     with_corr: bool,
 ) -> TestResult<()> {
+    let context = (function, opt, x, sd, with_corr);
     match function {
         "external_strain_factor" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             external_strain_factor,
             external::external_strain_factor_propagate,
             4,
             []
         ),
         "autofrettage_pressure" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             autofrettage_pressure,
             limit::autofrettage_pressure_propagate,
             4,
             [(crit_of(opt).0, crit_of(opt).1)]
         ),
         "full_yield_pressure" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             full_yield_pressure,
             limit::full_yield_pressure_propagate,
             3,
             [(crit_of(opt).0, crit_of(opt).1)]
         ),
         "autofrettage_residual_stresses" => multi!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             autofrettage_residual_stresses,
             limit::autofrettage_residual_stresses_propagate,
             5,
@@ -737,11 +617,7 @@ fn replay_group_4(
             [radial, hoop]
         ),
         "thick_cylinder_thermal_stress" => multi!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             thick_cylinder_thermal_stress,
             limit::thick_cylinder_thermal_stress_propagate,
             7,
@@ -749,22 +625,14 @@ fn replay_group_4(
             [radial, hoop, axial]
         ),
         "pipe_pressure_thickness" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             pipe_pressure_thickness,
             piping::pipe_pressure_thickness_propagate,
             3,
             []
         ),
         "pipe_pressure_thickness_simple" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             pipe_pressure_thickness_simple,
             piping::pipe_pressure_thickness_simple_propagate,
             3,
@@ -782,79 +650,52 @@ fn replay_group_5(
     sd: &[f64],
     with_corr: bool,
 ) -> TestResult<()> {
+    let context = (function, opt, x, sd, with_corr);
     match function {
         "pipe_pressure_from_thickness" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             pipe_pressure_from_thickness,
             piping::pipe_pressure_from_thickness_propagate,
             3,
             []
         ),
         "pipe_thickness_with_allowances" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             pipe_thickness_with_allowances,
             piping::pipe_thickness_with_allowances_propagate,
             2,
             []
         ),
         "pipe_order_thickness" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             pipe_order_thickness,
             piping::pipe_order_thickness_propagate,
             2,
             []
         ),
         "pipe_bending_stress" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             pipe_bending_stress,
             piping::pipe_bending_stress_propagate,
             5,
             []
         ),
         "pipe_torsion_stress" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             pipe_torsion_stress,
             piping::pipe_torsion_stress_propagate,
             2,
             []
         ),
         "pipe_displacement_stress" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             pipe_displacement_stress,
             piping::pipe_displacement_stress_propagate,
             3,
             []
         ),
         "pipe_sustained_stress" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             pipe_sustained_stress,
             piping::pipe_sustained_stress_propagate,
             11,
@@ -872,35 +713,24 @@ fn replay_group_6(
     sd: &[f64],
     with_corr: bool,
 ) -> TestResult<()> {
+    let context = (function, opt, x, sd, with_corr);
     match function {
         "saddle_longitudinal_stress" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             saddle_longitudinal_stress,
             piping::saddle_longitudinal_stress_propagate,
             4,
             []
         ),
         "saddle_shear_stress" => single!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             saddle_shear_stress,
             piping::saddle_shear_stress_propagate,
             3,
             []
         ),
         "pipe_sustained_check" => multi!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             pipe_sustained_check,
             piping::pipe_sustained_check_propagate,
             2,
@@ -908,11 +738,7 @@ fn replay_group_6(
             [ratio, margin]
         ),
         "saddle_bending_moments" => multi!(
-            function,
-            opt,
-            x,
-            sd,
-            with_corr,
+            context,
             saddle_bending_moments,
             piping::saddle_bending_moments_propagate,
             5,
@@ -970,8 +796,8 @@ fn table() -> TestResult<std::collections::BTreeSet<String>> {
         .lines()
         .filter_map(|l| {
             let l = l
-                .strip_prefix("single!(function, opt, x, sd, with_corr, ")
-                .or_else(|| l.strip_prefix("multi!(function, opt, x, sd, with_corr, "))?;
+                .strip_prefix("single!(context, ")
+                .or_else(|| l.strip_prefix("multi!(context, "))?;
             Some(l.split(',').next()?.to_string())
         })
         .collect())
@@ -1145,7 +971,7 @@ fn bad_inputs_give_their_status_and_leave_the_outputs() {
     let bad = [-1.0, 0.0, 0.0];
     // SAFETY: all pointers point to live values.
 
-    let st = 
+    let st =
             // SAFETY: pointers are null or refer to live values with the required lengths.
             unsafe { calls_u::pipe_pressure_thickness::propagate(
             v.as_ptr(),
@@ -1161,7 +987,7 @@ fn bad_inputs_give_their_status_and_leave_the_outputs() {
     );
     let sd = [1.0, 0.0, 0.0];
     let skew = [1.0, 0.5, 0.0, 0.1, 1.0, 0.0, 0.0, 0.0, 1.0];
-    let st = 
+    let st =
             // SAFETY: pointers are null or refer to live values with the required lengths.
             unsafe { calls_u::pipe_pressure_thickness::propagate(
             v.as_ptr(),
@@ -1172,7 +998,7 @@ fn bad_inputs_give_their_status_and_leave_the_outputs() {
             &raw mut d,
         ) };
     assert_eq!(st, RM_PRESSURE_ERR_BAD_CORRELATION);
-    let st = 
+    let st =
             // SAFETY: pointers are null or refer to live values with the required lengths.
             unsafe { calls_u::pipe_pressure_thickness::propagate(
             null(),
@@ -1183,7 +1009,7 @@ fn bad_inputs_give_their_status_and_leave_the_outputs() {
             &raw mut d,
         ) };
     assert_eq!(st, RM_PRESSURE_ERR_NULL_POINTER);
-    let st = 
+    let st =
             // SAFETY: pointers are null or refer to live values with the required lengths.
             unsafe { calls_u::pipe_pressure_thickness::propagate(
             v.as_ptr(),
@@ -1194,7 +1020,7 @@ fn bad_inputs_give_their_status_and_leave_the_outputs() {
             &raw mut d,
         ) };
     assert_eq!(st, RM_PRESSURE_ERR_NULL_POINTER);
-    let st = 
+    let st =
             // SAFETY: pointers are null or refer to live values with the required lengths.
             unsafe { calls_u::lame_hoop_stress::u(
             m(1.0, 0.0),
@@ -1206,7 +1032,7 @@ fn bad_inputs_give_their_status_and_leave_the_outputs() {
             &raw mut d,
         ) };
     assert_eq!(st, 0);
-    let st = 
+    let st =
             // SAFETY: pointers are null or refer to live values with the required lengths.
             unsafe { calls_u::thick_cylinder_axial_stress::u(
             m(1.0, 0.0),

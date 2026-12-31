@@ -17,16 +17,17 @@ fn detail() -> rm_pressure_detail {
     }
 }
 
-fn column(n: usize, base: f64, step: f64) -> Vec<f64> {
-    (0..n).map(|i| base + step * i as f64).collect()
+fn column(n: u32, base: f64, step: f64) -> Vec<f64> {
+    (0..n).map(|i| base + step * f64::from(i)).collect()
 }
 
 /// Runs the thickness batch and the saddle batch; returns all result bits.
-fn run_all(n: usize) -> Vec<u64> {
+fn run_all(count: u32) -> Vec<u64> {
+    let n = usize::try_from(count).unwrap_or(usize::MAX);
     let (p, d, s) = (
-        column(n, 1.0e6, 1.0e4),
-        column(n, 0.2, 0.001),
-        column(n, 1.4e8, 1.0e5),
+        column(count, 1.0e6, 1.0e4),
+        column(count, 0.2, 0.001),
+        column(count, 1.4e8, 1.0e5),
     );
     let mut out = vec![0.0; n];
     let mut bits = Vec::new();
@@ -40,25 +41,25 @@ fn run_all(n: usize) -> Vec<u64> {
             n,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
-            &mut det,
+            &raw mut det,
         )
     };
     assert_eq!(st, 0);
-    for i in 0..n {
+    for (((pressure, diameter), stress), expected) in p.iter().zip(&d).zip(&s).zip(&out) {
         let mut one = 0.0;
         let mut dd = detail();
         let st =
             // SAFETY: pointers are null or refer to live values with the required lengths.
-            unsafe { rm_pressure_pipe_pressure_thickness(p[i], d[i], s[i], &mut one, &mut dd) };
+            unsafe { rm_pressure_pipe_pressure_thickness(*pressure, *diameter, *stress, &raw mut one, &raw mut dd) };
         assert_eq!(st, 0);
-        assert_eq!(one.to_bits(), out[i].to_bits());
+        assert_eq!(one.to_bits(), expected.to_bits());
     }
     bits.extend(out.iter().map(|x| x.to_bits()));
     let (m, r, t, k1) = (
-        column(n, 5.0e4, 10.0),
-        column(n, 1.0, 0.01),
-        column(n, 0.01, 0.0001),
-        column(n, 0.1, 0.001),
+        column(count, 5.0e4, 10.0),
+        column(count, 1.0, 0.01),
+        column(count, 0.01, 0.0001),
+        column(count, 0.1, 0.001),
     );
     // SAFETY: pointers are null or refer to live values with the required lengths.
     let st = unsafe {
@@ -70,19 +71,28 @@ fn run_all(n: usize) -> Vec<u64> {
             n,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
-            &mut det,
+            &raw mut det,
         )
     };
     assert_eq!(st, 0);
-    for i in 0..n {
+    for ((((moment, radius), wall), factor), expected) in
+        m.iter().zip(&r).zip(&t).zip(&k1).zip(&out)
+    {
         let mut one = 0.0;
         let mut dd = detail();
         // SAFETY: pointers are null or refer to live values with the required lengths.
         let st = unsafe {
-            rm_pressure_saddle_longitudinal_stress(m[i], r[i], t[i], k1[i], &mut one, &mut dd)
+            rm_pressure_saddle_longitudinal_stress(
+                *moment,
+                *radius,
+                *wall,
+                *factor,
+                &raw mut one,
+                &raw mut dd,
+            )
         };
         assert_eq!(st, 0);
-        assert_eq!(one.to_bits(), out[i].to_bits());
+        assert_eq!(one.to_bits(), expected.to_bits());
     }
     bits.extend(out.iter().map(|x| x.to_bits()));
     bits
@@ -92,7 +102,7 @@ fn run_all(n: usize) -> Vec<u64> {
 fn batch_has_the_bits_of_the_plain_calls() {
     // 150 elements: more than two chunks of 64.
     assert_eq!(run_all(150).len(), 300);
-    assert!(run_all(0).is_empty());
+    assert_eq!(run_all(0).len(), 0);
 }
 
 #[test]
@@ -109,7 +119,7 @@ fn null_pointer_and_bad_element() {
             3,
             out.as_mut_ptr(),
             core::ptr::null_mut(),
-            &mut det,
+            &raw mut det,
         )
     };
     assert_eq!(st, RM_PRESSURE_ERR_NULL_POINTER);
@@ -125,8 +135,8 @@ fn null_pointer_and_bad_element() {
             s.as_ptr(),
             3,
             out.as_mut_ptr(),
-            &mut bad,
-            &mut det,
+            &raw mut bad,
+            &raw mut det,
         )
     };
     assert_ne!(st, 0);
@@ -146,7 +156,9 @@ fn four_threads_with_own_settings_get_the_single_thread_result() {
                 let blk = (&raw mut s).cast::<c_void>();
                 assert_eq!(
                     // SAFETY: pointers are null or refer to live values with the required lengths.
-                    unsafe { rm_pressure_settings_default(blk, size_of::<Settings>(), &mut det) },
+                    unsafe {
+                        rm_pressure_settings_default(blk, size_of::<Settings>(), &raw mut det)
+                    },
                     0
                 );
                 let text = "pressure:\n  constants:\n    speed_of_light: 3e8\n";
@@ -157,15 +169,15 @@ fn four_threads_with_own_settings_get_the_single_thread_result() {
                         blk,
                         text.as_ptr().cast::<c_char>(),
                         text.len(),
-                        &mut applied,
-                        &mut det,
+                        &raw mut applied,
+                        &raw mut det,
                     )
                 };
                 let _ = st;
                 let mut fp = 0u64;
                 assert_eq!(
                     // SAFETY: pointers are null or refer to live values with the required lengths.
-                    unsafe { rm_pressure_settings_fingerprint(blk, &mut fp, &mut det) },
+                    unsafe { rm_pressure_settings_fingerprint(blk, &raw mut fp, &raw mut det) },
                     0
                 );
                 (fp, run_all(100))
