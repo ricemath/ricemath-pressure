@@ -3,9 +3,9 @@
 Usage: check_language_functions.py [--write | --self-test | --exports LIBRARY.so]
 docs/language-coverage.md has the exceptions: a table with rows `| language | function | reason |`.
 The function may be a pattern (`*_u`). A reason such as "later" is refused.
-tools/language_gaps/LANGUAGE.txt has the functions that LANGUAGE does not have yet: one name on each line.
-A list only becomes shorter: --write takes lines away, changes only the file of a language whose list
-changes, removes an empty file, and makes the folder when there is none.
+tools/language_gaps/LANGUAGE.txt has the functions that LANGUAGE does not have yet, one on each line.
+A list only becomes shorter: --write takes lines away, changes only the file of a language whose
+list changes, removes an empty file, and makes the folder when there is none.
 --exports compares the header with the names in the compiled C library.
 """
 
@@ -52,7 +52,10 @@ BAD_REASON = re.compile(
     r"not written|to ?do|tbd|later|missing|not done|under construction", re.IGNORECASE
 )
 Row = tuple[str, str, str]
-HEAD = "# Functions of the C header that this language does not have yet. Write them; add no line.\n"
+HEAD = (
+    "# Functions of the C header that this language does not have yet."
+    " Write them; add no line.\n"
+)
 
 
 def plain(name: str) -> str:
@@ -145,12 +148,15 @@ def gap_errors(root: Path) -> list[str]:
             " then run `python3 -I tools/check_language_functions.py --write`"
         )
     folder = root / GAPS
-    for path in sorted(folder.glob("*")) if folder.is_dir() else []:
-        if path.suffix != ".txt" or path.stem not in LANGUAGES:
-            out.append(
-                f"{GAPS}/{path.name}: the file name is not a language: take the version of the base"
-                " (or `git rm` it), then run `python3 -I tools/check_language_functions.py --write`"
-            )
+    wrong = [
+        p for p in (sorted(folder.glob("*")) if folder.is_dir() else [])
+        if p.suffix != ".txt" or p.stem not in LANGUAGES
+    ]
+    out.extend(
+        f"{GAPS}/{p.name}: the file name is not a language: take the version of the base"
+        " (or `git rm` it), then run `python3 -I tools/check_language_functions.py --write`"
+        for p in wrong
+    )
     return out
 
 
