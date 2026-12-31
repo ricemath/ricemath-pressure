@@ -410,6 +410,39 @@ def execute(language: str, code: str, work: Path, env: dict[str, str]) -> str:
     return runners[language](language, code, work, env)
 
 
+def prepare(language: str, env: dict[str, str]) -> None:
+    """Build missing local libraries before executing a repository example."""
+    if not (LIB / "libricemath_pressure_capi.so").is_file():
+        run(
+            ["cargo", "build", "--offline", "--locked", "-j", "2", "-p", "ricemath-pressure-capi"],
+            ROOT,
+            env,
+        )
+    if language in ("js", "excel"):
+        module = ROOT / "wasm/ricemath_pressure.wasm"
+        packaged = ROOT / "wasm/js/ricemath_pressure.wasm"
+        if not module.is_file() or not packaged.is_file():
+            run(
+                [
+                    "cargo",
+                    "build",
+                    "--offline",
+                    "--locked",
+                    "-j",
+                    "2",
+                    "-p",
+                    "ricemath-pressure-wasm",
+                    "--target",
+                    "wasm32-unknown-unknown",
+                ],
+                ROOT,
+                env,
+            )
+            built = ROOT / "target/wasm32-unknown-unknown/debug/ricemath_pressure_wasm.wasm"
+            shutil.copyfile(built, module)
+            shutil.copyfile(built, packaged)
+
+
 def main() -> None:
     """Read one snippet on stdin; only its program output goes to stdout."""
     sys.path.insert(0, str(ROOT / "tools"))
@@ -419,6 +452,7 @@ def main() -> None:
     env["LC_ALL"] = "C"
     env["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1"
     env["PERL5LIB"] = str(Path.home() / "perl5/lib/perl5") + os.pathsep + env.get("PERL5LIB", "")
+    prepare(sys.argv[1], env)
     with tempfile.TemporaryDirectory(prefix="pressure-uncertainty-") as folder:
         output = execute(sys.argv[1], sys.stdin.read(), Path(folder), env)
     sys.stdout.write(output)
