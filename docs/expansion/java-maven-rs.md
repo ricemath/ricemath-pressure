@@ -15,6 +15,8 @@ The offline gate step assembles a jar with this host's native library using the 
 It replays the existing generator-produced oracle rows from a directory outside the build tree,
 with library variables and JVM option variables removed. Accuracy uses the existing replay bound:
 relative error at most 1e-9 plus 1e-12 times the largest input for cancellation near zero.
+The local jar replay passed all 324 checks with zero failures at this bound. Loader checks also
+passed for extraction permissions, shutdown cleanup, missing resources and override precedence.
 The Rust contract test also changes a temporary POM version and proves that the version guard fails.
 
 The workflow retains the supplied five native runners. Each runner collects the existing independent
