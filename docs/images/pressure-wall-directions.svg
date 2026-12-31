@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="410" viewBox="0 0 800 410" role="img" aria-labelledby="title desc">
+  <title>Stress directions in a hollow cylinder</title>
+  <desc>An end view shows the bore and the surrounding wall. A radial arrow crosses the wall and a hoop arrow follows its circle. A separate side view shows an axial arrow along the tube. The drawing illustrates directions, not stress magnitudes, and is not to scale.</desc>
+  <rect width="800" height="410" rx="12" fill="#fff"/>
+  <g fill="#e7f2fa" stroke="#235d80" stroke-width="3">
+    <circle cx="212" cy="210" r="114"/>
+    <circle cx="212" cy="210" r="75" fill="#fff"/>
+    <rect x="460" y="148" width="268" height="124" rx="8"/>
+  </g>
+  <g fill="none" stroke="#235d80" stroke-width="3">
+    <path d="M460 178 H728 M460 242 H728" stroke-dasharray="8 6"/>
+    <path d="M212 210 H352 M342 203 L352 210 L342 217"/>
+    <path d="M125 173 A95 95 0 0 1 279 143 M267 140 L279 143 L276 155"/>
+    <path d="M500 210 H694 M684 203 L694 210 L684 217"/>
+  </g>
+  <g font-family="sans-serif" font-size="18" fill="#172d40">
+    <text x="32" y="40" font-size="23">Which way does the stress act?</text>
+    <text x="150" y="80">End view</text>
+    <text x="540" y="108">Side view</text>
+    <text x="158" y="250">Bore</text>
+    <text x="330" y="238">Radial</text>
+    <text x="125" y="130">Hoop</text>
+    <text x="547" y="308">Axial</text>
+    <text x="32" y="378">Illustration, not to scale. Arrows show directions, not magnitudes.</text>
+  </g>
+</svg>

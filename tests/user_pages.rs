@@ -117,15 +117,24 @@ fn language_pages_keep_build_work_in_final_technical_notes() {
 fn pressure_page_explains_calls_and_shows_drawings() {
     // Given the function page, when users follow its guide, then each listed call has a linked explanation.
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let page = fs::read_to_string(root.join("docs/pages/functions.md")).expect("read function page");
-    for heading in ["In plain words", "Words to know", "How the parts fit together"] {
-        assert!(page.contains(&format!("## {heading}\n")), "missing {heading}");
+    let page =
+        fs::read_to_string(root.join("docs/pages/functions.md")).expect("read function page");
+    for heading in [
+        "In plain words",
+        "Words to know",
+        "How the parts fit together",
+    ] {
+        assert!(
+            page.contains(&format!("## {heading}\n")),
+            "missing {heading}"
+        );
     }
     for label in ["What you can do with it:", "Who uses it:", "Main topics:"] {
         assert!(page.contains(&format!("**{label}**")), "missing {label}");
     }
     for line in page.lines().filter(|line| line.starts_with("| `")) {
-        for (index, code) in line.split('`').enumerate() {
+        let cell = line.split('|').nth(1).expect("function cell");
+        for (index, code) in cell.split('`').enumerate() {
             if index % 2 == 0 {
                 continue;
             }
@@ -133,23 +142,44 @@ fn pressure_page_explains_calls_and_shows_drawings() {
                 continue;
             };
             let heading = format!("### `{name}`\n");
-            let (_, rest) = page.split_once(&heading).unwrap_or_else(|| panic!("missing {name}"));
+            let (_, rest) = page
+                .split_once(&heading)
+                .unwrap_or_else(|| panic!("missing {name}"));
             let body = rest.split("\n##").next().expect("section body");
-            assert!(body.contains("**How it fits:**"), "{name}: missing relationship");
+            assert!(
+                body.contains("**How it fits:**"),
+                "{name}: missing relationship"
+            );
             assert!(body.contains("](#"), "{name}: missing function link");
-            assert!(body.contains("https://en.wikipedia.org/wiki/"), "{name}: missing method link");
+            assert!(
+                body.contains("https://en.wikipedia.org/wiki/"),
+                "{name}: missing method link"
+            );
         }
     }
     let mut drawings = 0;
     for line in page.lines().filter(|line| line.starts_with("![")) {
-        let (alt, rest) = line.strip_prefix("![").expect("image").split_once("](../images/").expect("local image");
+        let (alt, rest) = line
+            .strip_prefix("![")
+            .expect("image")
+            .split_once("](../images/")
+            .expect("local image");
         assert!(!alt.trim().is_empty(), "empty alternative text");
         let name = rest.strip_suffix(')').expect("image end");
-        assert!(name.ends_with(".svg") && !name.contains('/'), "SVG file name");
+        assert!(
+            name.ends_with(".svg") && !name.contains('/'),
+            "SVG file name"
+        );
         let svg = fs::read_to_string(root.join("docs/images").join(name)).expect("read drawing");
         assert!(svg.len() <= 40 * 1024, "drawing too large");
-        assert!(svg.contains("<title>") && svg.contains("<desc>"), "accessible drawing");
-        assert!(!svg.contains("<script") && !svg.contains("href="), "self-contained drawing");
+        assert!(
+            svg.contains("<title>") && svg.contains("<desc>"),
+            "accessible drawing"
+        );
+        assert!(
+            !svg.contains("<script") && !svg.contains("href="),
+            "self-contained drawing"
+        );
         drawings += 1;
     }
     assert!((1..=4).contains(&drawings), "expected one to four drawings");
