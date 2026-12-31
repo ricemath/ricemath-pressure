@@ -9,8 +9,14 @@ use Math::RiceMath::Pressure qw(:all);
 my $S = 'Math::RiceMath::Pressure::Settings';
 
 # 1. Replay spec/config_cases.tsv (the parser is the one of the C library).
-my @cases = grep { length && !/\A#/ } read_lines( repo_file( 'spec', 'config_cases.tsv' ) );
-ok( scalar @cases, 'config cases found' ) or bail_out('no config case');
+my @cases;
+if ( -d repo_file('spec') ) {
+    @cases = grep { length && !/\A#/ } read_lines( repo_file( 'spec', 'config_cases.tsv' ) );
+}
+else {
+    note('repository config replay skipped: spec/ is absent from the standalone CPAN archive');
+}
+ok( scalar @cases, 'config cases found' ) or bail_out('no config case') if -d repo_file('spec');
 for my $line (@cases) {
     my ( $id, $form, $raw, $expect, $checks ) = split /\t/, $line, -1;
     ( my $text = $raw ) =~ s/\\([nrt])/{ n => "\n", r => "\r", t => "\t" }->{$1}/ge;

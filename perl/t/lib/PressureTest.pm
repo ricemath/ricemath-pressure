@@ -5,12 +5,20 @@ use File::Basename qw(dirname);
 use File::Spec;
 use Exporter 'import';
 
-our @EXPORT_OK = qw(repo_file read_lines reference_rows header_functions enum_option);
+our @EXPORT_OK = qw(require_repo read_lines repo_file reference_rows header_functions enum_option);
 
 sub repo_file {
     my (@part) = @_;
     my $here = File::Spec->rel2abs( dirname(__FILE__) );      # perl/t/lib
     return File::Spec->catfile( $here, ( File::Spec->updir ) x 3, @part );
+}
+
+# Repository-only tests run in the gate, and skip in a standalone CPAN archive.
+sub require_repo {
+    return if -d repo_file('capi');
+    require Test2::V0;
+    Test2::V0::skip_all('repository sources are absent from the standalone CPAN archive');
+    return;
 }
 
 sub read_lines {
