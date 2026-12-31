@@ -311,8 +311,8 @@ fn planner_numbers_at_the_bore() {
     let c =
         thick_cylinder_bore_check(50e6, 0.0, 0.05, 0.1, 0.3, 400e6, EndCondition::Closed).unwrap();
     assert_eq!(c.radial, -50e6);
-    assert!((c.hoop - 83_333_333.3333).abs() < 1e-3);
-    assert!((c.axial - 16_666_666.6667).abs() < 1e-3);
+    assert!((c.hoop - 83_333_333.333_3).abs() < 1e-3);
+    assert!((c.axial - 16_666_666.666_7).abs() < 1e-3);
     assert!((c.von_mises - 115_470_053.838).abs() < 1e-2);
     assert!((c.tresca - (c.hoop - c.radial)).abs() < 1e-6);
     assert!((c.safety_factor - 400e6 / c.von_mises).abs() < 1e-12);

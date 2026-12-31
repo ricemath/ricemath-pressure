@@ -2,7 +2,6 @@
 //! task text, the uncertainty rules and a fixed-seed Monte Carlo test for each module.
 
 type FixtureOutput = (Vec<f64>, Vec<(f64, Vec<f64>)>);
-type FixtureCase = (String, String, Vec<f64>, Vec<(String, f64, Vec<f64>)>);
 
 use ricemath_pressure::external::*;
 use ricemath_pressure::limit::*;
@@ -128,7 +127,7 @@ fn fixtures_values_and_gradients() {
                 "{what}: same bits as the plain call"
             );
             let g: Vec<f64> = row[6].split(';').map(|v| v.parse().unwrap()).collect();
-            let gmax = g.iter().fold(0.0_f64, |a, b| a.max(b.abs()));
+            let gmax = g.iter().fold(0.0f64, |a, b| a.max(b.abs()));
             for (j, (got, want)) in grads[k].1.iter().zip(&g).enumerate() {
                 close(*got, *want, 1e-9 * gmax, &format!("{what} d/dx{j}"));
             }
@@ -141,9 +140,9 @@ fn fixtures_values_and_gradients() {
 #[test]
 fn task_text_values() {
     let a = external_collapse_long(200e9, 0.3, 0.01, 1.0).unwrap();
-    assert!((a - 439_560.43956).abs() < 1e-4);
+    assert!((a - 439_560.439_56).abs() < 1e-4);
     let b = external_collapse_finite(200e9, 0.3, 0.01, 1.0, 1.0).unwrap();
-    assert!((b - 5_439_524.60811).abs() < 1e-3);
+    assert!((b - 5_439_524.608_11).abs() < 1e-3);
     let c = external_collapse(200e9, 0.3, 0.01, 1.0, 1.0).unwrap();
     assert_eq!((c.pressure, c.governing), (b, CollapseMode::FiniteLength));
     let c = external_collapse(200e9, 0.3, 0.01, 1.0, 1e3).unwrap();
@@ -245,7 +244,8 @@ fn seam_gives_larger_deviation_and_warning() {
     let mut lo = 0.5;
     let mut hi = 100.0;
     for _ in 0..200 {
-        let mid = 0.5 * (lo + hi);
+        let sum = lo + hi;
+        let mid = 0.5 * sum;
         if external_collapse(200e9, nu, t, d, mid).unwrap().governing == CollapseMode::FiniteLength
         {
             lo = mid;
@@ -270,7 +270,7 @@ impl Rng {
         self.0 = self
             .0
             .wrapping_mul(6_364_136_223_846_793_005)
-            .wrapping_add(1442695040888963407);
+            .wrapping_add(1_442_695_040_888_963_407);
         {
             let bits = self.0 >> 11;
             let high = u32::try_from(bits >> 32).unwrap();
