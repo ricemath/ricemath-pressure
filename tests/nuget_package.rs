@@ -82,3 +82,42 @@ fn workflow_builds_five_platforms_and_only_uploads_the_package() {
     assert!(!workflow.contains("nuget push"));
     assert!(!workflow.contains("secrets."));
 }
+
+#[test]
+fn pack_rejects_empty_and_incomplete_native_trees() {
+    use std::process::Command;
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("csharp").is_dir() {
+        eprintln!("skipped: csharp is absent from this package");
+        return;
+    }
+    if !Command::new("bash")
+        .args(["-c", "command -v dotnet >/dev/null"])
+        .status()
+        .is_ok_and(|status| status.success())
+    {
+        eprintln!("skipped: bash or dotnet is absent");
+        return;
+    }
+    let temp = std::env::temp_dir().join(format!("pressure-nuget-{}", std::process::id()));
+    fs::create_dir(&temp).expect("new temporary native tree");
+    for expected in [
+        "no native platforms supplied",
+        "missing or empty native library",
+    ] {
+        let output = Command::new("bash")
+            .arg(root.join("csharp/pack.sh"))
+            .arg(&temp)
+            .current_dir(root)
+            .output()
+            .expect("run pack.sh with invalid native tree");
+        assert!(!output.status.success());
+        assert!(
+            String::from_utf8_lossy(&output.stderr).contains(expected),
+            "expected {expected}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        fs::create_dir_all(temp.join("linux-x64/native")).expect("incomplete native tree");
+    }
+    fs::remove_dir_all(temp).expect("remove temporary native tree");
+}
