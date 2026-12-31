@@ -2,7 +2,8 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
+use std::io::Write;
 
 fn repository() -> Option<PathBuf> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
@@ -75,7 +76,7 @@ fn examples(text: &str) -> Vec<Example> {
             continue;
         };
         assert!(
-            ["rust", "python"].contains(&language),
+            ["rust", "python", "c", "go", "php", "java", "kotlin", "csharp", "vb", "swift", "js", "r", "matlab", "fortran", "perl", "ada", "cobol", "excel", "excel-xll"].contains(&language),
             "unsupported block: {line}"
         );
         let code: Vec<_> = lines.by_ref().take_while(|line| *line != "```").collect();
@@ -194,7 +195,7 @@ fn every_guide_program_matches_its_printed_result() {
             continue;
         }
         let text = fs::read_to_string(&path).expect("guide page");
-        for example in examples(&text) {
+        for example in examples(&text).into_iter().filter(|example| ["rust", "python"].contains(&example.language.as_str())) {
             assert_eq!(
                 check_example(&root, &example, &folder),
                 Ok(()),
@@ -256,4 +257,43 @@ fn uncertainty_guide_starts_plain_and_explains_std_dev() {
         let text = fs::read_to_string(root.join(path)).expect("linked user page");
         assert!(text.contains("numbers-with-an-uncertainty.md"), "{path}");
     }
+}
+
+fn language_example(language: &str) {
+    let Some(root) = repository() else { return };
+    let page = fs::read_to_string(root.join("docs/guide/numbers-with-an-uncertainty.md"))
+        .expect("canonical guide");
+    let snippets: Vec<_> = examples(&page).into_iter()
+        .filter(|example| example.language == language).collect();
+    assert!(!snippets.is_empty(), "missing example: {language}");
+    for example in snippets {
+        let mut child = Command::new("python3")
+            .arg("-I").arg(root.join("tools/uncertainty_examples.py")).arg(language)
+            .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped())
+            .spawn().expect("language runner");
+        child.stdin.take().expect("snippet stdin").write_all(example.code.as_bytes())
+            .expect("send example");
+        let output = child.wait_with_output().expect("example result");
+        assert!(output.status.success(), "{language}: {}", String::from_utf8_lossy(&output.stderr));
+        assert_eq!(String::from_utf8_lossy(&output.stdout), example.expected, "{language}");
+    }
+}
+
+macro_rules! language_tests {
+    ($($name:ident => $language:literal),+ $(,)?) => {
+        $(#[test]
+        fn $name() {
+            // Given a language example, when executed, then its output matches the guide.
+            language_example($language);
+        })+
+    };
+}
+
+language_tests! {
+    uncertainty_c => "c", uncertainty_go => "go", uncertainty_php => "php",
+    uncertainty_java => "java", uncertainty_kotlin => "kotlin",
+    uncertainty_csharp => "csharp", uncertainty_vb => "vb", uncertainty_swift => "swift",
+    uncertainty_js => "js", uncertainty_r => "r", uncertainty_matlab => "matlab",
+    uncertainty_fortran => "fortran", uncertainty_perl => "perl", uncertainty_ada => "ada",
+    uncertainty_cobol => "cobol",
 }
