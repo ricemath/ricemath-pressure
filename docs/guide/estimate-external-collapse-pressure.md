@@ -64,5 +64,5 @@ These calculations do not establish compliance with a vessel or piping code.
 
 [Function and range](../../spec/functions/external_collapse_long.yaml).
 [Finite-length collapse and unsupported length](../pages/functions.md).
-[Uncertain inputs](use-numbers-with-uncertainty.md).
+[Uncertain inputs](numbers-with-an-uncertainty.md).
 [Choose another task](index.md). [Settings](../pages/settings.md).
