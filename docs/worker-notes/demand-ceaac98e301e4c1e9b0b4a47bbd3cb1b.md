@@ -9,3 +9,5 @@ Workflow now preserves the supplied five runners and publish conditions; replay 
 Added Maven/Gradle usage, five-platform documentation, changelog part and expansion note. Focused Rust contracts now run alongside the workflow action-pin and gate-scope tests.
 Offline jar step passed: 324 replay checks, platform diagnostics, path override precedence, private directory permissions and shutdown cleanup. Now checking existing Java suites, generated files, javadoc and lint.
 Focused Rust tests passed (8 total); gate-scope self-test passed. Attempting Maven only offline to check local packaging plugins; no downloads permitted.
+Existing Java suites all passed: replay 324, coverage 48, errors 140, settings 41, threads 8000 and example 3 checks. javac, javadoc doclint, generated Java check and lint checks passed.
+Clippy workspace/all-targets and fmt passed; basics, pages and generated-page checks passed. Maven cannot use its default cache in this sandbox; checking offline with a temporary cache and running Kotlin consumer tests next.
