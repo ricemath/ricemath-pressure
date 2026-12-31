@@ -2,6 +2,11 @@
 //!
 //! Run: `cargo run --example read_config -- ricemath.yml`
 
+#![expect(
+    clippy::print_stdout,
+    clippy::print_stderr,
+    reason = "an example: it prints its result and stops on a bad input"
+)]
 
 use ricemath_pressure::settings::Settings;
 

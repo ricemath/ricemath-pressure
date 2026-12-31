@@ -2,10 +2,13 @@
 //! the uncertainty rules and a fixed-seed Monte Carlo test.
 
 
+type FixtureOutput = (Vec<f64>, Vec<(f64, Vec<f64>)>);
+type FixtureCase = (String, String, Vec<f64>, Vec<(String, f64, Vec<f64>)>);
+
 use ricemath_pressure::piping::*;
 use ricemath_pressure::{Error, Measured, UncertainError, WarningKind};
 
-fn run(function: &str, x: &[f64]) -> (Vec<f64>, Vec<(f64, Vec<f64>)>) {
+fn run(function: &str, x: &[f64]) -> FixtureOutput {
     macro_rules! arr {
         ($n:literal) => {{
             let mut a = [0.0; $n];
@@ -150,13 +153,13 @@ fn fixtures_values_and_derivatives_match_the_oracle() {
 
 #[test]
 fn planner_numbers() {
-    let t = pipe_pressure_thickness(5e6, 0.2191, 138e6).unwrap();
-    assert!((t - 3.89983402791e-3).abs() < 1e-12);
-    let t = pipe_pressure_thickness_simple(5e6, 0.2191, 138e6).unwrap();
-    assert!((t - 3.96920289855e-3).abs() < 1e-12);
+    let t = pipe_pressure_thickness(5e6, 0.219_1, 138e6).unwrap();
+    assert!((t - 3.899_834_027_91e-3).abs() < 1e-12);
+    let t = pipe_pressure_thickness_simple(5e6, 0.219_1, 138e6).unwrap();
+    assert!((t - 3.969_202_898_55e-3).abs() < 1e-12);
     let m = saddle_bending_moments(100e3, 10.0, 1.0, 0.5, 1.0).unwrap();
-    assert!((m.midspan - 137890.625).abs() < 1e-8);
-    assert!((m.saddle + 12109.375).abs() < 1e-8);
+    assert!((m.midspan - 137_890.625).abs() < 1e-8);
+    assert!((m.saddle + 12_109.375).abs() < 1e-8);
 }
 
 #[test]
@@ -177,12 +180,12 @@ fn beam_limit_of_the_moments() {
 
 #[test]
 fn equal_factors_give_i_m_over_z() {
-    let s = pipe_bending_stress(3000.0, 4000.0, 1.7, 1.7, 2e-4).unwrap();
-    assert!((s - 1.7 * 5000.0 / 2e-4).abs() < 1e-6);
+    let s = pipe_bending_stress(3_000.0, 4_000.0, 1.7, 1.7, 2e-4).unwrap();
+    assert!((s - 1.7 * 5_000.0 / 2e-4).abs() < 1e-6);
     // Without pressure, force and torsion the sustained stress is the bending stress.
-    let b = pipe_bending_stress(3000.0, 4000.0, 1.0, 1.0, 2e-4).unwrap();
+    let b = pipe_bending_stress(3_000.0, 4_000.0, 1.0, 1.0, 2e-4).unwrap();
     let s = pipe_sustained_stress(
-        0.0, 0.2, 0.01, 0.0, 3000.0, 4000.0, 0.0, 1.0, 1.0, 5e-3, 2e-4,
+        0.0, 0.2, 0.01, 0.0, 3_000.0, 4_000.0, 0.0, 1.0, 1.0, 5e-3, 2e-4,
     )
     .unwrap();
     assert!((s - b).abs() < 1e-6);
@@ -191,10 +194,10 @@ fn equal_factors_give_i_m_over_z() {
 #[test]
 fn inverse_and_simple_form() {
     for p in [1e3, 5e6, 50e6, 130e6] {
-        let t = pipe_pressure_thickness(p, 0.2191, 138e6).unwrap();
-        let q = pipe_pressure_from_thickness(t, 0.2191, 138e6).unwrap();
+        let t = pipe_pressure_thickness(p, 0.219_1, 138e6).unwrap();
+        let q = pipe_pressure_from_thickness(t, 0.219_1, 138e6).unwrap();
         assert!((q / p - 1.0).abs() < 1e-12, "{p}");
-        let simple = pipe_pressure_thickness_simple(p, 0.2191, 138e6).unwrap();
+        let simple = pipe_pressure_thickness_simple(p, 0.219_1, 138e6).unwrap();
         assert!(simple > t);
     }
     // relative error of the simple form is about p / (2 s) for a small p / s
@@ -256,19 +259,19 @@ fn m(v: f64, s: f64) -> Measured<f64> {
 
 #[test]
 fn u_form_equals_plain_and_has_warnings() {
-    let u = pipe_pressure_thickness_u(m(5e6, 0.0), m(0.2191, 0.0), m(138e6, 0.0)).unwrap();
+    let u = pipe_pressure_thickness_u(m(5e6, 0.0), m(0.219_1, 0.0), m(138e6, 0.0)).unwrap();
     assert_eq!(
         u.value.to_bits(),
-        pipe_pressure_thickness(5e6, 0.2191, 138e6)
+        pipe_pressure_thickness(5e6, 0.219_1, 138e6)
             .unwrap()
             .to_bits()
     );
     assert_eq!(u.std_dev, 0.0);
     assert!(u.warning.is_none());
-    let u = pipe_pressure_thickness_u(m(5e6, 1e5), m(0.2191, 1e-4), m(138e6, 5e6)).unwrap();
+    let u = pipe_pressure_thickness_u(m(5e6, 1e5), m(0.219_1, 1e-4), m(138e6, 5e6)).unwrap();
     assert!(u.std_dev > 0.0 && u.warning.is_none());
     // p near the lower limit 0: the -2 sd point leaves the range
-    let u = pipe_pressure_thickness_u(m(1e6, 6e5), m(0.2191, 0.0), m(138e6, 0.0)).unwrap();
+    let u = pipe_pressure_thickness_u(m(1e6, 6e5), m(0.219_1, 0.0), m(138e6, 0.0)).unwrap();
     assert_eq!(u.warning.unwrap().kind, WarningKind::NearLimit);
     assert_eq!(u.warning.unwrap().input, "p");
     assert_eq!(
@@ -317,7 +320,13 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        {
+            let bits = self.0 >> 11;
+            let high = u32::try_from(bits >> 32).unwrap();
+            let low = u32::try_from(bits & u64::from(u32::MAX)).unwrap();
+            (f64::from(high) * 4_294_967_296.0 + f64::from(low) + 0.5)
+                / 9_007_199_254_740_992.0
+        }
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());
@@ -341,7 +350,7 @@ fn sample_sd(mut f: impl FnMut(&mut Rng) -> f64) -> f64 {
 #[test]
 fn monte_carlo_matches_the_propagated_standard_deviation() {
     // pipe wall thickness: independent inputs
-    let (v, sd) = ([5e6, 0.2191, 138e6], [2e5, 1e-3, 4e6]);
+    let (v, sd) = ([5e6, 0.219_1, 138e6], [2e5, 1e-3, 4e6]);
     let u = pipe_pressure_thickness_propagate(&v, &sd, None)
         .unwrap()
         .output
@@ -375,7 +384,7 @@ fn monte_carlo_matches_the_propagated_standard_deviation() {
 
     // sustained stress with correlated moments (correlation 0.6 between m_in and m_out)
     let v = [
-        5e6, 0.2191, 8e-3, 1e4, 3e3, 2e3, 1500.0, 1.9, 1.3, 5.2e-3, 2.4e-4,
+        5e6, 0.219_1, 8e-3, 1e4, 3e3, 2e3, 1_500.0, 1.9, 1.3, 5.2e-3, 2.4e-4,
     ];
     let mut sd = [0.0; 11];
     sd[4] = 300.0;

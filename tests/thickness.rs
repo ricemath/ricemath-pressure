@@ -2,6 +2,9 @@
 //! the uncertainty rules and a fixed-seed Monte Carlo test.
 
 
+type FixtureOutput = (Vec<f64>, Vec<(f64, Vec<f64>)>);
+type FixtureCase = (String, String, Vec<f64>, Vec<(String, f64, Vec<f64>)>);
+
 use ricemath_pressure::thickness::*;
 use ricemath_pressure::{Error, Measured, UncertainError};
 
@@ -14,7 +17,7 @@ fn edge_of(s: &str) -> CoverEdge {
 }
 
 /// Plain values and (value, gradient) rows of one fixture group.
-fn run(function: &str, opt: &str, x: &[f64]) -> (Vec<f64>, Vec<(f64, Vec<f64>)>) {
+fn run(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
     macro_rules! arr {
         ($n:literal) => {{
             let mut a = [0.0; $n];
@@ -131,7 +134,7 @@ fn close(a: f64, b: f64, floor: f64, what: &str) {
 #[test]
 fn fixtures_values_and_derivatives_match_the_oracle() {
     let text = std::fs::read_to_string("tests/data/thickness.tsv").unwrap();
-    let mut cases: Vec<(String, String, Vec<f64>, Vec<(String, f64, Vec<f64>)>)> = vec![];
+    let mut cases: Vec<FixtureCase> = vec![];
     for line in text.lines().skip(1) {
         let c: Vec<&str> = line.split('\t').collect();
         let x: Vec<f64> = c[3].split(';').map(|v| v.parse().unwrap()).collect();
@@ -175,11 +178,11 @@ fn fixtures_values_and_derivatives_match_the_oracle() {
 #[test]
 fn planner_numbers() {
     let t = cylinder_thickness_hoop(2e6, 0.5, 138e6, 0.85).unwrap();
-    assert!((t - 8.59908266373e-3).abs() < 1e-12);
+    assert!((t - 8.599_082_663_73e-3).abs() < 1e-12);
     let t = cylinder_thickness_axial(2e6, 0.5, 138e6, 0.85).unwrap();
-    assert!((t - 4.24455831973e-3).abs() < 1e-12);
+    assert!((t - 4.244_558_319_73e-3).abs() < 1e-12);
     let t = sphere_thickness(2e6, 0.5, 138e6, 0.85).unwrap();
-    assert!((t - 4.26278026775e-3).abs() < 1e-12);
+    assert!((t - 4.262_780_267_75e-3).abs() < 1e-12);
 }
 
 #[test]
@@ -241,7 +244,7 @@ fn ellipsoidal_head_limits() {
         assert!((v - 5e7).abs() < 1e-3);
     }
     // a = b gives the thickness of the thin sphere P a / (2 S E).
-    let t = ellipsoidal_head_thickness(2e6, 0.5, 0.5005, 138e6, 0.85).unwrap();
+    let t = ellipsoidal_head_thickness(2e6, 0.5, 0.500_5, 138e6, 0.85).unwrap();
     assert!((t / (2e6 * 0.5 / (2.0 * 138e6 * 0.85)) - 1.0).abs() < 2e-3);
 }
 
@@ -412,7 +415,13 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        {
+            let bits = self.0 >> 11;
+            let high = u32::try_from(bits >> 32).unwrap();
+            let low = u32::try_from(bits & u64::from(u32::MAX)).unwrap();
+            (f64::from(high) * 4_294_967_296.0 + f64::from(low) + 0.5)
+                / 9_007_199_254_740_992.0
+        }
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());

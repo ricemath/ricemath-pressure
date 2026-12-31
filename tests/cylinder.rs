@@ -2,6 +2,9 @@
 //! the uncertainty rules and a fixed-seed Monte Carlo test.
 
 
+type FixtureOutput = (Vec<f64>, Vec<(f64, Vec<f64>)>);
+type FixtureCase = (String, String, Vec<f64>, Vec<(String, f64, Vec<f64>)>);
+
 use ricemath_pressure::cylinder::*;
 use ricemath_pressure::{Error, Measured, UncertainError, WarningKind};
 
@@ -14,7 +17,7 @@ fn ends_of(s: &str) -> EndCondition {
 }
 
 /// Plain values and (value, gradient) rows of one fixture line group.
-fn run(function: &str, opt: &str, x: &[f64]) -> (Vec<f64>, Vec<(f64, Vec<f64>)>) {
+fn run(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
     let z = |n: usize| vec![0.0; n];
     macro_rules! arr {
         ($n:literal) => {{
@@ -134,7 +137,7 @@ fn close(a: f64, b: f64, floor: f64, what: &str) {
 #[test]
 fn fixtures_values_and_derivatives_match_the_oracle() {
     let text = std::fs::read_to_string("tests/data/cylinder.tsv").unwrap();
-    let mut cases: Vec<(String, String, Vec<f64>, Vec<(String, f64, Vec<f64>)>)> = vec![];
+    let mut cases: Vec<FixtureCase> = vec![];
     for line in text.lines().skip(1) {
         let c: Vec<&str> = line.split('\t').collect();
         let x: Vec<f64> = c[3].split(';').map(|v| v.parse().unwrap()).collect();
@@ -225,12 +228,12 @@ fn interface_pressure_closes_the_interference() {
         |r: f64| compound_cylinder_stresses(d, 0.0, 0.0, ri, rc, ro, e1, n1, e1, n1, r).unwrap();
     let pc = compound_cylinder_interface_pressure(d, ri, rc, ro, e1, n1, e1, n1).unwrap();
     assert!((one(rc).radial + pc).abs() <= 1e-9 * pc);
-    assert!((one(rc * 1.0000001).radial + pc).abs() <= 1e-5 * pc);
+    assert!((one(rc * 1.000_000_1).radial + pc).abs() <= 1e-5 * pc);
 }
 
 #[test]
 fn thin_and_thick_agree_for_a_thin_wall() {
-    let (p, rm, t) = (1e6, 0.5, 0.0005); // t/r = 0.001
+    let (p, rm, t) = (1e6, 0.5, 0.000_5); // t/r = 0.001
     let thin =
         thin_wall_membrane_stresses(p, rm, t, Shape::Cylinder, EndCondition::Closed).unwrap();
     let thick = lame_hoop_stress(p, 0.0, rm - t / 2.0, rm + t / 2.0, rm).unwrap();
@@ -390,7 +393,13 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        {
+            let bits = self.0 >> 11;
+            let high = u32::try_from(bits >> 32).unwrap();
+            let low = u32::try_from(bits & u64::from(u32::MAX)).unwrap();
+            (f64::from(high) * 4_294_967_296.0 + f64::from(low) + 0.5)
+                / 9_007_199_254_740_992.0
+        }
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());

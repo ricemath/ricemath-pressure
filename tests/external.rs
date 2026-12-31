@@ -2,6 +2,9 @@
 //! task text, the uncertainty rules and a fixed-seed Monte Carlo test for each module.
 
 
+type FixtureOutput = (Vec<f64>, Vec<(f64, Vec<f64>)>);
+type FixtureCase = (String, String, Vec<f64>, Vec<(String, f64, Vec<f64>)>);
+
 use ricemath_pressure::external::*;
 use ricemath_pressure::limit::*;
 use ricemath_pressure::{Error, Measured, UncertainError, WarningKind};
@@ -16,7 +19,7 @@ fn crit(s: &str) -> Criterion {
 }
 
 /// Plain values, and (value, gradient) rows of the `_propagate` form, for one fixture group.
-fn run(function: &str, opt: &str, x: &[f64]) -> (Vec<f64>, Vec<(f64, Vec<f64>)>) {
+fn run(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
     macro_rules! arr {
         ($n:literal) => {{
             let mut a = [0.0; $n];
@@ -148,7 +151,7 @@ fn task_text_values() {
     assert_eq!((c.pressure, c.governing), (a, CollapseMode::LongTube));
     // r_o/r_i = 2
     let first = autofrettage_pressure(1.0, 2.0, 1.0, 1.0, Criterion::VonMisesClosedEnds).unwrap();
-    assert!((first - 0.433012701892).abs() < 1e-11);
+    assert!((first - 0.433_012_701_892).abs() < 1e-11);
     let full = autofrettage_pressure(1.0, 2.0, 2.0, 1.0, Criterion::VonMisesClosedEnds).unwrap();
     let f = full_yield_pressure(1.0, 2.0, 1.0, Criterion::VonMisesClosedEnds).unwrap();
     assert!((full - f).abs() < 1e-14);
@@ -269,7 +272,13 @@ impl Rng {
             .0
             .wrapping_mul(6364136223846793005)
             .wrapping_add(1442695040888963407);
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        {
+            let bits = self.0 >> 11;
+            let high = u32::try_from(bits >> 32).unwrap();
+            let low = u32::try_from(bits & u64::from(u32::MAX)).unwrap();
+            (f64::from(high) * 4_294_967_296.0 + f64::from(low) + 0.5)
+                / 9_007_199_254_740_992.0
+        }
     }
     fn normal(&mut self) -> f64 {
         (-2.0 * self.unit().ln()).sqrt() * (2.0 * core::f64::consts::PI * self.unit()).cos()
@@ -362,7 +371,7 @@ fn monte_carlo_limit_with_correlation() {
 #[test]
 fn collapse_u_value_is_plain_and_matches_derivative() {
     let m = |v, s| Measured::new(v, s).unwrap();
-    for length in [1.0, 1000.0] {
+    for length in [1.0, 1_000.0] {
         let plain = external_collapse(200e9, 0.3, 0.01, 1.0, length).unwrap();
         let r = external_collapse_u(
             m(200e9, 1e9),
