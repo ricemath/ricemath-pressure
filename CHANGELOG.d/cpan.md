@@ -1,0 +1,1 @@
+- Complete the Perl CPAN archive and metadata, discover the C library through explicit paths, optional Alien and system folders, test the unpacked archive, and add a guarded CPAN workflow.
