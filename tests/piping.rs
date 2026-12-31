@@ -18,10 +18,10 @@ fn run(function: &str, x: &[f64]) -> FixtureOutput {
         "pipe_torsion_stress" | "pipe_displacement_stress" | "pipe_sustained_stress" => {
             run_group_2(function, x)
         }
-        "pipe_sustained_check" | "saddle_bending_moments" | "saddle_longitudinal_stress" => {
-            run_group_3(function, x)
-        }
-        "saddle_shear_stress" => run_group_3(function, x),
+        "pipe_sustained_check"
+        | "saddle_bending_moments"
+        | "saddle_longitudinal_stress"
+        | "saddle_shear_stress" => run_group_3(function, x),
         other => panic!("unknown function {other}"),
     }
 }
