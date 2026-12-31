@@ -7,7 +7,7 @@ use Exporter 'import';
 use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
-use FFI::CheckLib ();
+use FFI::CheckLib         ();
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Scalar::Util          qw(blessed looks_like_number);
 
@@ -26,9 +26,10 @@ my %FN;
 my $DEFAULT;
 
 sub _library_name {
-    return $^O eq 'MSWin32' ? 'ricemath_pressure_capi.dll'
-        : $^O eq 'darwin' ? 'libricemath_pressure_capi.dylib'
-        : 'libricemath_pressure_capi.so';
+    return
+          $^O eq 'MSWin32' ? 'ricemath_pressure_capi.dll'
+        : $^O eq 'darwin'  ? 'libricemath_pressure_capi.dylib'
+        :                    'libricemath_pressure_capi.so';
 }
 
 sub _alien_library {
@@ -58,6 +59,7 @@ sub _repository_library {
         return if $parent eq $folder;
         $folder = $parent;
     }
+    return;
 }
 
 sub _library_path {
@@ -72,8 +74,8 @@ sub _library_path {
         my $path = $lookup->();
         return $path if defined $path && length $path;
     }
-    Carp::croak('C library of ricemath-pressure not found; install ricemath-pressure-capi or optional Alien::RiceMath; '
-        . 'set RICEMATH_PRESSURE_LIB to the library file (or RICEMATH_PRESSURE_LIB_DIR to its folder)');
+    Carp::croak( 'C library of ricemath-pressure not found; install ricemath-pressure-capi or optional Alien::RiceMath; '
+            . 'set RICEMATH_PRESSURE_LIB to the library file (or RICEMATH_PRESSURE_LIB_DIR to its folder)' );
 }
 
 sub _ffi {
