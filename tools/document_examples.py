@@ -1,0 +1,69 @@
+"""Run the Rust and Python examples on docs/pages/examples.md and check their output."""
+
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+PAGE = ROOT / "docs/pages/examples.md"
+
+
+def fail(message: str) -> None:
+    raise SystemExit(f"document_examples: {message}")
+
+
+def main() -> None:
+    if not PAGE.is_file():
+        print("document_examples: docs/pages is not present; skipped")
+        return
+    text = PAGE.read_text(encoding="utf-8")
+    blocks = re.findall(r"```(rust|python|text)\n(.*?)```", text, re.DOTALL)
+    examples = []
+    index = 0
+    while index < len(blocks):
+        lang, code = blocks[index]
+        if lang != "rust" or index + 2 >= len(blocks):
+            fail("expected each example to have Rust, Python and output blocks")
+        py_lang, py_code = blocks[index + 1]
+        out_lang, expected = blocks[index + 2]
+        if py_lang != "python" or out_lang != "text" or not expected.startswith("# output\n"):
+            fail("expected each example to have Rust, Python and # output blocks")
+        examples.append((code, py_code, expected.removeprefix("# output\n")))
+        index += 3
+
+    with tempfile.TemporaryDirectory(prefix="ricemath-doc-examples-") as folder:
+        work = pathlib.Path(folder)
+        (work / "src").mkdir()
+        (work / "Cargo.toml").write_text(
+            '[package]\nname = "doc-examples"\nversion = "0.0.0"\nedition = "2021"\n'
+            f'\n[dependencies]\nricemath-pressure = {{ path = "{ROOT}" }}\n',
+            encoding="utf-8",
+        )
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(ROOT / "python")
+        env.pop("RICEMATH_CONFIG", None)
+        for number, (rust, python, expected) in enumerate(examples, 1):
+            (work / "src/main.rs").write_text(rust, encoding="utf-8")
+            rust_run = subprocess.run(
+                ["cargo", "run", "--offline", "--quiet", "--manifest-path", str(work / "Cargo.toml")],
+                cwd=ROOT, env=env, text=True, capture_output=True, check=False,
+            )
+            if rust_run.returncode:
+                fail(f"Rust example {number} failed:\n{rust_run.stderr}")
+            python_run = subprocess.run(
+                [sys.executable, "-I", "-c", f"import sys; sys.path.insert(0, {str(ROOT / 'python')!r}); exec({python!r})"], cwd=folder, env=env,
+                text=True, capture_output=True, check=False,
+            )
+            if python_run.returncode:
+                fail(f"Python example {number} failed:\n{python_run.stderr}")
+            for language, actual in (("Rust", rust_run.stdout), ("Python", python_run.stdout)):
+                if actual != expected:
+                    fail(f"{language} example {number} printed {actual!r}; expected {expected!r}")
+    print(f"document_examples: {len(examples)} examples ok")
+
+
+if __name__ == "__main__":
+    main()

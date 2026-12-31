@@ -10,6 +10,8 @@ C users: see [docs/c-api.md](docs/c-api.md) (build, settings block, status codes
 
 ## Install
 
+See the [worked examples](docs/pages/examples.md) for cylinder and pipe calculations.
+
 ```
 cargo add ricemath-pressure
 ```
