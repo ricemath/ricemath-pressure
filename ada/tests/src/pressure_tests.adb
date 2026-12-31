@@ -1477,7 +1477,7 @@ package body Pressure_Tests is
             F : constant String_Vectors.Vector := Split (Ada.Text_IO.Get_Line (File), ASCII.HT);
          begin
             if F (1) = "Settings::DEFAULT.fingerprint()" then
-               Assert (RS.Fingerprint (Item) = Interfaces.Unsigned_64'Value (F (2)), "fingerprint pin");
+               Assert (RS.Fingerprint (Item) = Interfaces.Unsigned_64'Value (F (2)), "fingerprint pin: " & RS.Yaml (Item));
                Pins := Pins + 1;
             elsif F (1) = "Settings::DEFAULT.yaml().to_string()" then
                declare
