@@ -1,6 +1,7 @@
 """Generate rounded guide results from the defining hoop-stress equation (50 digits)."""
 
 import re
+import sys
 from pathlib import Path
 
 from mpmath import mp
@@ -22,15 +23,34 @@ def main() -> None:
     result = " ".join(f"{float(x * 1000):.6f}" for x in (value, value, mp.sqrt(variance)))
     page = ROOT / "docs/guide/numbers-with-an-uncertainty.md"
     sheet = f"{float(value):.9f}\n{float(value):.9f} {float(mp.sqrt(variance)):.9f}"
-    text = page.read_text()
-    fortran = result.replace(" 0.", " .")
+    original = page.read_text(encoding="utf-8")
+    nominal = f"wall = {float(value * 1000):.6f} mm\n"
+    uncertain = f"wall = {float(value * 1000):.6f} +/- {float(mp.sqrt(variance) * 1000):.6f} mm\n"
+
+    def output(match: re.Match[str]) -> str:
+        language, code = match[1], match[2]
+        if language == "rust":
+            expected = uncertain if "cylinder_thickness_hoop_u" in code else nominal
+        elif language == "python":
+            expected = nominal + uncertain
+        elif language in ("excel", "excel-xll"):
+            expected = sheet + "\n"
+        elif language == "fortran":
+            expected = result.replace(" 0.", " .") + "\n"
+        else:
+            expected = result + "\n"
+        return f"```{language}\n{code}```\n```text\n# output\n{expected}```"
+
     text = re.sub(
-        r"(```fortran\n.*?```\n```text\n# output\n).*?(```)",
-        lambda m: m[1] + fortran + "\n" + m[2],
-        text,
-        flags=re.DOTALL,
+        r"```([a-z-]+)\n(.*?)```\n```text\n# output\n.*?```", output, original, flags=re.DOTALL
     )
-    page.write_text(text.replace("SHEET_ORACLE", sheet).replace("ORACLE", result), encoding="utf-8")
+    if "--check" in sys.argv:
+        if text != original:
+            raise SystemExit(
+                "uncertainty guide: regenerate output with tools/oracle/guide_uncertainty.py"
+            )
+    else:
+        page.write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":
