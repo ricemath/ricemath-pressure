@@ -22,7 +22,7 @@ print(f"wall = {thickness_m * 1e3:.3f} mm")
 
 ```text
 # output
-wall = 8.598 mm
+wall = 8.599 mm
 ```
 
 This is the calculated thickness for the stated inputs; it does not show that a vessel meets a code.
