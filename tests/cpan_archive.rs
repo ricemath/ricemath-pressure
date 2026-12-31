@@ -111,7 +111,12 @@ fn cpan_tag_version_script_rejects_mismatched_and_multiple_archives() {
         .replace("[ -f \"${archive[0]}\" ]", "[ -f \"$0\" ]");
     let run = |tag: &str, archives: &[&str]| {
         Command::new("bash")
-            .args(["-eu", "-c", &script, "/dev/null"])
+            .args([
+                "-eu",
+                "-c",
+                &script,
+                concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml"),
+            ])
             .args(archives)
             .env("GITHUB_REF_NAME", tag)
             .output()
