@@ -3,6 +3,7 @@ namespace Ricemath.Pressure;
 /// <summary>An error of the library: the kind, the argument and the reason.</summary>
 public sealed class PressureException : Exception
 {
+    /// <summary>Create an error with its kind, argument, reason, native status, line and array index.</summary>
     public PressureException(string kind, string argument, string reason, int status = 0, int index = -1, int line = 0)
         : base(Format(kind, argument, reason, index))
     {

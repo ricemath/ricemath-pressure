@@ -5,51 +5,67 @@ namespace Ricemath.Pressure;
 /// <summary>Enum of the C library: CoverEdge.</summary>
 public enum CoverEdge
 {
+    /// <summary>The clamped option.</summary>
     Clamped = 0,
+    /// <summary>The free turning option.</summary>
     FreeTurning = 1,
 }
 
 /// <summary>Enum of the C library: CollapseFormula.</summary>
 public enum CollapseFormula
 {
+    /// <summary>The long tube option.</summary>
     LongTube = 0,
+    /// <summary>The finite length option.</summary>
     FiniteLength = 1,
 }
 
 /// <summary>Enum of the C library: Criterion.</summary>
 public enum Criterion
 {
+    /// <summary>The tresca option.</summary>
     Tresca = 0,
+    /// <summary>The von mises closed ends option.</summary>
     VonMisesClosedEnds = 1,
 }
 
 /// <summary>Enum of the C library: LengthKind.</summary>
 public enum LengthKind
 {
+    /// <summary>The any option.</summary>
     Any = 0,
+    /// <summary>The limited option.</summary>
     Limited = 1,
 }
 
 /// <summary>Enum of the C library: Shape.</summary>
 public enum Shape
 {
+    /// <summary>The cylinder option.</summary>
     Cylinder = 0,
+    /// <summary>The sphere option.</summary>
     Sphere = 1,
 }
 
 /// <summary>Enum of the C library: Ends.</summary>
 public enum Ends
 {
+    /// <summary>The open option.</summary>
     Open = 0,
+    /// <summary>The closed option.</summary>
     Closed = 1,
+    /// <summary>The plane strain option.</summary>
     PlaneStrain = 2,
 }
 
 /// <summary>Enum of the C library: WarningKind.</summary>
 public enum WarningKind
 {
+    /// <summary>The none option.</summary>
     None = 0,
+    /// <summary>The near limit option.</summary>
     NearLimit = 1,
+    /// <summary>The outside calibration option.</summary>
     OutsideCalibration = 2,
 }
 
