@@ -28,5 +28,4 @@ extend = "ruff.toml"
 "tools/oracle/external.py" = ["ANN001", "ANN201", "ANN202", "D103", "D205", "E501", "PLR0913", "PLR0917", "PT018", "RUF005", "SLF001"]
 "tools/oracle/piping.py" = ["ANN001", "ANN201", "B905", "D103", "E501", "E741", "PLR0913", "PLR0917", "SLF001"]
 "tools/oracle/thickness.py" = ["ANN001", "ANN201", "ANN202", "D103", "D401", "E501", "PLR0913", "PLR0917", "SLF001"]
-
 "tools/document_examples.py" = ["S603"]
