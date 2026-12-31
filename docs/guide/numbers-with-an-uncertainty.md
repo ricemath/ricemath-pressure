@@ -377,7 +377,7 @@ end program guide
 ```
 ```text
 # output
-8.599083 8.599083 0.434055
+8.599083 8.599083 .434055
 ```
 
 ### Perl
@@ -463,9 +463,9 @@ end Guide;
                by reference mp mr ms me pressure-uncertain
                pressure-detail returning rc
            if rc not = 0 move 1 to return-code goback end-if
-           compute a = plain * 1000
-           compute b = pressure-uncertain-value * 1000
-           compute c = pressure-uncertain-std-dev * 1000
+           compute a rounded = plain * 1000
+           compute b rounded = pressure-uncertain-value * 1000
+           compute c rounded = pressure-uncertain-std-dev * 1000
            display a " " b " " c
            stop run.
 ```
