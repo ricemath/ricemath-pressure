@@ -3,10 +3,22 @@
     <AssemblyName>Ricemath.Pressure</AssemblyName>
     <RootNamespace>Ricemath.Pressure</RootNamespace>
     <Version>0.1.0</Version>
+    <PackageId>RiceMath.Pressure</PackageId>
+    <Authors>Kevin J. Rice</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-pressure</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>pressure;vessel;piping;engineering;science</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Description>Pressure vessel and piping formulas over the ricemath-pressure C library.</Description>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../generated/*.g.cs" />
+    <None Include="../README.md" Pack="true" PackagePath="/README.md" />
+    <None Include="$(NativeDir)**/native/*" Pack="true"
+          PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)"
+          Condition="'$(NativeDir)' != ''" />
   </ItemGroup>
 </Project>

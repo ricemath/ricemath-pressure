@@ -1,0 +1,1 @@
+- Add the RiceMath.Pressure NuGet package with bundled native libraries, XML documentation, a local-package replay and a workflow for five platforms.
