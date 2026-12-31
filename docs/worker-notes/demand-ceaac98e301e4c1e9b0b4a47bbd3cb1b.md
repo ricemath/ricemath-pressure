@@ -11,3 +11,4 @@ Offline jar step passed: 324 replay checks, platform diagnostics, path override 
 Focused Rust tests passed (8 total); gate-scope self-test passed. Attempting Maven only offline to check local packaging plugins; no downloads permitted.
 Existing Java suites all passed: replay 324, coverage 48, errors 140, settings 41, threads 8000 and example 3 checks. javac, javadoc doclint, generated Java check and lint checks passed.
 Clippy workspace/all-targets and fmt passed; basics, pages and generated-page checks passed. Maven cannot use its default cache in this sandbox; checking offline with a temporary cache and running Kotlin consumer tests next.
+Kotlin consumer tests passed, including 324 replay rows. Offline Maven parses the POM but cannot resolve uncached plugins; no network attempted. Added missing-resource-on-supported-host and invalid-property precedence checks.
