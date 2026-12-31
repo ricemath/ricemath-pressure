@@ -295,5 +295,5 @@ language_tests! {
     uncertainty_csharp => "csharp", uncertainty_vb => "vb", uncertainty_swift => "swift",
     uncertainty_js => "js", uncertainty_r => "r", uncertainty_matlab => "matlab",
     uncertainty_fortran => "fortran", uncertainty_perl => "perl", uncertainty_ada => "ada",
-    uncertainty_cobol => "cobol",
+    uncertainty_cobol => "cobol", uncertainty_excel => "excel", uncertainty_xll => "excel-xll",
 }

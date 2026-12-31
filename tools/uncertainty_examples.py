@@ -1,6 +1,7 @@
 """Compile and run one language example from the uncertainty guide, offline."""
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -119,6 +120,30 @@ def execute(language, code, work, env):
         source = source.with_suffix('.mjs')
         source.write_text(code.replace('"@ricemath/pressure"',
                                        repr((ROOT / 'wasm/js/index.js').as_uri())), encoding='utf-8')
+        command = ['node', str(source)]
+    elif language in ('excel', 'excel-xll'):
+        formulas = []
+        for line in code.splitlines():
+            match = re.fullmatch(r'=(?:RICEMATH\.PRESSURE\.|PRESSURE_)(\w+)\(([^)]*)\)', line)
+            if not match:
+                raise ValueError('bad spreadsheet formula: ' + line)
+            formulas.append((match[1], match[2].split(',')))
+        if language == 'excel-xll':
+            run(['cc', '-std=c99', '-D_POSIX_C_SOURCE=200809L',
+                 '-I' + str(ROOT / 'capi/include'), '-I' + str(ROOT / 'excel-xll/src'),
+                 str(ROOT / 'tools/uncertainty_xll.c'), str(ROOT / 'excel-xll/src/rmx.c'),
+                 str(ROOT / 'excel-xll/src/rmx_settings.c'), *link, '-o', str(binary)], work, env)
+            return ''.join(run([str(binary), 'PRESSURE_' + name, *args], work, env)
+                           for name, args in formulas)
+        source = source.with_suffix('.mjs')
+        source.write_text(
+            f'import {{allFunctions, init}} from {(ROOT / "excel/src/index.ts").as_uri()!r};\n'
+            'import {readFileSync} from "node:fs";\n'
+            f'await init(readFileSync({str(ROOT / "wasm/ricemath_pressure.wasm")!r}));\n'
+            'const f = allFunctions();\n'
+            + ''.join(f'console.log(f[{name!r}](...{args!r}.map(Number))[0]'
+                      '.filter(x => typeof x === "number").map(x => x.toFixed(9)).join(" "));\n'
+                      for name, args in formulas), encoding='utf-8')
         command = ['node', str(source)]
     elif language == 'matlab':
         source = source.with_suffix('.m')

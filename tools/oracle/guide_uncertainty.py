@@ -20,7 +20,8 @@ def main():
     variance += (mp.diff(lambda x: wall(p, x, s, e), r) / 1000) ** 2
     result = ' '.join(f'{float(x * 1000):.6f}' for x in (value, value, mp.sqrt(variance)))
     page = ROOT / 'docs/guide/numbers-with-an-uncertainty.md'
-    page.write_text(page.read_text().replace('ORACLE', result), encoding='utf-8')
+    sheet = f'{float(value):.9f}\n{float(value):.9f} {float(mp.sqrt(variance)):.9f}'
+    page.write_text(page.read_text().replace('SHEET_ORACLE', sheet).replace('ORACLE', result), encoding='utf-8')
 
 
 if __name__ == '__main__':

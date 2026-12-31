@@ -157,8 +157,8 @@ wall's nominal value, and its standard deviation. Build or install the package
 as described in its README first. The calls are adjacent so that you can compare
 them. Each package has the uncertain call shown here now.
 
-R supplies standard deviations by argument name. MATLAB and Octave supply an
-array in argument order. The other programs supply a measured number for each
+R supplies standard deviations by argument name. Perl, MATLAB and Octave supply
+an array in argument order. The other programs supply a measured number for each
 input with uncertainty. A zero standard deviation marks every exact input.
 
 ### C
@@ -307,9 +307,9 @@ End Module
 ```swift
 import Foundation
 import RiceMathPressure
-let plain = try cylinderThicknessHoop(p: Double(2e6), r: .5, s: 138e6, e: .85)
+let plain = try cylinderThicknessHoop(p: Double(2e6), r: 0.5, s: 138e6, e: 0.85)
 let wall = try cylinderThicknessHoop(p: Measured(2e6, stdDev: 1e5),
-    r: Measured(.5, stdDev: .001), s: .exact(138e6), e: .exact(.85))
+    r: Measured(0.5, stdDev: 0.001), s: .exact(138e6), e: .exact(0.85))
 print(String(format: "%.6f %.6f %.6f", locale: Locale(identifier: "en_US_POSIX"),
     plain*1e3, wall.value*1e3, wall.stdDev*1e3))
 ```
@@ -385,9 +385,10 @@ end program guide
 ```perl
 use strict;
 use warnings;
-use Math::RiceMath::Pressure qw(cylinder_thickness_hoop measured);
+use Math::RiceMath::Pressure qw(cylinder_thickness_hoop);
 my $plain = cylinder_thickness_hoop(2e6, .5, 138e6, .85);
-my $wall = cylinder_thickness_hoop(measured(2e6, 1e5), measured(.5, .001), 138e6, .85);
+my $wall = cylinder_thickness_hoop(2e6, .5, 138e6, .85,
+    {std_dev => [1e5, .001, 0, 0]});
 printf "%.6f %.6f %.6f\n", $plain*1e3, $wall->{value}*1e3, $wall->{std_dev}*1e3;
 ```
 ```text
@@ -473,3 +474,34 @@ end Guide;
 8.599083 8.599083 0.434055
 ```
 
+### Excel (Office.js)
+
+The plain formula returns one cell in m. The uncertain formula returns a row
+with value in m, standard deviation in m, and an empty warning cell here.
+The standard deviations follow all four values in input order. The output below
+shows the numeric cells with nine decimal places.
+
+```excel
+=RICEMATH.PRESSURE.CYLINDER_THICKNESS_HOOP(2000000, 0.5, 138000000, 0.85)
+=RICEMATH.PRESSURE.CYLINDER_THICKNESS_HOOP_U(2000000, 0.5, 138000000, 0.85, 100000, 0.001, 0, 0)
+```
+```text
+# output
+0.008599083
+0.008599083 0.000434055
+```
+
+### Excel XLL
+
+The numeric cells have the same meaning and display as above. The XLL uncertain
+form takes each value immediately followed by its standard deviation.
+
+```excel-xll
+=PRESSURE_CYLINDER_THICKNESS_HOOP(2000000, 0.5, 138000000, 0.85)
+=PRESSURE_CYLINDER_THICKNESS_HOOP_U(2000000, 100000, 0.5, 0.001, 138000000, 0, 0.85, 0)
+```
+```text
+# output
+0.008599083
+0.008599083 0.000434055
+```
