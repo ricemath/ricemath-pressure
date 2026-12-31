@@ -3,6 +3,7 @@
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -11,11 +12,14 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 PAGE = ROOT / "docs/pages/examples.md"
 
 
-def fail(message: str) -> None:
-    raise SystemExit(f"document_examples: {message}")
+def _fail(message: str) -> None:
+    """Stop with a page-specific error."""
+    error = f"document_examples: {message}"
+    raise SystemExit(error)
 
 
 def main() -> None:
+    """Run each paired example and compare its output."""
     if not PAGE.is_file():
         print("document_examples: docs/pages is not present; skipped")
         return
@@ -26,14 +30,15 @@ def main() -> None:
     while index < len(blocks):
         lang, code = blocks[index]
         if lang != "rust" or index + 2 >= len(blocks):
-            fail("expected each example to have Rust, Python and output blocks")
+            _fail("expected each example to have Rust, Python and output blocks")
         py_lang, py_code = blocks[index + 1]
         out_lang, expected = blocks[index + 2]
         if py_lang != "python" or out_lang != "text" or not expected.startswith("# output\n"):
-            fail("expected each example to have Rust, Python and # output blocks")
+            _fail("expected each example to have Rust, Python and # output blocks")
         examples.append((code, py_code, expected.removeprefix("# output\n")))
         index += 3
 
+    cargo = shutil.which("cargo") or _fail("cargo is required to run Rust examples")
     with tempfile.TemporaryDirectory(prefix="ricemath-doc-examples-") as folder:
         work = pathlib.Path(folder)
         (work / "src").mkdir()
@@ -47,21 +52,26 @@ def main() -> None:
         env.pop("RICEMATH_CONFIG", None)
         for number, (rust, python, expected) in enumerate(examples, 1):
             (work / "src/main.rs").write_text(rust, encoding="utf-8")
-            rust_run = subprocess.run(
-                ["cargo", "run", "--offline", "--quiet", "--manifest-path", str(work / "Cargo.toml")],
+            # The repository page is the reviewed source of these runnable examples.
+            rust_run = subprocess.run(  # noqa: S603
+                [cargo, "run", "--offline", "--quiet", "--manifest-path", str(work / "Cargo.toml")],
                 cwd=ROOT, env=env, text=True, capture_output=True, check=False,
             )
             if rust_run.returncode:
-                fail(f"Rust example {number} failed:\n{rust_run.stderr}")
-            python_run = subprocess.run(
-                [sys.executable, "-I", "-c", f"import sys; sys.path.insert(0, {str(ROOT / 'python')!r}); exec({python!r})"], cwd=folder, env=env,
+                _fail(f"Rust example {number} failed:\n{rust_run.stderr}")
+            python_source = (
+                f"import sys; sys.path.insert(0, {str(ROOT / 'python')!r}); "
+                f"exec({python!r})"
+            )
+            python_run = subprocess.run(  # noqa: S603
+                [sys.executable, "-I", "-c", python_source], cwd=folder, env=env,
                 text=True, capture_output=True, check=False,
             )
             if python_run.returncode:
-                fail(f"Python example {number} failed:\n{python_run.stderr}")
+                _fail(f"Python example {number} failed:\n{python_run.stderr}")
             for language, actual in (("Rust", rust_run.stdout), ("Python", python_run.stdout)):
                 if actual != expected:
-                    fail(f"{language} example {number} printed {actual!r}; expected {expected!r}")
+                    _fail(f"{language} example {number} printed {actual!r}; expected {expected!r}")
     print(f"document_examples: {len(examples)} examples ok")
 
 
