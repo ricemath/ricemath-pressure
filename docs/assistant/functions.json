@@ -2024,7 +2024,7 @@
    "forms": [],
    "example": {
     "arguments": {
-     "p": 100000.0,
+     "p": 1000000.0,
      "e": 200000000000.0,
      "nu": 0.3,
      "t": 0.01,
@@ -2032,8 +2032,8 @@
      "design_factor": 3.0
     },
     "result": {
-     "kind": 0,
-     "length": 0.0
+     "kind": 1,
+     "length": 1.7765820002469177
     }
    },
    "source": "derivation"

@@ -1,0 +1,1 @@
+- `tools/check_assistant.py` checks `docs/assistant/functions.json` (an entry, a true example and a question search for each Python function); the wheel holds the copy `assistant.json`. Gate step `tools/gate.d/55-assistant.sh`.

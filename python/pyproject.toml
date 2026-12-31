@@ -19,4 +19,4 @@ Repository = "https://github.com/ricemath/ricemath-pressure"
 packages = ["pyrmathpressure"]
 
 [tool.setuptools.package-data]
-pyrmathpressure = ["py.typed", "_lib/*"]
+pyrmathpressure = ["py.typed", "assistant.json", "_lib/*"]
