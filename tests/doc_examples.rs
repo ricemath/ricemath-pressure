@@ -37,7 +37,7 @@ fn index_links_at_least_four_complete_guides() {
         "index needs four to eight guides"
     );
     assert!(index.contains("## Which function do I need?"));
-    assert!(index.contains("](use-numbers-with-uncertainty.md)"));
+    assert!(index.contains("](numbers-with-an-uncertainty.md)"));
     let readme = fs::read_to_string(root.join("README.md")).expect("README");
     let install = readme.find("## Install").expect("install heading");
     let link = readme
@@ -235,4 +235,25 @@ fn wrong_guide_results_fail_for_both_languages() {
         checked.push(example.language);
     }
     assert_eq!(checked, ["rust", "python"]);
+}
+
+#[test]
+fn uncertainty_guide_starts_plain_and_explains_std_dev() {
+    // Given a new reader, when the first two sections are read, then plain calls and std_dev are explained.
+    let Some(root) = repository() else { return };
+    let page = fs::read_to_string(root.join("docs/guide/numbers-with-an-uncertainty.md"))
+        .expect("canonical uncertainty guide");
+    let headings: Vec<_> = page.lines().filter(|line| line.starts_with("## ")).collect();
+    assert_eq!(headings.get(1), Some(&"## Without uncertainty nothing changes"));
+    let first = page.split("## Without uncertainty nothing changes").next().expect("first section");
+    assert!(first.contains("cylinder_thickness_hoop(2e6, 0.5, 138e6, 0.85)"));
+    assert!(first.contains("standard deviation"));
+    assert!(first.contains("std_dev"));
+    assert!(page.contains("std_dev` 0"));
+    assert!(page.contains("first order"));
+    assert!(page.contains("correlation"));
+    for path in ["README.md", "docs/pages/functions.md"] {
+        let text = fs::read_to_string(root.join(path)).expect("linked user page");
+        assert!(text.contains("numbers-with-an-uncertainty.md"), "{path}");
+    }
 }
