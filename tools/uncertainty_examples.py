@@ -23,7 +23,6 @@ def example_c(language: str, code: str, work: Path, env: dict[str, str]) -> str:
     binary = work / "guide-bin"
     static = str(LIB / "libricemath_pressure_capi.a")
     link = [static, "-lpthread", "-ldl", "-lm"]
-    command = None
     suffix = {"c": "c", "cobol": "cob", "fortran": "f90", "ada": "adb"}[language]
     source = source.with_suffix("." + suffix)
     source.write_text(code, encoding="utf-8")
@@ -84,7 +83,6 @@ def example_c(language: str, code: str, work: Path, env: dict[str, str]) -> str:
 def example_go(_language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented go snippet."""
     source = work / "guide"
-    command = None
     (work / "go.mod").write_text(
         "module guide\ngo 1.23\nrequire github.com/ricemath/ricemath-pressure/go v0.0.0\n"
         f"replace github.com/ricemath/ricemath-pressure/go => {ROOT / 'go'}\n",
@@ -109,7 +107,6 @@ def example_php(_language: str, code: str, work: Path, env: dict[str, str]) -> s
 def example_perl(_language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented perl snippet."""
     source = work / "guide"
-    command = None
     source = source.with_suffix(".pl")
     source.write_text(code, encoding="utf-8")
     command = ["perl", "-I" + str(ROOT / "perl/lib"), str(source)]
@@ -118,8 +115,6 @@ def example_perl(_language: str, code: str, work: Path, env: dict[str, str]) -> 
 
 def example_java(language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented java, kotlin snippet."""
-    source = work / "guide"
-    command = None
     classes = work / "classes"
     classes.mkdir()
     sources = sorted((ROOT / "java/src").rglob("*.java"))
@@ -167,8 +162,6 @@ def example_java(language: str, code: str, work: Path, env: dict[str, str]) -> s
 
 def example_csharp(language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented csharp, vb snippet."""
-    source = work / "guide"
-    command = None
     suffix = "cs" if language == "csharp" else "vb"
     source = work / ("Guide." + suffix)
     source.write_text(code, encoding="utf-8")
@@ -192,9 +185,7 @@ def example_csharp(language: str, code: str, work: Path, env: dict[str, str]) ->
 
 def example_swift(_language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented swift snippet."""
-    source = work / "guide"
     binary = work / "guide-bin"
-    command = None
     module = work / "module"
     module.mkdir()
     sources = sorted((ROOT / "swift/Sources/RiceMathPressure").glob("*.swift"))
@@ -251,7 +242,6 @@ def example_swift(_language: str, code: str, work: Path, env: dict[str, str]) ->
 def example_js(_language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented js snippet."""
     source = work / "guide"
-    command = None
     source = source.with_suffix(".mjs")
     source.write_text(
         code.replace('"@ricemath/pressure"', repr((ROOT / "wasm/js/index.js").as_uri())),
@@ -267,7 +257,6 @@ def example_excel(language: str, code: str, work: Path, env: dict[str, str]) -> 
     binary = work / "guide-bin"
     static = str(LIB / "libricemath_pressure_capi.a")
     link = [static, "-lpthread", "-ldl", "-lm"]
-    command = None
     formulas = []
     for line in code.splitlines():
         match = re.fullmatch(r"=(?:RICEMATH\.PRESSURE\.|PRESSURE_)(\w+)\(([^)]*)\)", line)
@@ -317,7 +306,6 @@ def example_matlab(_language: str, code: str, work: Path, env: dict[str, str]) -
     source = work / "guide"
     static = str(LIB / "libricemath_pressure_capi.a")
     link = [static, "-lpthread", "-ldl", "-lm"]
-    command = None
     source = source.with_suffix(".m")
     source.write_text(code, encoding="utf-8")
     run(
@@ -348,7 +336,6 @@ def example_r(_language: str, code: str, work: Path, env: dict[str, str]) -> str
     """Execute the documented r snippet."""
     source = work / "guide"
     static = str(LIB / "libricemath_pressure_capi.a")
-    command = None
     package = work / "r"
     shutil.copytree(ROOT / "r", package)
     library = work / "r-lib"
