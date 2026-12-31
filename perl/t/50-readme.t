@@ -6,7 +6,7 @@ use lib 't/lib';
 use PressureTest qw(repo_file read_lines);
 
 # The example of perl/README.md runs and prints the output that the page shows.
-my $text     = join "\n", read_lines( repo_file( 'perl', 'README.md' ) );
+my $text     = join "\n", read_lines( 'README.md' );
 my ($code)   = $text =~ /## Example\n\n```perl\n(.*?)```/s;
 my ($output) = $text =~ /\nOutput:\n\n```text\n(.*?)```/s;
 ok( $code && $output, 'the page has an example and its output' ) or bail_out('no example in the page');

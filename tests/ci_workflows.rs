@@ -5,8 +5,9 @@
 use std::fs;
 use std::path::Path;
 
-const FILES: [&str; 7] = [
+const FILES: [&str; 8] = [
     "ci.yml",
+    "cpan.yml",
     "release.yml",
     "release-ci.yml",
     "wheels.yml",

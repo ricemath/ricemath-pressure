@@ -13,3 +13,8 @@ t/30-settings.t
 t/40-uncertain.t
 t/50-readme.t
 t/lib/PressureTest.pm
+Changes
+LICENSE
+.perltidyrc
+t/60-loader.t
+t/70-metadata.t
