@@ -16,17 +16,21 @@ def main() -> None:
     p, r, s, e = map(mp.mpf, ("2000000", "0.5", "138000000", "0.85"))
 
     def wall(p: _mpf, r: _mpf, s: _mpf, e: _mpf) -> _mpf:
-        return r * (mp.sqrt((s * e + p) / (s * e - p)) - 1)
+        stress = mp.fmul(s, e)
+        ratio = mp.fdiv(mp.fadd(stress, p), mp.fsub(stress, p))
+        return mp.fmul(r, mp.fsub(mp.sqrt(ratio), 1))
 
     value = wall(p, r, s, e)
     variance = (mp.diff(lambda x: wall(x, r, s, e), p) * 100000) ** 2
     variance += (mp.diff(lambda x: wall(p, x, s, e), r) / 1000) ** 2
-    result = " ".join(f"{float(x * 1000):.6f}" for x in (value, value, mp.sqrt(variance)))
+    result = " ".join(f"{float(mp.fmul(x, 1000)):.6f}" for x in (value, value, mp.sqrt(variance)))
     page = ROOT / "docs/guide/numbers-with-an-uncertainty.md"
     sheet = f"{float(value):.9f}\n{float(value):.9f} {float(mp.sqrt(variance)):.9f}"
     original = page.read_text(encoding="utf-8")
-    nominal = f"wall = {float(value * 1000):.6f} mm\n"
-    uncertain = f"wall = {float(value * 1000):.6f} +/- {float(mp.sqrt(variance) * 1000):.6f} mm\n"
+    nominal = f"wall = {float(mp.fmul(value, 1000)):.6f} mm\n"
+    uncertain = (
+        f"wall = {float(mp.fmul(value, 1000)):.6f} +/- {float(mp.sqrt(variance) * 1000):.6f} mm\n"
+    )
 
     def output(match: re.Match[str]) -> str:
         language, code = match[1], match[2]
