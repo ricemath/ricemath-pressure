@@ -7,22 +7,37 @@ use std::process::Command;
 
 const SHORT_NAME: &str = "libricemath_pressure_capi.so";
 
-fn library_path() -> Result<PathBuf, String> {
-    let target = match std::env::var("CARGO_TARGET_DIR") {
+/// The shared library, or `None` when it is absent on a musl or cross-built target,
+/// where Rust may not make one with its usual settings.
+fn library_path() -> Result<Option<PathBuf>, String> {
+    let root = match std::env::var("CARGO_TARGET_DIR") {
         Ok(dir) => PathBuf::from(dir),
         Err(_) => PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("..")
             .join("target"),
     };
-    let path = target.join("debug").join(SHORT_NAME);
-    if path.is_file() {
-        Ok(path)
-    } else {
-        Err(format!(
-            "{} is missing; run cargo build -p ricemath-pressure-capi",
-            path.display()
-        ))
+    let triple = env!("RM_CAPI_BUILD_TARGET");
+    let mut tried = Vec::new();
+    for profile in ["debug", "release"] {
+        for folder in [root.join(profile), root.join(triple).join(profile)] {
+            let path = folder.join(SHORT_NAME);
+            if path.is_file() {
+                return Ok(Some(path));
+            }
+            tried.push(path.display().to_string());
+        }
     }
+    let cross = env!("RM_CAPI_BUILD_HOST") != triple;
+    if cfg!(target_env = "musl") || cross {
+        println!(
+            "soname: no shared library for target {triple} (musl or cross build), test skipped"
+        );
+        return Ok(None);
+    }
+    Err(format!(
+        "{SHORT_NAME} is missing; looked in: {}; run cargo build -p ricemath-pressure-capi",
+        tried.join(", ")
+    ))
 }
 
 fn run(program: &str, args: &[&str]) -> Result<String, String> {
@@ -41,7 +56,9 @@ fn run(program: &str, args: &[&str]) -> Result<String, String> {
 
 #[test]
 fn soname_is_the_short_name() -> Result<(), String> {
-    let library = library_path()?;
+    let Some(library) = library_path()? else {
+        return Ok(());
+    };
     let text = run("readelf", &["-d", &library.to_string_lossy()])?;
     let expected = format!("Library soname: [{SHORT_NAME}]");
     if text.contains(&expected) {
@@ -53,7 +70,9 @@ fn soname_is_the_short_name() -> Result<(), String> {
 
 #[test]
 fn program_linked_with_full_path_needs_only_the_short_name() -> Result<(), String> {
-    let library = library_path()?;
+    let Some(library) = library_path()? else {
+        return Ok(());
+    };
     let dir = std::env::temp_dir().join(format!("ricemath-soname-{}", std::process::id()));
     std::fs::create_dir_all(&dir).map_err(|error| error.to_string())?;
     let source = dir.join("prog.c");

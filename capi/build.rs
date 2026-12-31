@@ -12,5 +12,15 @@ fn main() {
         "linux" => println!("cargo:rustc-cdylib-link-arg=-Wl,-soname,lib{name}.so"),
         _ => {}
     }
+    // The soname test finds the library of the target it was built for; these names tell it
+    // whether that target is the build machine (HOST) or another system (TARGET).
+    println!(
+        "cargo:rustc-env=RM_CAPI_BUILD_HOST={}",
+        env::var("HOST").unwrap_or_default()
+    );
+    println!(
+        "cargo:rustc-env=RM_CAPI_BUILD_TARGET={}",
+        env::var("TARGET").unwrap_or_default()
+    );
     println!("cargo:rerun-if-changed=build.rs");
 }
