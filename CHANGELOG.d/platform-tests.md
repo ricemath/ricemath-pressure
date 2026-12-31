@@ -1,0 +1,2 @@
+- The soname test finds the shared library in debug and release, with and without the target folder; it is skipped with one line on musl and cross builds.
+- The platform tests build the C library before the Rust tests on native and musl jobs.
