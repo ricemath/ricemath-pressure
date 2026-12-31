@@ -105,6 +105,8 @@ The same functions are in Excel as the add-in `excel-xll/` (names `PRESSURE_<FUN
 
 The gate compares the output of the example.
 
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-pressure/blob/main/docs/guide/numbers-with-an-uncertainty.md) for adjacent plain and uncertain wall calculations.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

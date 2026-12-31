@@ -138,6 +138,8 @@ object; no formula reads a setting yet.
 
 - 0.1.0: first version. All functions of the C library with vector input, the forms with `std_dev` and the settings. No release on CRAN yet.
 
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-pressure/blob/main/docs/guide/numbers-with-an-uncertainty.md) for adjacent plain and uncertain wall calculations.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

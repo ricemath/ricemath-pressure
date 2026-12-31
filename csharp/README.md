@@ -173,6 +173,8 @@ Each function is a static method of `Pressure`. The inputs, the units and the re
 
 - 0.1.0: first version. All functions, the uncertain forms, the array forms and the settings.
 
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-pressure/blob/main/docs/guide/numbers-with-an-uncertainty.md) for adjacent plain and uncertain wall calculations.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

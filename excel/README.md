@@ -125,6 +125,8 @@ Each function also has the `_U` form shown in its row. The words are those of `d
 
 0.1.0: first version. All functions of the C library that take numbers, the `_U` forms, and the settings functions.
 
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-pressure/blob/main/docs/guide/numbers-with-an-uncertainty.md) for adjacent plain and uncertain wall calculations.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

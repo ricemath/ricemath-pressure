@@ -592,6 +592,8 @@ Shear stress in Pa at a saddle: `v` in N, `r` and `t` in m.
 - 0.1.0: first version. All formulas of the C library, uncertain forms with `std_dev` and `correlation`,
   settings (file, environment, YAML, describe) and exception objects.
 
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-pressure/blob/main/docs/guide/numbers-with-an-uncertainty.md) for adjacent plain and uncertain wall calculations.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
