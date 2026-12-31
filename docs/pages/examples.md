@@ -8,8 +8,10 @@ A cylinder has a pressure of 2 MPa, a radius of 0.5 m, an allowable stress of 13
 
 ```rust
 use ricemath_pressure::thickness::cylinder_thickness_hoop;
+fn main() {
 let thickness_m = cylinder_thickness_hoop(2e6, 0.5, 138e6, 0.85).unwrap();
 println!("wall = {:.3} mm", thickness_m * 1e3);
+}
 ```
 
 ```python
@@ -20,7 +22,7 @@ print(f"wall = {thickness_m * 1e3:.3f} mm")
 
 ```text
 # output
-wall = 8.599 mm
+wall = 8.598 mm
 ```
 
 This is the calculated thickness for the stated inputs; it does not show that a vessel meets a code.
@@ -31,8 +33,10 @@ A thick cylinder has inner and outer radii of 0.05 m and 0.1 m. Its inner pressu
 
 ```rust
 use ricemath_pressure::cylinder::lame_hoop_stress;
+fn main() {
 let stress_pa = lame_hoop_stress(50e6, 0.0, 0.05, 0.1, 0.05).unwrap();
 println!("bore hoop stress = {:.2} MPa", stress_pa / 1e6);
+}
 ```
 
 ```python
@@ -54,8 +58,10 @@ A pipe has an outer diameter of 0.1 m, an internal pressure of 1 MPa and an allo
 
 ```rust
 use ricemath_pressure::piping::pipe_pressure_thickness;
+fn main() {
 let thickness_m = pipe_pressure_thickness(1e6, 0.1, 1e8).unwrap();
 println!("pressure wall = {:.3} mm", thickness_m * 1e3);
+}
 ```
 
 ```python
