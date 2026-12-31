@@ -52,7 +52,7 @@ test("Given an npm archive, when installed outside the repo, then load() matches
         assert.equal(view.getBigUint64(0).toString(16).padStart(16, "0"), ${JSON.stringify(expectedBits)});
       };
       await load(); check();
-      const bytes = await readFile(import.meta.resolve("@ricemath/pressure/ricemath_pressure.wasm").replace("file://", ""));
+      const bytes = await readFile(new URL(import.meta.resolve("@ricemath/pressure/ricemath_pressure.wasm")));
       await load(bytes); check();
       await init(bytes); check();
       await init(); check();

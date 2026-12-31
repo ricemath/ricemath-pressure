@@ -1,0 +1,59 @@
+name: npm
+# Trusted publishing uses OIDC. Manual runs only check a dry run.
+on:
+  push:
+    tags: ['npm-v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
+      - run: rustup default 1.100.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@11.5.1
+      - name: tag is npm-v plus the version of wasm/js/package.json
+        if: github.ref_type == 'tag'
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          v="$(node -p "require('./wasm/js/package.json').version")"
+          if [ "${REF_NAME}" != "npm-v${v}" ]; then
+            echo "the tag ${REF_NAME} is not npm-v${v} (wasm/js/package.json)" >&2
+            exit 1
+          fi
+      - run: sh wasm/build.sh
+      - run: nice -n 10 cargo test --offline --locked -j 2 -p ricemath-pressure-wasm --test host expected_bits
+      - run: node wasm/node/replay.mjs
+      - run: node --test wasm/js/test/archive.test.mjs
+      - name: manual run is a dry run
+        if: github.event_name == 'workflow_dispatch'
+        run: npm publish --dry-run --access public
+        working-directory: wasm/js
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
+      - run: rustup default 1.100.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@11.5.1
+      - run: sh wasm/build.sh
+      - run: npm publish --provenance --access public
+        working-directory: wasm/js
