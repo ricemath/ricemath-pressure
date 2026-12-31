@@ -33,7 +33,7 @@ fn run(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
         "flat_circular_cover_thickness"
         | "flat_circular_cover_pressure"
         | "opening_area_balance" => run_group_4(function, opt, x),
-        "flange_bolt_loads" => run_group_5(function, opt, x),
+        "flange_bolt_loads" => run_group_4(function, opt, x),
         other => panic!("unknown function {other}"),
     }
 }
@@ -261,31 +261,7 @@ fn run_group_4(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
             opening_area_balance_propagate(&arr!(8), &[0.0; 8], None),
             [removed, shell, nozzle, extra, spare, difference]
         ),
-        other => panic!("unknown function {other}"),
-    }
-}
 
-fn run_group_5(function: &str, _opt: &str, x: &[f64]) -> FixtureOutput {
-    macro_rules! arr {
-        ($n:literal) => {{
-            let mut a = [0.0; $n];
-            a.copy_from_slice(x);
-            a
-        }};
-    }
-    macro_rules! multi {
-        ($plain:expr, $prop:expr, [$($f:ident),+]) => {{
-            let p = $prop.unwrap();
-            let q = $plain.unwrap();
-            let mut plain = vec![];
-            let mut rows = vec![];
-            let mut k = 0;
-            $( plain.push(q.$f); rows.push((p.outputs.$f.unwrap().value, p.gradient[k].to_vec())); k += 1; )+
-            let _ = k;
-            (plain, rows)
-        }};
-    }
-    match function {
         "flange_bolt_loads" => multi!(
             flange_bolt_loads(x[0], x[1], x[2], x[3], x[4], x[5]),
             flange_bolt_loads_propagate(&arr!(6), &[0.0; 6], None),

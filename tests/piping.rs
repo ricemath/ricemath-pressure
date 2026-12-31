@@ -21,7 +21,7 @@ fn run(function: &str, x: &[f64]) -> FixtureOutput {
         "pipe_sustained_check" | "saddle_bending_moments" | "saddle_longitudinal_stress" => {
             run_group_3(function, x)
         }
-        "saddle_shear_stress" => run_group_4(function, x),
+        "saddle_shear_stress" => run_group_3(function, x),
         other => panic!("unknown function {other}"),
     }
 }
@@ -174,28 +174,7 @@ fn run_group_3(function: &str, x: &[f64]) -> FixtureOutput {
             saddle_longitudinal_stress(x[0], x[1], x[2], x[3]),
             saddle_longitudinal_stress_propagate(&arr!(4), &[0.0; 4], None)
         ),
-        other => panic!("unknown function {other}"),
-    }
-}
 
-fn run_group_4(function: &str, x: &[f64]) -> FixtureOutput {
-    macro_rules! arr {
-        ($n:literal) => {{
-            let mut a = [0.0; $n];
-            a.copy_from_slice(x);
-            a
-        }};
-    }
-    macro_rules! single {
-        ($plain:expr, $prop:expr) => {{
-            let p = $prop.unwrap();
-            (
-                vec![$plain.unwrap()],
-                vec![(p.output.value, p.gradient.to_vec())],
-            )
-        }};
-    }
-    match function {
         "saddle_shear_stress" => single!(
             saddle_shear_stress(x[0], x[1], x[2]),
             saddle_shear_stress_propagate(&arr!(3), &[0.0; 3], None)
