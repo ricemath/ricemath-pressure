@@ -1,4 +1,4 @@
-//! Tests of tools/check_language_functions.py in a temporary tree (one gap file for each language).
+//! Tests of `tools/check_language_functions.py` in a temporary tree (one gap file for each language).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -10,7 +10,11 @@ fn tree(name: &str) -> PathBuf {
     fs::create_dir_all(root.join("tools")).unwrap();
     fs::create_dir_all(root.join("capi/include")).unwrap();
     let here = Path::new(env!("CARGO_MANIFEST_DIR"));
-    fs::copy(here.join("tools/check_language_functions.py"), root.join("tools/check_language_functions.py")).unwrap();
+    fs::copy(
+        here.join("tools/check_language_functions.py"),
+        root.join("tools/check_language_functions.py"),
+    )
+    .unwrap();
     let header = "int rm_demo_alpha(void);\nint rm_demo_beta(void);\nint rm_demo_gamma(void);\nint rm_demo_delta(void);\n";
     fs::write(root.join("capi/include/ricemath_demo.h"), header).unwrap();
     for lang in ["go", "java"] {
@@ -30,16 +34,23 @@ fn run(root: &Path, args: &[&str]) -> (bool, String) {
         .current_dir(root)
         .output()
         .unwrap();
-    let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    let text = format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
     (out.status.success(), text)
 }
 
 fn gaps(root: &Path, lang: &str, names: &[&str]) {
     let dir = root.join("tools/language_gaps");
     fs::create_dir_all(&dir).unwrap();
-    let mut text = String::from("# Functions of the C header that this language does not have yet. Write them; add no line.\n");
+    let mut text = String::from(
+        "# Functions of the C header that this language does not have yet. Write them; add no line.\n",
+    );
     for n in names {
-        text += &format!("{n}\n");
+        text.push_str(n);
+        text.push('\n');
     }
     fs::write(dir.join(format!("{lang}.txt")), text).unwrap();
 }
@@ -58,7 +69,12 @@ fn write_makes_the_folder_and_then_adds_no_line() {
     fs::write(root.join("go/c.go"), "gamma").unwrap();
     gaps(&root, "java", &["gamma"]); // delta is not in the list: --write must not add it
     run(&root, &["--write"]);
-    assert_eq!(read(&root, "java").lines().count(), 2, "{}", read(&root, "java"));
+    assert_eq!(
+        read(&root, "java").lines().count(),
+        2,
+        "{}",
+        read(&root, "java")
+    );
     assert!(!read(&root, "java").contains("delta"));
 }
 
@@ -71,11 +87,21 @@ fn a_function_that_is_there_is_taken_out_of_its_language_only() {
     gaps(&root, "java", &["gamma", "delta"]);
     let java_before = read(&root, "java");
     let (ok, text) = run(&root, &[]);
-    assert!(!ok && text.contains("go: gamma is there: run --write"), "{text}");
+    assert!(
+        !ok && text.contains("go: gamma is there: run --write"),
+        "{text}"
+    );
     let (ok, text) = run(&root, &["--write"]);
     assert!(!ok || text.contains("languages: good"), "{text}");
-    assert!(!root.join("tools/language_gaps/go.txt").exists(), "an empty list has no file");
-    assert_eq!(read(&root, "java"), java_before, "the other file keeps its bytes");
+    assert!(
+        !root.join("tools/language_gaps/go.txt").exists(),
+        "an empty list has no file"
+    );
+    assert_eq!(
+        read(&root, "java"),
+        java_before,
+        "the other file keeps its bytes"
+    );
 }
 
 #[test]
@@ -86,16 +112,29 @@ fn wrong_file_name_and_old_single_file_are_errors() {
     assert!(run(&root, &[]).0);
     gaps(&root, "klingon", &["alpha"]);
     let (ok, text) = run(&root, &[]);
-    assert!(!ok && text.contains("klingon.txt") && text.contains("--write"), "{text}");
+    assert!(
+        !ok && text.contains("klingon.txt") && text.contains("--write"),
+        "{text}"
+    );
     fs::remove_file(root.join("tools/language_gaps/klingon.txt")).unwrap();
     fs::write(root.join("tools/language_gaps.txt"), "alpha: go\n").unwrap();
     let (ok, text) = run(&root, &[]);
-    assert!(!ok && text.contains("language_gaps.txt") && text.contains("--write"), "{text}");
+    assert!(
+        !ok && text.contains("language_gaps.txt") && text.contains("--write"),
+        "{text}"
+    );
 }
 
 fn git(root: &Path, args: &[&str]) -> Option<(bool, String)> {
-    let out = Command::new("git").args(args).current_dir(root).output().ok()?;
-    Some((out.status.success(), String::from_utf8_lossy(&out.stderr).into_owned()))
+    let out = Command::new("git")
+        .args(args)
+        .current_dir(root)
+        .output()
+        .ok()?;
+    Some((
+        out.status.success(),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    ))
 }
 
 #[test]
@@ -121,7 +160,11 @@ fn two_branches_with_the_same_function_in_two_languages_merge() {
         g(&["checkout", "-q", "-b", branch, "base"]);
         fs::write(root.join(file), "alpha beta").unwrap();
         run(&root, &["--write"]);
-        assert!(!root.join(format!("tools/language_gaps/{lang}.txt")).exists());
+        assert!(
+            !root
+                .join(format!("tools/language_gaps/{lang}.txt"))
+                .exists()
+        );
         g(&["add", "-A"]);
         g(&["commit", "-q", "-m", branch]);
     }
