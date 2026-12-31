@@ -48,11 +48,20 @@ clean_java com.ricemath.pressure.NativeLoaderTest extracted
 clean_java -Dos.name=Plan9 -Dos.arch=riscv64 com.ricemath.pressure.NativeLoaderTest missing plan9-riscv64
 # Windows aarch64 is recognized, but deliberately not in the five-platform bundle.
 clean_java -Dos.name=Windows -Dos.arch=aarch64 com.ricemath.pressure.NativeLoaderTest missing windows-aarch64
+jar --create --file "$JAVA_JAR_WORK/no-native.jar" -C "$JAVA_JAR_WORK/classes" com
+JAVA_HOST_PLATFORM=$(python3 -I -c 'import os, pathlib; print(next((pathlib.Path(os.environ["JAVA_JAR_WORK"]) / "classes/native").iterdir()).name)')
+JAVA_FULL_CP="$JAVA_JAR_CP"
+JAVA_JAR_CP="$JAVA_JAR_WORK/no-native.jar:$JAVA_JAR_WORK/tests"
+clean_java com.ricemath.pressure.NativeLoaderTest missing "$JAVA_HOST_PLATFORM"
+JAVA_JAR_CP="$JAVA_FULL_CP"
 JAVA_EXPLICIT_LIB=$(python3 -I -c 'import os, pathlib; print(next((pathlib.Path(os.environ["JAVA_JAR_WORK"]) / "classes/native").glob("*/*")).resolve())')
 env RICEMATH_PRESSURE_LIB=missing-library java --enable-native-access=ALL-UNNAMED \
     "-Dricemath.pressure.lib=$JAVA_EXPLICIT_LIB" -cp "$JAVA_JAR_CP" com.ricemath.pressure.NativeLoaderTest
 env RICEMATH_PRESSURE_LIB="$JAVA_EXPLICIT_LIB" java --enable-native-access=ALL-UNNAMED \
     -cp "$JAVA_JAR_CP" com.ricemath.pressure.NativeLoaderTest
+env RICEMATH_PRESSURE_LIB="$JAVA_EXPLICIT_LIB" java --enable-native-access=ALL-UNNAMED \
+    -Dricemath.pressure.lib=missing-library -cp "$JAVA_JAR_CP" \
+    com.ricemath.pressure.NativeLoaderTest override-failure missing-library
 python3 -I - <<'PY'
 import os
 from pathlib import Path

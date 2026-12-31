@@ -10,16 +10,17 @@ public final class NativeLoaderTest {
     }
 
     public static void main(String[] args) throws Exception {
-        if (args.length > 0 && args[0].equals("missing")) {
+        if (args.length > 0 && (args[0].equals("missing") || args[0].equals("override-failure"))) {
             try {
                 Native.platform("Linux", "amd64");
                 throw new AssertionError("missing platform loaded");
-            } catch (ExceptionInInitializerError e) {
-                String message = e.getCause().getMessage();
-                if (!message.contains(args[1]) || !message.contains("ricemath.pressure.lib")) {
+            } catch (LinkageError e) {
+                String message = (e.getCause() == null ? e : e.getCause()).getMessage();
+                if (!message.contains(args[1])
+                    || (args[0].equals("missing") && !message.contains("ricemath.pressure.lib"))) {
                     throw new AssertionError("missing platform diagnostic: " + message, e);
                 }
-                System.out.println("missing platform: passed");
+                System.out.println(args[0] + ": passed");
                 return;
             }
         }
