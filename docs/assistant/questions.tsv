@@ -1,0 +1,30 @@
+how thick should the tank wall be for a given pressure	thin_wall_required_thickness
+what is the hoop stress in a boiler wall	thin_wall_membrane_stresses
+stress through the wall of a thick tube at one radius under inside pressure, hoop	lame_hoop_stress
+radial stress through the wall of a thick tube	lame_radial_stress
+how much does a thick cylinder grow when pressurized	lame_radial_displacement
+safety factor of a thick cylinder at the bore	thick_cylinder_bore_check
+contact pressure of a shrink fit	compound_cylinder_interface_pressure
+stress in a hollow ball under pressure	thick_sphere_stresses
+required wall thickness of a spherical tank	sphere_thickness
+what pressure can a spherical tank hold	sphere_pressure
+stress at the crown of a dished end	ellipsoidal_head_stresses
+wall thickness of a 2:1 elliptical head	ellipsoidal_head_thickness
+thickness of a conical reducer section	conical_shell_thickness
+thickness of a blind flange for a pressure	flat_circular_cover_thickness
+does a hole in a vessel need a reinforcement pad	opening_area_balance
+how many bolts and what bolt area for a gasketed flange	flange_bolt_loads
+at what vacuum does a long pipe buckle	external_collapse_long
+how far apart can stiffening rings be for an outside pressure	largest_unsupported_length
+how much overstrain pressure does a gun barrel need	autofrettage_pressure
+stress in a thick wall from a temperature difference	thick_cylinder_thermal_stress
+minimum pipe wall thickness for a pressure	pipe_pressure_thickness
+maximum pressure a pipe can hold	pipe_pressure_from_thickness
+add corrosion allowance to the wall	pipe_thickness_with_allowances
+how thick to order from the mill with an undertolerance	pipe_order_thickness
+stress in a pipe from weight and pressure together	pipe_sustained_stress
+bending moments of a horizontal vessel on two saddles	saddle_bending_moments
+shear in the shell near a saddle support	saddle_shear_stress
+which settings does a call use right now	effective
+load settings from a dotenv file	load_env_file
+show every setting with its source	describe
