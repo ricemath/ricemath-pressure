@@ -2,7 +2,7 @@
 --  Units: Pa, m, N, rad. Each function has a plain call, a _U call and a _Propagate call
 --  (values, standard deviations, optional correlation matrix, gradient). These are calculation aids:
 --  they do not show that a vessel meets a code. The corrosion allowance is not added.
---  The array calls (_batch) are not in Ada: use a loop.
+--  The array calls are in Ricemath_Pressure.Batch.
 
 package Ricemath_Pressure.Thickness is
 

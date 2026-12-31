@@ -122,6 +122,10 @@ physical constants of CODATA 2022, each with a standard deviation). `Defaults` g
 | Call | Does |
 |---|---|
 | `Get (Item, "constants.speed_of_light")` | reads a number; `"..._sd"` reads its standard deviation |
+| `Set_Fraction (Item, Key, Num, Den, Result)` | sets an exact integer ratio with magnitude at most 2^53 and a positive denominator |
+| `Fingerprint (Item)` | gives the 64-bit FNV-1a identifier of `Yaml (Item)` |
+| `Validate (Item)` | checks each value and standard deviation |
+| `Settings_Data.Info_Count`, `Info_Key`, `Info_Unit`, `Info_Citation`, `Info_Locator`, `Info_Exact`, `Info_Text` | read generated metadata with one-based indices |
 | `Set (Item, Key, Value, Result)` | sets a number; a value outside its range gives `Out_Of_Range` |
 | `Set_Named (Item, "constants", "codata2022", Result)` | selects a named set |
 | `Apply_Yaml`, `From_Yaml`, `From_File` | read a `.yml` text or file (section `pressure`) |
@@ -227,7 +231,7 @@ A square root at 0 has no derivative: `_U` and `_Propagate` then give `Unavailab
 | `Saddle_Longitudinal_Stress` | `M, R, T, K1` | longitudinal stress in Pa at a saddle |
 | `Saddle_Shear_Stress` | `V, R, T` | shear stress in Pa at a saddle |
 
-The array calls (`_batch`) are not in Ada: use a loop.
+The array calls are in `Ricemath_Pressure.Batch`; see below.
 
 All real numbers are `Long_Float` (the subtype `Real`).
 
@@ -243,7 +247,7 @@ MIT OR Apache-2.0.
 
 ## Array calls
 
-The array calls (`_batch`) of the other libraries: Not in Ada: use a loop.
+The array calls of the C header are in `Ricemath_Pressure.Batch`.
 
 ## Technical notes
 
@@ -259,3 +263,25 @@ To run the tests, run `sh gate.sh` in the folder `ada/`. The last line of the ou
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-pressure/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-pressure/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Batch calls
+
+`Ricemath_Pressure.Batch` has these procedures. Each takes one `Real_Array` per scalar input,
+then `Output : in out Real_Array` and `Result : out Batch_Result`.
+
+| Procedure | Input arrays, in order |
+|---|---|
+| `Cylinder_Thickness_Hoop_Batch` | `P, R, S, E` |
+| `Cylinder_Pressure_Hoop_Batch` | `T, R, S, E` |
+| `Pipe_Pressure_Thickness_Batch` | `P, D_O, S` |
+| `Pipe_Pressure_Thickness_Simple_Batch` | `P, D_O, S` |
+| `Pipe_Bending_Stress_Batch` | `M_In, M_Out, I_In, I_Out, Z` |
+| `Pipe_Displacement_Stress_Batch` | `S_A, S_B, S_T` |
+| `Saddle_Shear_Stress_Batch` | `V, R, T` |
+| `Saddle_Longitudinal_Stress_Batch` | `M, R, T, K1` |
+
+The caller supplies the output memory. All arrays must have equal lengths; their lower bounds
+may differ. Empty arrays succeed. A length mismatch writes nothing and gives `Out_Of_Range`
+with argument `length`. Each result has the same bits as its scalar call. A failed scalar call
+returns its status and a zero-based `Bad_Index`, writes the successful prefix, and leaves the
+failed element and the suffix unchanged. `Bad_Index` is meaningful only for a scalar failure.

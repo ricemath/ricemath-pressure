@@ -4,7 +4,7 @@
 --
 --  Each function has a plain call, a _U call and a _Propagate call (values, standard
 --  deviations, optional correlation matrix, gradient). The inputs of _Propagate are in the
---  order of the plain call. The array calls (_batch) are Not in Ada: use a loop.
+--  order of the plain call. The array calls are in Ricemath_Pressure.Batch.
 
 package Ricemath_Pressure.Piping is
 

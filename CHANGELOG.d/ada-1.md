@@ -1,0 +1,1 @@
+- Ada: add eight caller-owned batch calls, exact fraction setting and settings fingerprints; document existing settings names and replay core settings pins.

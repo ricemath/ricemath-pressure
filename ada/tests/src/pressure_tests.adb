@@ -1250,10 +1250,10 @@ package body Pressure_Tests is
                            Want : constant Real := Real'Value (F (6));
                            Output : Real_Array (7 .. 8) := (others => -1.0);
                            Result : Batch.Batch_Result;
-                           A1 : Real_Array (2 .. 3) := (others => X (1));
+                           A1 : constant Real_Array (2 .. 3) := (others => X (1));
                            A2 : Real_Array (3 .. 4) := (others => X (2));
-                           A3 : Real_Array (4 .. 5) := (others => X (3));
-                           A4 : Real_Array (5 .. 6) := (others => X (4));
+                           A3 : constant Real_Array (4 .. 5) := (others => X (3));
+                           A4 : constant Real_Array (5 .. 6) := (others => X (4));
                         begin
                            Batch.Cylinder_Thickness_Hoop_Batch (A1, A2, A3, A4, Output, Result);
                            Assert (Result.Status.Status = Ok, Fn & " status");
@@ -1276,10 +1276,10 @@ package body Pressure_Tests is
                            Want : constant Real := Real'Value (F (6));
                            Output : Real_Array (7 .. 8) := (others => -1.0);
                            Result : Batch.Batch_Result;
-                           A1 : Real_Array (2 .. 3) := (others => X (1));
+                           A1 : constant Real_Array (2 .. 3) := (others => X (1));
                            A2 : Real_Array (3 .. 4) := (others => X (2));
-                           A3 : Real_Array (4 .. 5) := (others => X (3));
-                           A4 : Real_Array (5 .. 6) := (others => X (4));
+                           A3 : constant Real_Array (4 .. 5) := (others => X (3));
+                           A4 : constant Real_Array (5 .. 6) := (others => X (4));
                         begin
                            Batch.Cylinder_Pressure_Hoop_Batch (A1, A2, A3, A4, Output, Result);
                            Assert (Result.Status.Status = Ok, Fn & " status");
@@ -1302,9 +1302,9 @@ package body Pressure_Tests is
                            Want : constant Real := Real'Value (F (6));
                            Output : Real_Array (7 .. 8) := (others => -1.0);
                            Result : Batch.Batch_Result;
-                           A1 : Real_Array (2 .. 3) := (others => X (1));
+                           A1 : constant Real_Array (2 .. 3) := (others => X (1));
                            A2 : Real_Array (3 .. 4) := (others => X (2));
-                           A3 : Real_Array (4 .. 5) := (others => X (3));
+                           A3 : constant Real_Array (4 .. 5) := (others => X (3));
                         begin
                            Batch.Pipe_Pressure_Thickness_Batch (A1, A2, A3, Output, Result);
                            Assert (Result.Status.Status = Ok, Fn & " status");
@@ -1327,9 +1327,9 @@ package body Pressure_Tests is
                            Want : constant Real := Real'Value (F (6));
                            Output : Real_Array (7 .. 8) := (others => -1.0);
                            Result : Batch.Batch_Result;
-                           A1 : Real_Array (2 .. 3) := (others => X (1));
+                           A1 : constant Real_Array (2 .. 3) := (others => X (1));
                            A2 : Real_Array (3 .. 4) := (others => X (2));
-                           A3 : Real_Array (4 .. 5) := (others => X (3));
+                           A3 : constant Real_Array (4 .. 5) := (others => X (3));
                         begin
                            Batch.Pipe_Pressure_Thickness_Simple_Batch (A1, A2, A3, Output, Result);
                            Assert (Result.Status.Status = Ok, Fn & " status");
@@ -1352,10 +1352,10 @@ package body Pressure_Tests is
                            Want : constant Real := Real'Value (F (6));
                            Output : Real_Array (7 .. 8) := (others => -1.0);
                            Result : Batch.Batch_Result;
-                           A1 : Real_Array (2 .. 3) := (others => X (1));
-                           A2 : Real_Array (3 .. 4) := (others => X (2));
-                           A3 : Real_Array (4 .. 5) := (others => X (3));
-                           A4 : Real_Array (5 .. 6) := (others => X (4));
+                           A1 : constant Real_Array (2 .. 3) := (others => X (1));
+                           A2 : constant Real_Array (3 .. 4) := (others => X (2));
+                           A3 : constant Real_Array (4 .. 5) := (others => X (3));
+                           A4 : constant Real_Array (5 .. 6) := (others => X (4));
                            A5 : Real_Array (6 .. 7) := (others => X (5));
                         begin
                            Batch.Pipe_Bending_Stress_Batch (A1, A2, A3, A4, A5, Output, Result);
@@ -1379,9 +1379,9 @@ package body Pressure_Tests is
                            Want : constant Real := Real'Value (F (6));
                            Output : Real_Array (7 .. 8) := (others => -1.0);
                            Result : Batch.Batch_Result;
-                           A1 : Real_Array (2 .. 3) := (others => X (1));
+                           A1 : constant Real_Array (2 .. 3) := (others => X (1));
                            A2 : Real_Array (3 .. 4) := (others => X (2));
-                           A3 : Real_Array (4 .. 5) := (others => X (3));
+                           A3 : constant Real_Array (4 .. 5) := (others => X (3));
                         begin
                            Batch.Pipe_Displacement_Stress_Batch (A1, A2, A3, Output, Result);
                            Assert (Result.Status.Status = Ok, Fn & " status");
@@ -1404,9 +1404,9 @@ package body Pressure_Tests is
                            Want : constant Real := Real'Value (F (6));
                            Output : Real_Array (7 .. 8) := (others => -1.0);
                            Result : Batch.Batch_Result;
-                           A1 : Real_Array (2 .. 3) := (others => X (1));
+                           A1 : constant Real_Array (2 .. 3) := (others => X (1));
                            A2 : Real_Array (3 .. 4) := (others => X (2));
-                           A3 : Real_Array (4 .. 5) := (others => X (3));
+                           A3 : constant Real_Array (4 .. 5) := (others => X (3));
                         begin
                            Batch.Saddle_Shear_Stress_Batch (A1, A2, A3, Output, Result);
                            Assert (Result.Status.Status = Ok, Fn & " status");
@@ -1429,10 +1429,10 @@ package body Pressure_Tests is
                            Want : constant Real := Real'Value (F (6));
                            Output : Real_Array (7 .. 8) := (others => -1.0);
                            Result : Batch.Batch_Result;
-                           A1 : Real_Array (2 .. 3) := (others => X (1));
+                           A1 : constant Real_Array (2 .. 3) := (others => X (1));
                            A2 : Real_Array (3 .. 4) := (others => X (2));
-                           A3 : Real_Array (4 .. 5) := (others => X (3));
-                           A4 : Real_Array (5 .. 6) := (others => X (4));
+                           A3 : constant Real_Array (4 .. 5) := (others => X (3));
+                           A4 : constant Real_Array (5 .. 6) := (others => X (4));
                         begin
                            Batch.Saddle_Longitudinal_Stress_Batch (A1, A2, A3, A4, Output, Result);
                            Assert (Result.Status.Status = Ok, Fn & " status");
@@ -1491,6 +1491,26 @@ package body Pressure_Tests is
       end loop;
       Ada.Text_IO.Close (File);
       Assert (Pins = 2, "settings pins read");
+      --  The generated metadata is the Ada form of the C info count and fields.
+      Pins := 0;
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "../spec/settings.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            F : constant String_Vectors.Vector := Split (Ada.Text_IO.Get_Line (File), ASCII.HT);
+         begin
+            if F (1) /= "key" then
+               Pins := Pins + 1;
+               Assert (Settings_Data.Info_Key (Pins) = F (1), "info key");
+               Assert (Settings_Data.Info_Unit (Pins) = (if F (5) = "-" then "" else F (5)), "info unit");
+               Assert (Settings_Data.Info_Citation (Pins) = F (8), "info citation");
+               Assert (Settings_Data.Info_Locator (Pins) = (if F (9) = "-" then "" else F (9)), "info locator");
+               Assert (Settings_Data.Info_Exact (Pins) = (F (4) = "0"), "info exact");
+               Assert (Settings_Data.Info_Text (Pins) = F (10), "info text");
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Pins = Settings_Data.Info_Count, "info count");
       RS.Set_Fraction (Item, "constants.speed_of_light", 1, 3, Result);
       Assert (Result.Status.Status = Ok and then RS.Get (Item, "constants.speed_of_light").Item = Exact (1.0 / 3.0),
               "set fraction");
