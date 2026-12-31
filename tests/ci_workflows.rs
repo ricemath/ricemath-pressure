@@ -5,7 +5,7 @@
 use std::fs;
 use std::path::Path;
 
-const FILES: [&str; 7] = [
+const FILES: [&str; 8] = [
     "ci.yml",
     "release.yml",
     "release-ci.yml",
@@ -13,6 +13,7 @@ const FILES: [&str; 7] = [
     "platform-tests.yml",
     "platform-wheels.yml",
     "c-release.yml",
+    "maven.yml",
 ];
 
 fn read(path: &str) -> String {

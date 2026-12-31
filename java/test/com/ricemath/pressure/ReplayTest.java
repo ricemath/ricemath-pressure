@@ -2,6 +2,8 @@ package com.ricemath.pressure;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 /** Replays the reference rows of tests/data/*.tsv, the same data as the other languages. */
@@ -76,7 +78,8 @@ public final class ReplayTest {
     public static void main(String[] argv) throws Exception {
         int rows = 0;
         for (String file : List.of("cylinder", "thickness", "external", "piping")) {
-            List<String> lines = Check.lines("tests/data/" + file + ".tsv");
+            List<String> lines = argv.length == 0 ? Check.lines("tests/data/" + file + ".tsv")
+                : Files.readAllLines(Path.of(argv[0], file + ".tsv"));
             for (String line : lines.subList(1, lines.size())) {
                 String[] c = line.split("\t");
                 if (c.length < 6) {

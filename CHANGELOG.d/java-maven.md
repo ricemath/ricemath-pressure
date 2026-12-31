@@ -1,0 +1,1 @@
+- Add a Maven package with bundled native libraries, explicit path overrides, private temporary extraction and shutdown cleanup; replay the assembled jar on five platforms before tag publication.
