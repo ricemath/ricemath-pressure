@@ -136,7 +136,6 @@ cat > "$out/pkgtest/PackageReplay.csproj" <<XML
     <UseAppHost>false</UseAppHost>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <RestorePackagesPath>$out/pkgcache</RestorePackagesPath>
-    <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="RiceMath.Pressure" Version="$version" />
