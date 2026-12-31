@@ -2,6 +2,7 @@ use strict;
 use warnings;
 use Test2::V0;
 use CPAN::Meta;
+use version ();
 use Math::RiceMath::Pressure;
 
 SKIP: {
