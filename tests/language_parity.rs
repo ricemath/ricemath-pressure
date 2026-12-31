@@ -49,14 +49,17 @@ fn read(root: &Path, lang: &str) -> String {
 }
 
 #[test]
-fn write_makes_one_file_for_each_language_and_adds_no_line() {
+fn write_makes_the_folder_and_then_adds_no_line() {
     let root = tree("make");
     assert!(!run(&root, &[]).0, "absent functions must be an error");
-    // no folder: --write makes it, but adds no line, so the check still fails
+    let (ok, text) = run(&root, &["--write"]);
+    assert!(ok, "{text}");
+    assert!(read(&root, "go").contains("gamma") && read(&root, "java").contains("delta"));
+    fs::write(root.join("go/c.go"), "gamma").unwrap();
+    gaps(&root, "java", &["gamma"]); // delta is not in the list: --write must not add it
     run(&root, &["--write"]);
-    assert!(root.join("tools/language_gaps").is_dir());
-    assert!(!root.join("tools/language_gaps/go.txt").exists());
-    assert!(!run(&root, &[]).0);
+    assert_eq!(read(&root, "java").lines().count(), 2, "{}", read(&root, "java"));
+    assert!(!read(&root, "java").contains("delta"));
 }
 
 #[test]
