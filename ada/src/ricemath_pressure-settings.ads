@@ -4,6 +4,7 @@
 --  input: it gives an outcome, and for a config text the kind, the line and the byte range.
 --  An Apply call changes nothing when it gives an error.
 
+with Interfaces;
 with Ricemath_Pressure.Settings_Data;
 
 package Ricemath_Pressure.Settings is
@@ -39,6 +40,13 @@ package Ricemath_Pressure.Settings is
 
    --  Sets a number by key. For "name_sd" the Value of the argument becomes the standard deviation.
    procedure Set (Item : in out Settings; Key : String; Value : Measured; Result : out Apply_Result);
+
+   --  Exact integer ratio, with the limits of spec/exact.md (magnitude at most 2**53).
+   procedure Set_Fraction
+     (Item : in out Settings; Key : String; Num, Den : Long_Long_Integer; Result : out Apply_Result);
+
+   --  FNV-1a, 64 bits, of Yaml (Item); an identifier for settings, not a security hash.
+   function Fingerprint (Item : Settings) return Interfaces.Unsigned_64;
 
    --  Selects a named set for a set field (for example "constants" and "codata2022").
    procedure Set_Named (Item : in out Settings; Key, Set_Key : String; Result : out Apply_Result);

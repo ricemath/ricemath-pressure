@@ -276,6 +276,17 @@ package body Ricemath_Pressure.Settings is
 
    Two_53 : constant := 9_007_199_254_740_992;
 
+   procedure Set_Fraction
+     (Item : in out Settings; Key : String; Num, Den : Long_Long_Integer; Result : out Apply_Result)
+   is
+   begin
+      if Num < -Two_53 or else Num > Two_53 or else Den < 1 or else Den > Two_53 then
+         Result := Fail (Bad_Number, Key, 0, 0, 0);
+         return;
+      end if;
+      Set (Item, Key, Exact (Real (Num) / Real (Den)), Result);
+   end Set_Fraction;
+
    procedure Parse_Number (Text : String; Value : out Real; Ok : out Boolean) is
       Slash : constant Natural := Ada.Strings.Fixed.Index (Text, "/");
    begin
@@ -828,7 +839,7 @@ package body Ricemath_Pressure.Settings is
    --  Written text
 
    --  The shortest text that gives the same number back.
-   function Shortest (V : Real) return String is
+   function Scientific (V : Real) return String is
       Buffer : String (1 .. 40);
    begin
       for Digits_Count in 1 .. 17 loop
@@ -839,6 +850,46 @@ package body Ricemath_Pressure.Settings is
       end loop;
       Ada.Long_Float_Text_IO.Put (Buffer, V, Aft => 16, Exp => 1);
       return Trim (Buffer);
+   end Scientific;
+
+   function Shortest (V : Real) return String is
+      Text : constant String := Scientific (V);
+      E_Pos : constant Positive := Ada.Strings.Fixed.Index (Text, "E");
+      Exponent : constant Integer := Integer'Value (Text (E_Pos + 1 .. Text'Last));
+      Digits_Text : Unbounded_String;
+      Negative : constant Boolean := Text (Text'First) = '-';
+      First : constant Positive := Text'First + (if Negative then 1 else 0);
+      Point : constant Integer := 1 + Exponent;
+      Result : Unbounded_String;
+   begin
+      for C of Text (First .. E_Pos - 1) loop
+         if C /= '.' then
+            Append (Digits_Text, C);
+         end if;
+      end loop;
+      while Length (Digits_Text) > 1 and then Element (Digits_Text, Length (Digits_Text)) = '0' loop
+         Delete (Digits_Text, Length (Digits_Text), Length (Digits_Text));
+      end loop;
+      if Negative then
+         Append (Result, '-');
+      end if;
+      if Point <= 0 then
+         Append (Result, "0.");
+         for I in 1 .. -Point loop
+            Append (Result, '0');
+         end loop;
+         Append (Result, Digits_Text);
+      elsif Point >= Length (Digits_Text) then
+         Append (Result, Digits_Text);
+         for I in Length (Digits_Text) + 1 .. Point loop
+            Append (Result, '0');
+         end loop;
+      else
+         Append (Result, Slice (Digits_Text, 1, Point));
+         Append (Result, '.');
+         Append (Result, Slice (Digits_Text, Point + 1, Length (Digits_Text)));
+      end if;
+      return To_String (Result);
    end Shortest;
 
    function Yaml (Item : Settings) return String is
@@ -846,8 +897,8 @@ package body Ricemath_Pressure.Settings is
       LF   : constant Character := ASCII.LF;
    begin
       Append (Text, Section & ":" & LF);
-      Append (Text, "  constants:" & LF);
-      Append (Text, "    set: " & Names.To_String (Item.Constants.Key) & "   # " & Settings_Data.Set_Citation (1) & LF);
+      Append (Text, "  constants:  # " & Names.To_String (Item.Constants.Key) & LF);
+      Append (Text, "    set: " & Names.To_String (Item.Constants.Key) & "  # " & Names.To_String (Item.Constants.Key) & LF);
       for I in 1 .. Settings_Data.Field_Count loop
          declare
             Name  : constant String := Settings_Data.Field_Name (I);
@@ -855,7 +906,7 @@ package body Ricemath_Pressure.Settings is
             pragma Warnings (Off, Found);
             M     : constant Measured := Settings_Data.Get_Field (Item.Constants, Name, Found);
          begin
-            Append (Text, "    " & Name & ": " & Shortest (M.Value) & "   # " & Names.To_String (Item.Constants.Key) & LF);
+            Append (Text, "    " & Name & ": " & Shortest (M.Value) & "  # " & Names.To_String (Item.Constants.Key) & LF);
             if M.Std_Dev /= 0.0 then
                Append (Text, "    " & Name & "_sd: " & Shortest (M.Std_Dev) & LF);
             end if;
@@ -863,6 +914,16 @@ package body Ricemath_Pressure.Settings is
       end loop;
       return To_String (Text);
    end Yaml;
+
+   function Fingerprint (Item : Settings) return Interfaces.Unsigned_64 is
+      use type Interfaces.Unsigned_64;
+      Hash : Interfaces.Unsigned_64 := 16#CBF2_9CE4_8422_2325#;
+   begin
+      for C of Yaml (Item) loop
+         Hash := (Hash xor Interfaces.Unsigned_64 (Character'Pos (C))) * 16#0000_0100_0000_01B3#;
+      end loop;
+      return Hash;
+   end Fingerprint;
 
    function Describe (Item : Settings) return String is
       Text : Unbounded_String;
