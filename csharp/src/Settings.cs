@@ -25,6 +25,7 @@ public sealed unsafe class Settings
         BlockAlign = (int)align;
     }
 
+    /// <summary>Create settings with the library defaults.</summary>
     public Settings()
     {
         buffer = GC.AllocateArray<byte>(BlockSize + BlockAlign, pinned: true);
@@ -86,10 +87,13 @@ public sealed unsafe class Settings
         _ = settings;
     }
 
+    /// <summary>Apply config text read from a file, returning the number of entries applied.</summary>
     public int ApplyFile(string path) => ApplyYaml(File.ReadAllBytes(path));
 
+    /// <summary>Apply YAML config text, returning the number of entries applied.</summary>
     public int ApplyYaml(string text) => ApplyYaml(Encoding.UTF8.GetBytes(text));
 
+    /// <summary>Apply UTF-8 YAML config bytes, returning the number of entries applied.</summary>
     public int ApplyYaml(byte[] text)
     {
         nuint applied;
@@ -102,6 +106,7 @@ public sealed unsafe class Settings
         return (int)applied;
     }
 
+    /// <summary>Apply environment config text, returning the number of entries applied.</summary>
     public int ApplyEnvText(string text)
     {
         byte[] data = Encoding.UTF8.GetBytes(text);

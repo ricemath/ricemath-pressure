@@ -2,8 +2,10 @@ use strict;
 use warnings;
 use Test2::V0;
 use lib 't/lib';
-use PressureTest qw(reference_rows enum_option header_functions);
+use PressureTest qw(require_repo reference_rows enum_option header_functions);
 use Math::RiceMath::Pressure;
+
+require_repo();
 
 my $E = 'Math::RiceMath::Pressure::Error';
 my %first;    # function => arguments of its first reference row

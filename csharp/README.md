@@ -9,16 +9,32 @@ the Python and JavaScript packages. All units are SI: m, kg, s, N, Pa, rad and K
 
 ## Install
 
-Build the C library from the source folder, then build the assembly:
+Add the package to your .NET 10 project:
 
 ```sh
-cargo build --release -p ricemath-pressure-capi
+dotnet add package RiceMath.Pressure
+```
+
+The package includes the native C library for these platforms:
+
+| Platform | Runtime identifier |
+| --- | --- |
+| Linux x64 (glibc) | `linux-x64` |
+| Linux ARM64 (glibc) | `linux-arm64` |
+| macOS Intel | `osx-x64` |
+| macOS Apple silicon | `osx-arm64` |
+| Windows x64 | `win-x64` |
+
+The assembly and namespace are `Ricemath.Pressure`. The native library loads without a setting.
+To build from source, build the C library and the assembly:
+
+```sh
+nice -n 10 cargo build --release --offline --locked -j 2 -p ricemath-pressure-capi
 dotnet build csharp/src -c Release
 ```
 
-The assembly is `csharp/src/bin/Release/net10.0/Ricemath.Pressure.dll`. Add it to your project as a reference.
-The program loads `libricemath_pressure_capi.so` (`.dylib` on macOS, `ricemath_pressure_capi.dll` on Windows) from its own
-folder. Set the variable `RICEMATH_PRESSURE_LIB` to the full path of the file to load it from another place.
+For a source build, place the native library beside your program or set `RICEMATH_PRESSURE_LIB`
+to its full path.
 
 ## Example
 

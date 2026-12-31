@@ -7,6 +7,7 @@ use Exporter 'import';
 use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
+use FFI::CheckLib         ();
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Scalar::Util          qw(blessed looks_like_number);
 
@@ -24,24 +25,57 @@ my $FFI;
 my %FN;
 my $DEFAULT;
 
-sub _library_path {
-    my $name =
+sub _library_name {
+    return
           $^O eq 'MSWin32' ? 'ricemath_pressure_capi.dll'
         : $^O eq 'darwin'  ? 'libricemath_pressure_capi.dylib'
         :                    'libricemath_pressure_capi.so';
-    my @folders;
-    push @folders, $ENV{RICEMATH_PRESSURE_LIB_DIR} if defined $ENV{RICEMATH_PRESSURE_LIB_DIR};
-    my $here = File::Spec->rel2abs( dirname(__FILE__) );
-    my $root = File::Spec->catdir( $here, ( File::Spec->updir ) x 3 );    # perl/lib/Math/RiceMath -> perl
-    push @folders, File::Spec->catdir( $root, 'blib', 'arch' );
-    my $repo = File::Spec->catdir( $root, File::Spec->updir );
-    push @folders, File::Spec->catdir( $repo, 'target', 'release' ), File::Spec->catdir( $repo, 'target', 'debug' );
+}
 
-    for my $folder (@folders) {
-        my $path = File::Spec->catfile( $folder, $name );
+sub _alien_library {
+    return if !eval { require Alien::RiceMath; 1 };
+    my @paths = eval { Alien::RiceMath->dynamic_libs };
+    for my $path (@paths) {
+        return $path if defined $path && -f $path && File::Basename::basename($path) eq _library_name();
+    }
+    return;
+}
+
+sub _system_library {
+    return FFI::CheckLib::find_lib( lib => 'ricemath_pressure_capi' );
+}
+
+sub _repository_library {
+    my $folder = File::Spec->rel2abs( dirname(__FILE__) );
+    while (1) {
+        if ( -f File::Spec->catfile( $folder, 'Cargo.toml' ) && -d File::Spec->catdir( $folder, 'capi' ) ) {
+            for my $profile (qw(release debug)) {
+                my $path = File::Spec->catfile( $folder, 'target', $profile, _library_name() );
+                return $path if -f $path;
+            }
+            return;
+        }
+        my $parent = dirname($folder);
+        return if $parent eq $folder;
+        $folder = $parent;
+    }
+    return;
+}
+
+sub _library_path {
+    if ( defined $ENV{RICEMATH_PRESSURE_LIB} && -f $ENV{RICEMATH_PRESSURE_LIB} ) {
+        return $ENV{RICEMATH_PRESSURE_LIB};
+    }
+    if ( defined $ENV{RICEMATH_PRESSURE_LIB_DIR} ) {
+        my $path = File::Spec->catfile( $ENV{RICEMATH_PRESSURE_LIB_DIR}, _library_name() );
         return $path if -f $path;
     }
-    Carp::croak( "C library of ricemath-pressure not found; tried: " . join q{, }, @folders );
+    for my $lookup ( \&_alien_library, \&_system_library, \&_repository_library ) {
+        my $path = $lookup->();
+        return $path if defined $path && length $path;
+    }
+    Carp::croak( 'C library of ricemath-pressure not found; install ricemath-pressure-capi or optional Alien::RiceMath; '
+            . 'set RICEMATH_PRESSURE_LIB to the library file (or RICEMATH_PRESSURE_LIB_DIR to its folder)' );
 }
 
 sub _ffi {
@@ -252,5 +286,8 @@ sub set_default_settings {
 }
 
 sub function_names { return @NAMES }
+
+# Resolve the C library at load time so a missing installation gives one diagnostic.
+_ffi();
 
 1;

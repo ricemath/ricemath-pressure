@@ -9,18 +9,53 @@ deviation. Units are SI (Pa, m, N); angles are in radians. This is a calculation
 The package has no dependency. It calls the C library of this repository with the Foreign Function and
 Memory API.
 
+## Maven and Gradle
+
+Use one dependency with Java 22 or later. The jar includes the native library; no C library install
+is needed. Run Java with `--enable-native-access=ALL-UNNAMED`.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-pressure</artifactId>
+  <version>0.1.0</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-pressure:0.1.0'
+```
+
+Bundled platforms: Linux x86_64 and aarch64, macOS x86_64 and aarch64, Windows x86_64.
+Windows aarch64 is not bundled. Each native library is extracted from
+`native/<os>-<arch>/<file>` to a private temporary directory. The library is unloaded and its
+temporary directory removed when the JVM shuts down. An unsupported platform error names the
+platform and the `ricemath.pressure.lib` override property.
+
+The Java property `ricemath.pressure.lib` takes priority over the environment variable
+`RICEMATH_PRESSURE_LIB`. Either selects an explicit native library file instead of the bundled one.
+
 ## Install from the source folder
 
-The package is not in a registry. Build the C library, then compile the Java files of the folder `java/`:
+To use the source folder, build the C library, then compile the Java files of the folder `java/`:
 
 ```sh
 cargo build --release -p ricemath-pressure-capi
 javac --release 22 -d java/out $(find java/src java/generated -name '*.java')
 ```
 
-The package finds the C library in `target/release/` or `target/debug/` above the folder where you run
-Java. To name the library yourself, set the variable `RICEMATH_PRESSURE_LIB` or the Java property
-`ricemath.pressure.lib` to the path of the file. Run Java with `--enable-native-access=ALL-UNNAMED`.
+Set `RICEMATH_PRESSURE_LIB` or `ricemath.pressure.lib` to the absolute path of the built library
+when running directly from compiled classes. For example, on Linux:
+
+```sh
+export RICEMATH_PRESSURE_LIB="$PWD/target/release/libricemath_pressure_capi.so"
+```
+
+On macOS use `libricemath_pressure_capi.dylib`; on Windows use `ricemath_pressure_capi.dll`.
 
 ## Example
 

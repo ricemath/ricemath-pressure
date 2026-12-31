@@ -2,8 +2,10 @@ use strict;
 use warnings;
 use Test2::V0;
 use lib 't/lib';
-use PressureTest qw(reference_rows enum_option);
+use PressureTest qw(require_repo reference_rows enum_option);
 use Math::RiceMath::Pressure;
+
+require_repo();
 
 my @rows = reference_rows();
 ok( scalar @rows, 'reference rows found' ) or bail_out('no reference row');

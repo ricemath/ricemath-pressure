@@ -2,8 +2,10 @@ use strict;
 use warnings;
 use Test2::V0;
 use lib 't/lib';
-use PressureTest qw(header_functions);
+use PressureTest qw(require_repo header_functions);
 use Math::RiceMath::Pressure;
+
+require_repo();
 
 my $header = header_functions();
 my @names  = sort keys %{$header};

@@ -314,7 +314,7 @@ JAVA_SOURCES=$(find java/src java/generated java/test java/examples -name '*.jav
 javac --release 22 -Xlint:all -Werror -d "$JAVA_OUT" $JAVA_SOURCES
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d "$JAVA_OUT/doc" -sourcepath java/src:java/generated -subpackages com.ricemath.pressure
 for t in Replay Coverage Errors Settings Threads Example; do
-    java --enable-native-access=ALL-UNNAMED -cp "$JAVA_OUT" "com.ricemath.pressure.${t}Test"
+    RICEMATH_PRESSURE_LIB="$PWD/target/debug/libricemath_pressure_capi.so" java --enable-native-access=ALL-UNNAMED -cp "$JAVA_OUT" "com.ricemath.pressure.${t}Test"
 done
 step "XLL: generated files, Windows build (mingw), exports, registration text, host replay"
 python3 -I tools/gen_excel_xll.py --check

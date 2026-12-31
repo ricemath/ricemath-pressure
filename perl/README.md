@@ -9,14 +9,24 @@ All units are SI (Pa, m, N, K). Angles are in radians.
 
 ## Install
 
-You need Perl 5.16 or later, the module `FFI::Platypus` (version 2.00 or later) and the C library file
-`libricemath_pressure_capi.so` (`.dylib` on macOS, `ricemath_pressure_capi.dll` on Windows).
+Install the Perl package with `cpanm Math::RiceMath::Pressure` (Perl 5.20 or later).
+It uses `FFI::Platypus` 2.00 or later and `FFI::CheckLib`.
 
-1. Build the C library in the source folder: `cargo build --release -p ricemath-pressure-capi`.
-2. Go to the folder `perl/` and run `perl Makefile.PL`, then `make`, `make test` and `make install`.
+Get the C library by building the source of
+[ricemath-pressure](https://github.com/ricemath/ricemath-pressure):
+`cargo build --locked --release -p ricemath-pressure-capi`.
+Set `RICEMATH_PRESSURE_LIB` to the full path of the resulting library file:
+`libricemath_pressure_capi.so` on Linux, `libricemath_pressure_capi.dylib` on macOS,
+or `ricemath_pressure_capi.dll` on Windows. Alternatively install it in a system library folder.
 
-The module looks for the library in the folder named by the variable `RICEMATH_PRESSURE_LIB_DIR`, then in
-`target/release/` and `target/debug/` of the source folder.
+The loader checks `RICEMATH_PRESSURE_LIB` first (also accepting the older
+`RICEMATH_PRESSURE_LIB_DIR` folder), then optional `Alien::RiceMath`, system folders
+through `FFI::CheckLib`, and `target/release/` and `target/debug/` in a source checkout.
+`Alien::RiceMath` is optional; it is never installed as a required dependency.
+
+To install from source, run `perl Makefile.PL`, `make`, `make test` and `make install`
+in `perl/`. The CPAN archive includes generated wrappers and its own tests.
+Tests of repository reference data skip with a reason in a standalone archive.
 
 ## Example
 
