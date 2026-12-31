@@ -53,7 +53,7 @@ fn fresh() -> Settings {
 fn config_cases_give_the_same_result_through_c() {
     let text = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../`spec/config_cases.tsv`"
+        "/../spec/config_cases.tsv"
     ))
     .unwrap();
     let mut n = 0;
@@ -255,7 +255,7 @@ fn each_null_pointer_gives_its_status_group_2() {
     let mut usz = 0usize;
     let mut u = 0u64;
     let mut fl = 0i32;
-    let mut buf = [c_char::default(); 16];
+    let mut buf: [c_char; 16] = [0; 16];
     let nul = RM_PRESSURE_ERR_NULL_POINTER;
     let none = core::ptr::null_mut::<rm_pressure_detail>();
 
@@ -340,15 +340,14 @@ fn each_null_pointer_gives_its_status_group_2() {
         unsafe { rm_pressure_settings_get(n, kp, k.len(), &raw mut m, &raw mut d) },
         nul
     );
-    assert_eq!(d.kind, nul);
-    assert_eq!(&d.argument[..8], b"settings");
+    assert_eq!((d.kind, &d.argument[..8]), (nul, b"settings".as_slice()));
 }
 #[test]
 fn buffer_protocol_and_errors_keep_outputs() {
     let s = fresh();
     let p = (&raw const s).cast::<c_void>();
     let mut needed = 0usize;
-    let mut buf = [c_char::from(7_i8); 4];
+    let mut buf: [c_char; 4] = [7; 4];
 
     let st =
 

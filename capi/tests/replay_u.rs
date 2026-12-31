@@ -211,7 +211,7 @@ fn correlation<const N: usize>() -> TestResult<[[f64; N]; N]> {
 
 macro_rules! single {
         ($context:expr, $m:ident, $rp:path, $n:literal, [$(($cx:expr, $rx:expr)),*]) => {{
-            let (function, opt, x, sd, with_corr) = $context;
+            let (function, _opt, x, sd, with_corr) = $context;
             let v: [f64; $n] = x.get(..$n).ok_or("short input")?.try_into()?;
             let s: [f64; $n] = sd.get(..$n).ok_or("short deviation")?.try_into()?;
             let c = correlation::<$n>()?;
