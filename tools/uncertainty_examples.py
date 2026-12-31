@@ -12,24 +12,24 @@ ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / "target/debug"
 
 
-def run(args, cwd, env):
+def run(args: list[str], cwd: Path, env: dict[str, str]) -> str:
     """Run one build or program, keeping build chatter off the example's stdout."""
     result = subprocess.run(
-        args, cwd=cwd, env=env, text=True, capture_output=True, check=False, timeout=55
+        ["/usr/bin/nice", "-n", "10", *args], cwd=cwd, env=env, text=True, capture_output=True, check=False, timeout=55
     )
     if result.returncode:
-        raise RuntimeError(f"{args[0]} failed:\n{result.stdout}\n{result.stderr}")
+        message = f"{args[0]} failed:\n{result.stdout}\n{result.stderr}"
+        raise RuntimeError(message)
     return result.stdout
 
 
-def execute(language, code, work, env):
-    """Build the documented code against its repository package and return its stdout."""
+def example_c(language: str, code: str, work: Path, env: dict[str, str]) -> str:
+    """Execute the documented c, cobol, fortran, ada snippet."""
     source = work / "guide"
     binary = work / "guide-bin"
     static = str(LIB / "libricemath_pressure_capi.a")
     link = [static, "-lpthread", "-ldl", "-lm"]
     command = None
-    if language in ("c", "cobol", "fortran", "ada"):
         suffix = {"c": "c", "cobol": "cob", "fortran": "f90", "ada": "adb"}[language]
         source = source.with_suffix("." + suffix)
         source.write_text(code, encoding="utf-8")
@@ -84,7 +84,16 @@ def execute(language, code, work, env):
             ]
         run(build, work, env)
         command = [str(binary)]
-    elif language == "go":
+    return run(command, work, env)
+
+
+def example_go(language: str, code: str, work: Path, env: dict[str, str]) -> str:
+    """Execute the documented go snippet."""
+    source = work / "guide"
+    binary = work / "guide-bin"
+    static = str(LIB / "libricemath_pressure_capi.a")
+    link = [static, "-lpthread", "-ldl", "-lm"]
+    command = None
         (work / "go.mod").write_text(
             "module guide\ngo 1.23\nrequire github.com/ricemath/ricemath-pressure/go v0.0.0\n"
             f"replace github.com/ricemath/ricemath-pressure/go => {ROOT / 'go'}\n",
@@ -95,15 +104,42 @@ def execute(language, code, work, env):
         env["GOWORK"] = "off"
         env["GOPROXY"] = "off"
         command = ["go", "run", "-mod=mod", str(source)]
-    elif language == "php":
+    return run(command, work, env)
+
+
+def example_php(language: str, code: str, work: Path, env: dict[str, str]) -> str:
+    """Execute the documented php snippet."""
+    source = work / "guide"
+    binary = work / "guide-bin"
+    static = str(LIB / "libricemath_pressure_capi.a")
+    link = [static, "-lpthread", "-ldl", "-lm"]
+    command = None
         source = source.with_suffix(".php")
         source.write_text(code, encoding="utf-8")
         return run(["php", "-d", "ffi.enable=1", str(source)], ROOT, env)
-    elif language == "perl":
+    return run(command, work, env)
+
+
+def example_perl(language: str, code: str, work: Path, env: dict[str, str]) -> str:
+    """Execute the documented perl snippet."""
+    source = work / "guide"
+    binary = work / "guide-bin"
+    static = str(LIB / "libricemath_pressure_capi.a")
+    link = [static, "-lpthread", "-ldl", "-lm"]
+    command = None
         source = source.with_suffix(".pl")
         source.write_text(code, encoding="utf-8")
         command = ["perl", "-I" + str(ROOT / "perl/lib"), str(source)]
-    elif language in ("java", "kotlin"):
+    return run(command, work, env)
+
+
+def example_java(language: str, code: str, work: Path, env: dict[str, str]) -> str:
+    """Execute the documented java, kotlin snippet."""
+    source = work / "guide"
+    binary = work / "guide-bin"
+    static = str(LIB / "libricemath_pressure_capi.a")
+    link = [static, "-lpthread", "-ldl", "-lm"]
+    command = None
         classes = work / "classes"
         classes.mkdir()
         sources = sorted((ROOT / "java/src").rglob("*.java"))
@@ -146,7 +182,16 @@ def execute(language, code, work, env):
                 str(jar) + os.pathsep + str(classes),
                 "GuideKt",
             ]
-    elif language in ("csharp", "vb"):
+    return run(command, work, env)
+
+
+def example_csharp(language: str, code: str, work: Path, env: dict[str, str]) -> str:
+    """Execute the documented csharp, vb snippet."""
+    source = work / "guide"
+    binary = work / "guide-bin"
+    static = str(LIB / "libricemath_pressure_capi.a")
+    link = [static, "-lpthread", "-ldl", "-lm"]
+    command = None
         suffix = "cs" if language == "csharp" else "vb"
         source = work / ("Guide." + suffix)
         source.write_text(code, encoding="utf-8")
@@ -165,7 +210,16 @@ def execute(language, code, work, env):
         )
         run(["dotnet", "build", str(project), "--nologo", "-v", "q"], work, env)
         command = ["dotnet", str(work / "bin/Debug/net10.0/Guide.dll")]
-    elif language == "swift":
+    return run(command, work, env)
+
+
+def example_swift(language: str, code: str, work: Path, env: dict[str, str]) -> str:
+    """Execute the documented swift snippet."""
+    source = work / "guide"
+    binary = work / "guide-bin"
+    static = str(LIB / "libricemath_pressure_capi.a")
+    link = [static, "-lpthread", "-ldl", "-lm"]
+    command = None
         module = work / "module"
         module.mkdir()
         sources = sorted((ROOT / "swift/Sources/RiceMathPressure").glob("*.swift"))
@@ -216,14 +270,32 @@ def execute(language, code, work, env):
         )
         env["LD_LIBRARY_PATH"] = str(module) + os.pathsep + str(LIB)
         command = [str(binary)]
-    elif language == "js":
+    return run(command, work, env)
+
+
+def example_js(language: str, code: str, work: Path, env: dict[str, str]) -> str:
+    """Execute the documented js snippet."""
+    source = work / "guide"
+    binary = work / "guide-bin"
+    static = str(LIB / "libricemath_pressure_capi.a")
+    link = [static, "-lpthread", "-ldl", "-lm"]
+    command = None
         source = source.with_suffix(".mjs")
         source.write_text(
             code.replace('"@ricemath/pressure"', repr((ROOT / "wasm/js/index.js").as_uri())),
             encoding="utf-8",
         )
         command = ["node", str(source)]
-    elif language in ("excel", "excel-xll"):
+    return run(command, work, env)
+
+
+def example_excel(language: str, code: str, work: Path, env: dict[str, str]) -> str:
+    """Execute the documented excel, excel-xll snippet."""
+    source = work / "guide"
+    binary = work / "guide-bin"
+    static = str(LIB / "libricemath_pressure_capi.a")
+    link = [static, "-lpthread", "-ldl", "-lm"]
+    command = None
         formulas = []
         for line in code.splitlines():
             match = re.fullmatch(r"=(?:RICEMATH\.PRESSURE\.|PRESSURE_)(\w+)\(([^)]*)\)", line)
@@ -265,7 +337,16 @@ def execute(language, code, work, env):
             encoding="utf-8",
         )
         command = ["node", str(source)]
-    elif language == "matlab":
+    return run(command, work, env)
+
+
+def example_matlab(language: str, code: str, work: Path, env: dict[str, str]) -> str:
+    """Execute the documented matlab snippet."""
+    source = work / "guide"
+    binary = work / "guide-bin"
+    static = str(LIB / "libricemath_pressure_capi.a")
+    link = [static, "-lpthread", "-ldl", "-lm"]
+    command = None
         source = source.with_suffix(".m")
         source.write_text(code, encoding="utf-8")
         run(
@@ -289,7 +370,16 @@ def execute(language, code, work, env):
             "--eval",
             f"addpath('{ROOT / 'matlab'}'); run('{source}');",
         ]
-    elif language == "r":
+    return run(command, work, env)
+
+
+def example_r(language: str, code: str, work: Path, env: dict[str, str]) -> str:
+    """Execute the documented r snippet."""
+    source = work / "guide"
+    binary = work / "guide-bin"
+    static = str(LIB / "libricemath_pressure_capi.a")
+    link = [static, "-lpthread", "-ldl", "-lm"]
+    command = None
         package = work / "r"
         shutil.copytree(ROOT / "r", package)
         library = work / "r-lib"
@@ -306,12 +396,34 @@ def execute(language, code, work, env):
         source = source.with_suffix(".R")
         source.write_text(code, encoding="utf-8")
         command = ["Rscript", "--vanilla", str(source)]
-    else:
-        raise ValueError("unsupported language: " + language)
     return run(command, work, env)
 
 
-def main():
+def execute(language: str, code: str, work: Path, env: dict[str, str]) -> str:
+    """Execute only a supported repository language example."""
+    runners = {
+        'c': example_c,
+        'cobol': example_c,
+        'fortran': example_c,
+        'ada': example_c,
+        'go': example_go,
+        'php': example_php,
+        'perl': example_perl,
+        'java': example_java,
+        'kotlin': example_java,
+        'csharp': example_csharp,
+        'vb': example_csharp,
+        'swift': example_swift,
+        'js': example_js,
+        'excel': example_excel,
+        'excel-xll': example_excel,
+        'matlab': example_matlab,
+        'r': example_r,
+    }
+    return runners[language](language, code, work, env)
+
+
+def main() -> None:
     """Read one snippet on stdin; only its program output goes to stdout."""
     env = {key: value for key, value in os.environ.items() if not key.startswith("RICEMATH_")}
     env["RICEMATH_PRESSURE_LIB"] = str(LIB / "libricemath_pressure_capi.so")
