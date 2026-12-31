@@ -7,6 +7,9 @@ with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Ada.Text_IO.Unbounded_IO;
 with AUnit.Assertions;
+with Interfaces;
+with Ricemath_Pressure.Batch;
+with Ricemath_Pressure.Settings_Data;
 with Ricemath_Pressure.Cylinder;
 with Ricemath_Pressure.External;
 with Ricemath_Pressure.Limit;
@@ -1224,6 +1227,290 @@ package body Pressure_Tests is
       return AUnit.Format ("ricemath_pressure");
    end Name;
 
+   --  Given oracle rows, batch results match the scalar replay; errors preserve the prefix.
+   procedure Replay_Batches (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Seen : String_Sets.Set;
+
+      procedure Replay (Path : String) is
+         File : Ada.Text_IO.File_Type;
+      begin
+         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+         while not Ada.Text_IO.End_Of_File (File) loop
+            declare
+               F : constant String_Vectors.Vector := Split (Ada.Text_IO.Get_Line (File), ASCII.HT);
+            begin
+               if Natural (F.Length) >= 7 and then F (1) /= "function" then
+                  declare
+                     Fn : constant String := F (1);
+                  begin
+                     if Fn = "cylinder_thickness_hoop" then
+                        declare
+                           X : constant Real_Array := Numbers (F (4));
+                           Want : constant Real := Real'Value (F (6));
+                           Output : Real_Array (7 .. 8) := (others => -1.0);
+                           Result : Batch.Batch_Result;
+                           A1 : Real_Array (2 .. 3) := (others => X (1));
+                           A2 : Real_Array (3 .. 4) := (others => X (2));
+                           A3 : Real_Array (4 .. 5) := (others => X (3));
+                           A4 : Real_Array (5 .. 6) := (others => X (4));
+                        begin
+                           Batch.Cylinder_Thickness_Hoop_Batch (A1, A2, A3, A4, Output, Result);
+                           Assert (Result.Status.Status = Ok, Fn & " status");
+                           Assert (Close (Output (7), Want) and then Output (7) = Output (8), Fn & " oracle");
+                           A2 (A2'Last) := -1.0;
+                           Output := (others => -1.0);
+                           Batch.Cylinder_Thickness_Hoop_Batch (A1, A2, A3, A4, Output, Result);
+                           Assert (Result.Status.Status /= Ok and then Result.Bad_Index = 1, Fn & " bad index");
+                           Assert (Close (Output (7), Want) and then Output (8) = -1.0, Fn & " prefix");
+                           Batch.Cylinder_Thickness_Hoop_Batch (A1, A2, A3, A4, Output (7 .. 7), Result);
+                           Assert (Result.Status.Status /= Ok and then Result.Bad_Index = 0, Fn & " lengths");
+                           Batch.Cylinder_Thickness_Hoop_Batch
+                             (A1 (A1'First .. A1'First - 1), A2 (A2'First .. A2'First - 1), A3 (A3'First .. A3'First - 1), A4 (A4'First .. A4'First - 1), Output (7 .. 6), Result);
+                           Assert (Result.Status.Status = Ok, Fn & " empty");
+                           Seen.Include (Fn);
+                        end;
+                     elsif Fn = "cylinder_pressure_hoop" then
+                        declare
+                           X : constant Real_Array := Numbers (F (4));
+                           Want : constant Real := Real'Value (F (6));
+                           Output : Real_Array (7 .. 8) := (others => -1.0);
+                           Result : Batch.Batch_Result;
+                           A1 : Real_Array (2 .. 3) := (others => X (1));
+                           A2 : Real_Array (3 .. 4) := (others => X (2));
+                           A3 : Real_Array (4 .. 5) := (others => X (3));
+                           A4 : Real_Array (5 .. 6) := (others => X (4));
+                        begin
+                           Batch.Cylinder_Pressure_Hoop_Batch (A1, A2, A3, A4, Output, Result);
+                           Assert (Result.Status.Status = Ok, Fn & " status");
+                           Assert (Close (Output (7), Want) and then Output (7) = Output (8), Fn & " oracle");
+                           A2 (A2'Last) := -1.0;
+                           Output := (others => -1.0);
+                           Batch.Cylinder_Pressure_Hoop_Batch (A1, A2, A3, A4, Output, Result);
+                           Assert (Result.Status.Status /= Ok and then Result.Bad_Index = 1, Fn & " bad index");
+                           Assert (Close (Output (7), Want) and then Output (8) = -1.0, Fn & " prefix");
+                           Batch.Cylinder_Pressure_Hoop_Batch (A1, A2, A3, A4, Output (7 .. 7), Result);
+                           Assert (Result.Status.Status /= Ok and then Result.Bad_Index = 0, Fn & " lengths");
+                           Batch.Cylinder_Pressure_Hoop_Batch
+                             (A1 (A1'First .. A1'First - 1), A2 (A2'First .. A2'First - 1), A3 (A3'First .. A3'First - 1), A4 (A4'First .. A4'First - 1), Output (7 .. 6), Result);
+                           Assert (Result.Status.Status = Ok, Fn & " empty");
+                           Seen.Include (Fn);
+                        end;
+                     elsif Fn = "pipe_pressure_thickness" then
+                        declare
+                           X : constant Real_Array := Numbers (F (4));
+                           Want : constant Real := Real'Value (F (6));
+                           Output : Real_Array (7 .. 8) := (others => -1.0);
+                           Result : Batch.Batch_Result;
+                           A1 : Real_Array (2 .. 3) := (others => X (1));
+                           A2 : Real_Array (3 .. 4) := (others => X (2));
+                           A3 : Real_Array (4 .. 5) := (others => X (3));
+                        begin
+                           Batch.Pipe_Pressure_Thickness_Batch (A1, A2, A3, Output, Result);
+                           Assert (Result.Status.Status = Ok, Fn & " status");
+                           Assert (Close (Output (7), Want) and then Output (7) = Output (8), Fn & " oracle");
+                           A2 (A2'Last) := -1.0;
+                           Output := (others => -1.0);
+                           Batch.Pipe_Pressure_Thickness_Batch (A1, A2, A3, Output, Result);
+                           Assert (Result.Status.Status /= Ok and then Result.Bad_Index = 1, Fn & " bad index");
+                           Assert (Close (Output (7), Want) and then Output (8) = -1.0, Fn & " prefix");
+                           Batch.Pipe_Pressure_Thickness_Batch (A1, A2, A3, Output (7 .. 7), Result);
+                           Assert (Result.Status.Status /= Ok and then Result.Bad_Index = 0, Fn & " lengths");
+                           Batch.Pipe_Pressure_Thickness_Batch
+                             (A1 (A1'First .. A1'First - 1), A2 (A2'First .. A2'First - 1), A3 (A3'First .. A3'First - 1), Output (7 .. 6), Result);
+                           Assert (Result.Status.Status = Ok, Fn & " empty");
+                           Seen.Include (Fn);
+                        end;
+                     elsif Fn = "pipe_pressure_thickness_simple" then
+                        declare
+                           X : constant Real_Array := Numbers (F (4));
+                           Want : constant Real := Real'Value (F (6));
+                           Output : Real_Array (7 .. 8) := (others => -1.0);
+                           Result : Batch.Batch_Result;
+                           A1 : Real_Array (2 .. 3) := (others => X (1));
+                           A2 : Real_Array (3 .. 4) := (others => X (2));
+                           A3 : Real_Array (4 .. 5) := (others => X (3));
+                        begin
+                           Batch.Pipe_Pressure_Thickness_Simple_Batch (A1, A2, A3, Output, Result);
+                           Assert (Result.Status.Status = Ok, Fn & " status");
+                           Assert (Close (Output (7), Want) and then Output (7) = Output (8), Fn & " oracle");
+                           A2 (A2'Last) := -1.0;
+                           Output := (others => -1.0);
+                           Batch.Pipe_Pressure_Thickness_Simple_Batch (A1, A2, A3, Output, Result);
+                           Assert (Result.Status.Status /= Ok and then Result.Bad_Index = 1, Fn & " bad index");
+                           Assert (Close (Output (7), Want) and then Output (8) = -1.0, Fn & " prefix");
+                           Batch.Pipe_Pressure_Thickness_Simple_Batch (A1, A2, A3, Output (7 .. 7), Result);
+                           Assert (Result.Status.Status /= Ok and then Result.Bad_Index = 0, Fn & " lengths");
+                           Batch.Pipe_Pressure_Thickness_Simple_Batch
+                             (A1 (A1'First .. A1'First - 1), A2 (A2'First .. A2'First - 1), A3 (A3'First .. A3'First - 1), Output (7 .. 6), Result);
+                           Assert (Result.Status.Status = Ok, Fn & " empty");
+                           Seen.Include (Fn);
+                        end;
+                     elsif Fn = "pipe_bending_stress" then
+                        declare
+                           X : constant Real_Array := Numbers (F (4));
+                           Want : constant Real := Real'Value (F (6));
+                           Output : Real_Array (7 .. 8) := (others => -1.0);
+                           Result : Batch.Batch_Result;
+                           A1 : Real_Array (2 .. 3) := (others => X (1));
+                           A2 : Real_Array (3 .. 4) := (others => X (2));
+                           A3 : Real_Array (4 .. 5) := (others => X (3));
+                           A4 : Real_Array (5 .. 6) := (others => X (4));
+                           A5 : Real_Array (6 .. 7) := (others => X (5));
+                        begin
+                           Batch.Pipe_Bending_Stress_Batch (A1, A2, A3, A4, A5, Output, Result);
+                           Assert (Result.Status.Status = Ok, Fn & " status");
+                           Assert (Close (Output (7), Want) and then Output (7) = Output (8), Fn & " oracle");
+                           A5 (A5'Last) := -1.0;
+                           Output := (others => -1.0);
+                           Batch.Pipe_Bending_Stress_Batch (A1, A2, A3, A4, A5, Output, Result);
+                           Assert (Result.Status.Status /= Ok and then Result.Bad_Index = 1, Fn & " bad index");
+                           Assert (Close (Output (7), Want) and then Output (8) = -1.0, Fn & " prefix");
+                           Batch.Pipe_Bending_Stress_Batch (A1, A2, A3, A4, A5, Output (7 .. 7), Result);
+                           Assert (Result.Status.Status /= Ok and then Result.Bad_Index = 0, Fn & " lengths");
+                           Batch.Pipe_Bending_Stress_Batch
+                             (A1 (A1'First .. A1'First - 1), A2 (A2'First .. A2'First - 1), A3 (A3'First .. A3'First - 1), A4 (A4'First .. A4'First - 1), A5 (A5'First .. A5'First - 1), Output (7 .. 6), Result);
+                           Assert (Result.Status.Status = Ok, Fn & " empty");
+                           Seen.Include (Fn);
+                        end;
+                     elsif Fn = "pipe_displacement_stress" then
+                        declare
+                           X : constant Real_Array := Numbers (F (4));
+                           Want : constant Real := Real'Value (F (6));
+                           Output : Real_Array (7 .. 8) := (others => -1.0);
+                           Result : Batch.Batch_Result;
+                           A1 : Real_Array (2 .. 3) := (others => X (1));
+                           A2 : Real_Array (3 .. 4) := (others => X (2));
+                           A3 : Real_Array (4 .. 5) := (others => X (3));
+                        begin
+                           Batch.Pipe_Displacement_Stress_Batch (A1, A2, A3, Output, Result);
+                           Assert (Result.Status.Status = Ok, Fn & " status");
+                           Assert (Close (Output (7), Want) and then Output (7) = Output (8), Fn & " oracle");
+                           A2 (A2'Last) := -1.0;
+                           Output := (others => -1.0);
+                           Batch.Pipe_Displacement_Stress_Batch (A1, A2, A3, Output, Result);
+                           Assert (Result.Status.Status /= Ok and then Result.Bad_Index = 1, Fn & " bad index");
+                           Assert (Close (Output (7), Want) and then Output (8) = -1.0, Fn & " prefix");
+                           Batch.Pipe_Displacement_Stress_Batch (A1, A2, A3, Output (7 .. 7), Result);
+                           Assert (Result.Status.Status /= Ok and then Result.Bad_Index = 0, Fn & " lengths");
+                           Batch.Pipe_Displacement_Stress_Batch
+                             (A1 (A1'First .. A1'First - 1), A2 (A2'First .. A2'First - 1), A3 (A3'First .. A3'First - 1), Output (7 .. 6), Result);
+                           Assert (Result.Status.Status = Ok, Fn & " empty");
+                           Seen.Include (Fn);
+                        end;
+                     elsif Fn = "saddle_shear_stress" then
+                        declare
+                           X : constant Real_Array := Numbers (F (4));
+                           Want : constant Real := Real'Value (F (6));
+                           Output : Real_Array (7 .. 8) := (others => -1.0);
+                           Result : Batch.Batch_Result;
+                           A1 : Real_Array (2 .. 3) := (others => X (1));
+                           A2 : Real_Array (3 .. 4) := (others => X (2));
+                           A3 : Real_Array (4 .. 5) := (others => X (3));
+                        begin
+                           Batch.Saddle_Shear_Stress_Batch (A1, A2, A3, Output, Result);
+                           Assert (Result.Status.Status = Ok, Fn & " status");
+                           Assert (Close (Output (7), Want) and then Output (7) = Output (8), Fn & " oracle");
+                           A2 (A2'Last) := -1.0;
+                           Output := (others => -1.0);
+                           Batch.Saddle_Shear_Stress_Batch (A1, A2, A3, Output, Result);
+                           Assert (Result.Status.Status /= Ok and then Result.Bad_Index = 1, Fn & " bad index");
+                           Assert (Close (Output (7), Want) and then Output (8) = -1.0, Fn & " prefix");
+                           Batch.Saddle_Shear_Stress_Batch (A1, A2, A3, Output (7 .. 7), Result);
+                           Assert (Result.Status.Status /= Ok and then Result.Bad_Index = 0, Fn & " lengths");
+                           Batch.Saddle_Shear_Stress_Batch
+                             (A1 (A1'First .. A1'First - 1), A2 (A2'First .. A2'First - 1), A3 (A3'First .. A3'First - 1), Output (7 .. 6), Result);
+                           Assert (Result.Status.Status = Ok, Fn & " empty");
+                           Seen.Include (Fn);
+                        end;
+                     elsif Fn = "saddle_longitudinal_stress" then
+                        declare
+                           X : constant Real_Array := Numbers (F (4));
+                           Want : constant Real := Real'Value (F (6));
+                           Output : Real_Array (7 .. 8) := (others => -1.0);
+                           Result : Batch.Batch_Result;
+                           A1 : Real_Array (2 .. 3) := (others => X (1));
+                           A2 : Real_Array (3 .. 4) := (others => X (2));
+                           A3 : Real_Array (4 .. 5) := (others => X (3));
+                           A4 : Real_Array (5 .. 6) := (others => X (4));
+                        begin
+                           Batch.Saddle_Longitudinal_Stress_Batch (A1, A2, A3, A4, Output, Result);
+                           Assert (Result.Status.Status = Ok, Fn & " status");
+                           Assert (Close (Output (7), Want) and then Output (7) = Output (8), Fn & " oracle");
+                           A2 (A2'Last) := -1.0;
+                           Output := (others => -1.0);
+                           Batch.Saddle_Longitudinal_Stress_Batch (A1, A2, A3, A4, Output, Result);
+                           Assert (Result.Status.Status /= Ok and then Result.Bad_Index = 1, Fn & " bad index");
+                           Assert (Close (Output (7), Want) and then Output (8) = -1.0, Fn & " prefix");
+                           Batch.Saddle_Longitudinal_Stress_Batch (A1, A2, A3, A4, Output (7 .. 7), Result);
+                           Assert (Result.Status.Status /= Ok and then Result.Bad_Index = 0, Fn & " lengths");
+                           Batch.Saddle_Longitudinal_Stress_Batch
+                             (A1 (A1'First .. A1'First - 1), A2 (A2'First .. A2'First - 1), A3 (A3'First .. A3'First - 1), A4 (A4'First .. A4'First - 1), Output (7 .. 6), Result);
+                           Assert (Result.Status.Status = Ok, Fn & " empty");
+                           Seen.Include (Fn);
+                        end;
+                     end if;
+                  end;
+               end if;
+            end;
+         end loop;
+         Ada.Text_IO.Close (File);
+      end Replay;
+   begin
+      Replay ("../tests/data/thickness.tsv");
+      Replay ("../tests/data/piping.tsv");
+      Assert (Natural (Seen.Length) = 8, "all eight batches replayed");
+   end Replay_Batches;
+
+   --  Given generated settings pins, the text and its fingerprint match the core.
+   procedure Settings_Parity (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use type Interfaces.Unsigned_64;
+      File : Ada.Text_IO.File_Type;
+      Item : RS.Settings := RS.Defaults;
+      Result : RS.Apply_Result;
+      Pins : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "../tests/data/plain_api.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            F : constant String_Vectors.Vector := Split (Ada.Text_IO.Get_Line (File), ASCII.HT);
+         begin
+            if F (1) = "Settings::DEFAULT.fingerprint()" then
+               Assert (RS.Fingerprint (Item) = Interfaces.Unsigned_64'Value (F (2)), "fingerprint pin");
+               Pins := Pins + 1;
+            elsif F (1) = "Settings::DEFAULT.yaml().to_string()" then
+               declare
+                  Quoted : constant String := F (2);
+               begin
+                  Assert (RS.Yaml (Item) = Unescape (Quoted (Quoted'First + 1 .. Quoted'Last - 1)), "yaml pin");
+                  Pins := Pins + 1;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Pins = 2, "settings pins read");
+      RS.Set_Fraction (Item, "constants.speed_of_light", 1, 3, Result);
+      Assert (Result.Status.Status = Ok and then RS.Get (Item, "constants.speed_of_light").Item = Exact (1.0 / 3.0),
+              "set fraction");
+      declare
+         Saved : constant RS.Settings := Item;
+      begin
+         RS.Set_Fraction (Item, "constants.speed_of_light", 1, 0, Result);
+         Assert (Result.Error.Kind = RS.Bad_Number and then Item = Saved, "fraction rollback");
+         RS.Set_Fraction (Item, "constants.speed_of_light", Long_Long_Integer'First, 1, Result);
+         Assert (Result.Error.Kind = RS.Bad_Number and then Item = Saved, "minimum integer refused");
+         RS.Set_Fraction (Item, "constants.speed_of_light", 1, 9_007_199_254_740_993, Result);
+         Assert (Result.Error.Kind = RS.Bad_Number and then Item = Saved, "large denominator refused");
+         RS.Set_Fraction (Item, "unknown", 1, 3, Result);
+         Assert (Result.Error.Kind = RS.Unknown_Key and then Item = Saved, "fraction unknown key");
+         RS.Set_Fraction (Item, "constants.speed_of_light", -1, 3, Result);
+         Assert (Result.Error.Kind = RS.Out_Of_Range and then Item = Saved, "fraction range");
+         Assert (RS.Fingerprint (Item) /= RS.Fingerprint (RS.Defaults), "changed fingerprint");
+      end;
+   end Settings_Parity;
+
    overriding procedure Register_Tests (T : in out Pressure_Case) is
       use AUnit.Test_Cases.Registration;
    begin
@@ -1238,6 +1525,8 @@ package body Pressure_Tests is
       Register_Routine (T, Uncertain_Rules'Access, "rules of uncertain numbers");
       Register_Routine (T, Config_Cases'Access, "replay of spec/config_cases.tsv");
       Register_Routine (T, Settings_Defaults'Access, "settings: defaults, yaml, env, default");
+      Register_Routine (T, Replay_Batches'Access, "replay of all eight batches");
+      Register_Routine (T, Settings_Parity'Access, "settings parity pins and fractions");
       Register_Routine (T, Coverage'Access, "coverage of the C header");
    end Register_Tests;
 
