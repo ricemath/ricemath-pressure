@@ -25,6 +25,8 @@ The `std` feature adds `std::error::Error` for the error types. The `simd` featu
 
 There is no release yet: the crate is not on crates.io. Until then, use the source of this repository as a path or git dependency.
 
+See the [worked examples](docs/pages/examples.md) for cylinder and pipe calculations.
+
 ## Quick start
 
 This program finds the wall thickness of a cylinder under 2 MPa, with the uncertainty of the result.
