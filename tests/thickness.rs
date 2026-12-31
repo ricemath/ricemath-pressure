@@ -32,8 +32,8 @@ fn run(function: &str, opt: &str, x: &[f64]) -> FixtureOutput {
         }
         "flat_circular_cover_thickness"
         | "flat_circular_cover_pressure"
-        | "opening_area_balance" => run_group_4(function, opt, x),
-        "flange_bolt_loads" => run_group_4(function, opt, x),
+        | "opening_area_balance"
+        | "flange_bolt_loads" => run_group_4(function, opt, x),
         other => panic!("unknown function {other}"),
     }
 }
