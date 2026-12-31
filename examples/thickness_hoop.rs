@@ -2,6 +2,7 @@
 
 use ricemath_pressure::Measured;
 use ricemath_pressure::thickness::cylinder_thickness_hoop_u;
+use std::io::Write as _;
 
 fn main() -> Result<(), Box<dyn core::error::Error>> {
     let pressure = Measured::new(2e6, 1e5)?; // 2 MPa +/- 0.1 MPa
@@ -9,7 +10,6 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     let stress = Measured::exact(138e6);
     let efficiency = Measured::exact(0.85);
     let wall = cylinder_thickness_hoop_u(pressure, radius, stress, efficiency)?;
-    use std::io::Write as _;
     writeln!(
         std::io::stdout(),
         "t = {:.3} mm +/- {:.3} mm",

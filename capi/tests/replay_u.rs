@@ -796,8 +796,8 @@ fn table() -> TestResult<std::collections::BTreeSet<String>> {
         .lines()
         .filter_map(|l| {
             let l = l
-                .strip_prefix("single!(context, ")
-                .or_else(|| l.strip_prefix("multi!(context, "))?;
+                .strip_prefix("single!(")
+                .or_else(|| l.strip_prefix("multi!("))?;
             Some(l.split(',').next()?.to_string())
         })
         .collect())
