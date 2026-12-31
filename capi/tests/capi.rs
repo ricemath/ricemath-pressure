@@ -122,21 +122,15 @@ fn config_cases_give_the_same_result_through_c() {
 }
 
 #[test]
-fn each_null_pointer_gives_its_status() {
+fn each_null_pointer_gives_its_status_group_0() {
     let mut s = fresh();
     let p = (&raw mut s).cast::<c_void>();
     let k = b"constants.speed_of_light";
     let kp = k.as_ptr().cast::<c_char>();
-    let (mut m, mut usz, mut u, mut fl) = (
-        rm_pressure_measured {
-            value: 0.0,
-            std_dev: 0.0,
-        },
-        0usize,
-        0u64,
-        0i32,
-    );
-    let mut buf = [c_char::default(); 16];
+    let mut m = rm_pressure_measured {
+        value: 0.0,
+        std_dev: 0.0,
+    };
     let nul = RM_PRESSURE_ERR_NULL_POINTER;
     let none = core::ptr::null_mut::<rm_pressure_detail>();
 
@@ -187,6 +181,20 @@ fn each_null_pointer_gives_its_status() {
         unsafe { rm_pressure_settings_set(p, nc, 0, 1.0, 0.0, none) },
         nul
     );
+}
+
+#[test]
+fn each_null_pointer_gives_its_status_group_1() {
+    let mut s = fresh();
+    let p = (&raw mut s).cast::<c_void>();
+    let k = b"constants.speed_of_light";
+    let kp = k.as_ptr().cast::<c_char>();
+    let mut usz = 0usize;
+    let nul = RM_PRESSURE_ERR_NULL_POINTER;
+    let none = core::ptr::null_mut::<rm_pressure_detail>();
+
+    let n = core::ptr::null_mut::<c_void>();
+    let nc = core::ptr::null::<c_char>();
     assert_eq!(
         // SAFETY: pointers are null or refer to live values with the required lengths.
         unsafe { rm_pressure_settings_set_fraction(n, kp, k.len(), 1, 2, none) },
@@ -232,6 +240,27 @@ fn each_null_pointer_gives_its_status() {
         unsafe { rm_pressure_settings_apply_env_text(n, kp, 1, &raw mut usz, none) },
         nul
     );
+}
+
+#[test]
+fn each_null_pointer_gives_its_status_group_2() {
+    let mut s = fresh();
+    let p = (&raw mut s).cast::<c_void>();
+    let k = b"constants.speed_of_light";
+    let kp = k.as_ptr().cast::<c_char>();
+    let mut m = rm_pressure_measured {
+        value: 0.0,
+        std_dev: 0.0,
+    };
+    let mut usz = 0usize;
+    let mut u = 0u64;
+    let mut fl = 0i32;
+    let mut buf = [c_char::default(); 16];
+    let nul = RM_PRESSURE_ERR_NULL_POINTER;
+    let none = core::ptr::null_mut::<rm_pressure_detail>();
+
+    let n = core::ptr::null_mut::<c_void>();
+    let nc = core::ptr::null::<c_char>();
     assert_eq!(
         // SAFETY: pointers are null or refer to live values with the required lengths.
         unsafe { rm_pressure_settings_apply_env_text(p, nc, 0, &raw mut usz, none) },
@@ -314,7 +343,6 @@ fn each_null_pointer_gives_its_status() {
     assert_eq!(d.kind, nul);
     assert_eq!(&d.argument[..8], b"settings");
 }
-
 #[test]
 fn buffer_protocol_and_errors_keep_outputs() {
     let s = fresh();
