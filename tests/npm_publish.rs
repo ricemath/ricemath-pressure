@@ -29,3 +29,35 @@ fn manual_runs_only_dry_run_and_only_push_tags_publish() {
     assert!(text.contains("node --test wasm/js/test/archive.test.mjs"));
     assert!(text.contains("node wasm/node/replay.mjs"));
 }
+
+#[test]
+fn version_check_accepts_matching_tag_and_rejects_other_versions() {
+    let Some(text) = workflow() else { return };
+    let version_step = text
+        .split("name: tag is npm-v plus the version")
+        .nth(1)
+        .expect("version step");
+    let block = version_step
+        .split_once("        run: |\n")
+        .expect("run script")
+        .1;
+    let script: String = block
+        .lines()
+        .take_while(|line| line.starts_with("          "))
+        .map(|line| format!("{}\n", line.trim_start()))
+        .collect();
+    assert!(script.contains("exit 1"));
+    for (reference, expected) in [
+        (format!("npm-v{}", env!("CARGO_PKG_VERSION")), true),
+        ("npm-v-wrong-version".to_string(), false),
+        (env!("CARGO_PKG_VERSION").to_string(), false),
+    ] {
+        let output = std::process::Command::new("sh")
+            .args(["-eu", "-c", &script])
+            .env("REF_NAME", &reference)
+            .current_dir(env!("CARGO_MANIFEST_DIR"))
+            .output()
+            .expect("run version guard");
+        assert_eq!(output.status.success(), expected, "{reference}");
+    }
+}

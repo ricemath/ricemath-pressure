@@ -64,3 +64,21 @@ test("Given an npm archive, when installed outside the repo, then load() matches
     rmSync(temp, { recursive: true, force: true });
   }
 });
+
+test("Given manual dispatch on a branch or tag, then the publish job is disabled", () => {
+  const text = read(".github/workflows/npm.yml");
+  const publish = text.split("\n  publish:\n")[1];
+  const expression = /^    if: (.+)$/m.exec(publish)[1];
+  // Evaluate the workflow's plain boolean expression for each event and reference kind.
+  const enabled = new Function("github", "startsWith", `return (${expression});`);
+  for (const [event, type, name, expected] of [
+    ["workflow_dispatch", "branch", "main", false],
+    ["workflow_dispatch", "tag", `npm-v${metadata.version}`, false],
+    ["push", "branch", "main", false],
+    ["push", "tag", `v${metadata.version}`, false],
+    ["push", "tag", `npm-v${metadata.version}`, true],
+  ]) {
+    assert.equal(enabled({ event_name: event, ref_type: type, ref_name: name },
+      (value, prefix) => value.startsWith(prefix)), expected, `${event}: ${type} ${name}`);
+  }
+});
