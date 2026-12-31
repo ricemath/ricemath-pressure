@@ -46,9 +46,8 @@ def main() -> None:
     )
     if "--check" in sys.argv:
         if text != original:
-            raise SystemExit(
-                "uncertainty guide: regenerate output with tools/oracle/guide_uncertainty.py"
-            )
+            message = "uncertainty guide: regenerate output with tools/oracle/guide_uncertainty.py"
+            raise SystemExit(message)
     else:
         page.write_text(text, encoding="utf-8")
 

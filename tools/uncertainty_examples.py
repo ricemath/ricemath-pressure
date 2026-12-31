@@ -85,8 +85,6 @@ def example_c(language: str, code: str, work: Path, env: dict[str, str]) -> str:
 def example_go(_language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented go snippet."""
     source = work / "guide"
-    work / "guide-bin"
-    str(LIB / "libricemath_pressure_capi.a")
     command = None
     (work / "go.mod").write_text(
         "module guide\ngo 1.23\nrequire github.com/ricemath/ricemath-pressure/go v0.0.0\n"
@@ -104,8 +102,6 @@ def example_go(_language: str, code: str, work: Path, env: dict[str, str]) -> st
 def example_php(_language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented php snippet."""
     source = work / "guide"
-    work / "guide-bin"
-    str(LIB / "libricemath_pressure_capi.a")
     command = None
     source = source.with_suffix(".php")
     source.write_text(code, encoding="utf-8")
@@ -116,8 +112,6 @@ def example_php(_language: str, code: str, work: Path, env: dict[str, str]) -> s
 def example_perl(_language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented perl snippet."""
     source = work / "guide"
-    work / "guide-bin"
-    str(LIB / "libricemath_pressure_capi.a")
     command = None
     source = source.with_suffix(".pl")
     source.write_text(code, encoding="utf-8")
@@ -128,8 +122,6 @@ def example_perl(_language: str, code: str, work: Path, env: dict[str, str]) -> 
 def example_java(language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented java, kotlin snippet."""
     source = work / "guide"
-    work / "guide-bin"
-    str(LIB / "libricemath_pressure_capi.a")
     command = None
     classes = work / "classes"
     classes.mkdir()
@@ -179,8 +171,6 @@ def example_java(language: str, code: str, work: Path, env: dict[str, str]) -> s
 def example_csharp(language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented csharp, vb snippet."""
     source = work / "guide"
-    work / "guide-bin"
-    str(LIB / "libricemath_pressure_capi.a")
     command = None
     suffix = "cs" if language == "csharp" else "vb"
     source = work / ("Guide." + suffix)
@@ -207,7 +197,6 @@ def example_swift(_language: str, code: str, work: Path, env: dict[str, str]) ->
     """Execute the documented swift snippet."""
     source = work / "guide"
     binary = work / "guide-bin"
-    str(LIB / "libricemath_pressure_capi.a")
     command = None
     module = work / "module"
     module.mkdir()
@@ -265,8 +254,6 @@ def example_swift(_language: str, code: str, work: Path, env: dict[str, str]) ->
 def example_js(_language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented js snippet."""
     source = work / "guide"
-    work / "guide-bin"
-    str(LIB / "libricemath_pressure_capi.a")
     command = None
     source = source.with_suffix(".mjs")
     source.write_text(
@@ -331,7 +318,6 @@ def example_excel(language: str, code: str, work: Path, env: dict[str, str]) -> 
 def example_matlab(_language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented matlab snippet."""
     source = work / "guide"
-    work / "guide-bin"
     static = str(LIB / "libricemath_pressure_capi.a")
     link = [static, "-lpthread", "-ldl", "-lm"]
     command = None
@@ -364,7 +350,6 @@ def example_matlab(_language: str, code: str, work: Path, env: dict[str, str]) -
 def example_r(_language: str, code: str, work: Path, env: dict[str, str]) -> str:
     """Execute the documented r snippet."""
     source = work / "guide"
-    work / "guide-bin"
     static = str(LIB / "libricemath_pressure_capi.a")
     command = None
     package = work / "r"
