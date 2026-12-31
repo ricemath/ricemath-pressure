@@ -8,10 +8,13 @@ import java.lang.foreign.MemorySegment;
 import java.lang.foreign.SymbolLookup;
 import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -29,24 +32,68 @@ final class Native {
     private static SymbolLookup open() {
         String name = System.mapLibraryName("ricemath_pressure_capi");
         String given = System.getProperty("ricemath.pressure.lib", System.getenv("RICEMATH_PRESSURE_LIB"));
-        Path dir = Path.of("").toAbsolutePath();
-        while (given == null && dir != null) {
-            for (String folder : List.of("target/release", "target/debug", "lib")) {
-                Path candidate = dir.resolve(folder).resolve(name);
-                if (Files.isRegularFile(candidate)) {
-                    given = candidate.toString();
-                }
-                if (given != null) {
-                    break;
-                }
+        if (given != null) {
+            return SymbolLookup.libraryLookup(Path.of(given), Arena.global());
+        }
+        String platform = platform(System.getProperty("os.name"), System.getProperty("os.arch"));
+        String resource = "/native/" + platform + "/" + name;
+        try (InputStream input = Native.class.getResourceAsStream(resource)) {
+            if (input == null) {
+                throw new IllegalStateException("No bundled native library for " + platform
+                    + "; set -Dricemath.pressure.lib or RICEMATH_PRESSURE_LIB to its path");
             }
-            dir = dir.getParent();
+            Path directory = privateDirectory();
+            // Registered in this order: deleteOnExit removes the file before its directory.
+            directory.toFile().deleteOnExit();
+            Path library = directory.resolve(name);
+            library.toFile().deleteOnExit();
+            Files.copy(input, library);
+            Arena arena = Arena.ofShared();
+            try {
+                SymbolLookup lookup = SymbolLookup.libraryLookup(library, arena);
+                Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                    arena.close();
+                    try {
+                        Files.deleteIfExists(library);
+                        Files.deleteIfExists(directory);
+                    } catch (IOException e) {
+                        // deleteOnExit retries after the library has been unloaded.
+                    }
+                }, "ricemath-pressure-native-cleanup"));
+                return lookup;
+            } catch (RuntimeException | Error e) {
+                arena.close();
+                Files.deleteIfExists(library);
+                Files.deleteIfExists(directory);
+                throw e;
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("Cannot extract native library for " + platform
+                + "; set -Dricemath.pressure.lib to its path", e);
         }
-        if (given == null) {
-            throw new IllegalStateException("C library " + name + " not found; set RICEMATH_PRESSURE_LIB or "
-                + "-Dricemath.pressure.lib to its path");
+    }
+
+    private static Path privateDirectory() throws IOException {
+        if (Path.of(System.getProperty("java.io.tmpdir")).getFileSystem()
+            .supportedFileAttributeViews().contains("posix")) {
+            return Files.createTempDirectory("ricemath-pressure-",
+                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
         }
-        return SymbolLookup.libraryLookup(Path.of(given), Arena.global());
+        // The default provider creates temporary directories with owner-only access on Windows.
+        return Files.createTempDirectory("ricemath-pressure-");
+    }
+
+    static String platform(String osName, String architecture) {
+        String os = osName.toLowerCase(Locale.ROOT);
+        os = os.startsWith("linux") ? "linux" : os.startsWith("mac") || os.startsWith("darwin") ? "macos"
+            : os.startsWith("windows") ? "windows" : os.replaceAll("[^a-z0-9_]", "_");
+        String arch = architecture.toLowerCase(Locale.ROOT);
+        arch = switch (arch) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> arch.replaceAll("[^a-z0-9_]", "_");
+        };
+        return os + "-" + arch;
     }
 
     @SuppressWarnings("restricted")
