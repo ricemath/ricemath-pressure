@@ -59,7 +59,13 @@ fn workflow_builds_five_platforms_and_only_uploads_the_package() {
     let Some(workflow) = read(".github", "workflows/nuget.yml") else {
         return;
     };
-    for rid in ["linux-x64", "linux-arm64", "osx-x64", "osx-arm64", "win-x64"] {
+    for rid in [
+        "linux-x64",
+        "linux-arm64",
+        "osx-x64",
+        "osx-arm64",
+        "win-x64",
+    ] {
         assert!(workflow.contains(&format!("rid: {rid}")), "missing {rid}");
     }
     for required in [
