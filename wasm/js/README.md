@@ -8,19 +8,19 @@ plain numbers and get plain numbers. A value with a standard deviation gives a r
 deviation. Units are SI (Pa, m); angles are in radians. This is a calculation aid, not a code check.
 
 ```sh
-npm install @ricemath/pressure   # not published yet; the package files are in wasm/js/
+npm install @ricemath/pressure
 ```
 
 ## Use
 
-Call `init` once with the bytes of the `.wasm` file (the package reads no file and no environment by itself).
+Call `load()` once. It loads the packaged `.wasm` file next to the JavaScript wrapper,
+using a file read in Node or a fetch in a browser. You can also pass module bytes.
 Then each function takes an object with the Rust argument names (or plain arguments).
 
 ```js
-import { readFileSync } from "node:fs";
-import { init, lameHoopStress, thickCylinderBoreCheck, Settings, PressureError } from "@ricemath/pressure";
+import { load, lameHoopStress, thickCylinderBoreCheck, Settings, PressureError } from "@ricemath/pressure";
 
-await init(readFileSync(new URL("ricemath_pressure.wasm", import.meta.resolve("@ricemath/pressure"))));
+await load();
 
 // A number gives a number: hoop stress at the bore in Pa.
 console.log(lameHoopStress({ p_i: 50e6, p_o: 0, r_i: 0.05, r_o: 0.1, r: 0.05 }));
@@ -72,6 +72,8 @@ The call gives the memory back after each call, also after an error.
 ## Settings from a file or the environment (Node)
 
 ```js
+import { readFileSync } from "node:fs";
+
 const fromFile = Settings.fromYaml(readFileSync("pressure.yml", "utf8"));
 const fromEnv = new Settings().applyEnv(process.env);
 ```

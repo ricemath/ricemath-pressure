@@ -1,0 +1,65 @@
+// Given a built package, installing its archive outside the repository needs no build step.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("../../../", import.meta.url));
+const read = (path) => readFileSync(join(root, path), "utf8");
+const metadata = JSON.parse(read("wasm/js/package.json"));
+
+test("Given an npm archive, when installed outside the repo, then load() matches recorded Rust bits", { timeout: 30_000 }, () => {
+  const temp = mkdtempSync(join(tmpdir(), "pressure-npm-"));
+  const run = (command, args, cwd = temp) => execFileSync(command, args, {
+    cwd, encoding: "utf8", timeout: 20_000,
+  });
+  try {
+    const [pack] = JSON.parse(run("npm", ["pack", "--offline", "--json", "--ignore-scripts", "--pack-destination", temp], join(root, "wasm/js")));
+    const expected = [...metadata.files, "package.json"].sort();
+    assert.deepEqual(pack.files.map(({ path }) => path).sort(), expected);
+    const archive = join(temp, pack.filename);
+    const entries = run("tar", ["-tzf", archive]).trim().split("\n").map((path) => path.replace(/^package\//, "")).sort();
+    assert.deepEqual(entries, expected);
+    assert.ok(entries.includes("ricemath_pressure.wasm"));
+    assert.equal(metadata.private, undefined);
+    assert.equal(metadata.publishConfig.access, "public");
+    assert.equal(metadata.engines.node, ">=22");
+    assert.equal(metadata.version, /^version = "([^"]+)"/m.exec(read("Cargo.toml"))[1]);
+    for (const name of ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) {
+      assert.equal(read(`wasm/js/${name}`), read(name));
+    }
+    const recorded = read("target/wasm-expected.tsv").trim().split("\n")
+      .map((line) => line.split("\t"))
+      .find(([, fn, , status]) => fn === "lame_hoop_stress" && status === "0");
+    assert.ok(recorded, "generated Rust reference row");
+    const [file, fn, id, , expectedBits] = recorded;
+    const row = read(`tests/data/${file}.tsv`).split("\n").map((line) => line.split("\t"))
+      .find((cells) => cells[0] === fn && cells[1] === id && cells[2] === "-");
+    assert.ok(row, "oracle input row");
+    writeFileSync(join(temp, "package.json"), JSON.stringify({ private: true, type: "module" }));
+    run("npm", ["install", "--offline", "--no-audit", "--no-fund", "--ignore-scripts", archive]);
+    writeFileSync(join(temp, "check.mjs"), `
+      import assert from "node:assert/strict";
+      import { readFile } from "node:fs/promises";
+      import { load, init, lameHoopStress } from "@ricemath/pressure";
+      const check = () => {
+        const result = lameHoopStress(...${JSON.stringify(row[3].split(";").map(Number))});
+        const view = new DataView(new ArrayBuffer(8));
+        view.setFloat64(0, result);
+        assert.equal(view.getBigUint64(0).toString(16).padStart(16, "0"), ${JSON.stringify(expectedBits)});
+      };
+      await load(); check();
+      const bytes = await readFile(import.meta.resolve("@ricemath/pressure/ricemath_pressure.wasm").replace("file://", ""));
+      await load(bytes); check();
+      await init(bytes); check();
+      await init(); check();
+      console.log("installed archive: default loading and explicit bytes match Rust bits");
+    `);
+    assert.match(run(process.execPath, ["check.mjs"]), /match Rust bits/);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+});

@@ -1,5 +1,5 @@
 // Checked by `tsc` in strict mode (not run): the types of the calls.
-import { Settings, PressureError, lameHoopStress, thickCylinderBoreCheck, lameHoopStressPropagate, pipePressureThicknessBatch, init } from "../index";
+import { Settings, PressureError, lameHoopStress, thickCylinderBoreCheck, lameHoopStressPropagate, pipePressureThicknessBatch, init, load } from "../index";
 
 const plain: number = lameHoopStress({ p_i: 1, p_o: 0, r_i: 1, r_o: 2, r: 1 });
 const positional: number = lameHoopStress(1, 0, 1, 2, 1);
@@ -25,3 +25,6 @@ try {
 // @ts-expect-error a wrong argument type is an error
 lameHoopStress({ p_i: "1", p_o: 0, r_i: 1, r_o: 2, r: 1 });
 void [plain, positional, sd, vm, grad, batch, fp, init];
+
+// Both loading names accept no argument or explicit bytes.
+void [load(), init(), load(new Uint8Array())];

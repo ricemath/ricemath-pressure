@@ -1,8 +1,11 @@
 export * from "./types";
 export * from "./functions";
 
-/** Loads the module from bytes, a `WebAssembly.Module` or a `Response`. Call it once first. */
-export function init(source: BufferSource | WebAssembly.Module | Response | Promise<BufferSource | WebAssembly.Module | Response>): Promise<void>;
+/** Loads the adjacent module by default, or the given bytes, module or response. Call it once first. */
+export function init(source?: BufferSource | WebAssembly.Module | Response | Promise<BufferSource | WebAssembly.Module | Response>): Promise<void>;
+
+/** Loads the module; the same call as init. */
+export const load: typeof init;
 
 /** The error of a call. */
 export class PressureError extends Error {
