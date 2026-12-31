@@ -167,7 +167,10 @@ fn pressure_page_explains_calls_and_shows_drawings() {
         assert!(!alt.trim().is_empty(), "empty alternative text");
         let name = rest.strip_suffix(')').expect("image end");
         assert!(
-            name.ends_with(".svg") && !name.contains('/'),
+            Path::new(name)
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("svg"))
+                && !name.contains('/'),
             "SVG file name"
         );
         let svg = fs::read_to_string(root.join("docs/images").join(name)).expect("read drawing");

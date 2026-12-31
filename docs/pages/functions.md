@@ -4,7 +4,7 @@
 
 ## In plain words
 
-This library helps you find wall thickness and [stress](https://en.wikipedia.org/wiki/Stress_(mechanics)) in a [pressure vessel](https://en.wikipedia.org/wiki/Pressure_vessel) or pipe. It also estimates collapse under outside pressure and carries input [uncertainty](https://en.wikipedia.org/wiki/Measurement_uncertainty) through a calculation.
+This library helps you find wall thickness and [stress](https://en.wikipedia.org/wiki/Stress_(mechanics)) in a [pressure vessel](https://en.wikipedia.org/wiki/Pressure_vessel) or pipe. It also estimates [collapse](https://en.wikipedia.org/wiki/Buckling) under outside pressure and carries input [uncertainty](https://en.wikipedia.org/wiki/Measurement_uncertainty) through a calculation.
 
 **What you can do with it:**
 
@@ -27,7 +27,7 @@ This library helps you find wall thickness and [stress](https://en.wikipedia.org
 - [Pressure vessels](https://en.wikipedia.org/wiki/Pressure_vessel): find wall stresses and thicknesses for shells and ends.
 - [Piping](https://en.wikipedia.org/wiki/Piping): combine loads on a pipe section and choose its wall thickness.
 - [Buckling](https://en.wikipedia.org/wiki/Buckling): estimate when outside pressure makes a shell lose its shape.
-- [Autofrettage](https://en.wikipedia.org/wiki/Autofrettage): estimate the stresses left after pressure makes part of a wall yield.
+- [Autofrettage](https://en.wikipedia.org/wiki/Autofrettage): estimate the stresses left after pressure makes part of a wall [yield](https://en.wikipedia.org/wiki/Yield_(engineering)).
 - [Thermal stress](https://en.wikipedia.org/wiki/Thermal_stress): find stress caused by a temperature difference through a wall.
 - [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): find how uncertain inputs affect a result.
 
@@ -39,7 +39,7 @@ Wikipedia links on this page are reading aids, not formula sources.
 - [Pressure vessel](https://en.wikipedia.org/wiki/Pressure_vessel): A pressure vessel holds fluid at a pressure different from its surroundings.
 - [Stress](https://en.wikipedia.org/wiki/Stress_(mechanics)): Stress is the internal force carried per unit area of material.
 - [Hoop stress](https://en.wikipedia.org/wiki/Cylinder_stress): Hoop stress acts around the circle of a tube or shell.
-- [Axial and longitudinal stress](https://en.wikipedia.org/wiki/Normal_stress): Axial or longitudinal stress acts along the length of a tube.
+- [Axial and longitudinal stress](https://en.wikipedia.org/wiki/Stress_(mechanics)): Axial or longitudinal stress acts along the length of a tube.
 - [Radial stress](https://en.wikipedia.org/wiki/Cylinder_stress): Radial stress acts through the thickness of a curved wall.
 - [Tension and compression](https://en.wikipedia.org/wiki/Stress_(mechanics)): Tension pulls material apart, while compression squeezes it.
 - [Shear stress](https://en.wikipedia.org/wiki/Shear_stress): Shear stress acts along a surface and tends to slide material across it.
@@ -47,6 +47,7 @@ Wikipedia links on this page are reading aids, not formula sources.
 - [Strain](https://en.wikipedia.org/wiki/Deformation_(mechanics)): Strain measures a change of shape or size relative to the original shape or size.
 - [Displacement](https://en.wikipedia.org/wiki/Displacement_(vector)): Displacement is the distance and direction that a point moves.
 - [Bore](https://en.wikipedia.org/wiki/Cylinder_(engine)): The bore is the inside opening of a tube or cylinder.
+- [Shell](https://en.wikipedia.org/wiki/Shell_(structure)): A shell is a curved wall whose thickness is small compared with its other dimensions.
 - [Membrane stress](https://en.wikipedia.org/wiki/Membrane_stress): Membrane stress is the stress carried across a thin wall when wall bending is left out.
 - [Meridian, crown and equator](https://en.wikipedia.org/wiki/Surface_of_revolution): On a rounded head, a meridian runs from the crown at the tip to the equator at the widest circle.
 - [Ellipsoid and cone](https://en.wikipedia.org/wiki/Quadric): An ellipsoid is a stretched sphere, and a cone narrows toward a point.
@@ -54,6 +55,9 @@ Wikipedia links on this page are reading aids, not formula sources.
 - [End condition](https://en.wikipedia.org/wiki/Boundary_value_problem): An end condition states how the ends of a tube can move or carry loads.
 - [Plane strain](https://en.wikipedia.org/wiki/Infinitesimal_strain_theory): Plane strain means that strain in one direction is held at zero.
 - [Elasticity](https://en.wikipedia.org/wiki/Elasticity_(physics)): Elasticity is the ability of a material to return to its shape after a load is removed.
+- [Linear elasticity](https://en.wikipedia.org/wiki/Linear_elasticity): Linear elasticity models stress as proportional to strain for small changes of shape.
+- [Plate bending](https://en.wikipedia.org/wiki/Plate_theory): Plate bending describes how a flat thin wall curves under loads across its surface.
+- [Thermoelasticity](https://en.wikipedia.org/wiki/Thermoelasticity): Thermoelasticity describes elastic deformation and stress with temperature changes.
 - [Young’s modulus](https://en.wikipedia.org/wiki/Young%27s_modulus): Young’s modulus measures how strongly a material resists elastic stretching.
 - [Poisson’s ratio](https://en.wikipedia.org/wiki/Poisson%27s_ratio): Poisson’s ratio compares sideways contraction with stretching along a load.
 - [Yield and plasticity](https://en.wikipedia.org/wiki/Yield_(engineering)): Yield starts permanent deformation that remains after the load is removed.
@@ -68,7 +72,7 @@ Wikipedia links on this page are reading aids, not formula sources.
 - [Safety factor and design factor](https://en.wikipedia.org/wiki/Factor_of_safety): A safety or design factor provides a stated margin between a calculated load and a chosen limit.
 - [Joint efficiency](https://en.wikipedia.org/wiki/Welding): Joint efficiency is the supplied factor that reduces the stress allowed at a joint.
 - [Buckling and collapse](https://en.wikipedia.org/wiki/Buckling): Buckling is a loss of stable shape under load that can lead to collapse.
-- [Stiffening ring](https://en.wikipedia.org/wiki/Stiffening): A stiffening ring helps a shell keep its shape against bending or buckling.
+- [Stiffening ring](https://en.wikipedia.org/wiki/Buckling): A stiffening ring helps a shell keep its shape against bending or buckling.
 - [Thermal stress and thermal expansion](https://en.wikipedia.org/wiki/Thermal_stress): Thermal stress arises when a temperature change cannot produce free expansion or contraction.
 - [Bending moment](https://en.wikipedia.org/wiki/Bending_moment): A bending moment is the turning effect of loads that bend a section.
 - [Torsion](https://en.wikipedia.org/wiki/Torsion_(mechanics)): Torsion is twisting caused by a turning load along a member.
@@ -83,6 +87,7 @@ Wikipedia links on this page are reading aids, not formula sources.
 - [Radian](https://en.wikipedia.org/wiki/Radian): A radian measures an angle by arc length divided by radius.
 - [Uncertainty and standard deviation](https://en.wikipedia.org/wiki/Measurement_uncertainty): A standard deviation states the spread used here to describe uncertainty in a value.
 - [Correlation matrix](https://en.wikipedia.org/wiki/Correlation): A correlation matrix states how pairs of uncertain inputs tend to vary together.
+- [Variance](https://en.wikipedia.org/wiki/Variance): Variance is the square of a standard deviation.
 - [Gradient and derivative](https://en.wikipedia.org/wiki/Gradient): A gradient collects derivatives that tell how a result changes as each input changes.
 - [Calibration, coefficients and scatter](https://en.wikipedia.org/wiki/Calibration): A calibration fits a relation to data, with coefficients that set its form and scatter that describes the remaining spread.
 - [Logarithm and dex](https://en.wikipedia.org/wiki/Dex_(unit)): A dex measures a difference between base-ten logarithms.
