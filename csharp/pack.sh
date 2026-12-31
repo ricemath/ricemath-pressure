@@ -79,13 +79,13 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 nupkg, version, native = sys.argv[1:]
-ns = {"n": "http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd"}
 def need(condition, message):
     if not condition:
         sys.exit("csharp/pack.sh: package check failed: " + message)
 with zipfile.ZipFile(nupkg) as package:
     names = package.namelist()
     root = ET.fromstring(package.read(next(n for n in names if n.endswith(".nuspec"))))
+    ns = {"n": root.tag.split("}", 1)[0].removeprefix("{")}
     metadata = root.find("n:metadata", ns)
     def field(name):
         return metadata.findtext("n:" + name, namespaces=ns)
