@@ -19,7 +19,7 @@ WriteMakefile(
         'File::Basename' => 0,
         'File::Spec'     => 0,
     },
-    TEST_REQUIRES => { 'Test2::V0' => 0, 'File::Temp' => 0, 'CPAN::Meta' => 0 },
+    TEST_REQUIRES => { 'Test2::V0' => 0, 'File::Temp' => 0, 'CPAN::Meta' => 0, 'File::Copy' => 0, 'File::Path' => 0, 'version' => 0 },
     META_MERGE    => {
         'meta-spec' => { version => 2 },
 

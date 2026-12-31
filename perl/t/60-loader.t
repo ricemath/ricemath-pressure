@@ -66,9 +66,9 @@ for my $file ( 'Pressure.pm', map { "Pressure/$_.pm" } qw(Error Functions Settin
         use FFI::CheckLib ();
         $INC{'Alien/RiceMath.pm'} = 1;
         local *FFI::CheckLib::find_lib = sub { return };
-        require Math::RiceMath::Pressure;
+        eval { require Math::RiceMath::Pressure; 1 } or do { print $@; exit 1 };
     };
-    open my $child, '-|', $^X, "-I$installed", '-e', $script . ' END { print $@ if $@ }'
+    open my $child, '-|', $^X, "-I$installed", '-e', $script
         or die "run missing-library import: $!";
     my $message = do { local $/; <$child> };
     my $success = close $child;

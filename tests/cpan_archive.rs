@@ -1,6 +1,7 @@
 //! CPAN archive metadata and workflow checks; absent repository folders skip in a crate archive.
 use std::fs;
 use std::path::Path;
+use std::process::Command;
 
 fn repo_text(folder: &str, file: &str) -> Option<String> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -54,4 +55,78 @@ fn cpan_workflow_tests_archive_before_tag_only_publication() {
     }
     assert!(!workflow.contains("Beams"));
     assert!(!workflow.contains("ricemath-beams"));
+}
+
+#[test]
+fn cpan_versions_match_cargo_and_manifest_covers_package_files() {
+    let Some(module) = repo_text("perl", "lib/Math/RiceMath/Pressure.pm") else {
+        return;
+    };
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let cargo = fs::read_to_string(root.join("Cargo.toml")).expect("Cargo manifest");
+    let version = cargo
+        .lines()
+        .find_map(|line| line.strip_prefix("version = \""))
+        .expect("Cargo version")
+        .trim_end_matches('"');
+    assert!(module.contains(&format!("our $VERSION = '{version}';")));
+    let manifest = repo_text("perl", "MANIFEST").expect("Perl manifest");
+    for name in [
+        "Changes",
+        "LICENSE",
+        "README.md",
+        "t/60-loader.t",
+        "t/70-metadata.t",
+        "lib/Math/RiceMath/Pressure/Functions.pm",
+    ] {
+        assert!(
+            manifest.lines().any(|line| line == name),
+            "unshipped: {name}"
+        );
+    }
+}
+
+#[test]
+fn cpan_tag_version_script_rejects_mismatched_and_multiple_archives() {
+    let Some(workflow) = repo_text(".github", "workflows/cpan.yml") else {
+        return;
+    };
+    let step = workflow
+        .split_once("name: Verify tag version")
+        .expect("version step")
+        .1;
+    let run = step.split_once("run: |\n").expect("version script").1;
+    let script = run
+        .lines()
+        .take_while(|line| line.starts_with("          "))
+        .map(str::trim_start)
+        .collect::<Vec<_>>()
+        .join("\n");
+    // The glob is replaced with positional arguments; the guard code runs unchanged.
+    let script = script
+        .replace(
+            "archive=(dist/Math-RiceMath-Pressure-*.tar.gz)",
+            "archive=(\"$@\")",
+        )
+        .replace("[ -f \"${archive[0]}\" ]", "[ -f \"$0\" ]");
+    let run = |tag: &str, archives: &[&str]| {
+        Command::new("bash")
+            .args(["-eu", "-c", &script, "/dev/null"])
+            .args(archives)
+            .env("GITHUB_REF_NAME", tag)
+            .output()
+            .expect("version script")
+            .status
+            .success()
+    };
+    for tag in ["v0.1.0", "perl-v0.1.0"] {
+        assert!(run(tag, &["dist/Math-RiceMath-Pressure-0.1.0.tar.gz"]));
+        assert!(run(tag, &["dist/Math-RiceMath-Pressure-v0.1.0.tar.gz"]));
+    }
+    assert!(!run(
+        "v0.2.0",
+        &["dist/Math-RiceMath-Pressure-0.1.0.tar.gz"]
+    ));
+    assert!(!run("v0.1.0", &[]));
+    assert!(!run("v0.1.0", &["one.tar.gz", "two.tar.gz"]));
 }
