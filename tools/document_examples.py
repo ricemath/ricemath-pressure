@@ -7,12 +7,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from typing import NoReturn
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PAGE = ROOT / "docs/pages/examples.md"
 
 
-def _fail(message: str) -> None:
+def _fail(message: str) -> NoReturn:
     """Stop with a page-specific error."""
     error = f"document_examples: {message}"
     raise SystemExit(error)
@@ -47,13 +48,13 @@ def main() -> None:
             f'\n[dependencies]\nricemath-pressure = {{ path = "{ROOT}" }}\n',
             encoding="utf-8",
         )
-        env = dict(os.environ)
+        env = os.environ.copy()
         env["PYTHONPATH"] = str(ROOT / "python")
         env.pop("RICEMATH_CONFIG", None)
         for number, (rust, python, expected) in enumerate(examples, 1):
             (work / "src/main.rs").write_text(rust, encoding="utf-8")
             # The repository page is the reviewed source of these runnable examples.
-            rust_run = subprocess.run(  # noqa: S603
+            rust_run = subprocess.run(
                 [cargo, "run", "--offline", "--quiet", "--manifest-path", str(work / "Cargo.toml")],
                 cwd=ROOT, env=env, text=True, capture_output=True, check=False,
             )
@@ -63,7 +64,7 @@ def main() -> None:
                 f"import sys; sys.path.insert(0, {str(ROOT / 'python')!r}); "
                 f"exec({python!r})"
             )
-            python_run = subprocess.run(  # noqa: S603
+            python_run = subprocess.run(
                 [sys.executable, "-I", "-c", python_source], cwd=folder, env=env,
                 text=True, capture_output=True, check=False,
             )
