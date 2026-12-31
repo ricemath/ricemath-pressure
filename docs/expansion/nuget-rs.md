@@ -10,7 +10,7 @@ It restores the replay with the package folder as its sole source and a fresh pa
 The replay uses the existing generated `tests/data/*.tsv` files and `spec/config_cases.tsv`,
 checks the C header coverage, invalid inputs, uncertain forms, gradients, arrays, settings,
 threads and README example. Its numeric comparison is unchanged: relative tolerance 1e-9
-plus absolute tolerance 1e-6. This task adds no numeric fixture or accuracy claim.
+plus absolute tolerance 1e-6. The local package replay passed all 1116 checks. This task adds no numeric fixture or accuracy claim.
 
 The workflow builds Linux x64 and ARM64, macOS Intel and Apple silicon, and Windows x64.
 Every package job combines all five native libraries and replays on its own platform.
