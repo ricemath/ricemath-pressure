@@ -216,7 +216,7 @@ use RiceMath\Pressure\Measured;
 use RiceMath\Pressure\Pressure;
 $plain = Pressure::cylinderThicknessHoop(2e6, .5, 138e6, .85);
 $wall = Pressure::cylinderThicknessHoopUncertain(
-    new Measured(2e6, 1e5), new Measured(.5, .001), 138e6, .85);
+    new Measured(2e6, 1e5), new Measured(.5, .001), Measured::exact(138e6), Measured::exact(.85));
 printf("%.6f %.6f %.6f\n", $plain*1e3, $wall->value*1e3, $wall->stdDev*1e3);
 ```
 ```text
