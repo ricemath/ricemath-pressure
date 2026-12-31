@@ -3,6 +3,8 @@ use warnings;
 use Test2::V0;
 use File::Temp qw(tempdir tempfile);
 use File::Spec;
+use File::Copy qw(copy);
+use File::Path qw(make_path);
 use Math::RiceMath::Pressure;
 
 # Isolate discovery from installed libraries so every branch is deterministic.
@@ -48,5 +50,30 @@ my ( $alien, $system, $repo );
     is( scalar( () = $error =~ /C library of ricemath-pressure not found/g ), 1, 'one diagnostic' );
 }
 like( $name, qr/\A(?:libricemath_pressure_capi\.(?:so|dylib)|ricemath_pressure_capi\.dll)\z/, 'native platform filename' );
+
+# A fresh interpreter loads a copied installation without a repository fallback.
+my $installed = File::Spec->catdir( $dir, 'installed' );
+my $package   = File::Spec->catdir( $installed, 'Math', 'RiceMath' );
+make_path( File::Spec->catdir( $package, 'Pressure' ) );
+for my $file ( 'Pressure.pm', map { "Pressure/$_.pm" } qw(Error Functions Settings) ) {
+    copy( File::Spec->catfile( 'lib', 'Math', 'RiceMath', $file ), File::Spec->catfile( $package, $file ) )
+        or die "copy module: $!";
+}
+{
+    local $ENV{RICEMATH_PRESSURE_LIB};
+    local $ENV{RICEMATH_PRESSURE_LIB_DIR};
+    my $script = q{
+        use FFI::CheckLib ();
+        $INC{'Alien/RiceMath.pm'} = 1;
+        local *FFI::CheckLib::find_lib = sub { return };
+        require Math::RiceMath::Pressure;
+    };
+    open my $child, '-|', $^X, "-I$installed", '-e', $script . ' END { print $@ if $@ }'
+        or die "run missing-library import: $!";
+    my $message = do { local $/; <$child> };
+    my $success = close $child;
+    ok( !$success, 'module import fails when no C library is installed' );
+    like( $message, qr/ricemath-pressure-capi.*Alien::RiceMath.*RICEMATH_PRESSURE_LIB/, 'import diagnostic gives installation help' );
+}
 unlink $library or die "unlink temporary library: $!";
 done_testing;

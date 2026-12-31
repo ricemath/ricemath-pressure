@@ -287,4 +287,7 @@ sub set_default_settings {
 
 sub function_names { return @NAMES }
 
+# Resolve the C library at load time so a missing installation gives one diagnostic.
+_ffi();
+
 1;
