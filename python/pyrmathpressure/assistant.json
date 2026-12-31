@@ -1,0 +1,3651 @@
+{
+ "library": "ricemath-pressure",
+ "groups": [
+  {
+   "id": "cylinder",
+   "title": "Thin and thick cylinders, spheres and shrink fits"
+  },
+  {
+   "id": "thickness",
+   "title": "Wall thickness and pressure rating of shells, heads, covers, openings and flanges"
+  },
+  {
+   "id": "external",
+   "title": "External pressure collapse, yield, autofrettage and thermal stress"
+  },
+  {
+   "id": "piping",
+   "title": "Pipe wall thickness, pipe stress and saddle supports"
+  },
+  {
+   "id": "library",
+   "title": "Settings and calibration of the library"
+  }
+ ],
+ "functions": [
+  {
+   "function": "autofrettage_pressure",
+   "summary": "Pressure that autofrettage needs to yield a thick cylinder out to a radius",
+   "other_names": [
+    "autofrettage",
+    "overstrain pressure",
+    "prestress of gun barrel",
+    "autofrettage pressure",
+    "yield out to radius c"
+   ],
+   "group": "external",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r_i",
+     "unit": "m",
+     "meaning": "inner radius"
+    },
+    {
+     "name": "r_o",
+     "unit": "m",
+     "meaning": "outer radius"
+    },
+    {
+     "name": "c",
+     "unit": "m",
+     "meaning": "radius to which the wall yields"
+    },
+    {
+     "name": "sy",
+     "unit": "Pa",
+     "meaning": "yield strength of the material"
+    },
+    {
+     "name": "criterion",
+     "unit": "1",
+     "meaning": "yield criterion: TRESCA or VON_MISES_CLOSED_ENDS (name or enum)"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "autofrettage pressure"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "r_i": 1.0,
+     "r_o": 2.0,
+     "c": 1.0,
+     "sy": 300000000.0,
+     "criterion": "TRESCA"
+    },
+    "result": 112500000.0
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "autofrettage_residual_stresses",
+   "summary": "Residual stresses at one radius of a thick cylinder after autofrettage",
+   "other_names": [
+    "residual stress after autofrettage",
+    "overstrain residual stress",
+    "prestress left in wall",
+    "autofrettage residual",
+    "reverse yield check"
+   ],
+   "group": "external",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r_i",
+     "unit": "m",
+     "meaning": "inner radius"
+    },
+    {
+     "name": "r_o",
+     "unit": "m",
+     "meaning": "outer radius"
+    },
+    {
+     "name": "c",
+     "unit": "m",
+     "meaning": "radius to which the wall yielded"
+    },
+    {
+     "name": "sy",
+     "unit": "Pa",
+     "meaning": "yield strength of the material"
+    },
+    {
+     "name": "criterion",
+     "unit": "1",
+     "meaning": "yield criterion: TRESCA or VON_MISES_CLOSED_ENDS (name or enum)"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "radius where the stress is wanted"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "radial",
+     "unit": "Pa",
+     "meaning": "residual radial stress"
+    },
+    {
+     "name": "hoop",
+     "unit": "Pa",
+     "meaning": "residual hoop stress"
+    },
+    {
+     "name": "bore_reyields",
+     "unit": "1",
+     "meaning": "true when the bore yields again on unloading"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "r_i": 1.0,
+     "r_o": 2.0,
+     "c": 1.5,
+     "sy": 300000000.0,
+     "criterion": "TRESCA",
+     "r": 1.0
+    },
+    "result": {
+     "radial": 0.0,
+     "hoop": -199372086.48653147,
+     "bore_reyields": false
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "calibrations",
+   "summary": "List of the calibration sets of the library with their citations",
+   "other_names": [
+    "calibration sets",
+    "list calibrations",
+    "calibration list"
+   ],
+   "group": "library",
+   "whole_task": false,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "calibrations",
+     "unit": "1",
+     "meaning": "dictionary of key and citation text"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {},
+    "result": "{}"
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "compound_cylinder_interface_pressure",
+   "summary": "Contact pressure of a shrink fit between two cylinders",
+   "other_names": [
+    "shrink fit pressure",
+    "interference fit pressure",
+    "press fit contact pressure",
+    "compound cylinder pressure",
+    "shrink fit"
+   ],
+   "group": "cylinder",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "delta",
+     "unit": "m",
+     "meaning": "radial interference of the fit"
+    },
+    {
+     "name": "r_i",
+     "unit": "m",
+     "meaning": "inner radius"
+    },
+    {
+     "name": "r_c",
+     "unit": "m",
+     "meaning": "radius of the contact face of the fit"
+    },
+    {
+     "name": "r_o",
+     "unit": "m",
+     "meaning": "outer radius"
+    },
+    {
+     "name": "e_inner",
+     "unit": "Pa",
+     "meaning": "Young modulus, inner part"
+    },
+    {
+     "name": "nu_inner",
+     "unit": "1",
+     "meaning": "Poisson ratio, inner part"
+    },
+    {
+     "name": "e_outer",
+     "unit": "Pa",
+     "meaning": "Young modulus, outer part"
+    },
+    {
+     "name": "nu_outer",
+     "unit": "1",
+     "meaning": "Poisson ratio, outer part"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "contact pressure at radius r_c"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "delta": 5e-05,
+     "r_i": 0.02,
+     "r_c": 0.05,
+     "r_o": 0.1,
+     "e_inner": 200000000000.0,
+     "nu_inner": 0.3,
+     "e_outer": 200000000000.0,
+     "nu_outer": 0.3
+    },
+    "result": 65625000.0
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "compound_cylinder_stresses",
+   "summary": "Radial and hoop stress at one radius in a shrink-fitted two-layer cylinder",
+   "other_names": [
+    "shrink fit stresses",
+    "compound cylinder stress",
+    "built-up cylinder stress",
+    "two layer cylinder stress",
+    "interference fit stress"
+   ],
+   "group": "cylinder",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "delta",
+     "unit": "m",
+     "meaning": "radial interference of the fit"
+    },
+    {
+     "name": "p_i",
+     "unit": "Pa",
+     "meaning": "pressure inside (at the bore)"
+    },
+    {
+     "name": "p_o",
+     "unit": "Pa",
+     "meaning": "pressure outside"
+    },
+    {
+     "name": "r_i",
+     "unit": "m",
+     "meaning": "inner radius"
+    },
+    {
+     "name": "r_c",
+     "unit": "m",
+     "meaning": "radius of the contact face of the fit"
+    },
+    {
+     "name": "r_o",
+     "unit": "m",
+     "meaning": "outer radius"
+    },
+    {
+     "name": "e_inner",
+     "unit": "Pa",
+     "meaning": "Young modulus, inner part"
+    },
+    {
+     "name": "nu_inner",
+     "unit": "1",
+     "meaning": "Poisson ratio, inner part"
+    },
+    {
+     "name": "e_outer",
+     "unit": "Pa",
+     "meaning": "Young modulus, outer part"
+    },
+    {
+     "name": "nu_outer",
+     "unit": "1",
+     "meaning": "Poisson ratio, outer part"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "radius of the wall"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "radial",
+     "unit": "Pa",
+     "meaning": "radial stress at radius r"
+    },
+    {
+     "name": "hoop",
+     "unit": "Pa",
+     "meaning": "hoop stress at radius r"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "delta": 5e-05,
+     "p_i": 30000000.0,
+     "p_o": 2000000.0,
+     "r_i": 0.02,
+     "r_c": 0.05,
+     "r_o": 0.1,
+     "e_inner": 200000000000.0,
+     "nu_inner": 0.3,
+     "e_outer": 200000000000.0,
+     "nu_outer": 0.3,
+     "r": 0.03
+    },
+    "result": {
+     "radial": -57199074.07407407,
+     "hoop": -100717592.5925926
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "conical_shell_pressure",
+   "summary": "Highest pressure a conical vessel section holds",
+   "other_names": [
+    "cone pressure rating",
+    "conical section mawp",
+    "allowed pressure cone",
+    "cone pressure limit"
+   ],
+   "group": "thickness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "t",
+     "unit": "m",
+     "meaning": "wall thickness"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "inside radius of the cone at the large end"
+    },
+    {
+     "name": "s",
+     "unit": "Pa",
+     "meaning": "allowable stress of the material"
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "joint efficiency, above 0 and at most 1"
+    },
+    {
+     "name": "alpha",
+     "unit": "rad",
+     "meaning": "half angle of the cone"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "allowed pressure"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "t": 0.01,
+     "r": 0.5,
+     "s": 138000000.0,
+     "e": 0.85,
+     "alpha": 0.0
+    },
+    "result": 2346000.0
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "conical_shell_stresses",
+   "summary": "Hoop and meridian stress in a conical vessel wall",
+   "other_names": [
+    "cone stress",
+    "conical section stress",
+    "cone shell stress",
+    "funnel stress",
+    "reducer stress"
+   ],
+   "group": "thickness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "internal design pressure"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "radius of the cone at the point"
+    },
+    {
+     "name": "t",
+     "unit": "m",
+     "meaning": "wall thickness"
+    },
+    {
+     "name": "alpha",
+     "unit": "rad",
+     "meaning": "half angle of the cone"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "hoop",
+     "unit": "Pa",
+     "meaning": "hoop stress"
+    },
+    {
+     "name": "meridian",
+     "unit": "Pa",
+     "meaning": "meridian stress"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p": 2000000.0,
+     "r": 0.5,
+     "t": 0.01,
+     "alpha": 0.0
+    },
+    "result": {
+     "hoop": 100000000.0,
+     "meridian": 50000000.0
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "conical_shell_thickness",
+   "summary": "Wall thickness of a conical vessel section",
+   "other_names": [
+    "cone thickness",
+    "conical section thickness",
+    "required thickness cone",
+    "funnel wall thickness"
+   ],
+   "group": "thickness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "internal design pressure"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "inside radius of the cone at the large end"
+    },
+    {
+     "name": "s",
+     "unit": "Pa",
+     "meaning": "allowable stress of the material"
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "joint efficiency, above 0 and at most 1"
+    },
+    {
+     "name": "alpha",
+     "unit": "rad",
+     "meaning": "half angle of the cone"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "thickness",
+     "unit": "m",
+     "meaning": "required wall thickness"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p": 2000000.0,
+     "r": 0.5,
+     "s": 138000000.0,
+     "e": 0.85,
+     "alpha": 0.0
+    },
+    "result": 0.008525149190110827
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "cylinder_pressure_axial",
+   "summary": "Highest pressure a closed-end cylinder wall holds for the axial stress limit",
+   "other_names": [
+    "axial pressure limit",
+    "longitudinal pressure limit",
+    "allowed pressure axial stress",
+    "mawp axial"
+   ],
+   "group": "thickness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "t",
+     "unit": "m",
+     "meaning": "wall thickness"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "inside radius"
+    },
+    {
+     "name": "s",
+     "unit": "Pa",
+     "meaning": "allowable stress of the material"
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "joint efficiency, above 0 and at most 1"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "allowed pressure"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "t": 0.008,
+     "r": 0.5,
+     "s": 138000000.0,
+     "e": 0.85
+    },
+    "result": 3783628.8
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "cylinder_pressure_hoop",
+   "summary": "Highest pressure a cylinder wall holds for the hoop stress limit",
+   "other_names": [
+    "maximum allowable working pressure",
+    "cylinder mawp",
+    "pressure rating of cylinder",
+    "allowed pressure cylinder",
+    "pressure a tank can hold"
+   ],
+   "group": "thickness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "t",
+     "unit": "m",
+     "meaning": "wall thickness"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "inside radius"
+    },
+    {
+     "name": "s",
+     "unit": "Pa",
+     "meaning": "allowable stress of the material"
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "joint efficiency, above 0 and at most 1"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "allowed pressure"
+    }
+   ],
+   "forms": [
+    "cylinder_pressure_hoop_batch"
+   ],
+   "example": {
+    "arguments": {
+     "t": 0.008,
+     "r": 0.5,
+     "s": 138000000.0,
+     "e": 0.85
+    },
+    "result": 1861787.4913396738
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "cylinder_thickness_axial",
+   "summary": "Wall thickness of a closed-end cylinder from the axial stress limit",
+   "other_names": [
+    "longitudinal stress thickness",
+    "axial thickness cylinder",
+    "cylinder thickness for axial stress",
+    "longitudinal joint thickness"
+   ],
+   "group": "thickness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "internal design pressure"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "inside radius"
+    },
+    {
+     "name": "s",
+     "unit": "Pa",
+     "meaning": "allowable stress of the material"
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "joint efficiency, above 0 and at most 1"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "thickness",
+     "unit": "m",
+     "meaning": "required wall thickness"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p": 2000000.0,
+     "r": 0.5,
+     "s": 138000000.0,
+     "e": 0.85
+    },
+    "result": 0.004244558319725859
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "cylinder_thickness_hoop",
+   "summary": "Wall thickness of a pressurized cylinder from the hoop stress limit",
+   "other_names": [
+    "cylinder wall thickness",
+    "pressure vessel shell thickness",
+    "required thickness cylinder",
+    "circumferential stress thickness",
+    "how thick should the tank wall be",
+    "shell thickness for pressure"
+   ],
+   "group": "thickness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "internal design pressure"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "inside radius"
+    },
+    {
+     "name": "s",
+     "unit": "Pa",
+     "meaning": "allowable stress of the material"
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "joint efficiency, above 0 and at most 1"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "thickness",
+     "unit": "m",
+     "meaning": "required wall thickness"
+    }
+   ],
+   "forms": [
+    "cylinder_thickness_hoop_batch"
+   ],
+   "example": {
+    "arguments": {
+     "p": 2000000.0,
+     "r": 0.5,
+     "s": 138000000.0,
+     "e": 0.85
+    },
+    "result": 0.008599082663725758
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "describe",
+   "summary": "Text that lists each setting of the library, its value and its source",
+   "other_names": [
+    "show settings",
+    "list settings",
+    "print settings",
+    "settings report",
+    "which settings are set"
+   ],
+   "group": "library",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings object, or None for the module settings"
+    },
+    {
+     "name": "as_dict",
+     "unit": "1",
+     "meaning": "true for a dictionary, false for text"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "description",
+     "unit": "1",
+     "meaning": "text or dictionary of the settings"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {},
+    "result": "constants.gravitational_constant = 6.6743e-11 (standard deviation 1.5e-15) m^3 kg^-1 s^-2\n  citation: CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII\n  from: default\nconstants.speed_of_light = 299792458.0 (standard deviation 0.0) m s^-1\n  citation: CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII\n  from: default\nconstants.planck_constant = 6.62607015e-34 (standard deviation 0.0) J s\n  citation: CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII\n  from: default\nconstants.boltzmann_constant = 1.380649e-23 (standard deviation 0.0) J K^-1\n  citation: CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII\n  from: default\nconstants.elementary_charge = 1.602176634e-19 (standard deviation 0.0) C\n  citation: CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII\n  from: default\nconstants.stefan_boltzmann_constant = 5.6703744191844294e-08 (standard deviation 0.0) W m^-2 K^-4\n  citation: CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII\n  from: default\n"
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "effective",
+   "summary": "The Settings object that one call uses",
+   "other_names": [
+    "current settings",
+    "active settings",
+    "settings in use",
+    "which settings does a call use"
+   ],
+   "group": "library",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "the Settings object"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {},
+    "result": "Settings(fingerprint=0x74cf898c6c0f7258)"
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "ellipsoidal_head_pressure",
+   "summary": "Highest pressure an elliptical vessel end cap holds",
+   "other_names": [
+    "elliptical head mawp",
+    "dished end pressure rating",
+    "allowed pressure head",
+    "head pressure limit"
+   ],
+   "group": "thickness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "t",
+     "unit": "m",
+     "meaning": "wall thickness"
+    },
+    {
+     "name": "a",
+     "unit": "m",
+     "meaning": "semi-major axis, the radius of the shell"
+    },
+    {
+     "name": "b",
+     "unit": "m",
+     "meaning": "semi-minor axis, the depth of the head"
+    },
+    {
+     "name": "s",
+     "unit": "Pa",
+     "meaning": "allowable stress of the material"
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "joint efficiency, above 0 and at most 1"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "allowed pressure"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "t": 0.01,
+     "a": 0.5,
+     "b": 0.35,
+     "s": 138000000.0,
+     "e": 0.85
+    },
+    "result": 3284400.0
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "ellipsoidal_head_stresses",
+   "summary": "Crown and equator stresses of an elliptical vessel end cap",
+   "other_names": [
+    "elliptical head stress",
+    "dished end stress",
+    "2:1 head stress",
+    "ellipsoidal end stress",
+    "vessel head stress"
+   ],
+   "group": "thickness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "internal design pressure"
+    },
+    {
+     "name": "a",
+     "unit": "m",
+     "meaning": "semi-major axis, the radius of the shell"
+    },
+    {
+     "name": "b",
+     "unit": "m",
+     "meaning": "semi-minor axis, the depth of the head"
+    },
+    {
+     "name": "t",
+     "unit": "m",
+     "meaning": "wall thickness"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "crown",
+     "unit": "Pa",
+     "meaning": "stress at the crown"
+    },
+    {
+     "name": "equator_meridian",
+     "unit": "Pa",
+     "meaning": "meridian stress at the equator"
+    },
+    {
+     "name": "equator_hoop",
+     "unit": "Pa",
+     "meaning": "hoop stress at the equator"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p": 2000000.0,
+     "a": 0.5,
+     "b": 0.35,
+     "t": 0.01
+    },
+    "result": {
+     "crown": 71428571.42857143,
+     "equator_meridian": 50000000.0,
+     "equator_hoop": -2040816.3265306368
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "ellipsoidal_head_thickness",
+   "summary": "Wall thickness of an elliptical vessel end cap",
+   "other_names": [
+    "elliptical head thickness",
+    "dished end thickness",
+    "2:1 head thickness",
+    "ellipsoidal end thickness",
+    "vessel head wall thickness"
+   ],
+   "group": "thickness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "internal design pressure"
+    },
+    {
+     "name": "a",
+     "unit": "m",
+     "meaning": "semi-major axis, the radius of the shell"
+    },
+    {
+     "name": "b",
+     "unit": "m",
+     "meaning": "semi-minor axis, the depth of the head"
+    },
+    {
+     "name": "s",
+     "unit": "Pa",
+     "meaning": "allowable stress of the material"
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "joint efficiency, above 0 and at most 1"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "thickness",
+     "unit": "m",
+     "meaning": "required wall thickness"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p": 2000000.0,
+     "a": 0.5,
+     "b": 0.35,
+     "s": 138000000.0,
+     "e": 0.85
+    },
+    "result": 0.006089392278650591
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "external_collapse",
+   "summary": "Collapse pressure of a tube under outside pressure and the formula that sets it",
+   "other_names": [
+    "external pressure collapse",
+    "vacuum rating of tube",
+    "buckling under external pressure",
+    "outside pressure limit",
+    "crush pressure of pipe"
+   ],
+   "group": "external",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "e",
+     "unit": "Pa",
+     "meaning": "Young modulus"
+    },
+    {
+     "name": "nu",
+     "unit": "1",
+     "meaning": "Poisson ratio"
+    },
+    {
+     "name": "t",
+     "unit": "m",
+     "meaning": "wall thickness"
+    },
+    {
+     "name": "d",
+     "unit": "m",
+     "meaning": "diameter to the neutral axis"
+    },
+    {
+     "name": "length",
+     "unit": "m",
+     "meaning": "length between supports"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "larger collapse pressure"
+    },
+    {
+     "name": "governing",
+     "unit": "1",
+     "meaning": "formula that governs: 0 long tube, 1 finite length"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "e": 200000000000.0,
+     "nu": 0.3,
+     "t": 0.01,
+     "d": 1.0,
+     "length": 1.0
+    },
+    "result": {
+     "pressure": 5439524.608105501,
+     "governing": 1
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "external_collapse_finite",
+   "summary": "Elastic collapse pressure of a tube of limited length under outside pressure",
+   "other_names": [
+    "finite length collapse",
+    "tube with stiffening rings collapse",
+    "external pressure short tube",
+    "collapse pressure with supports",
+    "buckling pressure short tube"
+   ],
+   "group": "external",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "e",
+     "unit": "Pa",
+     "meaning": "Young modulus"
+    },
+    {
+     "name": "nu",
+     "unit": "1",
+     "meaning": "Poisson ratio"
+    },
+    {
+     "name": "t",
+     "unit": "m",
+     "meaning": "wall thickness"
+    },
+    {
+     "name": "d",
+     "unit": "m",
+     "meaning": "diameter to the neutral axis"
+    },
+    {
+     "name": "length",
+     "unit": "m",
+     "meaning": "length between supports"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "collapse pressure"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "e": 200000000000.0,
+     "nu": 0.3,
+     "t": 0.01,
+     "d": 1.0,
+     "length": 1.0
+    },
+    "result": 5439524.608105501
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "external_collapse_long",
+   "summary": "Elastic collapse pressure of a long tube under outside pressure",
+   "other_names": [
+    "buckling pressure of tube",
+    "external pressure collapse",
+    "vacuum collapse",
+    "collapse pressure long pipe",
+    "crush pressure",
+    "tube buckling"
+   ],
+   "group": "external",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "e",
+     "unit": "Pa",
+     "meaning": "Young modulus"
+    },
+    {
+     "name": "nu",
+     "unit": "1",
+     "meaning": "Poisson ratio"
+    },
+    {
+     "name": "t",
+     "unit": "m",
+     "meaning": "wall thickness"
+    },
+    {
+     "name": "d",
+     "unit": "m",
+     "meaning": "diameter to the neutral axis"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "collapse pressure"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "e": 200000000000.0,
+     "nu": 0.3,
+     "t": 0.01,
+     "d": 1.0
+    },
+    "result": 439560.4395604396
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "external_strain_factor",
+   "summary": "Hoop strain of a tube at elastic collapse, a pure number",
+   "other_names": [
+    "collapse strain",
+    "buckling strain",
+    "strain at collapse",
+    "strain factor external pressure"
+   ],
+   "group": "external",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "nu",
+     "unit": "1",
+     "meaning": "Poisson ratio"
+    },
+    {
+     "name": "d",
+     "unit": "m",
+     "meaning": "diameter to the neutral axis"
+    },
+    {
+     "name": "t",
+     "unit": "m",
+     "meaning": "wall thickness"
+    },
+    {
+     "name": "length",
+     "unit": "m",
+     "meaning": "length between supports"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "strain_factor",
+     "unit": "1",
+     "meaning": "hoop strain at collapse"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "nu": 0.3,
+     "d": 1.0,
+     "t": 0.01,
+     "length": 1.0
+    },
+    "result": 0.0013598811520263755
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "flange_bolt_loads",
+   "summary": "Bolt loads and bolt area of a gasketed flange joint",
+   "other_names": [
+    "flange bolt load",
+    "bolting calculation",
+    "bolt area for flange",
+    "gasket seating load",
+    "flange bolt size",
+    "number of flange bolts"
+   ],
+   "group": "thickness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "g",
+     "unit": "m",
+     "meaning": "diameter of the gasket load reaction"
+    },
+    {
+     "name": "b",
+     "unit": "m",
+     "meaning": "effective gasket seating width"
+    },
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "internal design pressure"
+    },
+    {
+     "name": "gasket_stress_operation",
+     "unit": "Pa",
+     "meaning": "gasket stress in operation"
+    },
+    {
+     "name": "gasket_stress_seating",
+     "unit": "Pa",
+     "meaning": "gasket stress at seating"
+    },
+    {
+     "name": "bolt_stress",
+     "unit": "Pa",
+     "meaning": "allowable bolt stress"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "operating",
+     "unit": "N",
+     "meaning": "bolt load in operation"
+    },
+    {
+     "name": "seating",
+     "unit": "N",
+     "meaning": "bolt load at seating"
+    },
+    {
+     "name": "governing",
+     "unit": "N",
+     "meaning": "larger of the two loads"
+    },
+    {
+     "name": "bolt_area",
+     "unit": "m^2",
+     "meaning": "bolt area needed"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "g": 0.5,
+     "b": 0.01,
+     "p": 2000000.0,
+     "gasket_stress_operation": 20000000.0,
+     "gasket_stress_seating": 5000000.0,
+     "bolt_stress": 150000000.0
+    },
+    "result": {
+     "operating": 706858.3470577034,
+     "seating": 78539.81633974484,
+     "governing": 706858.3470577034,
+     "bolt_area": 0.00471238898038469
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "flat_circular_cover_pressure",
+   "summary": "Highest pressure a flat round cover plate holds",
+   "other_names": [
+    "flat head pressure rating",
+    "blind flange pressure",
+    "allowed pressure flat cover",
+    "flat plate pressure limit"
+   ],
+   "group": "thickness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "t",
+     "unit": "m",
+     "meaning": "wall thickness"
+    },
+    {
+     "name": "a",
+     "unit": "m",
+     "meaning": "radius of the cover"
+    },
+    {
+     "name": "s",
+     "unit": "Pa",
+     "meaning": "allowable stress of the material"
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "joint efficiency, above 0 and at most 1"
+    },
+    {
+     "name": "nu",
+     "unit": "1",
+     "meaning": "Poisson ratio"
+    },
+    {
+     "name": "edge",
+     "unit": "1",
+     "meaning": "edge of the cover: CLAMPED or FREE_TURNING (name or enum)"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "allowed pressure"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "t": 0.03,
+     "a": 0.3,
+     "s": 100000000.0,
+     "e": 0.85,
+     "nu": 0.3,
+     "edge": "CLAMPED"
+    },
+    "result": 1133333.3333333335
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "flat_circular_cover_thickness",
+   "summary": "Thickness of a flat round cover plate that holds a pressure",
+   "other_names": [
+    "flat head thickness",
+    "blind flange thickness",
+    "flat cover plate",
+    "flat end plate thickness",
+    "round plate thickness under pressure"
+   ],
+   "group": "thickness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "internal design pressure"
+    },
+    {
+     "name": "a",
+     "unit": "m",
+     "meaning": "radius of the cover"
+    },
+    {
+     "name": "s",
+     "unit": "Pa",
+     "meaning": "allowable stress of the material"
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "joint efficiency, above 0 and at most 1"
+    },
+    {
+     "name": "nu",
+     "unit": "1",
+     "meaning": "Poisson ratio"
+    },
+    {
+     "name": "edge",
+     "unit": "1",
+     "meaning": "edge of the cover: CLAMPED or FREE_TURNING (name or enum)"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "thickness",
+     "unit": "m",
+     "meaning": "required cover thickness"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p": 1000000.0,
+     "a": 0.3,
+     "s": 100000000.0,
+     "e": 0.85,
+     "nu": 0.3,
+     "edge": "CLAMPED"
+    },
+    "result": 0.028180093098831724
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "full_yield_pressure",
+   "summary": "Pressure at which a thick cylinder yields through the whole wall",
+   "other_names": [
+    "fully plastic pressure",
+    "limit pressure",
+    "collapse pressure yield",
+    "plastic limit load",
+    "full plasticity pressure"
+   ],
+   "group": "external",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "r_i",
+     "unit": "m",
+     "meaning": "inner radius"
+    },
+    {
+     "name": "r_o",
+     "unit": "m",
+     "meaning": "outer radius"
+    },
+    {
+     "name": "sy",
+     "unit": "Pa",
+     "meaning": "yield strength of the material"
+    },
+    {
+     "name": "criterion",
+     "unit": "1",
+     "meaning": "yield criterion: TRESCA or VON_MISES_CLOSED_ENDS (name or enum)"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "pressure of full yield, not a burst pressure"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "r_i": 0.1,
+     "r_o": 0.25,
+     "sy": 250000000.0,
+     "criterion": "TRESCA"
+    },
+    "result": 229072682.9685388
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "lame_hoop_stress",
+   "summary": "Hoop stress at one radius in a thick-walled cylinder under inner and outer pressure",
+   "other_names": [
+    "lame hoop stress",
+    "thick cylinder hoop stress",
+    "circumferential stress thick tube",
+    "hoop stress through the wall"
+   ],
+   "group": "cylinder",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "p_i",
+     "unit": "Pa",
+     "meaning": "pressure inside (at the bore)"
+    },
+    {
+     "name": "p_o",
+     "unit": "Pa",
+     "meaning": "pressure outside"
+    },
+    {
+     "name": "r_i",
+     "unit": "m",
+     "meaning": "inner radius"
+    },
+    {
+     "name": "r_o",
+     "unit": "m",
+     "meaning": "outer radius"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "radius of the wall"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "hoop_stress",
+     "unit": "Pa",
+     "meaning": "hoop stress at radius r"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p_i": 50000000.0,
+     "p_o": 0.0,
+     "r_i": 0.05,
+     "r_o": 0.1,
+     "r": 0.05
+    },
+    "result": 83333333.33333333
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "lame_radial_displacement",
+   "summary": "Radial movement of a thick-walled cylinder wall under pressure",
+   "other_names": [
+    "radial displacement",
+    "wall growth under pressure",
+    "cylinder expansion",
+    "bore growth",
+    "radial deformation of thick tube"
+   ],
+   "group": "cylinder",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "p_i",
+     "unit": "Pa",
+     "meaning": "pressure inside (at the bore)"
+    },
+    {
+     "name": "p_o",
+     "unit": "Pa",
+     "meaning": "pressure outside"
+    },
+    {
+     "name": "r_i",
+     "unit": "m",
+     "meaning": "inner radius"
+    },
+    {
+     "name": "r_o",
+     "unit": "m",
+     "meaning": "outer radius"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "radius of the wall"
+    },
+    {
+     "name": "e_modulus",
+     "unit": "Pa",
+     "meaning": "Young modulus"
+    },
+    {
+     "name": "nu",
+     "unit": "1",
+     "meaning": "Poisson ratio"
+    },
+    {
+     "name": "ends",
+     "unit": "1",
+     "meaning": "end condition: OPEN, CLOSED or PLANE_STRAIN (name or enum)"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "displacement",
+     "unit": "m",
+     "meaning": "radial movement u at radius r"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p_i": 50000000.0,
+     "p_o": 0.0,
+     "r_i": 0.05,
+     "r_o": 0.1,
+     "r": 0.07500000000000001,
+     "e_modulus": 200000000000.0,
+     "nu": 0.3,
+     "ends": "OPEN"
+    },
+    "result": 1.8819444444444447e-05
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "lame_radial_stress",
+   "summary": "Radial stress at one radius in a thick-walled cylinder under inner and outer pressure",
+   "other_names": [
+    "lame radial stress",
+    "thick cylinder radial stress",
+    "radial stress in thick tube",
+    "radial stress through the wall"
+   ],
+   "group": "cylinder",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "p_i",
+     "unit": "Pa",
+     "meaning": "pressure inside (at the bore)"
+    },
+    {
+     "name": "p_o",
+     "unit": "Pa",
+     "meaning": "pressure outside"
+    },
+    {
+     "name": "r_i",
+     "unit": "m",
+     "meaning": "inner radius"
+    },
+    {
+     "name": "r_o",
+     "unit": "m",
+     "meaning": "outer radius"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "radius of the wall"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "radial_stress",
+     "unit": "Pa",
+     "meaning": "radial stress at radius r, compression is negative"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p_i": 50000000.0,
+     "p_o": 0.0,
+     "r_i": 0.05,
+     "r_o": 0.1,
+     "r": 0.05
+    },
+    "result": -50000000.00000001
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "largest_unsupported_length",
+   "summary": "Longest tube length without a stiffening ring for an outside pressure",
+   "other_names": [
+    "maximum unsupported length",
+    "stiffener spacing",
+    "ring spacing",
+    "distance between stiffening rings",
+    "longest span without ring"
+   ],
+   "group": "external",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "external design pressure"
+    },
+    {
+     "name": "e",
+     "unit": "Pa",
+     "meaning": "Young modulus"
+    },
+    {
+     "name": "nu",
+     "unit": "1",
+     "meaning": "Poisson ratio"
+    },
+    {
+     "name": "t",
+     "unit": "m",
+     "meaning": "wall thickness"
+    },
+    {
+     "name": "d",
+     "unit": "m",
+     "meaning": "diameter to the neutral axis"
+    },
+    {
+     "name": "design_factor",
+     "unit": "1",
+     "meaning": "design factor on the pressure"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "kind",
+     "unit": "1",
+     "meaning": "0 any length is fine, 1 limited"
+    },
+    {
+     "name": "length",
+     "unit": "m",
+     "meaning": "largest length when limited"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p": 100000.0,
+     "e": 200000000000.0,
+     "nu": 0.3,
+     "t": 0.01,
+     "d": 1.0,
+     "design_factor": 3.0
+    },
+    "result": {
+     "kind": 0,
+     "length": 0.0
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "load_env_file",
+   "summary": "Settings read from a .env file, on top of the defaults",
+   "other_names": [
+    "read env file",
+    "load settings from file",
+    "dotenv file",
+    "settings from .env",
+    "load config file"
+   ],
+   "group": "library",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "path",
+     "unit": "1",
+     "meaning": "path of the .env file"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "the Settings object"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "path": "docs/assistant/example.env"
+    },
+    "result": "Settings(fingerprint=0x74cf898c6c0f7258)"
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "opening_area_balance",
+   "summary": "Area removed by a hole in a shell and the spare area that reinforces it",
+   "other_names": [
+    "opening reinforcement",
+    "nozzle reinforcement",
+    "area replacement",
+    "hole in vessel reinforcement",
+    "manway reinforcement",
+    "reinforcement pad check"
+   ],
+   "group": "thickness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "m",
+     "meaning": "diameter of the opening"
+    },
+    {
+     "name": "t_r",
+     "unit": "m",
+     "meaning": "required wall thickness"
+    },
+    {
+     "name": "t",
+     "unit": "m",
+     "meaning": "actual wall thickness"
+    },
+    {
+     "name": "width",
+     "unit": "m",
+     "meaning": "limit of reinforcement along the shell"
+    },
+    {
+     "name": "t_n",
+     "unit": "m",
+     "meaning": "actual nozzle wall thickness"
+    },
+    {
+     "name": "t_rn",
+     "unit": "m",
+     "meaning": "required nozzle wall thickness"
+    },
+    {
+     "name": "height",
+     "unit": "m",
+     "meaning": "limit of reinforcement along the nozzle"
+    },
+    {
+     "name": "extra",
+     "unit": "m^2",
+     "meaning": "added area of a pad or weld"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "removed",
+     "unit": "m^2",
+     "meaning": "area removed by the opening"
+    },
+    {
+     "name": "shell",
+     "unit": "m^2",
+     "meaning": "spare area in the shell"
+    },
+    {
+     "name": "nozzle",
+     "unit": "m^2",
+     "meaning": "spare area in the nozzle"
+    },
+    {
+     "name": "extra",
+     "unit": "m^2",
+     "meaning": "added area"
+    },
+    {
+     "name": "spare",
+     "unit": "m^2",
+     "meaning": "total spare area"
+    },
+    {
+     "name": "difference",
+     "unit": "m^2",
+     "meaning": "spare minus removed; negative needs more reinforcement"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "d": 0.1,
+     "t_r": 0.01,
+     "t": 0.02,
+     "width": 0.2,
+     "t_n": 0.01,
+     "t_rn": 0.002,
+     "height": 0.03,
+     "extra": 0.0001
+    },
+    "result": {
+     "removed": 0.001,
+     "shell": 0.001,
+     "nozzle": 0.00048,
+     "extra": 0.0001,
+     "spare": 0.00158,
+     "difference": 0.00058
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pipe_bending_stress",
+   "summary": "Bending stress in a pipe from two bending moments",
+   "other_names": [
+    "pipe bending stress",
+    "resultant bending stress",
+    "piping moment stress",
+    "intensified bending stress"
+   ],
+   "group": "piping",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "m_in",
+     "unit": "N m",
+     "meaning": "in-plane bending moment"
+    },
+    {
+     "name": "m_out",
+     "unit": "N m",
+     "meaning": "out-of-plane bending moment"
+    },
+    {
+     "name": "i_in",
+     "unit": "1",
+     "meaning": "stress intensification factor, in-plane"
+    },
+    {
+     "name": "i_out",
+     "unit": "1",
+     "meaning": "stress intensification factor, out-of-plane"
+    },
+    {
+     "name": "z",
+     "unit": "m^3",
+     "meaning": "section modulus"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "stress",
+     "unit": "Pa",
+     "meaning": "resultant bending stress"
+    }
+   ],
+   "forms": [
+    "pipe_bending_stress_batch"
+   ],
+   "example": {
+    "arguments": {
+     "m_in": 3000.0,
+     "m_out": 4000.0,
+     "i_in": 1.0,
+     "i_out": 1.0,
+     "z": 0.0001
+    },
+    "result": 50000000.0
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pipe_displacement_stress",
+   "summary": "Stress range of a piping system from thermal expansion displacement",
+   "other_names": [
+    "thermal expansion stress range",
+    "displacement stress range",
+    "pipe flexibility stress",
+    "expansion stress in piping"
+   ],
+   "group": "piping",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "s_a",
+     "unit": "Pa",
+     "meaning": "axial stress from displacement"
+    },
+    {
+     "name": "s_b",
+     "unit": "Pa",
+     "meaning": "resultant bending stress"
+    },
+    {
+     "name": "s_t",
+     "unit": "Pa",
+     "meaning": "torsion stress"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "stress",
+     "unit": "Pa",
+     "meaning": "displacement stress range"
+    }
+   ],
+   "forms": [
+    "pipe_displacement_stress_batch"
+   ],
+   "example": {
+    "arguments": {
+     "s_a": -10000000.0,
+     "s_b": 20000000.0,
+     "s_t": 20000000.0
+    },
+    "result": 50000000.0
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pipe_order_thickness",
+   "summary": "Wall thickness to order from the mill for a mill tolerance",
+   "other_names": [
+    "mill tolerance",
+    "order thickness",
+    "nominal wall for mill undertolerance",
+    "mill undertolerance"
+   ],
+   "group": "piping",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "t_m",
+     "unit": "m",
+     "meaning": "minimum wall thickness needed"
+    },
+    {
+     "name": "tol",
+     "unit": "1",
+     "meaning": "mill tolerance as a fraction, such as 0.125"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "thickness",
+     "unit": "m",
+     "meaning": "thickness to order"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "t_m": 0.005,
+     "tol": 0.125
+    },
+    "result": 0.005714285714285714
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pipe_pressure_from_thickness",
+   "summary": "Highest internal pressure a pipe wall of a given thickness holds",
+   "other_names": [
+    "pipe pressure rating",
+    "maximum pipe pressure",
+    "allowed pipe pressure",
+    "pipe mawp",
+    "pressure a pipe can hold"
+   ],
+   "group": "piping",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "t",
+     "unit": "m",
+     "meaning": "wall thickness"
+    },
+    {
+     "name": "d_o",
+     "unit": "m",
+     "meaning": "outer diameter of the pipe"
+    },
+    {
+     "name": "s",
+     "unit": "Pa",
+     "meaning": "allowable stress of the material"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "allowed pressure"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "t": 0.008,
+     "d_o": 0.2191,
+     "s": 138000000.0
+    },
+    "result": 10444497.874727102
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pipe_pressure_thickness",
+   "summary": "Pipe wall thickness for an internal pressure, exact thick-wall form",
+   "other_names": [
+    "pipe wall thickness",
+    "pipe thickness for pressure",
+    "pipe schedule thickness",
+    "minimum pipe wall",
+    "wall thickness of pipe",
+    "pipe sizing for pressure"
+   ],
+   "group": "piping",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "internal design pressure"
+    },
+    {
+     "name": "d_o",
+     "unit": "m",
+     "meaning": "outer diameter of the pipe"
+    },
+    {
+     "name": "s",
+     "unit": "Pa",
+     "meaning": "allowable stress of the material"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "thickness",
+     "unit": "m",
+     "meaning": "required wall thickness"
+    }
+   ],
+   "forms": [
+    "pipe_pressure_thickness_batch"
+   ],
+   "example": {
+    "arguments": {
+     "p": 5000000.0,
+     "d_o": 0.2191,
+     "s": 138000000.0
+    },
+    "result": 0.0038998340279104435
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pipe_pressure_thickness_simple",
+   "summary": "Pipe wall thickness for an internal pressure, simple thin-wall form",
+   "other_names": [
+    "simple pipe thickness",
+    "quick pipe wall thickness",
+    "p d over 2 s",
+    "thin pipe wall estimate",
+    "barlow pipe thickness"
+   ],
+   "group": "piping",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "internal design pressure"
+    },
+    {
+     "name": "d_o",
+     "unit": "m",
+     "meaning": "outer diameter of the pipe"
+    },
+    {
+     "name": "s",
+     "unit": "Pa",
+     "meaning": "allowable stress of the material"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "thickness",
+     "unit": "m",
+     "meaning": "required wall thickness"
+    }
+   ],
+   "forms": [
+    "pipe_pressure_thickness_simple_batch"
+   ],
+   "example": {
+    "arguments": {
+     "p": 5000000.0,
+     "d_o": 0.2191,
+     "s": 138000000.0
+    },
+    "result": 0.003969202898550725
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pipe_sustained_check",
+   "summary": "Ratio of sustained pipe stress to the stress that is allowed",
+   "other_names": [
+    "sustained stress ratio",
+    "pipe stress check",
+    "pipe stress margin",
+    "allowable stress check piping",
+    "is the pipe stress ok"
+   ],
+   "group": "piping",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "s_l",
+     "unit": "Pa",
+     "meaning": "sustained stress"
+    },
+    {
+     "name": "s_h",
+     "unit": "Pa",
+     "meaning": "permitted stress"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "ratio",
+     "unit": "1",
+     "meaning": "stress divided by permitted stress"
+    },
+    {
+     "name": "margin",
+     "unit": "Pa",
+     "meaning": "permitted stress minus stress"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "s_l": 90000000.0,
+     "s_h": 120000000.0
+    },
+    "result": {
+     "ratio": 0.75,
+     "margin": 30000000.0
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pipe_sustained_stress",
+   "summary": "Combined stress in a pipe from pressure, weight and loads",
+   "other_names": [
+    "sustained stress",
+    "pipe stress from weight and pressure",
+    "longitudinal stress in piping",
+    "sustained load stress",
+    "combined pipe stress"
+   ],
+   "group": "piping",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "internal design pressure"
+    },
+    {
+     "name": "d",
+     "unit": "m",
+     "meaning": "outer diameter of the pipe"
+    },
+    {
+     "name": "t",
+     "unit": "m",
+     "meaning": "wall thickness"
+    },
+    {
+     "name": "f_axial",
+     "unit": "N",
+     "meaning": "axial force"
+    },
+    {
+     "name": "m_in",
+     "unit": "N m",
+     "meaning": "in-plane bending moment"
+    },
+    {
+     "name": "m_out",
+     "unit": "N m",
+     "meaning": "out-of-plane bending moment"
+    },
+    {
+     "name": "m_t",
+     "unit": "N m",
+     "meaning": "torsion moment"
+    },
+    {
+     "name": "i_in",
+     "unit": "1",
+     "meaning": "stress intensification factor, in-plane"
+    },
+    {
+     "name": "i_out",
+     "unit": "1",
+     "meaning": "stress intensification factor, out-of-plane"
+    },
+    {
+     "name": "area",
+     "unit": "m^2",
+     "meaning": "metal cross-section area"
+    },
+    {
+     "name": "z",
+     "unit": "m^3",
+     "meaning": "section modulus"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "stress",
+     "unit": "Pa",
+     "meaning": "sustained stress"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p": 5000000.0,
+     "d": 0.2191,
+     "t": 0.008,
+     "f_axial": 10000.0,
+     "m_in": 3000.0,
+     "m_out": 2000.0,
+     "m_t": 1500.0,
+     "i_in": 1.9,
+     "i_out": 1.3,
+     "area": 0.0052,
+     "z": 0.00024
+    },
+    "result": 59507608.583532326
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pipe_thickness_with_allowances",
+   "summary": "Pipe wall thickness plus corrosion and other allowances",
+   "other_names": [
+    "corrosion allowance",
+    "wall plus allowance",
+    "thickness with corrosion",
+    "total pipe wall thickness"
+   ],
+   "group": "piping",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "t",
+     "unit": "m",
+     "meaning": "required wall thickness"
+    },
+    {
+     "name": "c",
+     "unit": "m",
+     "meaning": "sum of allowances such as corrosion"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "thickness",
+     "unit": "m",
+     "meaning": "wall thickness with allowances"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "t": 0.0039,
+     "c": 0.0015
+    },
+    "result": 0.0054
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pipe_torsion_stress",
+   "summary": "Torsion stress in a pipe from a twisting moment",
+   "other_names": [
+    "pipe torsional stress",
+    "twisting stress",
+    "torque stress in pipe",
+    "shear stress from torsion"
+   ],
+   "group": "piping",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "m_t",
+     "unit": "N m",
+     "meaning": "torsion moment"
+    },
+    {
+     "name": "z",
+     "unit": "m^3",
+     "meaning": "section modulus"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "stress",
+     "unit": "Pa",
+     "meaning": "torsion stress"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m_t": 2000.0,
+     "z": 0.0001
+    },
+    "result": 10000000.0
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "saddle_bending_moments",
+   "summary": "Bending moments of a horizontal vessel resting on two saddles",
+   "other_names": [
+    "saddle moments",
+    "horizontal vessel on saddles",
+    "zick analysis",
+    "saddle support moment",
+    "moment at midspan of vessel"
+   ],
+   "group": "piping",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "q",
+     "unit": "N",
+     "meaning": "total weight load of the vessel"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "length of the vessel"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "radius of the shell"
+    },
+    {
+     "name": "h",
+     "unit": "m",
+     "meaning": "depth of the head"
+    },
+    {
+     "name": "a",
+     "unit": "m",
+     "meaning": "distance from the tangent line to the saddle"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "midspan",
+     "unit": "N m",
+     "meaning": "bending moment at midspan"
+    },
+    {
+     "name": "saddle",
+     "unit": "N m",
+     "meaning": "bending moment at the saddle"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "q": 100000.0,
+     "l": 10.0,
+     "r": 1.0,
+     "h": 0.5,
+     "a": 1.0
+    },
+    "result": {
+     "midspan": 137890.625,
+     "saddle": -12109.375
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "saddle_longitudinal_stress",
+   "summary": "Longitudinal stress in a vessel shell at a saddle",
+   "other_names": [
+    "saddle bending stress",
+    "stress at saddle support",
+    "vessel shell stress at saddle",
+    "longitudinal stress at saddle"
+   ],
+   "group": "piping",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "N m",
+     "meaning": "bending moment at the saddle"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "radius of the shell"
+    },
+    {
+     "name": "t",
+     "unit": "m",
+     "meaning": "wall thickness"
+    },
+    {
+     "name": "k1",
+     "unit": "1",
+     "meaning": "stress factor k1 for the saddle"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "stress",
+     "unit": "Pa",
+     "meaning": "longitudinal stress"
+    }
+   ],
+   "forms": [
+    "saddle_longitudinal_stress_batch"
+   ],
+   "example": {
+    "arguments": {
+     "m": 137890.625,
+     "r": 1.0,
+     "t": 0.01,
+     "k1": 1.0
+    },
+    "result": 4389194.914956176
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "saddle_shear_stress",
+   "summary": "Shear stress in a vessel shell at a saddle",
+   "other_names": [
+    "saddle shear",
+    "shear at saddle support",
+    "tangential shear stress saddle",
+    "shell shear near saddle"
+   ],
+   "group": "piping",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "v",
+     "unit": "N",
+     "meaning": "shear force at the saddle"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "radius of the shell"
+    },
+    {
+     "name": "t",
+     "unit": "m",
+     "meaning": "wall thickness"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "stress",
+     "unit": "Pa",
+     "meaning": "shear stress"
+    }
+   ],
+   "forms": [
+    "saddle_shear_stress_batch"
+   ],
+   "example": {
+    "arguments": {
+     "v": 50000.0,
+     "r": 1.0,
+     "t": 0.01
+    },
+    "result": 1591549.4309189534
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "sphere_pressure",
+   "summary": "Highest pressure a spherical vessel wall holds",
+   "other_names": [
+    "sphere mawp",
+    "spherical vessel pressure rating",
+    "allowed pressure sphere",
+    "pressure a ball tank can hold"
+   ],
+   "group": "thickness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "t",
+     "unit": "m",
+     "meaning": "wall thickness"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "inside radius"
+    },
+    {
+     "name": "s",
+     "unit": "Pa",
+     "meaning": "allowable stress of the material"
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "joint efficiency, above 0 and at most 1"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "allowed pressure"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "t": 0.008,
+     "r": 0.5,
+     "s": 138000000.0,
+     "e": 0.85
+    },
+    "result": 3752964.5907648713
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "sphere_thickness",
+   "summary": "Wall thickness of a spherical pressure vessel",
+   "other_names": [
+    "spherical vessel thickness",
+    "sphere shell thickness",
+    "required thickness sphere",
+    "ball tank wall thickness",
+    "spherical tank wall"
+   ],
+   "group": "thickness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "internal design pressure"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "inside radius"
+    },
+    {
+     "name": "s",
+     "unit": "Pa",
+     "meaning": "allowable stress of the material"
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "joint efficiency, above 0 and at most 1"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "thickness",
+     "unit": "m",
+     "meaning": "required wall thickness"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p": 2000000.0,
+     "r": 0.5,
+     "s": 138000000.0,
+     "e": 0.85
+    },
+    "result": 0.004262780267752158
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "thick_cylinder_axial_stress",
+   "summary": "Axial stress in a thick-walled cylinder for open, closed or plane-strain ends",
+   "other_names": [
+    "thick cylinder longitudinal stress",
+    "axial stress thick tube",
+    "end load stress",
+    "longitudinal stress thick wall"
+   ],
+   "group": "cylinder",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "p_i",
+     "unit": "Pa",
+     "meaning": "pressure inside (at the bore)"
+    },
+    {
+     "name": "p_o",
+     "unit": "Pa",
+     "meaning": "pressure outside"
+    },
+    {
+     "name": "r_i",
+     "unit": "m",
+     "meaning": "inner radius"
+    },
+    {
+     "name": "r_o",
+     "unit": "m",
+     "meaning": "outer radius"
+    },
+    {
+     "name": "nu",
+     "unit": "1",
+     "meaning": "Poisson ratio"
+    },
+    {
+     "name": "ends",
+     "unit": "1",
+     "meaning": "end condition: OPEN, CLOSED or PLANE_STRAIN (name or enum)"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "axial_stress",
+     "unit": "Pa",
+     "meaning": "axial stress of the wall"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p_i": 50000000.0,
+     "p_o": 0.0,
+     "r_i": 0.05,
+     "r_o": 0.1,
+     "nu": 0.3,
+     "ends": "OPEN"
+    },
+    "result": 0.0
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "thick_cylinder_bore_check",
+   "summary": "Stresses and safety factor at the bore of a thick-walled cylinder",
+   "other_names": [
+    "bore stress check",
+    "von mises stress at bore",
+    "tresca stress",
+    "safety factor of thick cylinder",
+    "thick cylinder yield check",
+    "factor of safety"
+   ],
+   "group": "cylinder",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p_i",
+     "unit": "Pa",
+     "meaning": "pressure inside (at the bore)"
+    },
+    {
+     "name": "p_o",
+     "unit": "Pa",
+     "meaning": "pressure outside"
+    },
+    {
+     "name": "r_i",
+     "unit": "m",
+     "meaning": "inner radius"
+    },
+    {
+     "name": "r_o",
+     "unit": "m",
+     "meaning": "outer radius"
+    },
+    {
+     "name": "nu",
+     "unit": "1",
+     "meaning": "Poisson ratio"
+    },
+    {
+     "name": "sy",
+     "unit": "Pa",
+     "meaning": "yield strength of the material"
+    },
+    {
+     "name": "ends",
+     "unit": "1",
+     "meaning": "end condition: OPEN, CLOSED or PLANE_STRAIN (name or enum)"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "radial",
+     "unit": "Pa",
+     "meaning": "radial stress at the bore"
+    },
+    {
+     "name": "hoop",
+     "unit": "Pa",
+     "meaning": "hoop stress at the bore"
+    },
+    {
+     "name": "axial",
+     "unit": "Pa",
+     "meaning": "axial stress at the bore"
+    },
+    {
+     "name": "von_mises",
+     "unit": "Pa",
+     "meaning": "von Mises equivalent stress"
+    },
+    {
+     "name": "tresca",
+     "unit": "Pa",
+     "meaning": "Tresca equivalent stress"
+    },
+    {
+     "name": "safety_factor",
+     "unit": "1",
+     "meaning": "yield strength divided by von Mises stress"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p_i": 50000000.0,
+     "p_o": 0.0,
+     "r_i": 0.05,
+     "r_o": 0.1,
+     "nu": 0.3,
+     "sy": 400000000.0,
+     "ends": "OPEN"
+    },
+    "result": {
+     "radial": -50000000.0,
+     "hoop": 83333333.33333333,
+     "axial": 0.0,
+     "von_mises": 116666666.66666666,
+     "tresca": 133333333.33333333,
+     "safety_factor": 3.428571428571429
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "thick_cylinder_thermal_stress",
+   "summary": "Radial, hoop and axial stress in a thick cylinder from a temperature difference",
+   "other_names": [
+    "thermal stress",
+    "temperature gradient stress",
+    "heat stress in thick wall",
+    "thermal stress in cylinder",
+    "thermal expansion stress"
+   ],
+   "group": "external",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "e",
+     "unit": "Pa",
+     "meaning": "Young modulus"
+    },
+    {
+     "name": "alpha",
+     "unit": "1/K",
+     "meaning": "linear thermal expansion coefficient"
+    },
+    {
+     "name": "nu",
+     "unit": "1",
+     "meaning": "Poisson ratio"
+    },
+    {
+     "name": "r_i",
+     "unit": "m",
+     "meaning": "inner radius"
+    },
+    {
+     "name": "r_o",
+     "unit": "m",
+     "meaning": "outer radius"
+    },
+    {
+     "name": "dt",
+     "unit": "K",
+     "meaning": "temperature difference between bore and outside"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "radius of the wall"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "radial",
+     "unit": "Pa",
+     "meaning": "radial stress at radius r"
+    },
+    {
+     "name": "hoop",
+     "unit": "Pa",
+     "meaning": "hoop stress at radius r"
+    },
+    {
+     "name": "axial",
+     "unit": "Pa",
+     "meaning": "axial stress at radius r"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "e": 200000000000.0,
+     "alpha": 1.2e-05,
+     "nu": 0.3,
+     "r_i": 0.1,
+     "r_o": 0.2,
+     "dt": 50.0,
+     "r": 0.1
+    },
+    "result": {
+     "radial": 0.0,
+     "hoop": -104911853.63808882,
+     "axial": -104911853.63808884
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "thick_sphere_stresses",
+   "summary": "Radial and hoop stress at one radius in a thick-walled hollow sphere",
+   "other_names": [
+    "thick sphere stress",
+    "hollow sphere stress",
+    "spherical shell stress",
+    "lame sphere"
+   ],
+   "group": "cylinder",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "p_i",
+     "unit": "Pa",
+     "meaning": "pressure inside (at the bore)"
+    },
+    {
+     "name": "p_o",
+     "unit": "Pa",
+     "meaning": "pressure outside"
+    },
+    {
+     "name": "r_i",
+     "unit": "m",
+     "meaning": "inner radius"
+    },
+    {
+     "name": "r_o",
+     "unit": "m",
+     "meaning": "outer radius"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "radius of the wall"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "radial",
+     "unit": "Pa",
+     "meaning": "radial stress at radius r"
+    },
+    {
+     "name": "hoop",
+     "unit": "Pa",
+     "meaning": "hoop stress at radius r"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p_i": 50000000.0,
+     "p_o": 0.0,
+     "r_i": 0.05,
+     "r_o": 0.1,
+     "r": 0.05
+    },
+    "result": {
+     "radial": -50000000.00000001,
+     "hoop": 35714285.71428572
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "thin_wall_membrane_stresses",
+   "summary": "Hoop, axial and radial stress in a thin pressure vessel wall",
+   "other_names": [
+    "barlow formula",
+    "hoop stress",
+    "thin wall stress",
+    "membrane stress",
+    "boiler formula",
+    "stress in pipe wall"
+   ],
+   "group": "cylinder",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "internal design pressure"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "mean radius of the wall"
+    },
+    {
+     "name": "t",
+     "unit": "m",
+     "meaning": "wall thickness"
+    },
+    {
+     "name": "shape",
+     "unit": "1",
+     "meaning": "CYLINDER or SPHERE (name or enum)"
+    },
+    {
+     "name": "ends",
+     "unit": "1",
+     "meaning": "end condition: OPEN, CLOSED or PLANE_STRAIN (name or enum)"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "hoop",
+     "unit": "Pa",
+     "meaning": "hoop (circumferential) stress"
+    },
+    {
+     "name": "axial",
+     "unit": "Pa",
+     "meaning": "axial (longitudinal) stress"
+    },
+    {
+     "name": "radial",
+     "unit": "Pa",
+     "meaning": "mean radial stress"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p": 2000000.0,
+     "r": 0.4,
+     "t": 0.008,
+     "shape": "CYLINDER",
+     "ends": "OPEN"
+    },
+    "result": {
+     "hoop": 100000000.0,
+     "axial": 0.0,
+     "radial": -1000000.0
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "thin_wall_required_thickness",
+   "summary": "Wall thickness a thin cylinder or sphere needs for a pressure",
+   "other_names": [
+    "required wall thickness",
+    "barlow thickness",
+    "minimum wall thickness",
+    "how thick should the tank wall be",
+    "thin wall thickness"
+   ],
+   "group": "cylinder",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "Pa",
+     "meaning": "internal design pressure"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "inside radius"
+    },
+    {
+     "name": "sigma_allow",
+     "unit": "Pa",
+     "meaning": "allowable stress"
+    },
+    {
+     "name": "joint_efficiency",
+     "unit": "1",
+     "meaning": "weld joint efficiency"
+    },
+    {
+     "name": "shape",
+     "unit": "1",
+     "meaning": "CYLINDER or SPHERE (name or enum)"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "optional correlation matrix of the uncertain inputs, or None"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "optional Settings object, or None for the module settings"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "thickness",
+     "unit": "m",
+     "meaning": "required wall thickness"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "p": 2000000.0,
+     "r": 0.4,
+     "sigma_allow": 138000000.0,
+     "joint_efficiency": 0.85,
+     "shape": "CYLINDER"
+    },
+    "result": 0.0068201193520886615
+   },
+   "source": "derivation"
+  }
+ ]
+}
