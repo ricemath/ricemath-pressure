@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="460" viewBox="0 0 800 460" role="img" aria-labelledby="title desc">
+  <title>Pipe wall selection call sequence</title>
+  <desc>Pressure, outer diameter and allowed stress enter pipe_pressure_thickness. Its result enters pipe_thickness_with_allowances with the loss allowance. That result enters pipe_order_thickness with the mill tolerance to give the wall thickness to order.</desc>
+  <rect width="800" height="460" rx="12" fill="#fff"/>
+  <g font-family="sans-serif" font-size="18" fill="#172d40">
+    <text x="36" y="38" font-size="23">From pressure to the wall thickness to order</text>
+    <text x="36" y="76">Pressure · outer diameter · allowed stress</text>
+    <g fill="#e7f2fa" stroke="#235d80" stroke-width="2">
+      <rect x="36" y="100" width="455" height="62" rx="8"/>
+      <rect x="36" y="222" width="455" height="62" rx="8"/>
+      <rect x="36" y="344" width="455" height="62" rx="8"/>
+    </g>
+    <text x="56" y="138">pipe_pressure_thickness</text>
+    <text x="56" y="260">pipe_thickness_with_allowances</text>
+    <text x="56" y="382">pipe_order_thickness</text>
+    <text x="290" y="200">Wall for pressure</text>
+    <text x="290" y="322">Wall with loss allowance</text>
+    <text x="540" y="260">Loss allowance</text>
+    <text x="540" y="382">Mill tolerance</text>
+    <text x="36" y="440">Result: wall thickness to order</text>
+  </g>
+  <g fill="none" stroke="#235d80" stroke-width="3">
+    <path d="M262 82 V100 M255 92 L262 100 L269 92"/>
+    <path d="M262 162 V222 M255 214 L262 222 L269 214"/>
+    <path d="M262 284 V344 M255 336 L262 344 L269 336"/>
+    <path d="M532 254 H491 M499 247 L491 254 L499 261"/>
+    <path d="M532 376 H491 M499 369 L491 376 L499 383"/>
+  </g>
+</svg>
