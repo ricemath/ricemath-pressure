@@ -10,8 +10,6 @@ C users: see [docs/c-api.md](docs/c-api.md) (build, settings block, status codes
 
 ## Install
 
-See the [worked examples](docs/pages/examples.md) for cylinder and pipe calculations.
-
 ```
 cargo add ricemath-pressure
 ```
@@ -26,6 +24,8 @@ ricemath-pressure = { version = "0.1.0", default-features = false }
 The `std` feature adds `std::error::Error` for the error types. The `simd` feature enables opt-in SIMD kernels for batch calls.
 
 There is no release yet: the crate is not on crates.io. Until then, use the source of this repository as a path or git dependency.
+
+See the [worked examples](docs/pages/examples.md) for cylinder and pipe calculations.
 
 ## Quick start
 
