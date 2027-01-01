@@ -1,0 +1,1 @@
+- start: fix NaN->0 in cylinder.rs variance sum; add tests first
