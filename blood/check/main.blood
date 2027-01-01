@@ -95,6 +95,7 @@ priv fn replay(c: Vec<str>) -> str fails { ReplayError } {
             }
             e.message()
         },
+        "cbrt" | "cos" | "exp2" | "pow" | "exp10" => replay_math(c)?,
         _ => replay_batch(c)?,
     }
 }
@@ -103,6 +104,7 @@ priv fn replay(c: Vec<str>) -> str fails { ReplayError } {
 // The input identity inventory is generated from source inputs, never a previous table.
 priv fn compare(text: str) -> u64 fails { ReplayError } {
     let expected = expected_keys()
+    for key in math_keys() { expected.push(key) }
     let seen = Set.new<str>()
     for line in text.lines() {
         let c = line.split("\t")

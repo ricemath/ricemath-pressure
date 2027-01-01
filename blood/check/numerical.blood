@@ -1,0 +1,16 @@
+namespace check
+
+priv fn replay_math(c: Vec<str>) -> str fails { ReplayError } {
+    let x = decode_float(c[2])?
+    let value = match c[0] {
+        "cbrt" => ricemath_pressure.math_kernels.math_cbrt(x),
+        "cos" => ricemath_pressure.math_kernels.math_cos(x),
+        "exp2" => ricemath_pressure.math_kernels.math_exp2(x),
+        "pow" => ricemath_pressure.math_kernels.math_pow(x, decode_float(c[3])?),
+        "exp10" => ricemath_pressure.math_kernels.math_exp10(x),
+        _ => { fail .Invalid },
+    }
+    hex(value.to_bits())
+}
+
+priv fn math_keys() -> Vec<str> { [] }

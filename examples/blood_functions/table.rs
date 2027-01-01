@@ -2,7 +2,7 @@
 #![expect(clippy::print_stdout, clippy::cast_precision_loss, clippy::cast_possible_wrap,
     reason = "fixed sequence and exact bit replay oracle")]
 
-pub fn cases() -> Vec<(&'static str, f64, Option<f64>)> {
+fn cases() -> Vec<(&'static str, f64, Option<f64>)> {
     let mut out = Vec::new();
     let mut boundary = vec![0.0, -0.0, f64::from_bits(1), -f64::from_bits(1),
         f64::from_bits(0x000f_ffff_ffff_ffff), f64::MIN_POSITIVE, f64::MAX, -f64::MAX,
@@ -59,7 +59,7 @@ pub fn cases() -> Vec<(&'static str, f64, Option<f64>)> {
     out
 }
 
-pub fn emit() {
+pub(crate) fn emit() {
     let mut id = 0;
     let mut last = "";
     for (name, x, y) in cases() {
@@ -78,4 +78,3 @@ pub fn emit() {
     }
 }
 
-fn main() { emit(); }

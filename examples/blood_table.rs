@@ -8,7 +8,7 @@
     clippy::too_many_lines,
     reason = "generated inputs use fixed indices and bit literals; new errors must stop"
 )]
-#[path = "blood_functions_table.rs"]
+#[path = "blood_functions/table.rs"]
 mod numerical;
 use ricemath_pressure::{Error, batch::*, exact::fraction};
 fn floats(v: &[f64]) -> String {
