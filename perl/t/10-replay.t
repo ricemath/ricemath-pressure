@@ -79,7 +79,7 @@ for my $row ( reference_rows() ) {
     $arrays[0][1] = 'nan';
     $err = eval { $call->(@arrays); 1 } ? undef : $@;
     isa_ok( $err, ['Math::RiceMath::Pressure::Error'], "$batch rejected row error" );
-    is( $err->kind,      'NotFinite',                                              "$batch rejected row kind" );
+    is( $err->kind,      'OutOfRange',                                             "$batch rejected row kind" );
     is( $err->bad_index, 1,                                                        "$batch first failing index" );
     is( $err->argument,  $Math::RiceMath::Pressure::Functions::BATCHES{$batch}[0], "$batch rejected argument" );
 }

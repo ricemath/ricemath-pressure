@@ -29,6 +29,6 @@ for my $line ( read_lines( repo_file( 'capi', 'include', 'ricemath_pressure.h' )
     ok( Math::RiceMath::Pressure->can($name), "batch wrapper for $name" );
 }
 is( \%Math::RiceMath::Pressure::Functions::BATCHES, \%batches, 'batch argument names and order match the header' );
-ok( Math::RiceMath::Pressure->can('settings_info'), 'settings info wrapper' );
+ok( Math::RiceMath::Pressure->can('settings_info'),       'settings info wrapper' );
 ok( Math::RiceMath::Pressure->can('settings_info_count'), 'settings info count wrapper' );
 done_testing;

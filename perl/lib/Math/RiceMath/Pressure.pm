@@ -221,7 +221,8 @@ sub _settings_info {
     local $Math::RiceMath::Pressure::Functions::ENUMS{InfoField} =
         { map { uc($_) => $Math::RiceMath::Pressure::Functions::INFO_FIELDS{$_} } keys %Math::RiceMath::Pressure::Functions::INFO_FIELDS };
     $field = _enum( $field, 'InfoField', 'field' );
-    return Math::RiceMath::Pressure::Settings->_text_field( 'settings_info', [ 'size_t', 'sint32', 'opaque', 'size_t', 'opaque' ], $index, $field );
+    return Math::RiceMath::Pressure::Settings->_text_field( 'settings_info', [ 'size_t', 'sint32', 'opaque', 'size_t', 'opaque' ],
+        $index, $field );
 }
 
 sub call_function {
