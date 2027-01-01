@@ -91,4 +91,32 @@ is( $table->{'constants.speed_of_light'}{source}, 'default', 'describe: source' 
 set_default_settings($s);
 is( default_settings(),                                                 $s,    'set the default' );
 is( lame_radial_stress( 50e6, 0, 0.05, 0.1, 0.05, { settings => $s } ), -50e6, 'a call with settings' );
+# Metadata is replayed from the settings specification, not the constants description.
+if ( -d repo_file('spec') ) {
+    my ( $heading, @rows ) = read_lines( repo_file( 'spec', 'settings.tsv' ) );
+    my @columns = split /\t/, $heading;
+    is( settings_info_count(), scalar @rows, 'metadata count from settings.tsv' );
+    for my $index ( 0 .. $#rows ) {
+        my @values = split /\t/, $rows[$index], -1;
+        my %row;
+        @row{@columns} = @values;
+        for my $field ( sort keys %Math::RiceMath::Pressure::Functions::INFO_FIELDS ) {
+            my $want = $row{$field};
+            $want = q{} if $want eq '-';
+            is( settings_info( $index, $field ), $want, "metadata $index $field from specification" );
+            is( settings_info( $index, $Math::RiceMath::Pressure::Functions::INFO_FIELDS{$field} ), $want,
+                "metadata $index numeric $field" );
+        }
+    }
+}
+for my $args ( [ -1, 'key' ], [ settings_info_count(), 'key' ], [ 0, 'unknown' ], [ 0, -1 ], [ 0, 1.5 ] ) {
+    my $error = eval { settings_info( @{$args} ); 1 } ? undef : $@;
+    is( $error->kind, 'OutOfRange', 'invalid metadata index or field' );
+}
+for my $args ( [], [0], [ 0, 'key', 'extra' ] ) {
+    my $error = eval { settings_info( @{$args} ); 1 } ? undef : $@;
+    is( $error->kind, 'BadArgument', 'metadata arity' );
+}
+my $count_error = eval { settings_info_count(0); 1 } ? undef : $@;
+is( $count_error->kind, 'BadArgument', 'metadata count arity' );
 done_testing;
