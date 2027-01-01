@@ -9,3 +9,4 @@ Focused policy/contracts tests pass (12); started the first complete Blood step 
 First Blood step reached native check/test/lint successfully; 32 tests executed with zero failed, skipped or refused. Individual generation/page/list checks are running.
 All 35 individual generation, page, name, list and Python lint checks pass. First Blood step passed, including corruption replays. Added explicit compared-line output and started repeat Blood and crate-package checks.
 Rust workspace, clippy, formatting, crate-package tests, exports and C-page checks pass. Cumulative size fixed by grouping generated oracle tuples without changing cases; regenerating and rechecking Blood.
+Final Blood replay passes with Compared 327 lines; generated native cases remain 238 batch and 512 sqrt. Crate tests also pass with Python, Node and Git unavailable (253 tests). No compiler fault discovered.
