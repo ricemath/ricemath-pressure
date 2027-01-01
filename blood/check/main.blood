@@ -1,4 +1,134 @@
 namespace check
 
-/// Entry point reserved for the native fixture replay.
-pub fn main() { }
+@derive(Eq, Show)
+priv enum ReplayError { Invalid }
+
+priv fn decimal(s: str) -> u64 fails { ReplayError } {
+    match try std.num.parse_u64(s) {
+        .Ok(n) => { if "$n" != s { fail .Invalid }
+            n },
+        .Err(_) => { fail .Invalid },
+    }
+}
+
+priv fn hex(bits: u64) -> str {
+    let digits = "0123456789abcdef"
+    let text = ""
+    for i in 0..16 {
+        let k = (bits >> ((15 - i) * 4)) & 15
+        text.push(digits[k..k + 1])
+    }
+    text
+}
+
+priv fn decode_float(s: str) -> f64 fails { ReplayError } {
+    if s.len() != 16 { fail .Invalid }
+    let bits: u64 = 0
+    for i in 0..16 {
+        let b = s.byte(i).to_u64()
+        let digit = if b >= 48 && b <= 57 { b - 48 } else if b >= 97 && b <= 102 { b - 87 } else { fail .Invalid }
+        bits = (bits << 4) | digit
+    }
+    std.f64.from_bits(bits)
+}
+
+priv fn decode_list(s: str) -> Vec<f64> fails { ReplayError } {
+    let values: Vec<f64> = []
+    if !s.is_empty() {
+        for part in s.split(",") { values.push(decode_float(part)?) }
+    }
+    values
+}
+
+priv fn encode_list(values: [f64]) -> str {
+    let parts: Vec<str> = []
+    for x in values { parts.push(hex(x.to_bits())) }
+    std.text.join(parts, ",")
+}
+
+priv fn error_name(e: ricemath_pressure.Error) -> str {
+    match e {
+        .OutOfRange { argument } => "OutOfRange:$argument",
+        .NotFinite { argument } => "NotFinite:$argument",
+        .BadSetting { setting } => "BadSetting:$setting",
+    }
+}
+
+priv fn batch_result(r: Result<Option<ricemath_pressure.batch.ElementError>, ricemath_pressure.batch.BatchError>, out: [f64]) -> str {
+    let status = match r {
+        .Ok(.None) => "None",
+        .Ok(.Some(e)) => "ElementError:${e.index}:${error_name(e.error)}",
+        .Err(.LengthMismatch { argument, expected, found }) => "LengthMismatch:$argument:$expected:$found",
+    }
+    "${encode_list(out)}|$status"
+}
+
+priv fn replay(c: Vec<str>) -> str fails { ReplayError } {
+    match c[0] {
+        "fraction" => {
+            if c.len() != 5 { fail .Invalid }
+            let pair = try { (std.num.parse_i64(c[2])?, std.num.parse_i64(c[3])?) }
+            let .Ok(p) = pair else { fail .Invalid }
+            match ricemath_pressure.exact.fraction(p.0, p.1) {
+                .Some(x) => hex(x.to_bits()),
+                .None => "None",
+            }
+        },
+        "batch_kernel" => {
+            if c.len() != 3 { fail .Invalid }
+            ricemath_pressure.batch.batch_kernel()
+        },
+        "OutOfRange" | "NotFinite" | "BadSetting" => {
+            if c.len() != 4 { fail .Invalid }
+            let e: ricemath_pressure.Error = match c[0] {
+                "OutOfRange" => .OutOfRange { argument: c[2].clone() },
+                "NotFinite" => .NotFinite { argument: c[2].clone() },
+                _ => .BadSetting { setting: c[2].clone() },
+            }
+            e.message()
+        },
+        "LengthMismatch" => {
+            if c.len() != 6 { fail .Invalid }
+            let e = ricemath_pressure.batch.BatchError.LengthMismatch {
+                argument: c[2].clone(), expected: decimal(c[3])?, found: decimal(c[4])?,
+            }
+            e.message()
+        },
+        _ => replay_batch(c)?,
+    }
+}
+
+// Replay invocation: target/blood/replay target/blood/table.tsv
+// The input identity inventory is generated from source inputs, never a previous table.
+priv fn compare(text: str) -> u64 fails { ReplayError } {
+    let expected = expected_keys()
+    let seen = Set.new<str>()
+    for line in text.lines() {
+        let c = line.split("\t")
+        if c.len() < 3 { fail .Invalid }
+        let key = std.text.join(c.slice(0, c.len() - 1), "\t")
+        if !expected.contains(key) || !seen.insert(key.clone()) { fail .Invalid }
+        if replay(c)? != c[c.len() - 1] { fail .Invalid }
+    }
+    if seen.len() != expected.len() { fail .Invalid }
+    seen.len()
+}
+
+/// Compare a freshly generated Rust table with native Blood results.
+pub fn main() fails { ReplayError, std.sys.IoError, std.Malformed } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let input = if args.len() == 1 { try std.sys.Fs.read_text(args[0]) } else { fail .Invalid }
+        let result = match input {
+            .Ok(text) => try compare(text),
+            .Err(_) => .Err(ReplayError.Invalid),
+        }
+        match result {
+            .Ok(count) => std.sys.Stdio.write_out("Compared $count lines\n")?,
+            .Err(_) => {
+                std.sys.Stdio.write_out("ERROR: the Blood functions and the table differ or have invalid case coverage\n")?
+                fail .Invalid
+            },
+        }
+    }
+}
