@@ -4,6 +4,34 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[test]
+fn language_gate_part_runs_when_sourced_by_sh_and_bash() {
+    // Given the gate part, when sourced by either shell, then its tool checks pass.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root
+        .join("tools/gate.d/64-language-gate-tools.sh")
+        .is_file()
+    {
+        return;
+    }
+    for shell in ["sh", "bash"] {
+        let output = Command::new(shell)
+            .args(["-c", "set -eu; . tools/gate.d/64-language-gate-tools.sh"])
+            .current_dir(root)
+            .output()
+            .expect("source gate part");
+        assert!(
+            output.status.success(),
+            "{shell}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert!(
+            String::from_utf8_lossy(&output.stdout)
+                .contains("Language gate missing-tool checks: ok")
+        );
+    }
+}
+
 /// A small tree with the tool; `None` in a package without tools/ or on a computer without Python.
 fn tree(name: &str, files: &[(&str, &str)]) -> Option<PathBuf> {
     let tool = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/parts.py");

@@ -27,4 +27,11 @@ if grep -n 'S[K]IPPED' kotlin/gate.sh php/gate.sh swift/gate.sh vb/gate.sh; then
     exit 1
 fi
 
+
+# Detect pipefail in sourced parts without putting the searched word on this line.
+if grep -nE '^[[:space:]]*set[[:space:]].*pipe[f]ail' tools/gate.d/[0-9][0-9]-*.sh; then
+    echo "a sourced gate part uses a non-POSIX shell option" >&2
+    exit 1
+fi
+
 echo "Language gate missing-tool checks: ok"
