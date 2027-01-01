@@ -70,11 +70,36 @@ fn cases() -> Vec<(&'static str, f64, Option<f64>)> {
     ] {
         boundary.push(f64::from_bits(bits));
     }
-    for name in ["cbrt", "cos", "exp2", "pow", "exp10"] {
+    for name in ["cbrt", "cos", "exp2", "pow", "exp10", "log", "log10"] {
         let mut inputs: Vec<(f64, Option<f64>)> = boundary
             .iter()
             .map(|&x| (x, if name == "pow" { Some(1.25) } else { None }))
             .collect();
+        if name.starts_with("log") {
+            // Algorithm thresholds of log and log10: subnormal limit, sqrt(2) split, unity, infinity.
+            for hw in [
+                0x0010_0000_u64,
+                0x000f_ffff,
+                0x3fe6_a09e,
+                0x3ff6_a09e,
+                0x3ff0_0000,
+                0x7ff0_0000,
+            ] {
+                let bits = hw << 32;
+                for u in [bits - 1, bits, bits + 1, bits | 0xffff_ffff] {
+                    inputs.push((f64::from_bits(u), None));
+                }
+            }
+            for bits in [
+                0x3ff0_0000_0000_0000_u64 - 1,
+                0x3ff0_0000_0000_0000 + 1,
+                0x3ff6_a09e_667f_3bcd,
+                0x3fe6_a09e_667f_3bcd,
+                0x4350_0000_0000_0000,
+            ] {
+                inputs.push((f64::from_bits(bits), None));
+            }
+        }
         if name == "pow" {
             for &x in &boundary {
                 for y in [
@@ -111,6 +136,9 @@ fn cases() -> Vec<(&'static str, f64, Option<f64>)> {
                 ("cbrt" | "cos", _) | (_, 0) => f64::from_bits(state),
                 ("exp2", _) => unit * 2200.0 - 1100.0,
                 ("exp10", _) => unit * 660.0 - 330.0,
+                ("log" | "log10", 1) => unit * 4.0,
+                ("log" | "log10", 2) => f64::from_bits(state & 0x7fff_ffff_ffff_ffff),
+                ("log" | "log10", 3) => unit + 0.5,
                 _ => unit * 20.0 - 10.0,
             };
             inputs.push((
@@ -141,6 +169,8 @@ pub(crate) fn emit() {
             "exp2" => libm::exp2(x),
             "pow" => libm::pow(x, y.unwrap_or(0.0)),
             "exp10" => libm::exp10(x),
+            "log" => libm::log(x),
+            "log10" => libm::log10(x),
             _ => unreachable!(),
         };
         if let Some(y) = y {
