@@ -66,6 +66,10 @@ def batch_cases(name: str, size: int) -> list[tuple[list[list[float]], int]]:
         cols = [[x] * len(edges) for x in baseline]
         cols[k] = edges.copy()
         cases.append((cols, len(edges)))
+        for extreme in edges[-2:]:
+            single = [[x] for x in baseline]
+            single[k] = [extreme]
+            cases.append((single, 1))
         for found in [0, 4, 6]:
             cols = [[x] * 5 for x in baseline]
             cols[k] = [baseline[k]] * found
