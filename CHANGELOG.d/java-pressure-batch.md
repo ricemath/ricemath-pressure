@@ -1,1 +1,2 @@
 - Java: add the eight pressure batch methods with caller-owned output arrays, indexed element errors, and oracle replay tests.
+- Kotlin: keep generated wrappers current with the Java batch API, with array and void type mapping and oracle replay.
