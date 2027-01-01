@@ -25,10 +25,22 @@ priv fn numerical_inputs() -> Vec<(str, f64, Option<f64>)> {
         boundary.push(std.f64.from_bits(bits))
     }
     let out: Vec<(str, f64, Option<f64>)> = []
-    for name in ["cbrt", "cos", "exp2", "pow", "exp10"] {
+    for name in ["cbrt", "cos", "exp2", "pow", "exp10", "log", "log10"] {
         for x in boundary {
             let y: Option<f64> = if name == "pow" { .Some(1.25) } else { .None }
             out.push((name.clone(), x, y))
+        }
+        if name == "log" || name == "log10" {
+            for hw in [0x00100000u64, 0x000fffff, 0x3fe6a09e, 0x3ff6a09e, 0x3ff00000, 0x7ff00000] {
+                let bits = hw << 32
+                for u in [bits - 1, bits, bits + 1, bits | 0xffffffff] {
+                    out.push((name.clone(), std.f64.from_bits(u), .None))
+                }
+            }
+            for bits in [0x3ff0000000000000u64 - 1, 0x3ff0000000000000 + 1, 0x3ff6a09e667f3bcd,
+                0x3fe6a09e667f3bcd, 0x4350000000000000] {
+                out.push((name.clone(), std.f64.from_bits(bits), .None))
+            }
         }
         if name == "pow" {
             for x in boundary {
@@ -46,6 +58,9 @@ priv fn numerical_inputs() -> Vec<(str, f64, Option<f64>)> {
             state = state * 6364136223846793005 + 1442695040888963407
             let unit = std.f64.from_bits(0x3ff0000000000000 | (state >> 12)) - 1.0
             let x = if name == "cbrt" || name == "cos" || k % 4 == 0 { std.f64.from_bits(state) }
+                else if (name == "log" || name == "log10") && k % 4 == 1 { unit * 4.0 }
+                else if (name == "log" || name == "log10") && k % 4 == 2 { std.f64.from_bits(state & 0x7fffffffffffffff) }
+                else if name == "log" || name == "log10" { unit + 0.5 }
                 else if name == "exp2" { unit * 2200.0 - 1100.0 }
                 else if name == "exp10" { unit * 660.0 - 330.0 }
                 else { unit * 20.0 - 10.0 }

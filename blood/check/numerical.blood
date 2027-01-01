@@ -16,6 +16,8 @@ priv fn replay_math(c: Vec<str>) -> str fails { ReplayError } {
         "exp2" => math_exp2(x),
         "pow" => math_pow(x, decode_float(c[3])?),
         "exp10" => math_exp10(x),
+        "log" => math_log(x),
+        "log10" => math_log10(x),
         "k_cos" => k_cos(x, decode_float(c[3])?),
         "k_sin" | "k_tan" => {
             let a = decimal(c[4])?.to_i32()

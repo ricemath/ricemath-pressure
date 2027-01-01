@@ -34,7 +34,7 @@ def tests(table: str) -> None:
     rows: dict[str, list[list[str]]] = {}
     for line in Path(table).read_text().splitlines():
         c = line.split("\t")
-        if c[0] in ("cbrt", "cos", "exp2", "pow", "exp10"):
+        if c[0] in ("cbrt", "cos", "exp2", "pow", "exp10", "log", "log10"):
             rows.setdefault(c[0], []).append(c)
     for name, cases in rows.items():
         head = (

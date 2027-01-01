@@ -39,7 +39,7 @@ test('Given Rust fixtures and APIs, when a fresh table is generated, then every 
     });
     for (const name of errors) assert.equal(counts.get(name), 1, name);
     for (const name of ["k_cos", "k_sin", "k_tan", "rem_pio2_large", "rem_pio2",
-        "cbrt", "cos", "exp2", "pow", "exp10"]) {
+        "cbrt", "cos", "exp2", "pow", "exp10", "log", "log10"]) {
         assert.ok(counts.get(name) >= 2000, `${name}: ${counts.get(name)} rows`);
         const inputs = rows.filter(row => row.startsWith(name + '\t')).map(row => {
             const fields = row.split('\t');
@@ -48,7 +48,7 @@ test('Given Rust fixtures and APIs, when a fresh table is generated, then every 
         });
         assert.ok(new Set(inputs).size >= 2000, `${name}: distinct input coverage`);
     }
-    assert.equal(counts.size, functions.length + errors.length + 10);
+    assert.equal(counts.size, functions.length + errors.length + 12);
     const pairs = new Set(rows.filter(row => row.startsWith('fraction\t'))
         .map(row => row.split('\t').slice(2, 4).join('\t')));
     const fixtures = readFileSync('tests/fixtures/exact_numbers.tsv', 'utf8').trimEnd().split('\n').slice(1);

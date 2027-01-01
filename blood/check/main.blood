@@ -95,7 +95,7 @@ priv fn replay(c: Vec<str>) -> str fails { ReplayError } {
             }
             e.message()
         },
-        "cbrt" | "cos" | "exp2" | "pow" | "exp10" | "k_cos" | "k_sin" | "k_tan" | "rem_pio2" | "rem_pio2_large" => replay_math(c)?,
+        "cbrt" | "cos" | "exp2" | "pow" | "exp10" | "log" | "log10" | "k_cos" | "k_sin" | "k_tan" | "rem_pio2" | "rem_pio2_large" => replay_math(c)?,
         _ => replay_batch(c)?,
     }
 }
