@@ -7,7 +7,7 @@
 // software is freely granted, provided that this notice
 // is preserved.
 // ====================================================
-namespace ricemath_pressure.math_rem_pio2
+namespace ricemath_pressure.math_kernels
 
 priv const EPS: f64 = 2.2204460492503131e-16
 priv const INV_PIO2: f64 = 6.36619772367581382433e-01
@@ -112,7 +112,7 @@ priv fn rem_pio2(x: f64) -> (i32, f64, f64) {
         let y0 = x - x
         return (0, y0, y0)
     }
-    let ui: u64 = (x.to_bits() & 0x000fffffffffffff) | (0x3ff + 23).to_u64() << 52
+    let ui: u64 = (x.to_bits() & 0x000fffffffffffff) | ((0x3ffu64 + 23u64) << 52)
     let z = std.f64.from_bits(ui)
     let tx = Vec.filled<f64>(3, 0.0)
     for i in 0..2 {
@@ -125,7 +125,7 @@ priv fn rem_pio2(x: f64) -> (i32, f64, f64) {
         if i != 0 && tx[i] == 0.0 { i -= 1 } else { break }
     }
     let ty = Vec.filled<f64>(3, 0.0)
-    let n = ricemath_pressure.math_rem_pio2_large.rem_pio2_large(tx.slice(0, i + 1), mut ty.items.slice_mut(0, 3), (ix.to_i32() >> 20) - (0x3ff + 23), 1)
+    let n = rem_pio2_large(tx.slice(0, i + 1), mut ty.items.slice_mut(0, 3), (ix.to_i32() >> 20) - (0x3ff + 23), 1)
     if sign != 0 { return (-n, -ty[0], -ty[1]) }
     (n, ty[0], ty[1])
 }

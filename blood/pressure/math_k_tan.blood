@@ -7,7 +7,7 @@
 // software is freely granted, provided that this notice
 // is preserved.
 // ====================================================
-namespace ricemath_pressure.math_k_tan
+namespace ricemath_pressure.math_kernels
 
 priv const T0: f64 = 3.33333333333334091986e-01
 priv const T1: f64 = 1.33333333333201242699e-01
