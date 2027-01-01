@@ -114,10 +114,10 @@ func TestReplayBatches(t *testing.T) {
 
 // Given the shared config cases, YAML application has the same values, errors and atomicity.
 func TestReplaySettingsYAML(t *testing.T) {
-	data, err := os.ReadFile("../spec/config_cases.tsv")
+	data, err := os.ReadFile(dataDir + "go_settings_yaml.tsv")
 	must(t, err)
 	for _, line := range strings.Split(string(data), "\n") {
-		if line == "" || strings.HasPrefix(line, "#") {
+		if line == "" || strings.HasPrefix(line, "id\t") {
 			continue
 		}
 		c := strings.Split(line, "\t")
@@ -222,5 +222,75 @@ func TestSettingsAccessAndRoundtrip(t *testing.T) {
 	}
 	if err := pressure.SettingsValidate(pressure.Settings{}); err == nil {
 		t.Fatal("invalid zero settings accepted")
+	}
+}
+
+// Given generated defaults and canonical text, settings match the specification bit for bit.
+func TestReplaySettingsDefaults(t *testing.T) {
+	rows, err := fixture.Read(dataDir + "go_settings_constants.tsv")
+	must(t, err)
+	s := pressure.SettingsDefault()
+	for _, row := range rows {
+		got, err := pressure.SettingsGet(s, row.Output)
+		must(t, err)
+		if got.Value != row.Value || got.StdDev != row.Gradient[0] {
+			t.Fatalf("%s: %+v", row.Case, got)
+		}
+	}
+	data, err := os.ReadFile(dataDir + "go_settings_fingerprint.tsv")
+	must(t, err)
+	cells := strings.Split(strings.Split(strings.TrimSpace(string(data)), "\n")[1], "\t")
+	yaml := strings.ReplaceAll(cells[0], `\n`, "\n")
+	want, err := strconv.ParseUint(cells[1], 10, 64)
+	must(t, err)
+	if pressure.SettingsYAML(s) != yaml {
+		t.Fatalf("canonical YAML differs:\n%s", pressure.SettingsYAML(s))
+	}
+	if got := pressure.SettingsFingerprint(s); got != want {
+		t.Fatalf("fingerprint %d want %d", got, want)
+	}
+}
+
+// Given exact-number oracle fractions, setters and YAML preserve their reference bits.
+func TestReplaySettingsFractions(t *testing.T) {
+	data, err := os.ReadFile("../tests/fixtures/exact_numbers.tsv")
+	must(t, err)
+	for _, line := range strings.Split(string(data), "\n")[1:] {
+		if line == "" {
+			continue
+		}
+		cells := strings.Split(line, "\t")
+		if cells[1] == "-" {
+			continue
+		}
+		num, err := strconv.ParseInt(cells[1], 10, 64)
+		must(t, err)
+		den, err := strconv.ParseInt(cells[2], 10, 64)
+		must(t, err)
+		bits, err := strconv.ParseUint(cells[3], 16, 64)
+		must(t, err)
+		t.Run(cells[0], func(t *testing.T) {
+			s := pressure.SettingsDefault()
+			key := "constants.speed_of_light"
+			err := pressure.SettingsSetFraction(&s, key, num, den)
+			if num <= 0 {
+				if err == nil {
+					t.Fatal("nonpositive constant accepted")
+				}
+				return
+			}
+			must(t, err)
+			v, err := pressure.SettingsGet(s, key)
+			must(t, err)
+			if math.Float64bits(v.Value) != bits || v.StdDev != 0 {
+				t.Fatal(v)
+			}
+			other := pressure.SettingsDefault()
+			_, err = pressure.SettingsApplyYAML(&other, pressure.SettingsYAML(s))
+			must(t, err)
+			if s != other {
+				t.Fatal("fraction roundtrip")
+			}
+		})
 	}
 }

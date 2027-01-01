@@ -11,6 +11,7 @@ var constantNames = [...]string{
 	"stefan_boltzmann_constant",
 }
 
+// SettingsDefault returns a fresh copy of the cited CODATA 2022 constants.
 func SettingsDefault() Settings {
 	return Settings{setKey: "codata2022", values: [6]Measured{
 		{Value: 6.67430e-11, StdDev: 0.00015e-11},

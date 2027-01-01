@@ -1,0 +1,1 @@
+- Go: add eight caller-owned batch forms and the settings API, including fractions, atomic YAML application, metadata and compatible fingerprints. Replay existing oracle rows and generated settings cases.

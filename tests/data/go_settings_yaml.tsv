@@ -1,0 +1,34 @@
+id	form	text	expect	checks
+y01	yaml	pressure:\n  constants.gravitational_constant: 6.7e-11\n	ok 1	constants.gravitational_constant=6.7e-11 0
+y02	yaml	pressure:\n  constants.gravitational_constant: 6.7e-11\n  constants.gravitational_constant_sd: 1e-14\n	ok 2	constants.gravitational_constant=6.7e-11 1e-14
+y03	yaml	pressure:\n  constants.gravitational_constant_sd: 2e-15\n	ok 1	constants.gravitational_constant=6.6743e-11 2e-15
+y04	yaml	pressure:\n  constants.gravitational_constant: 6.7e-11\n  constants: codata2022\n	ok 2	constants.gravitational_constant=6.7e-11 0;constants.speed_of_light=299792458 0
+y05	yaml	pressure:\n  constants:\n    set: codata2022\n    speed_of_light: 3e8\n	ok 2	constants.speed_of_light=3e8 0;constants.gravitational_constant=6.6743e-11 1.5e-15
+y06	yaml	other:\n  parameters: planck18\n  list:\n    - a\n    - b\npressure:\n  constants.speed_of_light: 3e8\n	ok 1	constants.speed_of_light=3e8 0
+y07	yaml	other:\n  h: 0.7\n	ok 0	constants.speed_of_light=299792458 0
+y08	yaml	---\n# a comment\n\npressure:   # the section\n  constants.speed_of_light: "3e8"  # quoted\n	ok 1	constants.speed_of_light=3e8 0
+y09	yaml	pressure:\r\n  constants.speed_of_light: '3e8'\r\n	ok 1	constants.speed_of_light=3e8 0
+y10	yaml	pressure:\n  constants.gravity: 1\n	error UnknownKey 2	
+y11	yaml	pressure:\n  constants: codata1900\n	error UnknownSet 2	
+y12	yaml	pressure:\n  constants.speed_of_light: fast\n	error BadNumber 2	
+y13	yaml	pressure:\n  constants.speed_of_light: nan\n	error BadNumber 2	
+y14	yaml	pressure:\n  constants.gravitational_constant_sd: -1\n	error NegativeStdDev 2	
+y15	yaml	pressure:\n  constants.speed_of_light: -5\n	error OutOfRange 2	
+y16	yaml	pressure:\n  constants.speed_of_light: 3e8\n  constants.speed_of_light: 3e8\n	error DuplicateKey 3	constants.speed_of_light=299792458 0
+y17	yaml	pressure:\n  constants.speed_of_light: 3e8\npressure:\n  constants.planck_constant: 1\n	error DuplicateSection 3	constants.speed_of_light=299792458 0
+y18	yaml	pressure:\n  constants:\n    - a\n	error NotSupported 3	
+y19	yaml	pressure: {constants: codata2022}\n	error NotSupported 1	
+y20	yaml	pressure:\n\tconstants.speed_of_light: 3e8\n	error BadSyntax 2	
+y21	yaml	pressure:\n  constants:\n    set:\n      deep: 1\n	error TooDeep 4	
+y22	yaml	pressure:\n  constants.speed_of_light: 3e8\n  constants.gravity: 1\n	error UnknownKey 3	constants.speed_of_light=299792458 0
+f01	yaml	pressure:\n  constants.gravitational_constant: 1/3\n	ok 1	constants.gravitational_constant=0.3333333333333333 0
+f02	yaml	pressure:\n  constants.speed_of_light: 600000000/2\n	ok 1	constants.speed_of_light=300000000 0
+f03	yaml	pressure:\n  constants.gravitational_constant: "2/3"\n	ok 1	constants.gravitational_constant=0.6666666666666666 0
+f04	yaml	pressure:\n  constants.gravitational_constant_sd: 1/8\n	ok 1	constants.gravitational_constant=6.6743e-11 0.125
+f05	yaml	pressure:\n  constants.speed_of_light: 1/0\n	error BadNumber 2	
+f06	yaml	pressure:\n  constants.speed_of_light: 1/-3\n	error BadNumber 2	
+f07	yaml	pressure:\n  constants.speed_of_light: 1.5/2\n	error BadNumber 2	
+f08	yaml	pressure:\n  constants.speed_of_light: 1/2/3\n	error BadNumber 2	
+f09	yaml	pressure:\n  constants.speed_of_light: 1 / 3\n	error BadNumber 2	
+f10	yaml	pressure:\n  constants.speed_of_light: 9007199254740993/1\n	error BadNumber 2	
+f11	yaml	pressure:\n  constants.speed_of_light: -1/3\n	error OutOfRange 2	

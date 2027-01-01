@@ -1,0 +1,7 @@
+function	case	option	inputs	output	value	gradient
+settings_get	gravitational_constant	codata2022	-	constants.gravitational_constant	6.67430e-11	0.00015e-11
+settings_get	speed_of_light	codata2022	-	constants.speed_of_light	299792458	0
+settings_get	planck_constant	codata2022	-	constants.planck_constant	6.62607015e-34	0
+settings_get	boltzmann_constant	codata2022	-	constants.boltzmann_constant	1.380649e-23	0
+settings_get	elementary_charge	codata2022	-	constants.elementary_charge	1.602176634e-19	0
+settings_get	stefan_boltzmann_constant	codata2022	-	constants.stefan_boltzmann_constant	5.6703744191844294e-08	0
