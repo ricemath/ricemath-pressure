@@ -189,9 +189,10 @@ public final class ReplayTest {
                 Check.that(Arrays.equals(out, before), name + ": null input preserves output");
             }
             Object[] negative = columns(rows, 1);
-            ((double[]) negative[1])[0] = -rows.getFirst()[1];
+            int positiveArgument = name.equals("pipeBendingStress") ? 4 : 1;
+            ((double[]) negative[positiveArgument])[0] = -rows.getFirst()[positiveArgument];
             invalid = Arrays.stream(rows.getFirst()).boxed().toArray();
-            invalid[1] = -rows.getFirst()[1];
+            invalid[positiveArgument] = -rows.getFirst()[positiveArgument];
             scalarError = invocationError(scalar, invalid);
             error = invocationError(batch, negative);
             Check.that(error.kind().equals(scalarError.kind()) && error.argument().equals(scalarError.argument())
