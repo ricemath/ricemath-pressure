@@ -191,6 +191,7 @@ def gen_batch(name, args):
     """One array per input, and an output array owned by the caller."""
     sig = ", ".join(f"double[] {arg_name(n)}" for n in [*args, "out"])
     names = ", ".join(arg_name(n) for n in args)
+    labels = ", ".join(f'"{n}"' for n in args)
     base = name.removesuffix("_batch")
     spec = read_spec(base)
     o = [f"    /** Batch form of {{@link #{lower_camel(base)}}}.",
@@ -201,7 +202,7 @@ def gen_batch(name, args):
     o += ["     * @param out the output array, which may also be an input array",
           "     * @throws PressureException for null arrays, unequal lengths, or invalid elements",
           "     */", f"    public static void {lower_camel(name)}({sig}) {{",
-          f'        Native.batch("{name}", new String[] {{{", ".join(chr(34) + n + chr(34) for n in args)}}},',
+          f'        Native.batch("{name}", new String[] {{{labels}}},',
           f"            new double[][] {{{names}}}, out);", "    }", ""]
     return o
 
