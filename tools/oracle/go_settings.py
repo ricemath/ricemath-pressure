@@ -38,9 +38,11 @@ def main() -> None:
         "yaml\tfingerprint\n" + yaml.replace("\n", "\\n") + f"\t{fingerprint}\n"
     )
     cases = ["id\tform\ttext\texpect\tchecks"]
-    for line in (ROOT / "spec/config_cases.tsv").read_text().splitlines():
-        if line and not line.startswith("#") and line.split("\t")[1] == "yaml":
-            cases.append(line)
+    cases.extend(
+        line + ("-" if line.endswith("\t") else "")
+        for line in (ROOT / "spec/config_cases.tsv").read_text().splitlines()
+        if line and not line.startswith("#") and line.split("\t")[1] == "yaml"
+    )
     (DATA / "go_settings_yaml.tsv").write_text("\n".join(cases) + "\n")
 
 

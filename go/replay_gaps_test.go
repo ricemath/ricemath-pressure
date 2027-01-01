@@ -146,7 +146,7 @@ func TestReplaySettingsYAML(t *testing.T) {
 					t.Fatal("error changed settings")
 				}
 			}
-			if c[4] != "" {
+			if c[4] != "-" {
 				for _, check := range strings.Split(c[4], ";") {
 					parts := strings.SplitN(check, "=", 2)
 					nums := strings.Fields(parts[1])

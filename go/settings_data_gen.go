@@ -14,23 +14,15 @@ var constantNames = [...]string{
 // SettingsDefault returns a fresh copy of the cited CODATA 2022 constants.
 func SettingsDefault() Settings {
 	return Settings{setKey: "codata2022", values: [6]Measured{
-		{Value: 6.67430e-11, StdDev: 0.00015e-11},
-		{Value: 299792458, StdDev: 0},
-		{Value: 6.62607015e-34, StdDev: 0},
-		{Value: 1.380649e-23, StdDev: 0},
-		{Value: 1.602176634e-19, StdDev: 0},
-		{Value: 5.6703744191844294e-08, StdDev: 0},
+		{Value: 6.67430e-11, StdDev: 0.00015e-11},  // CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: via spec/constants.tsv
+		{Value: 299792458, StdDev: 0},              // CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: via spec/constants.tsv
+		{Value: 6.62607015e-34, StdDev: 0},         // CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: via spec/constants.tsv
+		{Value: 1.380649e-23, StdDev: 0},           // CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: via spec/constants.tsv
+		{Value: 1.602176634e-19, StdDev: 0},        // CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: via spec/constants.tsv
+		{Value: 5.6703744191844294e-08, StdDev: 0}, // CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: via spec/constants.tsv
 	}}
 }
 
-var constantCitations = [...]string{
-	"CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: direct",
-	"CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: direct",
-	"CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: direct",
-	"CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: direct",
-	"CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: direct",
-	"CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: direct",
-}
 var settingsMetadata = [...]SettingInfo{
 	{Key: "constants", Unit: "", Citation: "spec/constants.tsv", Locator: "", Exact: false, Text: "The physical constants. Each constant is finite and above 0."},
 }

@@ -1,0 +1,39 @@
+# Go batch and settings parity
+
+Go now has the eight batch functions named in the C header: `CylinderPressureHoopBatch`,
+`CylinderThicknessHoopBatch`, `PipeBendingStressBatch`, `PipeDisplacementStressBatch`,
+`PipePressureThicknessBatch`, `PipePressureThicknessSimpleBatch`,
+`SaddleLongitudinalStressBatch` and `SaddleShearStressBatch`.
+Each takes one `[]float64` for each scalar input, then `out []float64`, and returns
+`(*ElementError, error)`. Unequal lengths write nothing; invalid elements become NaN.
+The first invalid element is reported while remaining elements continue.
+
+The settings signatures are:
+
+```go
+func SettingsDefault() Settings
+func SettingsGet(s Settings, key string) (Measured, error)
+func SettingsSet(s *Settings, key string, value Measured) error
+func SettingsSetFraction(s *Settings, key string, num, den int64) error
+func SettingsSetNamed(s *Settings, key, setKey string) error
+func SettingsValidate(s Settings) error
+func SettingsApplyYAML(s *Settings, text string) (int, error)
+func SettingsYAML(s Settings) string
+func SettingsFingerprint(s Settings) uint64
+func SettingsInfoCount() int
+func SettingsInfo(index int) (SettingInfo, error)
+```
+
+`go/replay_gaps_test.go` replays `tests/data/thickness.tsv` and `tests/data/piping.tsv`.
+Batch outputs match the scalar bits exactly and the oracle rows within the existing Go
+replay tolerance. It also tests empty slices, length mismatches, invalid elements and
+continued evaluation. The shared YAML cases are generated into
+`tests/data/go_settings_yaml.tsv` by `tools/oracle/go_settings.py`.
+Generated defaults, canonical YAML and the FNV-1a fingerprint match exactly.
+Fractions replay `tests/fixtures/exact_numbers.tsv` with exact binary64 bits.
+
+All 19 requested gaps are filled. No Rust formula or C header changed. Go uses scalar
+batch loops; SIMD and offset-overlapping output slices are outside this task.
+Settings are passed as values or pointers without global mutable defaults. The formulas
+currently use none of the physical constants. File and environment loaders are outside
+this task; the caller supplies YAML text.
