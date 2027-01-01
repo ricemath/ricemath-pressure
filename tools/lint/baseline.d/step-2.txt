@@ -1,1 +1,1 @@
-examples/blood_table.rs 1
+examples/blood_table.rs 6
