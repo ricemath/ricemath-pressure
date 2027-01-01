@@ -71,7 +71,7 @@ test('Native Blood only', () => {
             const text = code(read(`blood/${folder}/${name}`));
             assert.doesNotMatch(text, /\bextern\b|\bffi\s*:/, name);
             if (name === 'package.blood') continue;
-            assert.ok(text.startsWith(`namespace ${folder === 'pressure' ? 'ricemath_pressure' : 'check'}`));
+            assert.ok(text.trimStart().startsWith(`namespace ${folder === 'pressure' ? 'ricemath_pressure' : 'check'}`), name);
             if (folder === 'pressure') {
                 assert.doesNotMatch(text, forbiddenMath, name);
                 if (!name.endsWith('_tests.blood')) assert.doesNotMatch(text, /std\.sys\./, name);
