@@ -126,6 +126,42 @@ fn check_correlation<const N: usize>(c: &[[f64; N]; N]) -> Result<(), UncertainE
     Ok(())
 }
 
+fn variance<const N: usize>(w: &[f64; N], correlation: Option<&[[f64; N]; N]>) -> f64 {
+    let mut sum = 0.0;
+    let mut scale = 0.0_f64;
+    for i in 0..N {
+        scale = scale.max(w[i].abs());
+        for j in 0..N {
+            let r = match correlation {
+                Some(c) => c[i][j],
+                None => if i == j { 1.0 } else { 0.0 },
+            };
+            if w[i] != 0.0 && w[j] != 0.0 && r != 0.0 {
+                sum += w[i] * w[j] * r;
+            }
+        }
+    }
+    if sum.is_finite() {
+        sum
+    } else if scale.is_finite() {
+        let mut scaled = 0.0;
+        for i in 0..N {
+            for j in 0..N {
+                let r = match correlation {
+                    Some(c) => c[i][j],
+                    None => if i == j { 1.0 } else { 0.0 },
+                };
+                if w[i] != 0.0 && w[j] != 0.0 && r != 0.0 {
+                    scaled += (w[i] / scale) * (w[j] / scale) * r;
+                }
+            }
+        }
+        scale * scale * scaled
+    } else {
+        sum
+    }
+}
+
 /// The shared engine of the `_u` and `_propagate` forms (`spec/uncertainty.md` section 3).
 pub(crate) fn propagate<const N: usize, const M: usize>(
     names: &[&'static str; N],
@@ -174,22 +210,7 @@ pub(crate) fn propagate<const N: usize, const M: usize>(
         for i in 0..N {
             w[i] = ev.g[k][i] * std_devs[i];
         }
-        let mut var = 0.0;
-        for i in 0..N {
-            for j in 0..N {
-                let r = match correlation {
-                    Some(c) => c[i][j],
-                    None => {
-                        if i == j {
-                            1.0
-                        } else {
-                            0.0
-                        }
-                    }
-                };
-                var += w[i] * w[j] * r;
-            }
-        }
+        let var = variance(&w, correlation);
         let sd = libm::sqrt(var.max(0.0));
         out[k] = if sd.is_finite() {
             Ok(Uncertain {
