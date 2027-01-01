@@ -50,7 +50,7 @@ def tests(table: str) -> None:
             if name == "pow" and boundary_count <= index < boundary_count + 14 * 32:
                 keep = True
             if keep:
-                selected.append("(" + ", ".join("0x" + x for x in c[2:]) + ")")
+                selected.append("(" + ", ".join("0x" + x + "u64" for x in c[2:]) + ")")
         head += "    for row in [\n"
         for offset in range(0, len(selected), 4):
             head += "        " + ", ".join(selected[offset : offset + 4]) + ",\n"
