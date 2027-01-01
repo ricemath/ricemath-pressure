@@ -77,13 +77,26 @@ fn cases() -> Vec<(&'static str, f64, Option<f64>)> {
             .collect();
         if name.starts_with("log") {
             // Algorithm thresholds of log and log10: subnormal limit, sqrt(2) split, unity, infinity.
-            for hw in [0x0010_0000_u64, 0x000f_ffff, 0x3fe6_a09e, 0x3ff6_a09e, 0x3ff0_0000, 0x7ff0_0000] {
+            for hw in [
+                0x0010_0000_u64,
+                0x000f_ffff,
+                0x3fe6_a09e,
+                0x3ff6_a09e,
+                0x3ff0_0000,
+                0x7ff0_0000,
+            ] {
                 let bits = hw << 32;
                 for u in [bits - 1, bits, bits + 1, bits | 0xffff_ffff] {
                     inputs.push((f64::from_bits(u), None));
                 }
             }
-            for bits in [0x3ff0_0000_0000_0000_u64 - 1, 0x3ff0_0000_0000_0000 + 1, 0x3ff6_a09e_667f_3bcd, 0x3fe6_a09e_667f_3bcd, 0x4350_0000_0000_0000] {
+            for bits in [
+                0x3ff0_0000_0000_0000_u64 - 1,
+                0x3ff0_0000_0000_0000 + 1,
+                0x3ff6_a09e_667f_3bcd,
+                0x3fe6_a09e_667f_3bcd,
+                0x4350_0000_0000_0000,
+            ] {
                 inputs.push((f64::from_bits(bits), None));
             }
         }
