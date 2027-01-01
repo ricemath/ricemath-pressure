@@ -37,7 +37,7 @@ def fractions() -> list[tuple[int, int]]:
 def fixture_rows(name: str) -> list[list[float]]:
     """Read the batch test's existing fixture input columns."""
     rows = []
-    for fixture in ["piping", "thickness"]:
+    for fixture in ("piping", "thickness"):
         with (ROOT / f"tests/data/{fixture}.tsv").open() as file:
             for row in csv.reader(file, delimiter="\t"):
                 if row[0] == name.removesuffix("_batch"):
@@ -70,18 +70,18 @@ def batch_cases(name: str, size: int) -> list[tuple[list[list[float]], int]]:
             single = [[x] for x in baseline]
             single[k] = [extreme]
             cases.append((single, 1))
-        for found in [0, 4, 6]:
+        for found in (0, 4, 6):
             cols = [[x] * 5 for x in baseline]
             cols[k] = [baseline[k]] * found
             cases.append((cols, 5))
     cases.extend(
         ([[rows[i % len(rows)][k] for i in range(n)] for k in range(size)], n)
-        for n in [0, 1, 63, 64, 65, 200]
+        for n in (0, 1, 63, 64, 65, 200)
     )
     bad_arg = 4 if "bending" in name else 1
-    for value in [float("nan"), float("inf"), -float("inf"), -1.0 - abs(baseline[bad_arg])]:
+    for value in (float("nan"), float("inf"), -float("inf"), -1.0 - abs(baseline[bad_arg])):
         cols = [[x] * 200 for x in baseline]
-        for index in [0, 63, 64, 65, 199]:
+        for index in (0, 63, 64, 65, 199):
             cols[bad_arg][index] = value
         cases.append((cols, 200))
     cols = [[x] * 130 for x in baseline]
@@ -138,11 +138,11 @@ def seed_cases(rust: list[str], keys: list[str]) -> None:
         key = f"batch_kernel\t{index}"
         keys.append(key)
         rust.append(f'println!("{key}\\t{{}}", batch_kernel());')
-    for kind, field in [
+    for kind, field in (
         ("OutOfRange", "argument"),
         ("NotFinite", "argument"),
         ("BadSetting", "setting"),
-    ]:
+    ):
         key = f"{kind}\t0\tinput"
         keys.append(key)
         rust.append(f'println!("{key}\\t{{}}", Error::{kind} {{ {field}: "input" }});')
