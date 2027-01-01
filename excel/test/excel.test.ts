@@ -127,6 +127,7 @@ test("settings: default, set, yaml, describe; config cases of spec/config_cases.
   assert.ok((g[0]?.[0] as number) > 6e-11);
   assert.notEqual(S.settingsSet("constants.gravitational_constant", 6.7e-11, 1e-12), fp);
   assert.deepEqual(S.settingsGet("constants.gravitational_constant"), [[6.7e-11, 1e-12]]);
+  assert.equal(S.settingsValidate(), true);
   assert.ok(S.settingsYaml().startsWith("pressure:"));
   assert.ok(S.settingsDescribe().length > 0);
   assert.throws(() => S.settingsGet("nope"), (e: unknown) => e instanceof ExcelError && e.code === "#VALUE!");

@@ -1,0 +1,1 @@
+- Excel: SETTINGS_VALIDATE added; the 14 other functions of the language gap list have a row in docs/language-coverage.md (PRESS-LANGUAGE-GAPS-EXCEL-1).

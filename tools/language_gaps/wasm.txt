@@ -1,6 +1,0 @@
-# Functions of the C header that this language does not have yet. Write them; add no line.
-settings_fingerprint
-settings_set
-settings_set_fraction
-settings_set_named
-settings_validate
