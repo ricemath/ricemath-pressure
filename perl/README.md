@@ -585,6 +585,80 @@ Shear stress in Pa at a saddle: `v` in N, `r` and `t` in m.
 - Valid range: v finite, r, t > 0.
 - Result: one number.
 - With `std_dev`: yes.
+
+### `pipe_pressure_thickness_batch`
+
+- Inputs: p, d_o, s, each an array reference of the same length.
+- Units and range: as `pipe_pressure_thickness` above.
+- Result: an array reference of numbers, in input order; empty arrays give an empty array.
+- Errors: a Pressure::Error with `bad_index` (zero based) for a rejected row; unequal lengths are refused.
+- Options: none; inputs are plain numbers.
+
+### `pipe_pressure_thickness_simple_batch`
+
+- Inputs: p, d_o, s, each an array reference of the same length.
+- Units and range: as `pipe_pressure_thickness_simple` above.
+- Result: an array reference of numbers, in input order; empty arrays give an empty array.
+- Errors: a Pressure::Error with `bad_index` (zero based) for a rejected row; unequal lengths are refused.
+- Options: none; inputs are plain numbers.
+
+### `pipe_bending_stress_batch`
+
+- Inputs: m_in, m_out, i_in, i_out, z, each an array reference of the same length.
+- Units and range: as `pipe_bending_stress` above.
+- Result: an array reference of numbers, in input order; empty arrays give an empty array.
+- Errors: a Pressure::Error with `bad_index` (zero based) for a rejected row; unequal lengths are refused.
+- Options: none; inputs are plain numbers.
+
+### `pipe_displacement_stress_batch`
+
+- Inputs: s_a, s_b, s_t, each an array reference of the same length.
+- Units and range: as `pipe_displacement_stress` above.
+- Result: an array reference of numbers, in input order; empty arrays give an empty array.
+- Errors: a Pressure::Error with `bad_index` (zero based) for a rejected row; unequal lengths are refused.
+- Options: none; inputs are plain numbers.
+
+### `saddle_shear_stress_batch`
+
+- Inputs: v, r, t, each an array reference of the same length.
+- Units and range: as `saddle_shear_stress` above.
+- Result: an array reference of numbers, in input order; empty arrays give an empty array.
+- Errors: a Pressure::Error with `bad_index` (zero based) for a rejected row; unequal lengths are refused.
+- Options: none; inputs are plain numbers.
+
+### `saddle_longitudinal_stress_batch`
+
+- Inputs: m, r, t, k1, each an array reference of the same length.
+- Units and range: as `saddle_longitudinal_stress` above.
+- Result: an array reference of numbers, in input order; empty arrays give an empty array.
+- Errors: a Pressure::Error with `bad_index` (zero based) for a rejected row; unequal lengths are refused.
+- Options: none; inputs are plain numbers.
+
+### `cylinder_thickness_hoop_batch`
+
+- Inputs: p, r, s, e, each an array reference of the same length.
+- Units and range: as `cylinder_thickness_hoop` above.
+- Result: an array reference of numbers, in input order; empty arrays give an empty array.
+- Errors: a Pressure::Error with `bad_index` (zero based) for a rejected row; unequal lengths are refused.
+- Options: none; inputs are plain numbers.
+
+### `cylinder_pressure_hoop_batch`
+
+- Inputs: t, r, s, e, each an array reference of the same length.
+- Units and range: as `cylinder_pressure_hoop` above.
+- Result: an array reference of numbers, in input order; empty arrays give an empty array.
+- Errors: a Pressure::Error with `bad_index` (zero based) for a rejected row; unequal lengths are refused.
+- Options: none; inputs are plain numbers.
+
+### `settings_info_count`
+
+`settings_info_count()` gives the number of metadata entries in the C library.
+
+### `settings_info`
+
+`settings_info($index, $field)` gives one metadata field as text. The index is zero based.
+The field is `key`, `unit`, `citation`, `locator` or `text`, or its C integer value.
+An invalid index or field raises a Pressure::Error. These entries describe settings fields, not individual constants.
 <!-- functions:end -->
 
 ## Release notes

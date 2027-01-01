@@ -82,6 +82,13 @@ def read_funcs(text):
     return funcs, props
 
 
+def read_batches(text):
+    batches = {}
+    for name, params in re.findall(r"int32_t rm_pressure_(\w+_batch)\((.*?)\);", text):
+        batches[name] = re.findall(r"const double \*(\w+)", params)
+    return batches
+
+
 def read_settings():
     rows = []
     path = os.path.join(ROOT, "spec", "constants.tsv")
@@ -122,11 +129,20 @@ def generate():
         u = props.get(name)
         us = "undef" if u is None else "[" + ", ".join(q(x) for x in u) + "]"
         o.append(f"    {name} => {{ doc => {q(doc)}, args => [{al}], {outs}, uncertain => {us} }},")
+    o += [");", "", "our %BATCHES = ("]
+    for name, args in read_batches(text).items():
+        o.append(f"    {name} => [" + ", ".join(q(n) for n in args) + "],")
+    o += [");", "", "our %INFO_FIELDS = ("]
+    for name, value in re.findall(r"#define RM_PRESSURE_INFO_(\w+) (\d+)", text):
+        o.append(f"    {name.lower()} => {value},")
     o += [");", "", "# key, unit, citation of each setting of the default set (spec/constants.tsv)", "our @SETTINGS = ("]
     o += [f"    [{q(key)}, {q(unit)}, {q(cite)}]," for key, unit, cite in read_settings()]
     o += [");", ""]
     o += [f"sub {name} {{ return Math::RiceMath::Pressure::call_function( {q(name)}, @_ ); }}" for name in funcs]
-    o += ["", "our @NAMES = qw(" + " ".join(funcs) + ");", "", "1;", ""]
+    o += [f"sub {name} {{ return Math::RiceMath::Pressure::call_batch( {q(name)}, @_ ); }}" for name in read_batches(text)]
+    o += ["sub settings_info { return Math::RiceMath::Pressure::_settings_info(@_); }",
+          "sub settings_info_count { return Math::RiceMath::Pressure::_settings_info_count(@_); }"]
+    o += ["", "our @NAMES = qw(" + " ".join([*funcs, *read_batches(text), "settings_info", "settings_info_count"]) + ");", "", "1;", ""]
     return "\n".join(o)
 
 
@@ -157,6 +173,16 @@ def readme_functions():
         out.append(f"- Result: {result}.")
         out.append(f"- With `std_dev`: {'yes' if name in props else 'no'}.")
         out.append("")
+    for name, args in read_batches(text).items():
+        out += [f"### `{name}`", "", f"- Inputs: {', '.join(args)}, each an array reference of the same length.",
+                f"- Units and range: as `{name.removesuffix('_batch')}` above.",
+                "- Result: an array reference of numbers, in input order; empty arrays give an empty array.",
+                "- Errors: a Pressure::Error with `bad_index` (zero based) for a rejected row; unequal lengths are refused.",
+                "- Options: none; inputs are plain numbers.", ""]
+    out += ["### `settings_info_count`", "", "`settings_info_count()` gives the number of metadata entries in the C library.", "",
+            "### `settings_info`", "", "`settings_info($index, $field)` gives one metadata field as text. The index is zero based.",
+            "The field is `key`, `unit`, `citation`, `locator` or `text`, or its C integer value.",
+            "An invalid index or field raises a Pressure::Error. These entries describe settings fields, not individual constants.", ""]
     return "\n".join(out)
 
 

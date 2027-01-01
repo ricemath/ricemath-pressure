@@ -1,0 +1,1 @@
+- MATLAB: document the eight array calls that provide the C batch operations, replay their array shapes and errors, and add `settings_set_fraction` with scalar `int64` inputs and generated fraction replay tests.
