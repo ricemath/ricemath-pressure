@@ -1,0 +1,1 @@
+- Java: add the eight pressure batch methods with caller-owned output arrays, indexed element errors, and oracle replay tests.

@@ -566,7 +566,7 @@ Each function above is a subroutine of the Fortran module `ricemath_pressure` wi
 
 ## Java
 
-The Java package has each function of this page as a static method of `Pressure` in camel case, for example `lameHoopStress`. A `Measured` argument gives an uncertain result. See `java/README.md`.
+The Java package has each function of this page as a static method of `Pressure` in camel case, for example `lameHoopStress`. A `Measured` argument gives an uncertain result. Batch methods take one array per input and a final output array; see the eight `Batch` signatures in `java/README.md`. Invalid elements become `NaN`, and `PressureException.elementIndex()` identifies the first invalid element.
 
 ## C#
 

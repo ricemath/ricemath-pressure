@@ -114,6 +114,16 @@ deviations are independent unless you give a correlation matrix as the last argu
 square, with one row for each `Measured` argument. The warning is `null` or has a kind
 (`near_limit` or `outside_calibration`) and the name of the input.
 
+## Batch calls
+
+Each method ending in `Batch` takes one `double[]` per input and a final `double[] out`.
+All arrays must have the same length; empty arrays are accepted. The caller owns the output,
+which may also be an input array. Each valid result has the same bits as the scalar call.
+Invalid elements become `NaN`; valid elements are still written. After writing the results,
+the call throws `PressureException` for the first invalid element, with its zero-based
+`elementIndex()`. Other errors have `elementIndex() == -1`. Null arrays and unequal lengths
+throw before any output is changed.
+
 ## Settings
 
 A function that uses a constant of a paper takes an optional `Settings` argument. No function reads a
