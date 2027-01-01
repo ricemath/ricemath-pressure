@@ -123,13 +123,43 @@ func propagate(g, sd []float64, r [][]float64) (float64, error) {
 			case r != nil:
 				rij = r[i][j]
 			}
-			v += g[i] * g[j] * sd[i] * sd[j] * rij
+			if sd[i] != 0 && sd[j] != 0 && rij != 0 {
+				v += g[i] * g[j] * sd[i] * sd[j] * rij
+			}
 		}
 	}
-	if v < 0 {
-		v = 0
+	s := 0.0
+	if !math.IsNaN(v) && !math.IsInf(v, 0) {
+		if v > 0 {
+			s = math.Sqrt(v)
+		}
+	} else {
+		m := 0.0
+		for i := 0; i < n; i++ {
+			m = math.Max(m, math.Abs(g[i]*sd[i]))
+		}
+		if math.IsInf(m, 0) || math.IsNaN(m) {
+			return 0, &Error{Kind: KindUnavailable, Name: "the standard deviation is not finite"}
+		}
+		var scaled float64
+		for i := 0; i < n; i++ {
+			for j := 0; j < n; j++ {
+				rij := 0.0
+				switch {
+				case i == j:
+					rij = 1
+				case r != nil:
+					rij = r[i][j]
+				}
+				if g[i]*sd[i] != 0 && g[j]*sd[j] != 0 && rij != 0 {
+					scaled += ((g[i] * sd[i]) / m) * ((g[j] * sd[j]) / m) * rij
+				}
+			}
+		}
+		if scaled > 0 {
+			s = m * math.Sqrt(scaled)
+		}
 	}
-	s := math.Sqrt(v)
 	if math.IsNaN(s) || math.IsInf(s, 0) {
 		return 0, &Error{Kind: KindUnavailable, Name: "the standard deviation is not finite"}
 	}
