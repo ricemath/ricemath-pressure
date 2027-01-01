@@ -26,9 +26,9 @@ for my $row (@rows) {
     }
     my ($scale) = sort { $b <=> $a } map { abs } @numbers;
     my $label   = "$name $row->{case} $row->{output}";
-    my $batch = $name . '_batch';
+    my $batch   = $name . '_batch';
     if ( exists $Math::RiceMath::Pressure::Functions::BATCHES{$batch} ) {
-        my @arrays = map { [ $_, $_, $_ ] } @args;
+        my @arrays    = map { [ $_, $_, $_ ] } @args;
         my $got_batch = Math::RiceMath::Pressure->can($batch)->(@arrays);
         is( scalar @{$got_batch}, 3, "$label batch length" );
         for my $v ( @{$got_batch} ) {
@@ -36,8 +36,8 @@ for my $row (@rows) {
             is( pack( 'd', $v ), pack( 'd', Math::RiceMath::Pressure->can($name)->(@args) ), "$label batch scalar bits" );
         }
     }
-    my $got     = Math::RiceMath::Pressure->can($name)->(@args);
-    my $value   = ref $got ? $got->{ $row->{output} } : $got;
+    my $got   = Math::RiceMath::Pressure->can($name)->(@args);
+    my $value = ref $got ? $got->{ $row->{output} } : $got;
     ok( defined $value && close_to( $value, $row->{value}, 1e-12, $scale ), "$label value" ) or diag("got $value, want $row->{value}");
     next if !defined $spec->{uncertain} || @{ $row->{gradient} } != @numbers;
     my @sd  = map { abs($_) * 1e-3 } @numbers;
@@ -53,17 +53,18 @@ my %seen;
 for my $row ( reference_rows() ) {
     my $batch = $row->{function} . '_batch';
     next if !exists $Math::RiceMath::Pressure::Functions::BATCHES{$batch} || $seen{$batch}++;
-    my $call = Math::RiceMath::Pressure->can($batch);
+    my $call   = Math::RiceMath::Pressure->can($batch);
     my @arrays = map { [ $_ + 0, $_ + 0, $_ + 0 ] } @{ $row->{inputs} };
     my @before = map { [ @{$_} ] } @arrays;
     $call->(@arrays);
-    is( \@arrays, \@before, "$batch leaves input arrays unchanged" );
-    is( $call->( map { [] } @arrays ), [], "$batch empty arrays" );
+    is( \@arrays,                      \@before, "$batch leaves input arrays unchanged" );
+    is( $call->( map { [] } @arrays ), [],       "$batch empty arrays" );
     my @vary = map { [] } @arrays;
     my @want;
+
     for my $other ( reference_rows() ) {
         next if $other->{function} ne $row->{function};
-        push @want, Math::RiceMath::Pressure->can( $row->{function} )->( @{ $other->{inputs} } );
+        push @want,          Math::RiceMath::Pressure->can( $row->{function} )->( @{ $other->{inputs} } );
         push @{ $vary[$_] }, $other->{inputs}[$_] for 0 .. $#vary;
     }
     is( [ map { pack 'd', $_ } @{ $call->(@vary) } ], [ map { pack 'd', $_ } @want ], "$batch varied rows keep order and bits" );
@@ -78,9 +79,9 @@ for my $row ( reference_rows() ) {
     $arrays[0][1] = 'nan';
     $err = eval { $call->(@arrays); 1 } ? undef : $@;
     isa_ok( $err, ['Math::RiceMath::Pressure::Error'], "$batch rejected row error" );
-    is( $err->kind, 'NotFinite', "$batch rejected row kind" );
-    is( $err->bad_index, 1, "$batch first failing index" );
-    is( $err->argument, $Math::RiceMath::Pressure::Functions::BATCHES{$batch}[0], "$batch rejected argument" );
+    is( $err->kind,      'NotFinite',                                              "$batch rejected row kind" );
+    is( $err->bad_index, 1,                                                        "$batch first failing index" );
+    is( $err->argument,  $Math::RiceMath::Pressure::Functions::BATCHES{$batch}[0], "$batch rejected argument" );
 }
 is( [ sort keys %seen ], [ sort keys %Math::RiceMath::Pressure::Functions::BATCHES ], 'every batch has oracle replay and edge tests' );
 done_testing;

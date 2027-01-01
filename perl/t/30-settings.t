@@ -91,6 +91,7 @@ is( $table->{'constants.speed_of_light'}{source}, 'default', 'describe: source' 
 set_default_settings($s);
 is( default_settings(),                                                 $s,    'set the default' );
 is( lame_radial_stress( 50e6, 0, 0.05, 0.1, 0.05, { settings => $s } ), -50e6, 'a call with settings' );
+
 # Metadata is replayed from the settings specification, not the constants description.
 if ( -d repo_file('spec') ) {
     my ( $heading, @rows ) = read_lines( repo_file( 'spec', 'settings.tsv' ) );
@@ -104,8 +105,8 @@ if ( -d repo_file('spec') ) {
             my $want = $row{$field};
             $want = q{} if $want eq '-';
             is( settings_info( $index, $field ), $want, "metadata $index $field from specification" );
-            is( settings_info( $index, $Math::RiceMath::Pressure::Functions::INFO_FIELDS{$field} ), $want,
-                "metadata $index numeric $field" );
+            is( settings_info( $index, $Math::RiceMath::Pressure::Functions::INFO_FIELDS{$field} ),
+                $want, "metadata $index numeric $field" );
         }
     }
 }

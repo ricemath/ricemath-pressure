@@ -15,7 +15,9 @@ for my $name (@names) {
     my $spec = $Math::RiceMath::Pressure::Functions::FUNCTIONS{$name};
     is( defined $spec->{uncertain} ? 1 : 0, $header->{$name}{propagate}, "$name: uncertain form matches the header" );
 }
-my @extra = grep { !exists $header->{$_} && !exists $Math::RiceMath::Pressure::Functions::BATCHES{$_} && $_ !~ /\Asettings_info(?:_count)?\z/ } Math::RiceMath::Pressure::function_names();
+my @extra =
+    grep { !exists $header->{$_} && !exists $Math::RiceMath::Pressure::Functions::BATCHES{$_} && $_ !~ /\Asettings_info(?:_count)?\z/ }
+    Math::RiceMath::Pressure::function_names();
 is( \@extra, [], 'each wrapper has a function in the header' );
 my @propagate = grep { $header->{$_}{propagate} } @names;
 ok( scalar @propagate, 'the C header has uncertain forms' );

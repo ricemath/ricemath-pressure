@@ -32,11 +32,11 @@ my %KIND_BY_CODE = (
 sub new {
     my ( $class, %arg ) = @_;
     my $self = {
-        kind     => $arg{kind}     // 'Internal',
-        argument => $arg{argument} // q{},
-        reason   => $arg{reason}   // q{},
-        line     => $arg{line}     // 0,
-        path     => $arg{path},
+        kind      => $arg{kind}     // 'Internal',
+        argument  => $arg{argument} // q{},
+        reason    => $arg{reason}   // q{},
+        line      => $arg{line}     // 0,
+        path      => $arg{path},
         bad_index => $arg{bad_index},
     };
     return bless $self, $class;
@@ -53,11 +53,11 @@ sub throw {
     die $class->new(@arg);
 }
 
-sub kind     { return $_[0]{kind} }
-sub argument { return $_[0]{argument} }
-sub reason   { return $_[0]{reason} }
-sub line     { return $_[0]{line} }
-sub path     { return $_[0]{path} }
+sub kind      { return $_[0]{kind} }
+sub argument  { return $_[0]{argument} }
+sub reason    { return $_[0]{reason} }
+sub line      { return $_[0]{line} }
+sub path      { return $_[0]{path} }
 sub bad_index { return $_[0]{bad_index} }
 
 sub message {
