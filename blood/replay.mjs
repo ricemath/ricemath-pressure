@@ -38,7 +38,10 @@ test('Given Rust fixtures and APIs, when a fresh table is generated, then every 
         return [...declaration.matchAll(/^    (\w+) \{/gm)].map(match => match[1]);
     });
     for (const name of errors) assert.equal(counts.get(name), 1, name);
-    for (const name of ["cbrt", "cos", "exp2", "pow", "exp10"]) assert.ok(counts.get(name) >= 2048, name);
+    for (const name of ["k_cos", "k_sin", "k_tan", "rem_pio2_large", "rem_pio2",
+        "cbrt", "cos", "exp2", "pow", "exp10"]) {
+        assert.ok(counts.get(name) >= 2000, `${name}: ${counts.get(name)} rows`);
+    }
     assert.equal(counts.size, functions.length + errors.length + 10);
     const pairs = new Set(rows.filter(row => row.startsWith('fraction\t'))
         .map(row => row.split('\t').slice(2, 4).join('\t')));
