@@ -162,6 +162,51 @@ final class Native {
         }
     }
 
+    /** Validate all lengths before writing; copy inputs so the output may alias any input. */
+    static void batch(String name, String[] names, double[][] inputs, double[] out) {
+        if (out == null) {
+            throw PressureException.fromStatus(100, "out", "null array", 0);
+        }
+        int n = out.length;
+        for (int i = 0; i < inputs.length; i++) {
+            if (inputs[i] == null) {
+                throw PressureException.fromStatus(100, names[i], "null array", 0);
+            }
+            if (inputs[i].length != n) {
+                throw PressureException.fromStatus(13, names[i], "array length differs from output length", 0);
+            }
+        }
+        if (n == 0) {
+            return;
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            Object[] args = new Object[inputs.length + 4];
+            for (int i = 0; i < inputs.length; i++) {
+                args[i] = arena.allocateFrom(ValueLayout.JAVA_DOUBLE, inputs[i]);
+            }
+            MemoryLayout sizeT = Linker.nativeLinker().canonicalLayouts().get("size_t");
+            MemorySegment values = arena.allocate(8L * n, 8);
+            MemorySegment badIndex = arena.allocate(sizeT);
+            MemorySegment detail = arena.allocate(DETAIL, 8);
+            // The ABI of size_t follows the native pointer width, including 32-bit hosts.
+            if (sizeT.byteSize() == Long.BYTES) {
+                args[inputs.length] = (long) n;
+            } else {
+                args[inputs.length] = n;
+            }
+            args[inputs.length + 1] = values;
+            args[inputs.length + 2] = badIndex;
+            args[inputs.length + 3] = detail;
+            int status = call(name, args);
+            MemorySegment.copy(values, ValueLayout.JAVA_DOUBLE, 0, out, 0, n);
+            if (status != 0) {
+                int index = sizeT.byteSize() == Long.BYTES ? (int) badIndex.get(ValueLayout.JAVA_LONG, 0)
+                    : badIndex.get(ValueLayout.JAVA_INT, 0);
+                throw PressureException.batchStatus(status, text(detail, 4, 48), text(detail, 52, 64), index);
+            }
+        }
+    }
+
     /** Layout: d for a double, i for an int32. Returns each field as a double. */
     static double[] record(String name, String layout, Object... args) {
         try (Arena arena = Arena.ofConfined()) {

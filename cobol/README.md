@@ -267,6 +267,8 @@ result and `PRESSURE-DETAIL`.
 - Version 0.1.0: first COBOL package. It has the plain, `_u` and `_propagate` calls and the settings calls.
   The tests are `cobol/tests/test_*.cob`.
 
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-pressure/blob/main/docs/guide/numbers-with-an-uncertainty.md) for adjacent plain and uncertain wall calculations.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

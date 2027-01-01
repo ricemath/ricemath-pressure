@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+mkdir -p target/language-gate-tools/bin
+for name in bash dirname readlink; do
+    ln -sf "$(command -v "$name")" "target/language-gate-tools/bin/$name"
+done
+path="$PWD/target/language-gate-tools/bin"
+
+for entry in "kotlin/gate.sh kotlinc" "php/gate.sh php" "swift/gate.sh swift" "vb/gate.sh dotnet"; do
+    script=${entry% *}
+    tool=${entry##* }
+    set +e
+    output=$(PATH="$path" bash "$script" 2>&1)
+    status=$?
+    set -e
+    if [ "$status" -ne 1 ] || ! printf '%s\n' "$output" | grep -Fxq "MISSING TOOL: $tool"; then
+        echo "language gate tool check failed: $script (status $status)" >&2
+        echo "$output" >&2
+        exit 1
+    fi
+done
+
+if grep -n 'S[K]IPPED' kotlin/gate.sh php/gate.sh swift/gate.sh vb/gate.sh; then
+    echo "language gate script contains a skipped-tool check" >&2
+    exit 1
+fi
+
+echo "Language gate missing-tool checks: ok"

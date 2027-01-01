@@ -16,11 +16,16 @@ public final class CoverageTest {
     public static void main(String[] argv) {
         Set<String> plain = new TreeSet<>();
         Set<String> uncertain = new TreeSet<>();
+        Set<String> batches = new TreeSet<>();
         Pattern p = Pattern.compile("^int32_t rm_pressure_(\\w+)\\(", Pattern.MULTILINE);
         Matcher m = p.matcher(String.join("\n", Check.lines("capi/include/ricemath_pressure.h")));
         while (m.find()) {
             String n = m.group(1);
-            if (n.startsWith("settings_") || n.endsWith("_u") || n.endsWith("_batch")) {
+            if (n.endsWith("_batch")) {
+                batches.add(n);
+                continue;
+            }
+            if (n.startsWith("settings_") || n.endsWith("_u")) {
                 continue;
             }
             if (n.endsWith("_propagate")) {
@@ -53,6 +58,23 @@ public final class CoverageTest {
             Check.that(uncertain.contains(name) == hasCorrelation, name + ": correlation form differs from the header");
             checked++;
         }
+        for (String name : batches) {
+            Method scalar = ReplayTest.find(ReplayTest.camel(name.substring(0, name.length() - 6)));
+            Check.that(scalar != null, name + ": scalar missing");
+            if (scalar == null) {
+                continue;
+            }
+            Class<?>[] types = new Class<?>[scalar.getParameterCount() + 1];
+            java.util.Arrays.fill(types, double[].class);
+            try {
+                Method batch = Pressure.class.getMethod(ReplayTest.camel(name), types);
+                Check.that(batch.getReturnType() == void.class, name + ": caller supplies output");
+            } catch (NoSuchMethodException e) {
+                Check.fail(name + ": batch missing");
+            }
+            checked++;
+        }
+        Check.that(batches.size() == 8, "expected eight header batch calls");
         for (String name : uncertain) {
             Check.that(plain.contains(name), name + ": uncertain form without plain function");
         }

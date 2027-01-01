@@ -19,6 +19,23 @@ def _fail(message: str) -> NoReturn:
     raise SystemExit(error)
 
 
+def run_program(args: list[str], cwd: pathlib.Path, env: dict[str, str]) -> str:
+    """Run a repository example or compiler without a shell, with a bounded duration."""
+    result = subprocess.run(
+        ["/usr/bin/nice", "-n", "10", *args],
+        cwd=cwd,
+        env=env,
+        text=True,
+        capture_output=True,
+        check=False,
+        timeout=55,
+    )
+    if result.returncode:
+        message = f"{args[0]} failed:\n{result.stdout}\n{result.stderr}"
+        raise RuntimeError(message)
+    return result.stdout
+
+
 def main() -> None:
     """Run each paired example and compare its output."""
     if not PAGE.is_file():
@@ -56,17 +73,24 @@ def main() -> None:
             # The repository page is the reviewed source of these runnable examples.
             rust_run = subprocess.run(
                 [cargo, "run", "--offline", "--quiet", "--manifest-path", str(work / "Cargo.toml")],
-                cwd=ROOT, env=env, text=True, capture_output=True, check=False,
+                cwd=ROOT,
+                env=env,
+                text=True,
+                capture_output=True,
+                check=False,
             )
             if rust_run.returncode:
                 _fail(f"Rust example {number} failed:\n{rust_run.stderr}")
             python_source = (
-                f"import sys; sys.path.insert(0, {str(ROOT / 'python')!r}); "
-                f"exec({python!r})"
+                f"import sys; sys.path.insert(0, {str(ROOT / 'python')!r}); exec({python!r})"
             )
             python_run = subprocess.run(
-                [sys.executable, "-I", "-c", python_source], cwd=folder, env=env,
-                text=True, capture_output=True, check=False,
+                [sys.executable, "-I", "-c", python_source],
+                cwd=folder,
+                env=env,
+                text=True,
+                capture_output=True,
+                check=False,
             )
             if python_run.returncode:
                 _fail(f"Python example {number} failed:\n{python_run.stderr}")

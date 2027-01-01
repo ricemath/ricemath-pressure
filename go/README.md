@@ -149,6 +149,8 @@ Each batch result has the same bits as its scalar call and uses the same SI unit
 
 - The modules `cylinder`, `external`, `limit`, `piping` and `thickness` are complete.
 
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-pressure/blob/main/docs/guide/numbers-with-an-uncertainty.md) for adjacent plain and uncertain wall calculations.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

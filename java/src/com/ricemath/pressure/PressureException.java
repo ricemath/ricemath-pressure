@@ -23,6 +23,9 @@ public final class PressureException extends IllegalArgumentException {
     /** The line. */
     private final int line;
 
+    /** The first invalid batch element, or -1. */
+    private final int elementIndex;
+
     /**
      * Makes an error.
      *
@@ -32,12 +35,17 @@ public final class PressureException extends IllegalArgumentException {
      * @param line the line of a config text, or 0
      */
     public PressureException(String kind, String argument, String reason, int line) {
+        this(kind, argument, reason, line, -1);
+    }
+
+    private PressureException(String kind, String argument, String reason, int line, int elementIndex) {
         super(kind + (argument.isEmpty() ? "" : " (" + argument + ")") + (reason.isEmpty() ? "" : ": " + reason)
             + (line > 0 ? " at line " + line : ""));
         this.kind = kind;
         this.argument = argument;
         this.reason = reason;
         this.line = line;
+        this.elementIndex = elementIndex;
     }
 
     /**
@@ -51,6 +59,17 @@ public final class PressureException extends IllegalArgumentException {
      */
     public static PressureException fromStatus(int status, String argument, String reason, int line) {
         return new PressureException(KINDS.getOrDefault(status, "Status" + status), argument, reason, line);
+    }
+
+    static PressureException batchStatus(int status, String argument, String reason, int index) {
+        return new PressureException(KINDS.getOrDefault(status, "Status" + status), argument, reason, 0, index);
+    }
+
+    /** The first invalid element of a batch, or -1 for other errors.
+     * @return the zero-based element index, or -1
+     */
+    public int elementIndex() {
+        return elementIndex;
     }
 
     /**

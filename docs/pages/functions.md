@@ -2,6 +2,8 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-pressure/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-pressure/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-pressure/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-pressure/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-pressure/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-pressure/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-pressure/blob/main/perl/README.md) | [Java](https://github.com/ricemath/ricemath-pressure/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-pressure/blob/main/ada/README.md) | [Kotlin](https://github.com/ricemath/ricemath-pressure/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-pressure/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-pressure/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-pressure/blob/main/matlab/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-pressure/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-pressure/blob/main/excel/README.md) | [PHP](https://github.com/ricemath/ricemath-pressure/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-pressure/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-pressure/blob/main/vb/README.md)
 
+See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md) for plain and measured calls.
+
 ## In plain words
 
 This library helps you find wall thickness and [stress](https://en.wikipedia.org/wiki/Stress_(mechanics)) in a [pressure vessel](https://en.wikipedia.org/wiki/Pressure_vessel) or pipe. It also estimates [collapse](https://en.wikipedia.org/wiki/Buckling) under outside pressure and carries input [uncertainty](https://en.wikipedia.org/wiki/Measurement_uncertainty) through a calculation.
@@ -566,7 +568,7 @@ Each function above is a subroutine of the Fortran module `ricemath_pressure` wi
 
 ## Java
 
-The Java package has each function of this page as a static method of `Pressure` in camel case, for example `lameHoopStress`. A `Measured` argument gives an uncertain result. See `java/README.md`.
+The Java package has each function of this page as a static method of `Pressure` in camel case, for example `lameHoopStress`. A `Measured` argument gives an uncertain result. Batch methods take one array per input and a final output array; see the eight `Batch` signatures in `java/README.md`. Invalid elements become `NaN`, and `PressureException.elementIndex()` identifies the first invalid element.
 
 ## C#
 

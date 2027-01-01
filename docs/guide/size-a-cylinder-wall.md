@@ -62,5 +62,5 @@ These calculations do not establish compliance with a vessel or piping code.
 ## Related
 
 [Function and range](../../spec/functions/cylinder_thickness_hoop.yaml).
-[Pipe wall](size-a-pipe-wall.md). [Uncertain inputs](use-numbers-with-uncertainty.md).
+[Pipe wall](size-a-pipe-wall.md). [Uncertain inputs](numbers-with-an-uncertainty.md).
 [Choose another task](index.md). [Settings](../pages/settings.md).

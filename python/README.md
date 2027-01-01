@@ -193,6 +193,8 @@ The same functions are in Excel as the add-in `excel-xll/` (names `PRESSURE_<FUN
 
 - 0.1.0: first version. All functions of the C library, the forms with an uncertainty, the array calls and the settings. No release on PyPI yet.
 
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-pressure/blob/main/docs/guide/numbers-with-an-uncertainty.md) for adjacent plain and uncertain wall calculations.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

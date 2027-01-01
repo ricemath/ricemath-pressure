@@ -253,6 +253,8 @@ The tests also need AUnit.
 
 To run the tests, run `sh gate.sh` in the folder `ada/`. The last line of the output has no error when all tests pass.
 
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-pressure/blob/main/docs/guide/numbers-with-an-uncertainty.md) for adjacent plain and uncertain wall calculations.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
