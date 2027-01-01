@@ -123,7 +123,7 @@ pub fn main() fails { ReplayError, std.sys.IoError, std.Malformed } {
             if args.len() != 1 { fail .Invalid }
             std.sys.Fs.read_text(args[0])?
         }
-        let result = match input {
+        let result: Result<u64, ReplayError> = match input {
             .Some(text) => try compare(text),
             .None => .Err(ReplayError.Invalid),
         }
