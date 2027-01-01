@@ -1,0 +1,1 @@
+- Add the canonical numbers-with-an-uncertainty guide, with plain and measured calls, first-order limits and settings explanations.

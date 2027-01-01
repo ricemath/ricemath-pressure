@@ -828,6 +828,8 @@ The calls on arrays are @@BATCH@@.
 - First version of the Fortran module: all functions of the C header, the forms for numbers with an uncertainty,
   the calls on arrays and the settings. The module is not in a package registry; build it from the source folder.
 
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-pressure/blob/main/docs/guide/numbers-with-an-uncertainty.md) for adjacent plain and uncertain wall calculations.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

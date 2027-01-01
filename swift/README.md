@@ -164,6 +164,8 @@ settings calls of the C library are not in this release.
   uncertain forms and the bulk calls. The settings calls and the parts for iPhone and Mac are not in
   this release.
 
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-pressure/blob/main/docs/guide/numbers-with-an-uncertainty.md) for adjacent plain and uncertain wall calculations.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

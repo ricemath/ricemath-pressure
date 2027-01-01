@@ -178,6 +178,8 @@ Version 0.1.0: the first form of the add-in. It has the plain function of each m
 function that has one in the C library, and the settings functions. Not yet in this add-in: the forms with a
 correlation matrix (`_propagate`), and option names as text (use the option numbers).
 
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-pressure/blob/main/docs/guide/numbers-with-an-uncertainty.md) for adjacent plain and uncertain wall calculations.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

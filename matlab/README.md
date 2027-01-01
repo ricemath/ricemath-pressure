@@ -159,6 +159,8 @@ A variable name is the key in capitals, with `__` for each dot, for example
 
 - First version: all functions of the C library, the forms with uncertainty, the settings calls and this page.
 
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-pressure/blob/main/docs/guide/numbers-with-an-uncertainty.md) for adjacent plain and uncertain wall calculations.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

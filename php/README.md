@@ -176,6 +176,8 @@ results. There is no `float` form: the table has the plain, uncertain and bulk f
 - 0.1.0: first version. The formulas of the C header, the uncertain forms, the bulk calls and the
   errors. The settings block of the C library is not in this version.
 
+See [numbers with an uncertainty](https://github.com/ricemath/ricemath-pressure/blob/main/docs/guide/numbers-with-an-uncertainty.md) for adjacent plain and uncertain wall calculations.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
