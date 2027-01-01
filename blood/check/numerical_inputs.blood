@@ -1,0 +1,72 @@
+namespace check
+
+// Input identities only, generated independently of Rust's expected results.
+@overflow(wrap)
+priv fn numerical_inputs() -> Vec<(str, f64, Option<f64>)> {
+    let boundary: Vec<f64> = []
+    for u in [0u64, 0x8000000000000000, 1, 0x8000000000000001,
+        0x000fffffffffffff, 0x0010000000000000, 0x7fefffffffffffff, 0xffefffffffffffff,
+        0x7ff0000000000000, 0xfff0000000000000, 0x7ff8000000000000, 0xfff8000000000000,
+        0x7ff0000000000001, 0xfff0000000000001] { boundary.push(std.f64.from_bits(u)) }
+    for hw in [0x3fe921fbu64, 0x3e46a09e, 0x3c900000, 0x408ff000,
+        0x40900000, 0x4090cc00, 0x3ff00000, 0x3fe00000, 0x41e00000,
+        0x43f00000, 0x43400000, 0x3ff3988e, 0x3ffbb67a, 0x3fefffff] {
+        let bits = hw << 32
+        for u in [bits - 1, bits, bits + 1, bits | 0xffffffff] {
+            boundary.push(std.f64.from_bits(u))
+            boundary.push(-std.f64.from_bits(u))
+        }
+    }
+    for x in [-1075.0f64, -1074.0, -1022.0, 1022.0, 1024.0, -16.0, 16.0, -15.0, 15.0,
+        52.0, -3.0 / 256.0] {
+        for bits in [x.to_bits() - 1, x.to_bits(), x.to_bits() + 1] { boundary.push(std.f64.from_bits(bits)) }
+    }
+    for bits in [0x4009b78223aa307cu64, 0x401a202bfc89ddff, 0xf7f792b28f600000] {
+        boundary.push(std.f64.from_bits(bits))
+    }
+    let out: Vec<(str, f64, Option<f64>)> = []
+    for name in ["cbrt", "cos", "exp2", "pow", "exp10"] {
+        for x in boundary {
+            let y: Option<f64> = if name == "pow" { .Some(1.25) } else { .None }
+            out.push((name.clone(), x, y))
+        }
+        if name == "pow" {
+            for x in boundary {
+                for y in [0.0f64, -0.0, 1.0, -1.0, 2.0, -2.0, 3.0, -3.0, 0.5,
+                    -0.5, 1.25, std.f64.from_bits(0x7ff0000000000000),
+                    std.f64.from_bits(0xfff0000000000000), std.f64.from_bits(0x7ff8000000000000),
+                    2147483648.0, 18446744073709551616.0] {
+                    out.push((name.clone(), x, .Some(y)))
+                    out.push((name.clone(), y, .Some(x)))
+                }
+            }
+        }
+        let state: u64 = 0x9e3779b97f4a7c15
+        for k in 0..2048 {
+            state = state * 6364136223846793005 + 1442695040888963407
+            let unit = std.f64.from_bits(0x3ff0000000000000 | (state >> 12)) - 1.0
+            let x = if name == "cbrt" || name == "cos" || k % 4 == 0 { std.f64.from_bits(state) }
+                else if name == "exp2" { unit * 2200.0 - 1100.0 }
+                else if name == "exp10" { unit * 660.0 - 330.0 }
+                else { unit * 20.0 - 10.0 }
+            let y: Option<f64> = if name == "pow" { .Some(unit * 2200.0 - 1100.0) } else { .None }
+            out.push((name.clone(), x, y))
+        }
+    }
+    out
+}
+
+priv fn math_keys() -> Vec<str> {
+    let keys: Vec<str> = []
+    let last = ""
+    let id: u64 = 0
+    for row in numerical_inputs() {
+        if row.0 != last { id = 0
+            last = row.0.clone() }
+        let key = "${row.0}\t$id\t${hex(row.1.to_bits())}"
+        if row.2 is .Some(y) { key.push("\t${hex(y.to_bits())}") }
+        keys.push(key)
+        id += 1
+    }
+    keys
+}

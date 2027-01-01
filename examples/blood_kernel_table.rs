@@ -69,7 +69,7 @@ fn specials() -> Vec<f64> {
     v
 }
 
-fn main() {
+pub(crate) fn main() {
     let seq = sequence(2000);
     // k_cos / k_sin / k_tan: x in [-pi/4, pi/4], tail y tiny.
     let kin: Vec<(f64, f64)> = specials()

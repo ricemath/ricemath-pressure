@@ -1,7 +1,7 @@
 namespace check
 
-@derive(Copy, Eq, Show)
-priv enum ReplayError { Invalid }
+@derive(Eq, Show)
+priv enum ReplayError { Invalid, Mismatch { input: str, expected: str, actual: str } }
 
 priv fn decimal(s: str) -> u64 fails { ReplayError } {
     let n: Option<u64> = try std.num.parse_u64(s)
@@ -95,6 +95,7 @@ priv fn replay(c: Vec<str>) -> str fails { ReplayError } {
             }
             e.message()
         },
+        "cbrt" | "cos" | "exp2" | "pow" | "exp10" | "k_cos" | "k_sin" | "k_tan" | "rem_pio2" | "rem_pio2_large" => replay_math(c)?,
         _ => replay_batch(c)?,
     }
 }
@@ -102,14 +103,19 @@ priv fn replay(c: Vec<str>) -> str fails { ReplayError } {
 // Replay invocation: target/blood/replay target/blood/table.tsv
 // The input identity inventory is generated from source inputs, never a previous table.
 priv fn compare(text: str) -> u64 fails { ReplayError } {
-    let expected = expected_keys()
+    let expected = Set.new<str>()
+    for key in expected_keys() { expected.insert(key.clone()) }
+    for key in math_keys() { expected.insert(key.clone()) }
+    for key in kernel_keys() { expected.insert(key.clone()) }
     let seen = Set.new<str>()
     for line in text.lines() {
         let c = line.split("\t")
         if c.len() < 3 { fail .Invalid }
         let key = std.text.join(c.slice(0, c.len() - 1), "\t")
-        if !expected.contains(key) || !seen.insert(key.clone()) { fail .Invalid }
-        if replay(c)? != c[c.len() - 1] { fail .Invalid }
+        if !expected.contains(key) { fail .Mismatch { input: key.clone(), expected: "registered input identity", actual: "unknown identity" } }
+        if !seen.insert(key.clone()) { fail .Invalid }
+        let actual = replay(c)?
+        if actual != c[c.len() - 1] { fail .Mismatch { input: key.clone(), expected: c[c.len() - 1].clone(), actual } }
     }
     if seen.len() != expected.len() { fail .Invalid }
     seen.len()
@@ -129,7 +135,10 @@ pub fn main() fails { ReplayError, std.sys.IoError } {
         }
         match result {
             .Ok(count) => std.sys.Stdio.write_out("Compared $count lines\n")?,
-            .Err(_) => {
+            .Err(e) => {
+                if e is .Mismatch { input, expected, actual } {
+                    std.sys.Stdio.write_out("First mismatch: $input expected=$expected actual=$actual\n")?
+                }
                 std.sys.Stdio.write_out("ERROR: the Blood functions and the table differ or have invalid case coverage\n")?
                 fail .Invalid
             },

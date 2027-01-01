@@ -1,7 +1,7 @@
 step "Blood native packages: policy, fresh tests, lint and bit replay"
 command -v blood >/dev/null 2>&1 || { echo "ERROR: the tool blood is missing"; exit 1; }
 node blood/policy.mjs prepare
-node --test blood/contracts.mjs blood/gate.test.mjs
+node --test blood/contracts.mjs blood/gate.test.mjs blood/numerical.test.mjs
 nice -n 10 cargo run --offline --locked --quiet -j 2 --example blood_table > target/blood/table.tsv
 
 # Each compiler operation gets a new work copy with no .blood directory.
