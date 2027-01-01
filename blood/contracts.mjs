@@ -35,6 +35,15 @@ test('Native module interfaces', () => {
             assert.ok(match, name);
             const names = text => [...text.matchAll(/\b(\w+)\s*:/g)].map(m => m[1]);
             assert.deepEqual(names(match[1]), names(args), name);
+            // The foundation has no precision-generic Rust entry points.
+            const parameters = [...match[1].matchAll(/\b(\w+)\s*:\s*(\[f64\]|i64)/g)];
+            assert.deepEqual(parameters.map(m => m[1]), names(args), name);
+            if (name.endsWith('_batch')) {
+                assert.match(blood, new RegExp(`pub fn ${name}\\([^)]*\\) -> Option<ElementError> fails \\{ BatchError \\}`));
+                const body = blood.split(`pub fn ${name}(`)[1].split('pub fn ')[0];
+                const lengths = [...body.matchAll(/check_len\("(\w+)"/g)].map(m => m[1]);
+                assert.deepEqual(lengths, names(args).filter(n => n !== 'out'), name);
+            }
         }
         assert.equal(signatures.length, module === 'exact' ? 1 : 9);
     }
@@ -69,4 +78,29 @@ test('Compiler fault record', () => {
         'architecture', 'Expected output', 'actual output', 'Workaround', 'experiments', 'sizes']) {
         assert.ok(reports.includes(part), part);
     }
+});
+
+// Coverage inventory complements the actual clean native test run in test.sh.
+test('Native module cases', () => {
+    const tests = readdirSync(root + 'blood/pressure')
+        .filter(name => name.endsWith('_tests.blood'))
+        .map(name => read(`blood/pressure/${name}`)).join('\n');
+    for (const module of ['exact', 'batch']) {
+        const rust = read(`src/${module}.rs`);
+        for (const [, name] of rust.matchAll(/pub (?:const )?fn (\w+)\(/g)) {
+            assert.match(tests, new RegExp(`\\b${name}\\(`), name);
+        }
+    }
+    assert.match(tests, /sqrt libm bit replay including subnormals and exponent edges/);
+    assert.match(read('blood/check/main_tests.blood'), /workspace consumer calls the foundation/);
+});
+
+test('Package guardrails', () => {
+    // The focused runner must fail promptly instead of hanging on a new test.
+    const runner = read('blood/test.sh');
+    assert.ok(runner.startsWith('#!/usr/bin/env bash\n'));
+    assert.match(runner, /timeout 60s/);
+    assert.match(runner, /ignore_patterns\('\.blood'\)/);
+    assert.match(runner, /BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood/);
+    assert.doesNotMatch(runner, /(?:^|\n)\s*(?:sh |bash )?tools\/gate\.sh/);
 });
