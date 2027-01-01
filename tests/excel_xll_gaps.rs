@@ -15,14 +15,30 @@ fn requested_xll_functions_are_registered_and_documented() {
     let page = fs::read_to_string(root.join("excel-xll/README.md")).unwrap();
     let gaps = fs::read_to_string(root.join("tools/language_gaps/excel-xll.txt")).unwrap();
     for name in [
-        "cylinder_pressure_hoop_batch", "cylinder_thickness_hoop_batch",
-        "pipe_bending_stress_batch", "pipe_displacement_stress_batch",
-        "pipe_pressure_thickness_batch", "pipe_pressure_thickness_simple_batch",
-        "saddle_longitudinal_stress_batch", "saddle_shear_stress_batch",
-        "settings_fingerprint", "settings_set_fraction", "settings_set_named", "settings_validate",
+        "cylinder_pressure_hoop_batch",
+        "cylinder_thickness_hoop_batch",
+        "pipe_bending_stress_batch",
+        "pipe_displacement_stress_batch",
+        "pipe_pressure_thickness_batch",
+        "pipe_pressure_thickness_simple_batch",
+        "saddle_longitudinal_stress_batch",
+        "saddle_shear_stress_batch",
+        "settings_fingerprint",
+        "settings_set_fraction",
+        "settings_set_named",
+        "settings_validate",
     ] {
-        assert!(lists.contains(&format!("RMX_UDF({name},")), "unregistered: {name}");
-        assert!(page.contains(&format!("PRESSURE_{}(", name.to_uppercase())), "undocumented: {name}");
-        assert!(!gaps.lines().any(|line| line == name), "remaining gap: {name}");
+        assert!(
+            lists.contains(&format!("RMX_UDF({name},")),
+            "unregistered: {name}"
+        );
+        assert!(
+            page.contains(&format!("PRESSURE_{}(", name.to_uppercase())),
+            "undocumented: {name}"
+        );
+        assert!(
+            !gaps.lines().any(|line| line == name),
+            "remaining gap: {name}"
+        );
     }
 }
