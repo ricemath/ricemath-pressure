@@ -23,6 +23,7 @@ public final class PressureException extends IllegalArgumentException {
     /** The line. */
     private final int line;
 
+    /** The first invalid batch element, or -1. */
     private final int elementIndex;
 
     /**

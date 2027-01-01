@@ -158,7 +158,7 @@ public final class ReplayTest {
             first[1] = Double.NaN;
             first[3] = Double.POSITIVE_INFINITY;
             PressureException error = batchError(batch, mixed);
-            Check.that(error.kind().equals("NotFinite") && error.elementIndex() == 1, name + ": first error");
+            Check.that(error.kind().equals("NotFinite") && error.elementIndex() == 1, name + ": first error: " + error.kind() + " index " + error.elementIndex());
             double[] result = (double[]) mixed[mixed.length - 1];
             for (int i = 0; i < result.length; i++) {
                 if (i == 1 || i == 3) {

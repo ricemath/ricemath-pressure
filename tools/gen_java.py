@@ -193,7 +193,7 @@ def gen_batch(name, args):
     names = ", ".join(arg_name(n) for n in args)
     base = name.removesuffix("_batch")
     spec = read_spec(base)
-    o = [f"    /** Batch form of {{@link #" + lower_camel(base) + "}}.",
+    o = [f"    /** Batch form of {{@link #{lower_camel(base)}}}.",
          "     * All arrays have the output length. Invalid elements become NaN; valid elements are written",
          "     * before an exception reports the first invalid element through elementIndex().",
          f"     * Units: {jd(spec.get('units', ''))}"]

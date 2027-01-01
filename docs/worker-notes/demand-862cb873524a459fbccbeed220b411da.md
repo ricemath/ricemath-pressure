@@ -4,3 +4,4 @@ Add focused failing coverage, generate wrappers, and validate with focused tests
 Regenerate only the Java language gap list and leave Rust and C behavior unchanged.
 Confirmed the Java generator and coverage test skip all batch declarations. The mw-test wrapper does not support this Java path, so use javac and the existing Java test entry points directly; add batch replay to ReplayTest so packaged jar checks cover it too.
 CoverageTest failed with exactly eight missing batch methods before implementation. Added generated signatures, FFM batch marshalling, indexed errors, replay and boundary cases; the C library build is underway.
+The C library built successfully. Strict Java compilation passed; doclint found one missing private-field comment, now corrected. Running replay, header coverage, generator consistency, and the language gap check.

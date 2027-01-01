@@ -3659,7 +3659,7 @@ public final class Pressure {
         return Native.uncertainScalar("saddle_shear_stress", new Measured[] {v, r, t}, correlation, new int[] {});
     }
 
-    /** Batch form of {@link #pipePressureThickness}}.
+    /** Batch form of {@link #pipePressureThickness}.
      * All arrays have the output length. Invalid elements become NaN; valid elements are written
      * before an exception reports the first invalid element through elementIndex().
      * Units: p, s Pa; d_o, t m
@@ -3674,7 +3674,7 @@ public final class Pressure {
             new double[][] {p, dO, s}, out);
     }
 
-    /** Batch form of {@link #pipePressureThicknessSimple}}.
+    /** Batch form of {@link #pipePressureThicknessSimple}.
      * All arrays have the output length. Invalid elements become NaN; valid elements are written
      * before an exception reports the first invalid element through elementIndex().
      * Units: p, s Pa; d_o, t m
@@ -3689,7 +3689,7 @@ public final class Pressure {
             new double[][] {p, dO, s}, out);
     }
 
-    /** Batch form of {@link #pipeBendingStress}}.
+    /** Batch form of {@link #pipeBendingStress}.
      * All arrays have the output length. Invalid elements become NaN; valid elements are written
      * before an exception reports the first invalid element through elementIndex().
      * Units: moments N m; z m^3; stress Pa
@@ -3706,7 +3706,7 @@ public final class Pressure {
             new double[][] {mIn, mOut, iIn, iOut, z}, out);
     }
 
-    /** Batch form of {@link #pipeDisplacementStress}}.
+    /** Batch form of {@link #pipeDisplacementStress}.
      * All arrays have the output length. Invalid elements become NaN; valid elements are written
      * before an exception reports the first invalid element through elementIndex().
      * Units: Pa
@@ -3721,7 +3721,7 @@ public final class Pressure {
             new double[][] {sA, sB, sT}, out);
     }
 
-    /** Batch form of {@link #saddleShearStress}}.
+    /** Batch form of {@link #saddleShearStress}.
      * All arrays have the output length. Invalid elements become NaN; valid elements are written
      * before an exception reports the first invalid element through elementIndex().
      * Units: N; m; Pa
@@ -3736,7 +3736,7 @@ public final class Pressure {
             new double[][] {v, r, t}, out);
     }
 
-    /** Batch form of {@link #saddleLongitudinalStress}}.
+    /** Batch form of {@link #saddleLongitudinalStress}.
      * All arrays have the output length. Invalid elements become NaN; valid elements are written
      * before an exception reports the first invalid element through elementIndex().
      * Units: N m; m; Pa
@@ -3752,7 +3752,7 @@ public final class Pressure {
             new double[][] {m, r, t, k1}, out);
     }
 
-    /** Batch form of {@link #cylinderThicknessHoop}}.
+    /** Batch form of {@link #cylinderThicknessHoop}.
      * All arrays have the output length. Invalid elements become NaN; valid elements are written
      * before an exception reports the first invalid element through elementIndex().
      * Units: p, s Pa; r, t m
@@ -3768,7 +3768,7 @@ public final class Pressure {
             new double[][] {p, r, s, e}, out);
     }
 
-    /** Batch form of {@link #cylinderPressureHoop}}.
+    /** Batch form of {@link #cylinderPressureHoop}.
      * All arrays have the output length. Invalid elements become NaN; valid elements are written
      * before an exception reports the first invalid element through elementIndex().
      * Units: t, r m; s, P Pa
