@@ -3,10 +3,19 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = name => readFileSync(root + name, 'utf8');
 const code = text => text.replace(/\/\/[^\n]*/g, '');
+test('Given the POSIX gate shell, when its tool-check fragment is sourced, then it passes', () => {
+    const result = spawnSync('sh', ['-c', 'set -eu; (. ./tools/gate.d/64-language-gate-tools.sh)'], {
+        cwd: root, encoding: 'utf8', timeout: 10000,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.equal(result.stdout, 'Language gate missing-tool checks: ok\n');
+});
 test('Workspace and package contracts', () => {
     const workspace = read('blood/workspace.blood');
     assert.match(workspace, /members:\s*\["pressure",\s*"check"\]/);
