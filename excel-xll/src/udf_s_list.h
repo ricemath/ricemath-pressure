@@ -9,3 +9,7 @@ RMX_UDF(settings_from_file, "PRESSURE_SETTINGS_FROM_FILE", 1, "s", 1, "path", "a
 RMX_UDF(settings_from_env, "PRESSURE_SETTINGS_FROM_ENV", 0, "", 1, "", "applied")
 RMX_UDF(settings_yaml, "PRESSURE_SETTINGS_YAML", 0, "", 1, "", "text")
 RMX_UDF(settings_describe, "PRESSURE_SETTINGS_DESCRIBE", 0, "", 7, "", "key,value,std_dev,unit,citation,locator,text")
+RMX_UDF(settings_fingerprint, "PRESSURE_SETTINGS_FINGERPRINT", 0, "", 1, "", "hex")
+RMX_UDF(settings_set_fraction, "PRESSURE_SETTINGS_SET_FRACTION", 3, "sdd", 1, "key,num,den", "applied")
+RMX_UDF(settings_set_named, "PRESSURE_SETTINGS_SET_NAMED", 2, "ss", 1, "key,set_key", "applied")
+RMX_UDF(settings_validate, "PRESSURE_SETTINGS_VALIDATE", 0, "", 1, "", "valid")

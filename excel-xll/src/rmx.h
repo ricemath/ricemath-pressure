@@ -16,6 +16,7 @@ enum rmx_id {
 #define RMX_UDF(n, ...) RMX_ID_##n,
 #include "udf_list.h"
 #include "udf_u_list.h"
+#include "udf_b_list.h"
 #undef RMX_UDF
 #define RMX_UDF(n, ...) RMX_ID_##n,
 #include "udf_s_list.h"
@@ -25,6 +26,7 @@ enum rmx_id {
 
 /* The numeric functions come first, then the settings functions. */
 #define RMX_NUM_COUNT RMX_ID_settings_default
+#define RMX_SCALAR_COUNT RMX_ID_pipe_pressure_thickness_batch
 
 #define RMX_MAX_ARGS 32
 #define RMX_MAX_OUT 16
