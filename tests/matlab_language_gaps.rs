@@ -9,8 +9,7 @@ fn matlab_pressure_gap_names_are_resolved() {
         println!("MATLAB repository coverage skipped: language or tools folder absent");
         return;
     }
-    let gaps = fs::read_to_string(root.join("tools/language_gaps/matlab.txt"))
-        .unwrap_or_default();
+    let gaps = fs::read_to_string(root.join("tools/language_gaps/matlab.txt")).unwrap_or_default();
     for name in [
         "cylinder_pressure_hoop_batch",
         "cylinder_thickness_hoop_batch",
