@@ -1,0 +1,27 @@
+// Port of libm 0.2.16 src/math/sin.rs (MIT; origin: FreeBSD msun s_sin.c). Private; exports nothing.
+// ====================================================
+// Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+//
+// Developed at SunPro, a Sun Microsystems, Inc. business.
+// Permission to use, copy, modify, and distribute this
+// software is freely granted, provided that this notice
+// is preserved.
+// ====================================================
+namespace ricemath_pressure.math_kernels
+
+priv fn math_sin(x: f64) -> f64 {
+    let ix = (x.to_bits() >> 32).to_u32() & 0x7fffffff
+    if ix <= 0x3fe921fb {
+        // |x| < 2**-26: libm returns x (only flag side effects differ).
+        if ix < 0x3e500000 { return x }
+        return k_sin(x, 0.0, 0)
+    }
+    if ix >= 0x7ff00000 { return x - x }
+    let (n, y0, y1) = rem_pio2(x)
+    match n & 3 {
+        0 => k_sin(y0, y1, 1),
+        1 => k_cos(y0, y1),
+        2 => -k_sin(y0, y1, 1),
+        _ => -k_cos(y0, y1),
+    }
+}

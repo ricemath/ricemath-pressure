@@ -1,0 +1,22 @@
+// Port of libm 0.2.16 src/math/tan.rs (MIT; origin: FreeBSD msun s_tan.c). Private; exports nothing.
+// ====================================================
+// Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+//
+// Developed at SunPro, a Sun Microsystems, Inc. business.
+// Permission to use, copy, modify, and distribute this
+// software is freely granted, provided that this notice
+// is preserved.
+// ====================================================
+namespace ricemath_pressure.math_kernels
+
+priv fn math_tan(x: f64) -> f64 {
+    let ix = (x.to_bits() >> 32).to_u32() & 0x7fffffff
+    if ix <= 0x3fe921fb {
+        // |x| < 2**-27: libm returns x (only flag side effects differ).
+        if ix < 0x3e400000 { return x }
+        return k_tan(x, 0.0, 0)
+    }
+    if ix >= 0x7ff00000 { return x - x }
+    let (n, y0, y1) = rem_pio2(x)
+    k_tan(y0, y1, n & 1)
+}
