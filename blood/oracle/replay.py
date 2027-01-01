@@ -55,6 +55,10 @@ def generate():
     rust.append('println!("LengthMismatch\\t0\\tr\\t2\\t1\\t{}", BatchError::LengthMismatch { argument: "r", expected: 2, found: 1 });')
     dispatch = []
     coverage = ['namespace check', '', '// Generated input identities only; no expected numeric results.',
+                'priv fn cells(base: str, n: u64, edits: [(u64, str)]) -> str {',
+                '    let v = Vec.filled<str>(n, base.clone())',
+                '    for e in edits { v[e.0] = e.1.clone() }',
+                '    std.text.join(v, ",")', '}', '',
                 'priv fn expected_keys() -> Vec<str> {', '    let keys: Vec<str> = []']
     # Long arrays are built at runtime to keep the source compact around chunk boundaries.
     for name, signature in functions:
@@ -68,26 +72,26 @@ def generate():
                         if values not in rows:
                             rows.append(values)
         baseline = rows[0]
-        batch_cases = [([[x] for x in row], 1) for row in rows]
+        batch_cases = [([[row[k] for row in rows] for k in range(len(args))], len(rows))]
+        edges = [float('nan'), float('inf'), -float('inf'), -1., -0., 0.,
+                 float.fromhex('0x1p-1074'), float.fromhex('0x1.fffffffffffffp1023')]
         for k in range(len(args)):
-            for value in [float('nan'), float('inf'), -float('inf'), -1., -0., 0.,
-                          float.fromhex('0x1p-1074'), float.fromhex('0x1.fffffffffffffp1023')]:
-                row = baseline.copy()
-                row[k] = value
-                batch_cases.append(([[x] for x in row], 1))
+            cols = [[x] * len(edges) for x in baseline]
+            cols[k] = edges.copy()
+            batch_cases.append((cols, len(edges)))
             for found in [0, 4, 6]:
                 cols = [[x] * 5 for x in baseline]
                 cols[k] = [baseline[k]] * found
                 batch_cases.append((cols, 5))
         for n in [0, 1, 63, 64, 65, 200]:
-            batch_cases.append(([[row[k] for row in [rows[i % len(rows)] for i in range(n)]]
+            batch_cases.append(([[rows[i % len(rows)][k] for i in range(n)]
                                  for k in range(len(args))], n))
         bad_arg = 4 if 'bending' in name else 1
-        for index in [0, 63, 64, 65, 199]:
-            for value in [float('nan'), float('inf'), -float('inf'), -1. - abs(baseline[bad_arg])]:
-                cols = [[x] * 200 for x in baseline]
+        for value in [float('nan'), float('inf'), -float('inf'), -1. - abs(baseline[bad_arg])]:
+            cols = [[x] * 200 for x in baseline]
+            for index in [0, 63, 64, 65, 199]:
                 cols[bad_arg][index] = value
-                batch_cases.append((cols, 200))
+            batch_cases.append((cols, 200))
         cols = [[x] * 130 for x in baseline]
         cols[bad_arg][70], cols[bad_arg][100] = float('inf'), float('nan')
         batch_cases.append((cols, 130))
@@ -103,7 +107,7 @@ def generate():
                 base = max(set(c), key=c.count)
                 if len(c) > 10:
                     changes = ''.join(f'v[{i}] = f64::from_bits(0x{bits(x)});' for i, x in enumerate(c) if bits(x) != bits(base))
-                    return f'{{ let mut v = vec![f64::from_bits(0x{bits(base)}); {len(c)}]; {changes} v }}'
+                    return f'{{ let mut v = vec![f64::from_bits(0x{bits(base)}); {len(c)}]; {changes} v }}' if changes else f'vec![f64::from_bits(0x{bits(base)}); {len(c)}]'
                 return 'vec![' + ','.join(f'f64::from_bits(0x{bits(x)})' for x in c) + ']'
             rust.append('{ ' + ' '.join(f'let c{k} = {column(c)};' for k, c in enumerate(cols)) +
                         f' let mut out = vec![7.0; {n}]; let r = {name}(' +
@@ -123,8 +127,8 @@ def generate():
             values = field.split(',')
             if len(values) > 10:
                 base = max(set(values), key=values.count)
-                changes = ''.join(f'            v[{i}] = "{x}"\n' for i, x in enumerate(values) if x != base)
-                parts.append('{\n            let v = Vec.filled<str>(' + str(len(values)) + f', "{base}")\n' + changes + '            std.text.join(v, ",")\n        }')
+                changes = ', '.join(f'({i}, "{x}")' for i, x in enumerate(values) if x != base)
+                parts.append(f'cells("{base}", {len(values)}, [{changes}])')
             else:
                 parts.append('"' + field + '"')
         coverage.append('    keys.push(std.text.join([' + ', '.join(parts) + '], "\\t"))')

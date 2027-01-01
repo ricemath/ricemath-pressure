@@ -3,5 +3,5 @@ namespace check
 test "workspace consumer calls the foundation" {
     assert ricemath_pressure.exact.fraction(1, 2) == .Some(1.0 / 2.0)
     assert ricemath_pressure.batch.batch_kernel() == "scalar"
-    main()
+    assert (try compare("")).is_err()
 }

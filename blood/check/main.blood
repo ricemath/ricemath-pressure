@@ -4,10 +4,11 @@ namespace check
 priv enum ReplayError { Invalid }
 
 priv fn decimal(s: str) -> u64 fails { ReplayError } {
-    match try std.num.parse_u64(s) {
-        .Ok(n) => { if "$n" != s { fail .Invalid }
+    let n: Option<u64> = try std.num.parse_u64(s)
+    match n {
+        .Some(n) => { if "$n" != s { fail .Invalid }
             n },
-        .Err(_) => { fail .Invalid },
+        .None => { fail .Invalid },
     }
 }
 
@@ -67,8 +68,8 @@ priv fn replay(c: Vec<str>) -> str fails { ReplayError } {
     match c[0] {
         "fraction" => {
             if c.len() != 5 { fail .Invalid }
-            let pair = try { (std.num.parse_i64(c[2])?, std.num.parse_i64(c[3])?) }
-            let .Ok(p) = pair else { fail .Invalid }
+            let pair: Option<(i64, i64)> = try { (std.num.parse_i64(c[2])?, std.num.parse_i64(c[3])?) }
+            let .Some(p) = pair else { fail .Invalid }
             match ricemath_pressure.exact.fraction(p.0, p.1) {
                 .Some(x) => hex(x.to_bits()),
                 .None => "None",
@@ -118,10 +119,13 @@ priv fn compare(text: str) -> u64 fails { ReplayError } {
 pub fn main() fails { ReplayError, std.sys.IoError, std.Malformed } {
     provide { std.sys.Host } {
         let args = std.os.args()
-        let input = if args.len() == 1 { try std.sys.Fs.read_text(args[0]) } else { fail .Invalid }
+        let input: Option<str> = try {
+            if args.len() != 1 { fail .Invalid }
+            std.sys.Fs.read_text(args[0])?
+        }
         let result = match input {
-            .Ok(text) => try compare(text),
-            .Err(_) => .Err(ReplayError.Invalid),
+            .Some(text) => try compare(text),
+            .None => .Err(ReplayError.Invalid),
         }
         match result {
             .Ok(count) => std.sys.Stdio.write_out("Compared $count lines\n")?,
