@@ -47,6 +47,12 @@ with each element. The arrays must have one size. A function with several result
 structure; each field is an array. An argument of a kind (shape, ends, edge, criterion) is a name
 such as `'closed'`, or a number. It is one value for the whole call.
 
+The C batch calls use the plain names here: `cylinder_pressure_hoop`,
+`cylinder_thickness_hoop`, `pipe_bending_stress`, `pipe_displacement_stress`,
+`pipe_pressure_thickness`, `pipe_pressure_thickness_simple`, `saddle_longitudinal_stress`
+and `saddle_shear_stress`. Pass arrays to these functions; no `_batch` suffix is needed.
+Empty arrays give empty results, and errors identify the first failing element.
+
 ## How to read an error
 
 An error has the identifier `ricemath:pressure:<kind>`. The message starts with the name of the
@@ -85,6 +91,7 @@ so no function takes a settings argument. You can still read, change and write t
 | `ricemath.pressure.settings_set_default(s)` | set the default of the session; `[]` gives back the shipped settings |
 | `s = ricemath.pressure.settings_default()` | the default of the session |
 | `s = ricemath.pressure.settings_set(s, key, value, std_dev)` | set a number (the standard deviation is optional); a text value selects a named set |
+| `s = ricemath.pressure.settings_set_fraction(s, key, num, den)` | set the fraction `num/den` with zero standard deviation; both integers are scalar `int64`, at most 2^53 in size, and `den` is positive |
 | `[value, std_dev] = ricemath.pressure.settings_get(s, key)` | read a number |
 | `ricemath.pressure.settings_yaml(s)` | the settings as the text of a settings file |
 | `ricemath.pressure.settings_describe(s)` | each setting with its value, unit and source |

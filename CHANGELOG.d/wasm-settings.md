@@ -1,0 +1,1 @@
+- Record the five existing WebAssembly settings methods in language coverage, document their JavaScript names, and replay generated fractions through `Settings.setFraction`.

@@ -576,6 +576,10 @@ Each function is a static method of `Pressure` in the assembly `Ricemath.Pressur
 
 ## MATLAB and GNU Octave
 
+The eight C batch operations for cylinder hoop pressure and thickness, pipe pressure thickness
+(full and simple), pipe bending and displacement stress, and saddle longitudinal and shear stress
+use the plain MATLAB names with array arguments; see the batch names in `matlab/README.md`.
+
 Each function of this page is also in the MATLAB and GNU Octave package `matlab/` as `ricemath.pressure.<name>`; see `matlab/README.md`.
 
 Each function of this page is available in COBOL under its C name `rm_pressure_<name>`; the list with the arguments is in `cobol/README.md`.
@@ -587,6 +591,8 @@ The Ada library (`ada/`) has all functions of the modules `cylinder`, `external`
 ## Perl
 
 The Perl package (`perl/`) has each function of this page under the same name. A call returns a number, or a hash for several results; the option `std_dev` gives an uncertain result. Inputs, units and results are in `perl/README.md`.
+
+The batch calls `cylinder_pressure_hoop_batch`, `cylinder_thickness_hoop_batch`, `pipe_bending_stress_batch`, `pipe_displacement_stress_batch`, `pipe_pressure_thickness_batch`, `pipe_pressure_thickness_simple_batch`, `saddle_longitudinal_stress_batch` and `saddle_shear_stress_batch` take equally sized array references and return an array reference. A rejected C row raises an error with a zero based `bad_index`. See [the Perl function list](../../perl/README.md#functions) for argument order.
 
 ## Excel
 
