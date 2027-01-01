@@ -86,8 +86,10 @@ def oracle_output(cases: list) -> str:
             "let mut state: u64 = 1; for i in 0..512 {",
             "state = state.wrapping_mul(6364136223846793005).wrapping_add(1);",
             "let bits = if i < 64 { 1u64 << i } else { state & 0x7fff_ffff_ffff_ffff };",
-            "let x = f64::from_bits(bits); "
-            'println!("sqrt\\t{}\\t{}", bits, libm::sqrt(x).to_bits()); } }',
+            (
+                "let x = f64::from_bits(bits); "
+                'println!("sqrt\\t{}\\t{}", bits, libm::sqrt(x).to_bits()); } }'
+            ),
         )
     )
     rs = OUT / "replay.rs"
@@ -178,10 +180,13 @@ def batch_tests(functions: list, output: str) -> None:
         }
     }
 }""".replace("assert false;", "assert false\n                "),
+                # Reject mismatched lengths without touching the result.
                 f'\ntest "{name} lengths and validation order" {{',
-                "    let input: [f64; 2] = [1.0, 1.0]\n"
-                "    let empty: [f64; 0] = []\n"
-                "    let out: [f64; 2] = [7.0, 7.0]",
+                (
+                    "    let input: [f64; 2] = [1.0, 1.0]\n"
+                    "    let empty: [f64; 0] = []\n"
+                    "    let out: [f64; 2] = [7.0, 7.0]"
+                ),
             )
         )
         for index, arg in enumerate(args):
@@ -192,8 +197,10 @@ def batch_tests(functions: list, output: str) -> None:
                     f"    let bad{index} = try {name}_batch("
                     + ", ".join(call_args)
                     + ", mut out)",
-                    f"    assert bad{index} == .Err(BatchError.LengthMismatch {{ "
-                    f'argument: "{arg}", expected: 2, found: 0 }})',
+                    (
+                        f"    assert bad{index} == .Err(BatchError.LengthMismatch {{ "
+                        f'argument: "{arg}", expected: 2, found: 0 }})'
+                    ),
                     "    assert out == [7.0, 7.0]",
                 )
             )
@@ -202,8 +209,10 @@ def batch_tests(functions: list, output: str) -> None:
                 f"    let bad_all = try {name}_batch("
                 + ", ".join(["empty"] * len(args))
                 + ", mut out)",
-                f"    assert bad_all == .Err(BatchError.LengthMismatch {{ "
-                f'argument: "{args[0]}", expected: 2, found: 0 }})',
+                (
+                    f"    assert bad_all == .Err(BatchError.LengthMismatch {{ "
+                    f'argument: "{args[0]}", expected: 2, found: 0 }})'
+                ),
                 "    assert out == [7.0, 7.0]\n}",
             )
         )
@@ -256,8 +265,10 @@ def chunk_test(text: list[str], name: str, args: list[str], good: list[str]) -> 
             f"        let got = {name}_batch(" + ", ".join(args) + ", mut out)?",
             "        let .Some(error) = got else { assert false; return }",
             "        assert error.index == bad",
-            "        assert error.error == ricemath_pressure.Error.OutOfRange { "
-            f'argument: "{args[0]}" }}',
+            (
+                "        assert error.error == ricemath_pressure.Error.OutOfRange { "
+                f'argument: "{args[0]}" }}'
+            ),
             "        for i in 0..200 {",
             "            if i == bad { assert out[i].is_nan() }",
             f"            else {{ assert out[i].to_bits() == {want} }}",
