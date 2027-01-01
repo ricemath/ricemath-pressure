@@ -123,6 +123,13 @@ pub(crate) fn main() {
             };
             if u & 1 == 0 { mag } else { -mag }
         }))
+        // An additional 2000 finite large inputs exercise every reduction path
+        // without filtering the sequence below the required range-case count.
+        .chain(seq.iter().map(|&u| {
+            let mag = f64::from_bits(0x3ff0_0000_0000_0000 | (u >> 12))
+                * 2f64.powi((u % 1000) as i32 + 21);
+            if u & 1 == 0 { mag } else { -mag }
+        }))
         .filter(|x| !x.is_finite() || x.abs() > core::f64::consts::FRAC_PI_4)
         .collect();
     for (i, &x) in rin.iter().enumerate() {

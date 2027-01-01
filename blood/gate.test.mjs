@@ -47,10 +47,12 @@ test('Given invalid packages or sources, when checked, then each offending file 
             assert.throws(() => checkPolicy(dir), error => error.message.includes(name), name);
             writeFileSync(path, original);
         }
-        const native = resolve(dir, 'blood/pressure/link.c');
-        writeFileSync(native, '/* native linkage must fail */\n');
-        assert.throws(() => checkPolicy(dir), /blood\/pressure\/link.c/);
-        rmSync(native);
+        for (const extension of ['c', 'h', 'rs', 'a', 'o', 'so', 'dylib', 'dll', 'lib']) {
+            const native = resolve(dir, `blood/check/link.${extension}`);
+            writeFileSync(native, 'native linkage must fail\n');
+            assert.throws(() => checkPolicy(dir), /C or Rust linkage is not allowed/);
+            rmSync(native);
+        }
         const path = resolve(dir, 'blood/pressure/exact.blood');
         writeFileSync(path, readFileSync(path, 'utf8') + '\n/* extern fn bad(); /* std.sys.Fs */ exp(0) */\n// std.f64.sin(0)\n');
         assert.ok(checkPolicy(dir) > 0);

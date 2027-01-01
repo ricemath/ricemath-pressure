@@ -1,0 +1,1 @@
+- Blood: require at least 2000 deterministic range inputs for all ten private math ports and synchronize distributed source notices.
