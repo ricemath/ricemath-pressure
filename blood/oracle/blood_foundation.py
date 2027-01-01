@@ -16,7 +16,7 @@ OUT = ROOT / "target/blood/oracle"
 
 def run(args: list[str]) -> None:
     """Run an offline local generation step."""
-    subprocess.run(args, cwd=ROOT, check=True)  # noqa: S603 - fixed local compiler arguments
+    subprocess.run(args, cwd=ROOT, check=True)
 
 
 def input_cases(functions: list) -> list:
@@ -48,8 +48,12 @@ def input_cases(functions: list) -> list:
                 value = list(baseline)
                 value[index] = bad
                 cases.append((name, value))
-        cases.append((name, [float("nan")] * len(args)))
-        cases.append((name, [0.0] * len(args)))
+        cases.extend(
+            (
+                (name, [float("nan")] * len(args)),
+                (name, [0.0] * len(args)),
+            )
+        )
     return cases
 
 
@@ -61,8 +65,12 @@ def oracle_output(cases: list) -> str:
         bits = [int.from_bytes(struct.pack(">d", x), "big") for x in value]
         args = ", ".join(f"f64::from_bits({x})" for x in bits)
         prefix = name + "\t" + ",".join(str(x) for x in bits)
-        source.append(f"match {name}({args}) {{")
-        source.append(f'Ok(x) => println!("{prefix}\\tok\\t{{}}", x.to_bits()),')
+        source.extend(
+            (
+                f"match {name}({args}) {{",
+                f'Ok(x) => println!("{prefix}\\tok\\t{{}}", x.to_bits()),',
+            )
+        )
         for kind, field in (
             ("OutOfRange", "argument"),
             ("NotFinite", "argument"),
@@ -73,14 +81,14 @@ def oracle_output(cases: list) -> str:
                 f'println!("{prefix}\\t{kind}\\t{{}}", {field}),'
             )
         source.append('_ => panic!("unknown oracle error"), }')
-    source.append("let mut state: u64 = 1; for i in 0..512 {")
-    source.append("state = state.wrapping_mul(6364136223846793005).wrapping_add(1);")
-    source.append(
-        "let bits = if i < 64 { 1u64 << i } else { state & 0x7fff_ffff_ffff_ffff };"
-    )
-    source.append(
-        "let x = f64::from_bits(bits); "
-        'println!("sqrt\\t{}\\t{}", bits, libm::sqrt(x).to_bits()); } }'
+    source.extend(
+        (
+            "let mut state: u64 = 1; for i in 0..512 {",
+            "state = state.wrapping_mul(6364136223846793005).wrapping_add(1);",
+            "let bits = if i < 64 { 1u64 << i } else { state & 0x7fff_ffff_ffff_ffff };",
+            "let x = f64::from_bits(bits); "
+            'println!("sqrt\\t{}\\t{}", bits, libm::sqrt(x).to_bits()); } }',
+        )
     )
     rs = OUT / "replay.rs"
     rs.write_text("\n".join(source) + "\n")
@@ -110,9 +118,7 @@ def oracle_output(cases: list) -> str:
             str(binary),
         ]
     )
-    return subprocess.check_output(  # noqa: S603 - just-built local oracle
-        [str(binary)], cwd=ROOT, text=True
-    )
+    return subprocess.check_output([str(binary)], cwd=ROOT, text=True)
 
 
 def batch_tests(functions: list, output: str) -> None:
@@ -131,8 +137,12 @@ def batch_tests(functions: list, output: str) -> None:
         else:
             by_name[cells[0]].append(cells[1:])
     for name, args in functions:
-        text.append(f'\ntest "{name} Rust oracle normal and all input edges" {{')
-        text.append("    let cases: [(u64, u64, u64, u64, u64, str, str, u64)] = [")
+        text.extend(
+            (
+                f'\ntest "{name} Rust oracle normal and all input edges" {{',
+                "    let cases: [(u64, u64, u64, u64, u64, str, str, u64)] = [",
+            )
+        )
         for bits, kind, result in by_name[name]:
             fields = bits.split(",")
             fields += ["0"] * (5 - len(fields))
@@ -142,16 +152,19 @@ def batch_tests(functions: list, output: str) -> None:
                 result if kind == "ok" else "0",
             ]
             text.append("        (" + ", ".join(fields) + "),")
-        text.append("    ]")
-        text.append("    for c in cases {")
+        text.extend(
+            (
+                "    ]",
+                "    for c in cases {",
+            )
+        )
         for index, arg in enumerate(args):
             text.append(f"        let {arg} = [std.f64.from_bits(c.{index})]")
-        text.append("        let out: [f64; 1] = [0.0]")
-        text.append(
-            f"        let got = {name}_batch(" + ", ".join(args) + ", mut out)?"
-        )
-        text.append(
-            """        if c.5 == "ok" {
+        text.extend(
+            (
+                "        let out: [f64; 1] = [0.0]",
+                f"        let got = {name}_batch(" + ", ".join(args) + ", mut out)?",
+                """        if c.5 == "ok" {
             assert got.is_none()
             assert out[0].to_bits() == c.7
         } else {
@@ -164,45 +177,45 @@ def batch_tests(functions: list, output: str) -> None:
             assert error.error == want
         }
     }
-}""".replace("assert false;", "assert false\n                ")
-        )
-        # Every input must reject a mismatched length without touching the result.
-        text.append(f'\ntest "{name} lengths and validation order" {{')
-        text.append(
-            "    let input: [f64; 2] = [1.0, 1.0]\n"
-            "    let empty: [f64; 0] = []\n"
-            "    let out: [f64; 2] = [7.0, 7.0]"
+}""".replace("assert false;", "assert false\n                "),
+                f'\ntest "{name} lengths and validation order" {{',
+                "    let input: [f64; 2] = [1.0, 1.0]\n"
+                "    let empty: [f64; 0] = []\n"
+                "    let out: [f64; 2] = [7.0, 7.0]",
+            )
         )
         for index, arg in enumerate(args):
             call_args = ["input"] * len(args)
             call_args[index] = "empty"
-            text.append(
-                f"    let bad{index} = try {name}_batch("
-                + ", ".join(call_args)
-                + ", mut out)"
+            text.extend(
+                (
+                    f"    let bad{index} = try {name}_batch("
+                    + ", ".join(call_args)
+                    + ", mut out)",
+                    f"    assert bad{index} == .Err(BatchError.LengthMismatch {{ "
+                    f'argument: "{arg}", expected: 2, found: 0 }})',
+                    "    assert out == [7.0, 7.0]",
+                )
             )
-            text.append(
-                f"    assert bad{index} == .Err(BatchError.LengthMismatch {{ "
-                f'argument: "{arg}", expected: 2, found: 0 }})'
+        text.extend(
+            (
+                f"    let bad_all = try {name}_batch("
+                + ", ".join(["empty"] * len(args))
+                + ", mut out)",
+                f"    assert bad_all == .Err(BatchError.LengthMismatch {{ "
+                f'argument: "{args[0]}", expected: 2, found: 0 }})',
+                "    assert out == [7.0, 7.0]\n}",
             )
-            text.append("    assert out == [7.0, 7.0]")
-        text.append(
-            f"    let bad_all = try {name}_batch("
-            + ", ".join(["empty"] * len(args))
-            + ", mut out)"
         )
-        text.append(
-            f"    assert bad_all == .Err(BatchError.LengthMismatch {{ "
-            f'argument: "{args[0]}", expected: 2, found: 0 }})'
-        )
-        text.append("    assert out == [7.0, 7.0]\n}")
     for name, args in functions:
         good = next(row for row in by_name[name] if row[1] == "ok")
         chunk_test(text, name, args, good)
-    text.append(
-        '\ntest "sqrt libm bit replay including subnormals and exponent edges" {'
+    text.extend(
+        (
+            '\ntest "sqrt libm bit replay including subnormals and exponent edges" {',
+            "    let cases: [(u64, u64)] = [",
+        )
     )
-    text.append("    let cases: [(u64, u64)] = [")
     pairs = [f"({bits}, {expected})," for bits, expected in sqrt]
     text.extend(
         "        " + " ".join(pairs[i : i + 4]) for i in range(0, len(pairs), 4)
@@ -224,36 +237,42 @@ def chunk_test(text: list[str], name: str, args: list[str], good: list[str]) -> 
     text.append(f'\ntest "{name} chunk boundaries and first bad element" {{')
     for arg, value in zip(args, bits.split(","), strict=True):
         text.append(f"    let {arg} = [std.f64.from_bits({value}); 200]")
-    text.append("    let out: [f64; 200] = [0.0; 200]")
-    text.append("    for n in [0u64, 1, 63, 64, 65, 200] {")
-    slices = ", ".join(f"{a}[0..n]" for a in args)
-    text.append(f"        let result = {name}_batch({slices}, mut out[0..n])?")
-    text.append("        assert result.is_none()")
-    text.append(f"        for i in 0..n {{ assert out[i].to_bits() == {want} }}")
-    text.append("    }")
-    text.append("    for bad in [0u64, 63, 64, 65, 199] {")
-    text.append(f"        let save = {args[0]}[bad]")
-    text.append(f"        {args[0]}[bad] = std.f64.NAN")
-    text.append(f"        let got = {name}_batch(" + ", ".join(args) + ", mut out)?")
-    text.append("        let .Some(error) = got else { assert false; return }")
-    text.append("        assert error.index == bad")
-    text.append(
-        "        assert error.error == ricemath_pressure.Error.OutOfRange { "
-        f'argument: "{args[0]}" }}'
+    text.extend(
+        (
+            "    let out: [f64; 200] = [0.0; 200]",
+            "    for n in [0u64, 1, 63, 64, 65, 200] {",
+        )
     )
-    text.append("        for i in 0..200 {")
-    text.append("            if i == bad { assert out[i].is_nan() }")
-    text.append(f"            else {{ assert out[i].to_bits() == {want} }}")
-    text.append("        }")
-    text.append(f"        {args[0]}[bad] = save")
-    text.append("    }")
-    text.append(f"    {args[0]}[70] = std.f64.INFINITY")
-    text.append(f"    {args[0]}[100] = std.f64.NAN")
-    text.append(f"    let got = {name}_batch(" + ", ".join(args) + ", mut out)?")
-    text.append("    let .Some(error) = got else { assert false; return }")
-    text.append("    assert error.index == 70")
-    text.append("    assert out[70].is_nan() && out[100].is_nan()")
-    text.append("}")
+    slices = ", ".join(f"{a}[0..n]" for a in args)
+    text.extend(
+        (
+            f"        let result = {name}_batch({slices}, mut out[0..n])?",
+            "        assert result.is_none()",
+            f"        for i in 0..n {{ assert out[i].to_bits() == {want} }}",
+            "    }",
+            "    for bad in [0u64, 63, 64, 65, 199] {",
+            f"        let save = {args[0]}[bad]",
+            f"        {args[0]}[bad] = std.f64.NAN",
+            f"        let got = {name}_batch(" + ", ".join(args) + ", mut out)?",
+            "        let .Some(error) = got else { assert false; return }",
+            "        assert error.index == bad",
+            "        assert error.error == ricemath_pressure.Error.OutOfRange { "
+            f'argument: "{args[0]}" }}',
+            "        for i in 0..200 {",
+            "            if i == bad { assert out[i].is_nan() }",
+            f"            else {{ assert out[i].to_bits() == {want} }}",
+            "        }",
+            f"        {args[0]}[bad] = save",
+            "    }",
+            f"    {args[0]}[70] = std.f64.INFINITY",
+            f"    {args[0]}[100] = std.f64.NAN",
+            f"    let got = {name}_batch(" + ", ".join(args) + ", mut out)?",
+            "    let .Some(error) = got else { assert false; return }",
+            "    assert error.index == 70",
+            "    assert out[70].is_nan() && out[100].is_nan()",
+            "}",
+        )
+    )
 
 
 def exact_tests() -> None:
@@ -268,14 +287,17 @@ def exact_tests() -> None:
         for row in csv.DictReader(file, delimiter="\t"):
             if row["numerator"] == "-":
                 continue
-            exact.append(
+            variable = f"v{len(exact)}"
+            exact.extend(
                 (
-                    f"    let .Some(v{len(exact)}) = fraction("
-                    f"{row['numerator']}, {row['denominator']}) "
-                    "else { assert false; return }"
-                ).replace("assert false;", "assert false\n                ")
+                    (
+                        f"    let .Some({variable}) = fraction("
+                        f"{row['numerator']}, {row['denominator']}) "
+                        "else { assert false; return }"
+                    ).replace("assert false;", "assert false\n                "),
+                    f"    assert {variable}.to_bits() == 0x{row['bits']}",
+                )
             )
-            exact.append(f"    assert v{len(exact) - 1}.to_bits() == 0x{row['bits']}")
     exact.append("}")
     (ROOT / "blood/pressure/exact_oracle_tests.blood").write_text(
         "\n".join(exact) + "\n"
