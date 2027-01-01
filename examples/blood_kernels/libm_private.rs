@@ -1,15 +1,12 @@
 // Verbatim extract of the private libm 0.2.16 kernels (MIT OR Apache-2.0; Sun notice in each part) used as oracle.
-#![allow(
+#![expect(
     clippy::all,
     clippy::pedantic,
     clippy::cognitive_complexity,
     clippy::unreachable,
-    unused_unsafe,
-    dead_code,
     unreachable_pub,
     unused_imports,
     unused_macros,
-    unused_mut,
     reason = "verbatim libm extract used as oracle"
 )]
 macro_rules! i {
