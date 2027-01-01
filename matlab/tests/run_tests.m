@@ -302,6 +302,17 @@ for file = {'thickness', 'piping'}
         a = cellfun(@(v) repmat(v, 2, 2), args, 'UniformOutput', false);
         got = feval(['ricemath.pressure.' c{1}], a{:});
         check(isequal(size(got), [2 2]) && all(abs(got(:) - want) <= 1e-12 * abs(want)), ['batch all arrays: ' c{1}]);
+        invalid = args;
+        invalid{1} = NaN;
+        scalar_id = '';
+        scalar_message = '';
+        try
+            feval(['ricemath.pressure.' c{1}], invalid{:});
+            check(false, ['batch scalar error absent: ' c{1}]);
+        catch err
+            scalar_id = err.identifier;
+            scalar_message = err.message;
+        end
         for bad = 1:3
             a = args;
             a{1} = repmat(args{1}, 1, 3);
@@ -310,8 +321,8 @@ for file = {'thickness', 'piping'}
                 feval(['ricemath.pressure.' c{1}], a{:});
                 check(false, ['batch error absent: ' c{1}]);
             catch err
-                check(strcmp(err.identifier, 'ricemath:pressure:not_finite') && ...
-                    ~isempty(strfind(err.message, sprintf('element %d', bad))), ['batch error index: ' c{1}]);
+                check(strcmp(err.identifier, scalar_id) && ...
+                    strcmp(err.message, sprintf('%s (element %d)', scalar_message, bad)), ['batch error index: ' c{1}]);
             end
         end
         a = args;
@@ -360,7 +371,9 @@ check(rows > 0, 'fraction replay: rows');
 % Given invalid integers or a key, when set_fraction fails, then the caller settings stay intact.
 for pair = { {int64(1), int64(0)}, {int64(1), -int64(1)}, ...
         {intmax('int64'), int64(1)}, {intmin('int64'), int64(1)}, ...
-        {int64(1), intmax('int64')} }
+        {int64(1), intmax('int64')}, ...
+        {bitshift(int64(1), 53) + int64(1), int64(1)}, ...
+        {int64(1), bitshift(int64(1), 53) + int64(1)} }
     before = s;
     try
         s = ricemath.pressure.settings_set_fraction(s, key, pair{1}{:});
