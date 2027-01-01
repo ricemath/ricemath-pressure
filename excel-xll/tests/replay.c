@@ -9,6 +9,7 @@
 #include <string.h>
 
 #include "rmx.h"
+#include "ricemath_pressure.h"
 
 static int failures = 0;
 static void checks_add(void);
@@ -163,6 +164,74 @@ static double cell_value(LPXLOPER12 r, int index)
     return r->xltype == xltypeMulti ? r->val.array.lparray[index].val.num : r->val.num;
 }
 
+/* Given oracle inputs, each batch repeats the scalar bits and the oracle value in both orientations. */
+static void replay_batch(const char *name, const double *a, int n, double want, double scalar)
+{
+    char batch[200];
+    snprintf(batch, sizeof batch, "%s_batch", name);
+    int id = find_id(batch);
+    if (id < 0) {
+        return; /* Only the eight batch functions in the C header have a batch entry. */
+    }
+    XLOPER12 ranges[RMX_MAX_ARGS], values[RMX_MAX_ARGS][4];
+    LPXLOPER12 args[RMX_MAX_ARGS];
+    for (int i = 0; i < n; i++) {
+        ranges[i].xltype = xltypeMulti;
+        ranges[i].val.array.lparray = values[i];
+        args[i] = &ranges[i];
+        for (int j = 0; j < 4; j++) {
+            values[i][j].xltype = xltypeNum;
+            values[i][j].val.num = a[i];
+        }
+    }
+    for (int shape = 0; shape < 3; shape++) {
+        for (int i = 0; i < n; i++) {
+            ranges[i].val.array.rows = shape == 0 ? 1 : shape == 1 ? 4 : 2;
+            ranges[i].val.array.columns = shape == 0 ? 4 : shape == 1 ? 1 : 2;
+        }
+        LPXLOPER12 r = rmx_invoke(id, args, n);
+        checks++;
+        if (r->xltype != xltypeMulti || r->val.array.rows != ranges[0].val.array.rows ||
+            r->val.array.columns != ranges[0].val.array.columns) {
+            fail("%s: batch shape differs%s", batch, "");
+            continue;
+        }
+        for (int j = 0; j < 4; j++) {
+            double got = r->val.array.lparray[j].val.num;
+            checks++;
+            if (memcmp(&got, &scalar, sizeof got) != 0 || !close_to(got, want, 1e-9)) {
+                fail("%s: batch differs from scalar or oracle%s", batch, "");
+            }
+        }
+    }
+    /* An error in a later cell rejects the whole batch, without a partial array. */
+    values[0][3].xltype = xltypeErr;
+    values[0][3].val.err = xlerrNA;
+    LPXLOPER12 r = rmx_invoke(id, args, n);
+    checks++;
+    if (r->xltype != xltypeErr || r->val.err != xlerrNA) {
+        fail("%s: cell error not preserved%s", batch, "");
+    }
+    values[0][3].xltype = xltypeNum;
+    values[0][3].val.num = NAN;
+    r = rmx_invoke(id, args, n);
+    checks++;
+    if (r->xltype != xltypeErr || r->val.err != xlerrNum) {
+        fail("%s: NaN not rejected%s", batch, "");
+    }
+    values[0][3].val.num = a[0];
+    for (int bad = 0; bad < 3; bad++) {
+        ranges[1].val.array.rows = bad == 0 ? 1 : bad == 1 ? 0 : 2;
+        ranges[1].val.array.columns = bad == 0 ? 4 : 2;
+        ranges[1].val.array.lparray = bad == 2 ? NULL : values[1];
+        r = rmx_invoke(id, args, n);
+        checks++;
+        if (r->xltype != xltypeErr || r->val.err != xlerrValue) {
+            fail("%s: malformed range not rejected%s", batch, "");
+        }
+    }
+}
+
 /* Builds the Excel arguments of the plain form from a data row. Returns the count or -1. */
 static int build_args(int id, char *inputs, char *option, double *a, double *dvals, int *nd)
 {
@@ -244,6 +313,7 @@ static void replay_file(const char *file)
             snprintf(b, sizeof b, "%.17g (want %.17g)", got, want);
             fail("%s: %s", c[0], b);
         }
+        replay_batch(c[0], a, n, want, got);
         /* The uncertain form: standard deviation 0 gives the same value; with the reference gradient it gives
            the root of the sum of squares. */
         char uname[200];
