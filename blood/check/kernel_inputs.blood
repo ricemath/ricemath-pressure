@@ -65,7 +65,7 @@ priv fn kernel_keys() -> Vec<str> {
         keys.push("rem_pio2\t$id\t${hex(x.to_bits())}\t$n\t${hex(y0.to_bits())}")
         id += 1
         if x.is_finite() && x.abs() >= 1647099.0 {
-            let ui = (x.to_bits() & (0x7fffffffffffffffu64 >> 12)) | ((0x3ffu64 + 23) << 52)
+            let ui = (x.to_bits() & (0xfffffffffffffffeu64 >> 12)) | ((0x3ffu64 + 23) << 52)
             let z = std.f64.from_bits(ui)
             let tx: Vec<f64> = []
             for unused in 0..2 {
