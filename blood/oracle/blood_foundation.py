@@ -161,6 +161,7 @@ priv fn assert_scalar(got: Option<ElementError>, out: f64, kind: str, argument: 
                 "    let cases: [(u64, u64, u64, u64, u64, str, str, u64)] = [",
             )
         )
+        case_rows = []
         for bits, kind, result in by_name[name]:
             fields = bits.split(",")
             fields += ["0"] * (5 - len(fields))
@@ -169,7 +170,11 @@ priv fn assert_scalar(got: Option<ElementError>, out: f64, kind: str, argument: 
                 f'"{result}"' if kind != "ok" else '""',
                 result if kind == "ok" else "0",
             ]
-            text.append("        (" + ", ".join(fields) + "),")
+            case_rows.append("(" + ", ".join(fields) + "),")
+        text.extend(
+            "        " + " ".join(case_rows[i : i + 4])
+            for i in range(0, len(case_rows), 4)
+        )
         text.extend(
             (
                 "    ]",
@@ -232,7 +237,7 @@ priv fn assert_scalar(got: Option<ElementError>, out: f64, kind: str, argument: 
     )
     pairs = [f"({bits}, {expected})," for bits, expected in sqrt]
     text.extend(
-        "        " + " ".join(pairs[i : i + 4]) for i in range(0, len(pairs), 4)
+        "        " + " ".join(pairs[i : i + 8]) for i in range(0, len(pairs), 8)
     )
     text.append("""    ]
     for c in cases {
