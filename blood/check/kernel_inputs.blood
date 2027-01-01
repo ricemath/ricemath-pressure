@@ -58,6 +58,12 @@ priv fn kernel_keys() -> Vec<str> {
         let r = if state & 1 == 0 { mag } else { -mag }
         if !r.is_finite() || r.abs() > std.f64.from_bits(0x3fe921fb54442d18) { rin.push(r) }
     }
+    state = 0x9e3779b97f4a7c15
+    for unused in 0..2000 {
+        state = state * 6364136223846793005 + 1442695040888963407
+        let mag = std.f64.from_bits(0x3ff0000000000000 | (state >> 12)) * scalbn(1.0, (state % 1000).to_i32() + 21)
+        rin.push(if state & 1 == 0 { mag } else { -mag })
+    }
     let id: u64 = 0
     let large_id: u64 = 0
     for x in rin {
