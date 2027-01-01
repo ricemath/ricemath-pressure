@@ -96,7 +96,7 @@ public final class ReplayTest {
         return args;
     }
 
-    private static PressureException batchError(Method batch, Object[] args) throws Exception {
+    private static PressureException invocationError(Method batch, Object[] args) throws Exception {
         try {
             batch.invoke(null, args);
             throw new AssertionError(batch.getName() + ": expected an error");
@@ -157,8 +157,12 @@ public final class ReplayTest {
             double[] first = (double[]) mixed[0];
             first[1] = Double.NaN;
             first[3] = Double.POSITIVE_INFINITY;
-            PressureException error = batchError(batch, mixed);
-            Check.that(error.kind().equals("NotFinite") && error.elementIndex() == 1, name + ": first error: " + error.kind() + " index " + error.elementIndex());
+            PressureException error = invocationError(batch, mixed);
+            Object[] invalid = Arrays.stream(rows.get(1 % rows.size())).boxed().toArray();
+            invalid[0] = Double.NaN;
+            PressureException scalarError = invocationError(scalar, invalid);
+            Check.that(error.kind().equals(scalarError.kind()) && error.argument().equals(scalarError.argument())
+                && error.reason().equals(scalarError.reason()) && error.elementIndex() == 1, name + ": first error");
             double[] result = (double[]) mixed[mixed.length - 1];
             for (int i = 0; i < result.length; i++) {
                 if (i == 1 || i == 3) {
@@ -175,18 +179,28 @@ public final class ReplayTest {
                 double[] out = (double[]) args[args.length - 1];
                 double[] before = out.clone();
                 args[k] = new double[0];
-                error = batchError(batch, args);
+                error = invocationError(batch, args);
                 Check.that(error.kind().equals("LengthMismatch") && error.elementIndex() == -1,
                     name + ": length error");
                 Check.that(Arrays.equals(out, before), name + ": length error preserves output");
                 args[k] = null;
-                error = batchError(batch, args);
+                error = invocationError(batch, args);
                 Check.that(error.kind().equals("NullPointer"), name + ": null input");
                 Check.that(Arrays.equals(out, before), name + ": null input preserves output");
             }
+            Object[] negative = columns(rows, 1);
+            ((double[]) negative[1])[0] = -rows.getFirst()[1];
+            invalid = Arrays.stream(rows.getFirst()).boxed().toArray();
+            invalid[1] = -rows.getFirst()[1];
+            scalarError = invocationError(scalar, invalid);
+            error = invocationError(batch, negative);
+            Check.that(error.kind().equals(scalarError.kind()) && error.argument().equals(scalarError.argument())
+                && error.reason().equals(scalarError.reason()) && error.elementIndex() == 0,
+                name + ": finite domain error");
+            Check.that(Double.isNaN(((double[]) negative[negative.length - 1])[0]), name + ": domain error is NaN");
             Object[] args = columns(rows, 1);
             args[args.length - 1] = null;
-            Check.that(batchError(batch, args).kind().equals("NullPointer"), name + ": null output");
+            Check.that(invocationError(batch, args).kind().equals("NullPointer"), name + ": null output");
             checked++;
         }
         return checked;
