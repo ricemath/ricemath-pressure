@@ -53,7 +53,7 @@ sub reference_rows {
     return @rows;
 }
 
-# The functions of the C header: name => { propagate => 0|1 }. Settings and batch calls are not listed.
+# The functions of the C header: name => { propagate => 0|1 }. Settings and batch calls have their own coverage below.
 sub header_functions {
     my %function;
     for my $line ( read_lines( repo_file( 'capi', 'include', 'ricemath_pressure.h' ) ) ) {
