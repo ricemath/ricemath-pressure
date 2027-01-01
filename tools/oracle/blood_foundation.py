@@ -146,7 +146,7 @@ def batch_tests(functions: list, output: str) -> None:
         text.append("    for c in cases {")
         for index, arg in enumerate(args):
             text.append(f"        let {arg} = [std.f64.from_bits(c.{index})]")
-        text.append("        let out = [0.0]")
+        text.append("        let out: [f64; 1] = [0.0]")
         text.append(
             f"        let got = {name}_batch(" + ", ".join(args) + ", mut out)?"
         )
@@ -169,7 +169,7 @@ def batch_tests(functions: list, output: str) -> None:
         # Every input must reject a mismatched length without touching the result.
         text.append(f'\ntest "{name} lengths and validation order" {{')
         text.append(
-            "    let input = [1.0, 1.0]\n    let empty: [f64; 0] = []\n    let out = [7.0, 7.0]"
+            "    let input: [f64; 2] = [1.0, 1.0]\n    let empty: [f64; 0] = []\n    let out: [f64; 2] = [7.0, 7.0]"
         )
         for index, arg in enumerate(args):
             call_args = ["input"] * len(args)
@@ -222,7 +222,7 @@ def chunk_test(text: list[str], name: str, args: list[str], good: list[str]) -> 
     text.append(f'\ntest "{name} chunk boundaries and first bad element" {{')
     for arg, value in zip(args, bits.split(","), strict=True):
         text.append(f"    let {arg} = [std.f64.from_bits({value}); 200]")
-    text.append("    let out = [0.0; 200]")
+    text.append("    let out: [f64; 200] = [0.0; 200]")
     text.append("    for n in [0, 1, 63, 64, 65, 200] {")
     slices = ", ".join(f"{a}[0..n]" for a in args)
     text.append(f"        let result = {name}_batch({slices}, mut out[0..n])?")

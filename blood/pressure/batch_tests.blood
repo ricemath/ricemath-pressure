@@ -35,7 +35,7 @@ test "pipe_pressure_thickness Rust oracle normal and all input edges" {
         let p = [std.f64.from_bits(c.0)]
         let d_o = [std.f64.from_bits(c.1)]
         let s = [std.f64.from_bits(c.2)]
-        let out = [0.0]
+        let out: [f64; 1] = [0.0]
         let got = pipe_pressure_thickness_batch(p, d_o, s, mut out)?
         if c.5 == "ok" {
             assert got.is_none()
@@ -54,9 +54,9 @@ test "pipe_pressure_thickness Rust oracle normal and all input edges" {
 }
 
 test "pipe_pressure_thickness lengths and validation order" {
-    let input = [1.0, 1.0]
+    let input: [f64; 2] = [1.0, 1.0]
     let empty: [f64; 0] = []
-    let out = [7.0, 7.0]
+    let out: [f64; 2] = [7.0, 7.0]
     let bad0 = try pipe_pressure_thickness_batch(empty, input, input, mut out)
     assert bad0 == .Err(BatchError.LengthMismatch { argument: "p", expected: 2, found: 0 })
     assert out == [7.0, 7.0]
@@ -104,7 +104,7 @@ test "pipe_pressure_thickness_simple Rust oracle normal and all input edges" {
         let p = [std.f64.from_bits(c.0)]
         let d_o = [std.f64.from_bits(c.1)]
         let s = [std.f64.from_bits(c.2)]
-        let out = [0.0]
+        let out: [f64; 1] = [0.0]
         let got = pipe_pressure_thickness_simple_batch(p, d_o, s, mut out)?
         if c.5 == "ok" {
             assert got.is_none()
@@ -123,9 +123,9 @@ test "pipe_pressure_thickness_simple Rust oracle normal and all input edges" {
 }
 
 test "pipe_pressure_thickness_simple lengths and validation order" {
-    let input = [1.0, 1.0]
+    let input: [f64; 2] = [1.0, 1.0]
     let empty: [f64; 0] = []
-    let out = [7.0, 7.0]
+    let out: [f64; 2] = [7.0, 7.0]
     let bad0 = try pipe_pressure_thickness_simple_batch(empty, input, input, mut out)
     assert bad0 == .Err(BatchError.LengthMismatch { argument: "p", expected: 2, found: 0 })
     assert out == [7.0, 7.0]
@@ -188,7 +188,7 @@ test "pipe_bending_stress Rust oracle normal and all input edges" {
         let i_in = [std.f64.from_bits(c.2)]
         let i_out = [std.f64.from_bits(c.3)]
         let z = [std.f64.from_bits(c.4)]
-        let out = [0.0]
+        let out: [f64; 1] = [0.0]
         let got = pipe_bending_stress_batch(m_in, m_out, i_in, i_out, z, mut out)?
         if c.5 == "ok" {
             assert got.is_none()
@@ -207,9 +207,9 @@ test "pipe_bending_stress Rust oracle normal and all input edges" {
 }
 
 test "pipe_bending_stress lengths and validation order" {
-    let input = [1.0, 1.0]
+    let input: [f64; 2] = [1.0, 1.0]
     let empty: [f64; 0] = []
-    let out = [7.0, 7.0]
+    let out: [f64; 2] = [7.0, 7.0]
     let bad0 = try pipe_bending_stress_batch(empty, input, input, input, input, mut out)
     assert bad0 == .Err(BatchError.LengthMismatch { argument: "m_in", expected: 2, found: 0 })
     assert out == [7.0, 7.0]
@@ -262,7 +262,7 @@ test "pipe_displacement_stress Rust oracle normal and all input edges" {
         let s_a = [std.f64.from_bits(c.0)]
         let s_b = [std.f64.from_bits(c.1)]
         let s_t = [std.f64.from_bits(c.2)]
-        let out = [0.0]
+        let out: [f64; 1] = [0.0]
         let got = pipe_displacement_stress_batch(s_a, s_b, s_t, mut out)?
         if c.5 == "ok" {
             assert got.is_none()
@@ -281,9 +281,9 @@ test "pipe_displacement_stress Rust oracle normal and all input edges" {
 }
 
 test "pipe_displacement_stress lengths and validation order" {
-    let input = [1.0, 1.0]
+    let input: [f64; 2] = [1.0, 1.0]
     let empty: [f64; 0] = []
-    let out = [7.0, 7.0]
+    let out: [f64; 2] = [7.0, 7.0]
     let bad0 = try pipe_displacement_stress_batch(empty, input, input, mut out)
     assert bad0 == .Err(BatchError.LengthMismatch { argument: "s_a", expected: 2, found: 0 })
     assert out == [7.0, 7.0]
@@ -329,7 +329,7 @@ test "saddle_shear_stress Rust oracle normal and all input edges" {
         let v = [std.f64.from_bits(c.0)]
         let r = [std.f64.from_bits(c.1)]
         let t = [std.f64.from_bits(c.2)]
-        let out = [0.0]
+        let out: [f64; 1] = [0.0]
         let got = saddle_shear_stress_batch(v, r, t, mut out)?
         if c.5 == "ok" {
             assert got.is_none()
@@ -348,9 +348,9 @@ test "saddle_shear_stress Rust oracle normal and all input edges" {
 }
 
 test "saddle_shear_stress lengths and validation order" {
-    let input = [1.0, 1.0]
+    let input: [f64; 2] = [1.0, 1.0]
     let empty: [f64; 0] = []
-    let out = [7.0, 7.0]
+    let out: [f64; 2] = [7.0, 7.0]
     let bad0 = try saddle_shear_stress_batch(empty, input, input, mut out)
     assert bad0 == .Err(BatchError.LengthMismatch { argument: "v", expected: 2, found: 0 })
     assert out == [7.0, 7.0]
@@ -405,7 +405,7 @@ test "saddle_longitudinal_stress Rust oracle normal and all input edges" {
         let r = [std.f64.from_bits(c.1)]
         let t = [std.f64.from_bits(c.2)]
         let k1 = [std.f64.from_bits(c.3)]
-        let out = [0.0]
+        let out: [f64; 1] = [0.0]
         let got = saddle_longitudinal_stress_batch(m, r, t, k1, mut out)?
         if c.5 == "ok" {
             assert got.is_none()
@@ -424,9 +424,9 @@ test "saddle_longitudinal_stress Rust oracle normal and all input edges" {
 }
 
 test "saddle_longitudinal_stress lengths and validation order" {
-    let input = [1.0, 1.0]
+    let input: [f64; 2] = [1.0, 1.0]
     let empty: [f64; 0] = []
-    let out = [7.0, 7.0]
+    let out: [f64; 2] = [7.0, 7.0]
     let bad0 = try saddle_longitudinal_stress_batch(empty, input, input, input, mut out)
     assert bad0 == .Err(BatchError.LengthMismatch { argument: "m", expected: 2, found: 0 })
     assert out == [7.0, 7.0]
@@ -485,7 +485,7 @@ test "cylinder_thickness_hoop Rust oracle normal and all input edges" {
         let r = [std.f64.from_bits(c.1)]
         let s = [std.f64.from_bits(c.2)]
         let e = [std.f64.from_bits(c.3)]
-        let out = [0.0]
+        let out: [f64; 1] = [0.0]
         let got = cylinder_thickness_hoop_batch(p, r, s, e, mut out)?
         if c.5 == "ok" {
             assert got.is_none()
@@ -504,9 +504,9 @@ test "cylinder_thickness_hoop Rust oracle normal and all input edges" {
 }
 
 test "cylinder_thickness_hoop lengths and validation order" {
-    let input = [1.0, 1.0]
+    let input: [f64; 2] = [1.0, 1.0]
     let empty: [f64; 0] = []
-    let out = [7.0, 7.0]
+    let out: [f64; 2] = [7.0, 7.0]
     let bad0 = try cylinder_thickness_hoop_batch(empty, input, input, input, mut out)
     assert bad0 == .Err(BatchError.LengthMismatch { argument: "p", expected: 2, found: 0 })
     assert out == [7.0, 7.0]
@@ -565,7 +565,7 @@ test "cylinder_pressure_hoop Rust oracle normal and all input edges" {
         let r = [std.f64.from_bits(c.1)]
         let s = [std.f64.from_bits(c.2)]
         let e = [std.f64.from_bits(c.3)]
-        let out = [0.0]
+        let out: [f64; 1] = [0.0]
         let got = cylinder_pressure_hoop_batch(t, r, s, e, mut out)?
         if c.5 == "ok" {
             assert got.is_none()
@@ -584,9 +584,9 @@ test "cylinder_pressure_hoop Rust oracle normal and all input edges" {
 }
 
 test "cylinder_pressure_hoop lengths and validation order" {
-    let input = [1.0, 1.0]
+    let input: [f64; 2] = [1.0, 1.0]
     let empty: [f64; 0] = []
-    let out = [7.0, 7.0]
+    let out: [f64; 2] = [7.0, 7.0]
     let bad0 = try cylinder_pressure_hoop_batch(empty, input, input, input, mut out)
     assert bad0 == .Err(BatchError.LengthMismatch { argument: "t", expected: 2, found: 0 })
     assert out == [7.0, 7.0]
@@ -608,7 +608,7 @@ test "pipe_pressure_thickness chunk boundaries and first bad element" {
     let p = [std.f64.from_bits(4707126720094797824); 200]
     let d_o = [std.f64.from_bits(4597061929717390429); 200]
     let s = [std.f64.from_bits(4728906520727650304); 200]
-    let out = [0.0; 200]
+    let out: [f64; 200] = [0.0; 200]
     for n in [0, 1, 63, 64, 65, 200] {
         let result = pipe_pressure_thickness_batch(p[0..n], d_o[0..n], s[0..n], mut out[0..n])?
         assert result.is_none()
@@ -639,7 +639,7 @@ test "pipe_pressure_thickness_simple chunk boundaries and first bad element" {
     let p = [std.f64.from_bits(4707126720094797824); 200]
     let d_o = [std.f64.from_bits(4597061929717390429); 200]
     let s = [std.f64.from_bits(4728906520727650304); 200]
-    let out = [0.0; 200]
+    let out: [f64; 200] = [0.0; 200]
     for n in [0, 1, 63, 64, 65, 200] {
         let result = pipe_pressure_thickness_simple_batch(p[0..n], d_o[0..n], s[0..n], mut out[0..n])?
         assert result.is_none()
@@ -672,7 +672,7 @@ test "pipe_bending_stress chunk boundaries and first bad element" {
     let i_in = [std.f64.from_bits(4607182418800017408); 200]
     let i_out = [std.f64.from_bits(4607182418800017408); 200]
     let z = [std.f64.from_bits(4547007122018943789); 200]
-    let out = [0.0; 200]
+    let out: [f64; 200] = [0.0; 200]
     for n in [0, 1, 63, 64, 65, 200] {
         let result = pipe_bending_stress_batch(m_in[0..n], m_out[0..n], i_in[0..n], i_out[0..n], z[0..n], mut out[0..n])?
         assert result.is_none()
@@ -703,7 +703,7 @@ test "pipe_displacement_stress chunk boundaries and first bad element" {
     let s_a = [std.f64.from_bits(13935002356576944128); 200]
     let s_b = [std.f64.from_bits(4716133919349538816); 200]
     let s_t = [std.f64.from_bits(4716133919349538816); 200]
-    let out = [0.0; 200]
+    let out: [f64; 200] = [0.0; 200]
     for n in [0, 1, 63, 64, 65, 200] {
         let result = pipe_displacement_stress_batch(s_a[0..n], s_b[0..n], s_t[0..n], mut out[0..n])?
         assert result.is_none()
@@ -734,7 +734,7 @@ test "saddle_shear_stress chunk boundaries and first bad element" {
     let v = [std.f64.from_bits(4677104761256804352); 200]
     let r = [std.f64.from_bits(4607182418800017408); 200]
     let t = [std.f64.from_bits(4576918229304087675); 200]
-    let out = [0.0; 200]
+    let out: [f64; 200] = [0.0; 200]
     for n in [0, 1, 63, 64, 65, 200] {
         let result = saddle_shear_stress_batch(v[0..n], r[0..n], t[0..n], mut out[0..n])?
         assert result.is_none()
@@ -766,7 +766,7 @@ test "saddle_longitudinal_stress chunk boundaries and first bad element" {
     let r = [std.f64.from_bits(4607182418800017408); 200]
     let t = [std.f64.from_bits(4576918229304087675); 200]
     let k1 = [std.f64.from_bits(4607182418800017408); 200]
-    let out = [0.0; 200]
+    let out: [f64; 200] = [0.0; 200]
     for n in [0, 1, 63, 64, 65, 200] {
         let result = saddle_longitudinal_stress_batch(m[0..n], r[0..n], t[0..n], k1[0..n], mut out[0..n])?
         assert result.is_none()
@@ -798,7 +798,7 @@ test "cylinder_thickness_hoop chunk boundaries and first bad element" {
     let r = [std.f64.from_bits(4602678819172646912); 200]
     let s = [std.f64.from_bits(4728906520727650304); 200]
     let e = [std.f64.from_bits(4605831338911806259); 200]
-    let out = [0.0; 200]
+    let out: [f64; 200] = [0.0; 200]
     for n in [0, 1, 63, 64, 65, 200] {
         let result = cylinder_thickness_hoop_batch(p[0..n], r[0..n], s[0..n], e[0..n], mut out[0..n])?
         assert result.is_none()
@@ -830,7 +830,7 @@ test "cylinder_pressure_hoop chunk boundaries and first bad element" {
     let r = [std.f64.from_bits(4602678819172646912); 200]
     let s = [std.f64.from_bits(4728906520727650304); 200]
     let e = [std.f64.from_bits(4605831338911806259); 200]
-    let out = [0.0; 200]
+    let out: [f64; 200] = [0.0; 200]
     for n in [0, 1, 63, 64, 65, 200] {
         let result = cylinder_pressure_hoop_batch(t[0..n], r[0..n], s[0..n], e[0..n], mut out[0..n])?
         assert result.is_none()
