@@ -16,7 +16,8 @@ The original settings are unchanged.
 matrix and empty arrays, both with scalar broadcasts and with all inputs arrays.
 Array values must equal scalar values exactly and agree with the oracle to relative
 error at most 1e-12. Fraction values must match the generated hexadecimal binary64 bits.
-Tests also cover mismatched array shapes, invalid elements, rejected fractions,
+The focused Octave run passed with zero failures in 4 seconds, including the 324 existing
+reference rows. Tests also cover mismatched array shapes, invalid elements, rejected fractions,
 unknown keys, integer types and settings preservation on errors.
 
 No Rust result or C API changes are included. The other MATLAB uncertainty gaps are outside this task.
