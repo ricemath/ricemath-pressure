@@ -177,6 +177,25 @@ fn check_example(root: &Path, example: &Example, folder: &Path) -> Result<(), St
     let mut command = if example.language == "rust" {
         rust_program(&example.code, folder)
     } else {
+        // Python examples need the C library even when no other example test runs.
+        static PREPARE: std::sync::Once = std::sync::Once::new();
+        PREPARE.call_once(|| {
+            let output = Command::new("python3")
+                .args(["-I", "-c"])
+                .arg(
+                    "import os, sys; sys.path.insert(0, sys.argv[1]); \
+                     from uncertainty_examples import prepare; prepare('python', os.environ.copy())",
+                )
+                .arg(root.join("tools"))
+                .current_dir(root)
+                .output()
+                .expect("prepare Python guide library");
+            assert!(
+                output.status.success(),
+                "{}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+        });
         let mut command = Command::new("python3");
         command
             .arg("-I")
