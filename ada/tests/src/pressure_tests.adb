@@ -8,6 +8,7 @@ with Ada.Text_IO;
 with Ada.Text_IO.Unbounded_IO;
 with AUnit.Assertions;
 with Ricemath_Pressure.Cylinder;
+with Ricemath_Pressure.Engine;
 with Ricemath_Pressure.External;
 with Ricemath_Pressure.Limit;
 with Ricemath_Pressure.Piping;
@@ -599,8 +600,8 @@ package body Pressure_Tests is
    end Replay_Thickness;
 
    --  Gradients of a product of 1e200 with 1e200 overflow; the engine must keep the result.
-   function Slopes_Big_Small (Values : Real_Array) return Evaluation is
-      Result : Evaluation;
+   function Slopes_Big_Small (Values : Real_Array) return Engine.Evaluation is
+      Result : Engine.Evaluation;
    begin
       Result.Status := (Status => Ok, Argument => Names.Null_Bounded_String, others => <>);
       Result.N := 2;
@@ -611,8 +612,8 @@ package body Pressure_Tests is
       return Result;
    end Slopes_Big_Small;
 
-   function Slopes_Big_Big (Values : Real_Array) return Evaluation is
-      Result : Evaluation;
+   function Slopes_Big_Big (Values : Real_Array) return Engine.Evaluation is
+      Result : Engine.Evaluation;
    begin
       Result.Status := (Status => Ok, Argument => Names.Null_Bounded_String, others => <>);
       Result.N := 2;
