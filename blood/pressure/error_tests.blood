@@ -1,0 +1,10 @@
+namespace ricemath_pressure
+
+test "plain error fields and reason texts" {
+    let range = Error.OutOfRange { argument: "pressure" }
+    assert range.message() == "argument `pressure` is outside its range"
+    assert range == Error.OutOfRange { argument: "pressure" }
+    assert range != Error.OutOfRange { argument: "radius" }
+    assert Error.NotFinite { argument: "p" }.message() == "the result is not finite for argument `p`"
+    assert Error.BadSetting { setting: "a" }.message() == "setting `a` is not valid"
+}

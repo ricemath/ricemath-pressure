@@ -1,0 +1,18 @@
+namespace ricemath_pressure
+
+/// The plain error of the library; fields name the argument or setting.
+@derive(Eq, Show)
+pub enum Error {
+    OutOfRange { argument: str },
+    NotFinite { argument: str },
+    BadSetting { setting: str },
+}
+
+/// The Rust Display text of an error.
+pub fn Error.message(error: Error) -> str {
+    match error {
+        .OutOfRange { argument } => "argument `$argument` is outside its range",
+        .NotFinite { argument } => "the result is not finite for argument `$argument`",
+        .BadSetting { setting } => "setting `$setting` is not valid",
+    }
+}

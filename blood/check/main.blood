@@ -1,0 +1,4 @@
+namespace check
+
+/// Entry point reserved for the native fixture replay.
+pub fn main() { }
