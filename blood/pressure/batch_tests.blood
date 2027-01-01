@@ -609,12 +609,12 @@ test "pipe_pressure_thickness chunk boundaries and first bad element" {
     let d_o = [std.f64.from_bits(4597061929717390429); 200]
     let s = [std.f64.from_bits(4728906520727650304); 200]
     let out: [f64; 200] = [0.0; 200]
-    for n in [0, 1, 63, 64, 65, 200] {
+    for n in [0u64, 1, 63, 64, 65, 200] {
         let result = pipe_pressure_thickness_batch(p[0..n], d_o[0..n], s[0..n], mut out[0..n])?
         assert result.is_none()
         for i in 0..n { assert out[i].to_bits() == 4571138827556663426 }
     }
-    for bad in [0, 63, 64, 65, 199] {
+    for bad in [0u64, 63, 64, 65, 199] {
         let save = p[bad]
         p[bad] = std.f64.NAN
         let got = pipe_pressure_thickness_batch(p, d_o, s, mut out)?
@@ -640,12 +640,12 @@ test "pipe_pressure_thickness_simple chunk boundaries and first bad element" {
     let d_o = [std.f64.from_bits(4597061929717390429); 200]
     let s = [std.f64.from_bits(4728906520727650304); 200]
     let out: [f64; 200] = [0.0; 200]
-    for n in [0, 1, 63, 64, 65, 200] {
+    for n in [0u64, 1, 63, 64, 65, 200] {
         let result = pipe_pressure_thickness_simple_batch(p[0..n], d_o[0..n], s[0..n], mut out[0..n])?
         assert result.is_none()
         for i in 0..n { assert out[i].to_bits() == 4571226201531569904 }
     }
-    for bad in [0, 63, 64, 65, 199] {
+    for bad in [0u64, 63, 64, 65, 199] {
         let save = p[bad]
         p[bad] = std.f64.NAN
         let got = pipe_pressure_thickness_simple_batch(p, d_o, s, mut out)?
@@ -673,12 +673,12 @@ test "pipe_bending_stress chunk boundaries and first bad element" {
     let i_out = [std.f64.from_bits(4607182418800017408); 200]
     let z = [std.f64.from_bits(4547007122018943789); 200]
     let out: [f64; 200] = [0.0; 200]
-    for n in [0, 1, 63, 64, 65, 200] {
+    for n in [0u64, 1, 63, 64, 65, 200] {
         let result = pipe_bending_stress_batch(m_in[0..n], m_out[0..n], i_in[0..n], i_out[0..n], z[0..n], mut out[0..n])?
         assert result.is_none()
         for i in 0..n { assert out[i].to_bits() == 4721979696256909312 }
     }
-    for bad in [0, 63, 64, 65, 199] {
+    for bad in [0u64, 63, 64, 65, 199] {
         let save = m_in[bad]
         m_in[bad] = std.f64.NAN
         let got = pipe_bending_stress_batch(m_in, m_out, i_in, i_out, z, mut out)?
@@ -704,12 +704,12 @@ test "pipe_displacement_stress chunk boundaries and first bad element" {
     let s_b = [std.f64.from_bits(4716133919349538816); 200]
     let s_t = [std.f64.from_bits(4716133919349538816); 200]
     let out: [f64; 200] = [0.0; 200]
-    for n in [0, 1, 63, 64, 65, 200] {
+    for n in [0u64, 1, 63, 64, 65, 200] {
         let result = pipe_displacement_stress_batch(s_a[0..n], s_b[0..n], s_t[0..n], mut out[0..n])?
         assert result.is_none()
         for i in 0..n { assert out[i].to_bits() == 4721979696256909312 }
     }
-    for bad in [0, 63, 64, 65, 199] {
+    for bad in [0u64, 63, 64, 65, 199] {
         let save = s_a[bad]
         s_a[bad] = std.f64.NAN
         let got = pipe_displacement_stress_batch(s_a, s_b, s_t, mut out)?
@@ -735,12 +735,12 @@ test "saddle_shear_stress chunk boundaries and first bad element" {
     let r = [std.f64.from_bits(4607182418800017408); 200]
     let t = [std.f64.from_bits(4576918229304087675); 200]
     let out: [f64; 200] = [0.0; 200]
-    for n in [0, 1, 63, 64, 65, 200] {
+    for n in [0u64, 1, 63, 64, 65, 200] {
         let result = saddle_shear_stress_batch(v[0..n], r[0..n], t[0..n], mut out[0..n])?
         assert result.is_none()
         for i in 0..n { assert out[i].to_bits() == 4699586464475821148 }
     }
-    for bad in [0, 63, 64, 65, 199] {
+    for bad in [0u64, 63, 64, 65, 199] {
         let save = v[bad]
         v[bad] = std.f64.NAN
         let got = saddle_shear_stress_batch(v, r, t, mut out)?
@@ -767,12 +767,12 @@ test "saddle_longitudinal_stress chunk boundaries and first bad element" {
     let t = [std.f64.from_bits(4576918229304087675); 200]
     let k1 = [std.f64.from_bits(4607182418800017408); 200]
     let out: [f64; 200] = [0.0; 200]
-    for n in [0, 1, 63, 64, 65, 200] {
+    for n in [0u64, 1, 63, 64, 65, 200] {
         let result = saddle_longitudinal_stress_batch(m[0..n], r[0..n], t[0..n], k1[0..n], mut out[0..n])?
         assert result.is_none()
         for i in 0..n { assert out[i].to_bits() == 4706470873128674393 }
     }
-    for bad in [0, 63, 64, 65, 199] {
+    for bad in [0u64, 63, 64, 65, 199] {
         let save = m[bad]
         m[bad] = std.f64.NAN
         let got = saddle_longitudinal_stress_batch(m, r, t, k1, mut out)?
@@ -799,12 +799,12 @@ test "cylinder_thickness_hoop chunk boundaries and first bad element" {
     let s = [std.f64.from_bits(4728906520727650304); 200]
     let e = [std.f64.from_bits(4605831338911806259); 200]
     let out: [f64; 200] = [0.0; 200]
-    for n in [0, 1, 63, 64, 65, 200] {
+    for n in [0u64, 1, 63, 64, 65, 200] {
         let result = cylinder_thickness_hoop_batch(p[0..n], r[0..n], s[0..n], e[0..n], mut out[0..n])?
         assert result.is_none()
         for i in 0..n { assert out[i].to_bits() == 4576110655442504117 }
     }
-    for bad in [0, 63, 64, 65, 199] {
+    for bad in [0u64, 63, 64, 65, 199] {
         let save = p[bad]
         p[bad] = std.f64.NAN
         let got = cylinder_thickness_hoop_batch(p, r, s, e, mut out)?
@@ -831,12 +831,12 @@ test "cylinder_pressure_hoop chunk boundaries and first bad element" {
     let s = [std.f64.from_bits(4728906520727650304); 200]
     let e = [std.f64.from_bits(4605831338911806259); 200]
     let out: [f64; 200] = [0.0; 200]
-    for n in [0, 1, 63, 64, 65, 200] {
+    for n in [0u64, 1, 63, 64, 65, 200] {
         let result = cylinder_pressure_hoop_batch(t[0..n], r[0..n], s[0..n], e[0..n], mut out[0..n])?
         assert result.is_none()
         for i in 0..n { assert out[i].to_bits() == 4700747128107462614 }
     }
-    for bad in [0, 63, 64, 65, 199] {
+    for bad in [0u64, 63, 64, 65, 199] {
         let save = t[bad]
         t[bad] = std.f64.NAN
         let got = cylinder_pressure_hoop_batch(t, r, s, e, mut out)?
