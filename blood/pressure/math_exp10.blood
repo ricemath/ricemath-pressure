@@ -1,0 +1,34 @@
+// Port of libm 0.2.16 src/math/exp10.rs and src/math/modf.rs (MIT, see NOTICE).
+namespace ricemath_pressure.math_kernels
+
+priv fn math_modf(x: f64) -> (f64, f64) {
+    let u = x.to_bits()
+    let e = ((u >> 52) & 0x7ff).to_i32() - 0x3ff
+    if e >= 52 {
+        if e == 0x400 && (u << 12) != 0 { return (x, x) }
+        return (std.f64.from_bits(u & (1u64 << 63)), x)
+    }
+    if e < 0 { return (x, std.f64.from_bits(u & (1u64 << 63))) }
+    let mask = (0x000fffffffffffffu64 >> e.to_u64())
+    if (u & mask) == 0 { return (std.f64.from_bits(u & (1u64 << 63)), x) }
+    u &= ~mask
+    let n = std.f64.from_bits(u)
+    (x - n, n)
+}
+
+priv const EXP10_LN10: f64 = 3.32192809488736234787031942948939
+priv const EXP10_P10: [f64; 31] = [
+    1e-15, 1e-14, 1e-13, 1e-12, 1e-11, 1e-10, 1e-9, 1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1,
+    1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15,
+]
+
+priv fn math_exp10(x: f64) -> f64 {
+    let (y, n) = math_modf(x)
+    let u = n.to_bits()
+    if ((u >> 52) & 0x7ff) < 0x3ff + 4 {
+        if y == 0.0 { return EXP10_P10[(n.to_i64() + 15).to_u64()] }
+        y = math_exp2(EXP10_LN10 * y)
+        return y * EXP10_P10[(n.to_i64() + 15).to_u64()]
+    }
+    math_pow(10.0, x)
+}

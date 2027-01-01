@@ -88,7 +88,7 @@ priv fn math_pow(x: f64, y: f64) -> f64 {
             k = (iy >> 20) - 0x3ff 
 
             if k > 20 {
-                j = (ly >> (52 - k)).to_i32()
+                j = (ly >> (52 - k).to_u32()).to_i32()
 
                 if (j << (52 - k)) == (ly.to_i32()) {
                     yisint = 2 - (j & 1)
