@@ -6,7 +6,7 @@
     clippy::wildcard_imports,
     clippy::unreachable,
     clippy::too_many_lines,
-    reason = "generated oracle prints and edits fixed input vectors; new errors must stop it"
+    reason = "generated inputs use fixed indices and bit literals; new errors must stop"
 )]
 use ricemath_pressure::{Error, batch::*, exact::fraction};
 fn floats(v: &[f64]) -> String {
