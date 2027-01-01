@@ -33,3 +33,13 @@ PY
 The generated native tests compare 238 batch input cases and 512 square roots against Rust,
 plus chunk boundaries, length validation, first-element errors and the generated fraction bits.
 Finite outputs match bit for bit; NaNs are compared by classification, as in the Rust batch tests.
+
+For a fresh external comparison table and complete native replay, run `bash blood/test.sh`.
+The runner generates `target/blood/table.tsv`, builds `check.main`, and tests each corruption
+separately. The table is temporary and is never used to generate coverage or expected results.
+To replay manually: `target/blood/replay target/blood/table.tsv`.
+The case ID after the function name identifies each input case; remaining fields are inputs
+then the result. Batch results encode `output-list|status`, including unchanged output on a
+length error and the first element error. All float fields use binary64 bits. The initial
+Rust APIs have no f32 forms. Regenerate input sources by staging `blood/oracle/replay.py` as
+`tools/oracle/blood_replay.py`, running it, then removing that temporary staged generator.

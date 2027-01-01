@@ -2,6 +2,7 @@
 
 import csv
 import re
+import shutil
 import struct
 import subprocess
 from pathlib import Path
@@ -83,7 +84,8 @@ def batch_cases(name: str, size: int) -> list[tuple[list[list[float]], int]]:
         cases.append((cols, 200))
     cols = [[x] * 130 for x in baseline]
     cols[bad_arg][70], cols[bad_arg][100] = float("inf"), float("nan")
-    return cases + [
+    return [
+        *cases,
         (cols, 130),
         ([[0.0] for _ in baseline], 1),
         ([[float("nan")] for _ in baseline], 1),
@@ -185,7 +187,7 @@ def generate() -> None:
         "//! Generated input cases by blood/oracle/replay.py; results come only from Rust.",
         "#![expect(clippy::print_stdout, clippy::indexing_slicing, clippy::unreadable_literal,",
         "clippy::wildcard_imports, clippy::unreachable, clippy::too_many_lines,",
-        'reason = "generated oracle prints and edits fixed input vectors; new errors must stop it")]',
+        'reason = "generated inputs use fixed indices and bit literals; new errors must stop")]',
         "use ricemath_pressure::{batch::*, exact::fraction, Error};",
         'fn floats(v: &[f64]) -> String { v.iter().map(|x| format!("{:016x}", x.to_bits()))',
         '.collect::<Vec<_>>().join(",") }',
@@ -232,7 +234,9 @@ def generate() -> None:
     rust.append("}")
     (ROOT / "examples/blood_table.rs").write_text("\n".join(rust) + "\n")
     subprocess.run(
-        ["rustfmt", "--edition", "2024", "examples/blood_table.rs"], cwd=ROOT, check=True
+        [str(shutil.which("rustfmt")), "--edition", "2024", "examples/blood_table.rs"],
+        cwd=ROOT,
+        check=True,
     )
     (ROOT / "blood/check/coverage.blood").write_text("\n".join(coverage) + "\n")
     (ROOT / "blood/check/dispatch.blood").write_text(

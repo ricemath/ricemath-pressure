@@ -24,3 +24,6 @@ PY
     ' blood-foundation "$operation"
 done
 printf "Blood foundation checks passed in %s seconds\n" "$SECONDS"
+nice -n 10 cargo run --offline --locked --quiet -j 2 --example blood_table > target/blood/table.tsv
+(cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood build check.main -o ../replay)
+mw-test blood/replay.mjs
