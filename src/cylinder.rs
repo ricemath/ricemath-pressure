@@ -134,7 +134,13 @@ fn standard_deviation<const N: usize>(w: &[f64; N], correlation: Option<&[[f64; 
         for j in 0..N {
             let r = match correlation {
                 Some(c) => c[i][j],
-                None => if i == j { 1.0 } else { 0.0 },
+                None => {
+                    if i == j {
+                        1.0
+                    } else {
+                        0.0
+                    }
+                }
             };
             if w[i] != 0.0 && w[j] != 0.0 && r != 0.0 {
                 sum += w[i] * w[j] * r;
@@ -149,7 +155,13 @@ fn standard_deviation<const N: usize>(w: &[f64; N], correlation: Option<&[[f64; 
             for j in 0..N {
                 let r = match correlation {
                     Some(c) => c[i][j],
-                    None => if i == j { 1.0 } else { 0.0 },
+                    None => {
+                        if i == j {
+                            1.0
+                        } else {
+                            0.0
+                        }
+                    }
                 };
                 if w[i] != 0.0 && w[j] != 0.0 && r != 0.0 {
                     scaled += (w[i] / scale) * (w[j] / scale) * r;
@@ -170,7 +182,10 @@ mod overflow_tests {
     fn uncertainty_overflow_keeps_nonzero_result() {
         assert_eq!(standard_deviation(&[1e200 * 0.0, 1.0], None), 1.0);
         let correlation = [[1.0, -0.5], [-0.5, 1.0]];
-        assert_eq!(standard_deviation(&[1e200, 1e200], Some(&correlation)), 1e200);
+        assert_eq!(
+            standard_deviation(&[1e200, 1e200], Some(&correlation)),
+            1e200
+        );
         assert_eq!(standard_deviation(&[3.0, 4.0], None), 5.0);
     }
 }
