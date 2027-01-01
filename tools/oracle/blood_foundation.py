@@ -6,6 +6,7 @@ Generated tests have no host capabilities, allocation, or dependencies.
 
 import csv
 import re
+import struct
 import subprocess
 from pathlib import Path
 
@@ -15,21 +16,11 @@ OUT = ROOT / "target/blood/oracle"
 
 def run(args: list[str]) -> None:
     """Run an offline local generation step."""
-    subprocess.run(args, cwd=ROOT, check=True)
+    subprocess.run(args, cwd=ROOT, check=True)  # noqa: S603 - fixed local compiler arguments
 
 
-def main() -> None:
-    """Replay every selected fixture and validation boundary into native cases."""
-    OUT.mkdir(parents=True, exist_ok=True)
-    signatures = re.findall(
-        r"pub fn (\w+_batch)\(\s*(.*?)\) -> Result",
-        (ROOT / "src/batch.rs").read_text(),
-        re.DOTALL,
-    )
-    functions = [
-        (name.removesuffix("_batch"), re.findall(r"(\w+):", args)[:-1])
-        for name, args in signatures
-    ]
+def input_cases(functions: list) -> list:
+    """Combine fixture inputs with each argument boundary."""
     cases = []
     for name, args in functions:
         values = []
@@ -42,8 +33,7 @@ def main() -> None:
                             values.append(value)
         assert values, name
         baseline = values[0]
-        for value in values:
-            cases.append((name, value))
+        cases.extend((name, value) for value in values)
         # Every input boundary is checked, in addition to oracle fixture values.
         for index in range(len(args)):
             for bad in (
@@ -60,11 +50,15 @@ def main() -> None:
                 cases.append((name, value))
         cases.append((name, [float("nan")] * len(args)))
         cases.append((name, [0.0] * len(args)))
+    return cases
+
+
+def oracle_output(cases: list) -> str:
+    """Compile and run the trusted local Rust oracle."""
+    OUT.mkdir(parents=True, exist_ok=True)
     source = ["use ricemath_pressure::{piping::*, thickness::*, Error};", "fn main() {"]
     for name, value in cases:
-        bits = [
-            int.from_bytes(__import__("struct").pack(">d", x), "big") for x in value
-        ]
+        bits = [int.from_bytes(struct.pack(">d", x), "big") for x in value]
         args = ", ".join(f"f64::from_bits({x})" for x in bits)
         prefix = name + "\t" + ",".join(str(x) for x in bits)
         source.append(f"match {name}({args}) {{")
@@ -75,7 +69,8 @@ def main() -> None:
             ("BadSetting", "setting"),
         ):
             source.append(
-                f'Err(Error::{kind} {{ {field} }}) => println!("{prefix}\\t{kind}\\t{{}}", {field}),'
+                f"Err(Error::{kind} {{ {field} }}) => "
+                f'println!("{prefix}\\t{kind}\\t{{}}", {field}),'
             )
         source.append('_ => panic!("unknown oracle error"), }')
     source.append("let mut state: u64 = 1; for i in 0..512 {")
@@ -84,7 +79,8 @@ def main() -> None:
         "let bits = if i < 64 { 1u64 << i } else { state & 0x7fff_ffff_ffff_ffff };"
     )
     source.append(
-        'let x = f64::from_bits(bits); println!("sqrt\\t{}\\t{}", bits, libm::sqrt(x).to_bits()); } }'
+        "let x = f64::from_bits(bits); "
+        'println!("sqrt\\t{}\\t{}", bits, libm::sqrt(x).to_bits()); } }'
     )
     rs = OUT / "replay.rs"
     rs.write_text("\n".join(source) + "\n")
@@ -112,7 +108,14 @@ def main() -> None:
             str(binary),
         ]
     )
-    output = subprocess.check_output([str(binary)], cwd=ROOT, text=True)
+    output = subprocess.check_output(  # noqa: S603 - just-built local oracle
+        [str(binary)], cwd=ROOT, text=True
+    )
+    return output
+
+
+def batch_tests(functions: list, output: str) -> None:
+    """Write native bit replay and length-validation tests."""
     text = [
         "namespace ricemath_pressure.batch",
         "",
@@ -176,7 +179,8 @@ def main() -> None:
                 + ", mut out)"
             )
             text.append(
-                f'    assert bad{index} == .Err(BatchError.LengthMismatch {{ argument: "{arg}", expected: 2, found: 0 }})'
+                f"    assert bad{index} == .Err(BatchError.LengthMismatch {{ "
+                f'argument: "{arg}", expected: 2, found: 0 }})'
             )
             text.append("    assert out == [7.0, 7.0]")
         text.append(
@@ -185,7 +189,8 @@ def main() -> None:
             + ", mut out)"
         )
         text.append(
-            f'    assert bad_all == .Err(BatchError.LengthMismatch {{ argument: "{args[0]}", expected: 2, found: 0 }})'
+            f"    assert bad_all == .Err(BatchError.LengthMismatch {{ "
+            f'argument: "{args[0]}", expected: 2, found: 0 }})'
         )
         text.append("    assert out == [7.0, 7.0]\n}")
     text.append(
@@ -202,6 +207,10 @@ def main() -> None:
     }
 }""")
     (ROOT / "blood/pressure/batch_tests.blood").write_text("\n".join(text) + "\n")
+
+
+def exact_tests() -> None:
+    """Use the generated fraction oracle bits."""
     exact = [
         "namespace ricemath_pressure.exact",
         "",
@@ -213,18 +222,34 @@ def main() -> None:
             if row["numerator"] == "-":
                 continue
             exact.append(
-                f"    let .Some(v{len(exact)}) = fraction({row['numerator']}, {row['denominator']}) else {{ assert false; return }}".replace(
-                    "assert false;", "assert false"
-                )
+                (
+                    f"    let .Some(v{len(exact)}) = fraction("
+                    f"{row['numerator']}, {row['denominator']}) "
+                    "else { assert false; return }"
+                ).replace("assert false;", "assert false")
             )
             exact.append(f"    assert v{len(exact) - 1}.to_bits() == 0x{row['bits']}")
     exact.append("}")
     (ROOT / "blood/pressure/exact_oracle_tests.blood").write_text(
         "\n".join(exact) + "\n"
     )
-    print(
-        f"Blood foundation tests generated: {len(cases)} batch cases, {len(sqrt)} sqrt cases"
+
+
+def main() -> None:
+    """Generate tests without changing the library or its inputs."""
+    signatures = re.findall(
+        r"pub fn (\w+_batch)\(\s*(.*?)\) -> Result",
+        (ROOT / "src/batch.rs").read_text(),
+        re.DOTALL,
     )
+    functions = [
+        (name.removesuffix("_batch"), re.findall(r"(\w+):", args)[:-1])
+        for name, args in signatures
+    ]
+    cases = input_cases(functions)
+    batch_tests(functions, oracle_output(cases))
+    exact_tests()
+    print(f"Blood foundation tests generated: {len(cases)} batch cases, 512 sqrt cases")
 
 
 if __name__ == "__main__":
