@@ -11,6 +11,7 @@ with Interfaces;
 with Ricemath_Pressure.Batch;
 with Ricemath_Pressure.Settings_Data;
 with Ricemath_Pressure.Cylinder;
+with Ricemath_Pressure.Engine;
 with Ricemath_Pressure.External;
 with Ricemath_Pressure.Limit;
 with Ricemath_Pressure.Piping;
@@ -600,6 +601,60 @@ package body Pressure_Tests is
       Ada.Text_IO.Close (File);
       Assert (Count >= 70, "too few rows replayed:" & Count'Image);
    end Replay_Thickness;
+
+   --  Gradients of a product of 1e200 with 1e200 overflow; the engine must keep the result.
+   function Slopes_Big_Small (Values : Real_Array) return Engine.Evaluation is
+      Result : Engine.Evaluation;
+   begin
+      Result.Status := (Status => Ok, Argument => Names.Null_Bounded_String, others => <>);
+      Result.N := 2;
+      Result.M := 1;
+      Result.V (1) := Values (1) + Values (2);
+      Result.G (1, 1) := 1.0e200;
+      Result.G (1, 2) := 1.0;
+      return Result;
+   end Slopes_Big_Small;
+
+   function Slopes_Big_Big (Values : Real_Array) return Engine.Evaluation is
+      Result : Engine.Evaluation;
+   begin
+      Result.Status := (Status => Ok, Argument => Names.Null_Bounded_String, others => <>);
+      Result.N := 2;
+      Result.M := 1;
+      Result.V (1) := Values (1) + Values (2);
+      Result.G (1, 1) := 1.0e200;
+      Result.G (1, 2) := 1.0e200;
+      return Result;
+   end Slopes_Big_Big;
+
+   procedure Overflow_Keeps_Sd (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Input_Names : constant Engine.Name_Array :=
+        (Engine.Name ("a"), Engine.Name ("b"));
+      Ranges : constant Engine.Range_Array :=
+        (1 => (Low => -Real'Last, High => Real'Last),
+         2 => (Low => -Real'Last, High => Real'Last));
+      Corr : Matrix (1 .. 2, 1 .. 2) := (others => (others => 0.0));
+      S1, S2 : Propagated_Set;
+   begin
+      --  Slopes [1e200, 1], deviations [0, 1], no correlation: the true value is 1.
+      S1 := Engine.Propagate
+        (Input_Names, Ranges, (0.0, 1.0), (0.0, 1.0), No_Correlation,
+         Slopes_Big_Small'Access);
+      Assert (S1.Status.Status = Ok, "case 1: " & Image (S1.Status));
+      Assert (S1.Outputs (1).Available, "case 1: not available");
+      Assert (Close (S1.Outputs (1).Item.Std_Dev, 1.0),
+              "case 1: standard deviation is not 1");
+
+      --  Slopes [1e200, 1e200], deviations [1, 1], correlation -0.5: the true value is 1e200.
+      Corr := ((1.0, -0.5), (-0.5, 1.0));
+      S2 := Engine.Propagate
+        (Input_Names, Ranges, (0.0, 0.0), (1.0, 1.0), Corr, Slopes_Big_Big'Access);
+      Assert (S2.Status.Status = Ok, "case 2: " & Image (S2.Status));
+      Assert (S2.Outputs (1).Available, "case 2: not available");
+      Assert (Close (S2.Outputs (1).Item.Std_Dev, 1.0e200),
+              "case 2: standard deviation is not 1e200");
+   end Overflow_Keeps_Sd;
 
    procedure Thickness_Invalid (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -1557,6 +1612,7 @@ package body Pressure_Tests is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Replay_Cylinder'Access, "replay of tests/data/cylinder.tsv");
+      Register_Routine (T, Overflow_Keeps_Sd'Access, "uncertainty overflow keeps a finite result");
       Register_Routine (T, Replay_Rest'Access, "replay of the other cylinder and external rows");
       Register_Routine (T, Replay_Thickness'Access, "replay of tests/data/thickness.tsv");
       Register_Routine (T, Thickness_Invalid'Access, "invalid input of each thickness function");

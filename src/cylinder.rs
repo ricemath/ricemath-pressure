@@ -126,6 +126,70 @@ fn check_correlation<const N: usize>(c: &[[f64; N]; N]) -> Result<(), UncertainE
     Ok(())
 }
 
+fn standard_deviation<const N: usize>(w: &[f64; N], correlation: Option<&[[f64; N]; N]>) -> f64 {
+    let mut sum = 0.0;
+    let mut scale = 0.0_f64;
+    for i in 0..N {
+        scale = scale.max(w[i].abs());
+        for j in 0..N {
+            let r = match correlation {
+                Some(c) => c[i][j],
+                None => {
+                    if i == j {
+                        1.0
+                    } else {
+                        0.0
+                    }
+                }
+            };
+            if w[i] != 0.0 && w[j] != 0.0 && r != 0.0 {
+                sum += w[i] * w[j] * r;
+            }
+        }
+    }
+    if sum.is_finite() {
+        libm::sqrt(sum.max(0.0))
+    } else if scale.is_finite() {
+        let mut scaled = 0.0;
+        for i in 0..N {
+            for j in 0..N {
+                let r = match correlation {
+                    Some(c) => c[i][j],
+                    None => {
+                        if i == j {
+                            1.0
+                        } else {
+                            0.0
+                        }
+                    }
+                };
+                if w[i] != 0.0 && w[j] != 0.0 && r != 0.0 {
+                    scaled += (w[i] / scale) * (w[j] / scale) * r;
+                }
+            }
+        }
+        scale * libm::sqrt(scaled.max(0.0))
+    } else {
+        sum
+    }
+}
+
+#[cfg(test)]
+mod overflow_tests {
+    use super::standard_deviation;
+
+    #[test]
+    fn uncertainty_overflow_keeps_nonzero_result() {
+        assert_eq!(standard_deviation(&[1e200 * 0.0, 1.0], None), 1.0);
+        let correlation = [[1.0, -0.5], [-0.5, 1.0]];
+        assert_eq!(
+            standard_deviation(&[1e200, 1e200], Some(&correlation)),
+            1e200
+        );
+        assert_eq!(standard_deviation(&[3.0, 4.0], None), 5.0);
+    }
+}
+
 /// The shared engine of the `_u` and `_propagate` forms (`spec/uncertainty.md` section 3).
 pub(crate) fn propagate<const N: usize, const M: usize>(
     names: &[&'static str; N],
@@ -174,23 +238,7 @@ pub(crate) fn propagate<const N: usize, const M: usize>(
         for i in 0..N {
             w[i] = ev.g[k][i] * std_devs[i];
         }
-        let mut var = 0.0;
-        for i in 0..N {
-            for j in 0..N {
-                let r = match correlation {
-                    Some(c) => c[i][j],
-                    None => {
-                        if i == j {
-                            1.0
-                        } else {
-                            0.0
-                        }
-                    }
-                };
-                var += w[i] * w[j] * r;
-            }
-        }
-        let sd = libm::sqrt(var.max(0.0));
+        let sd = standard_deviation(&w, correlation);
         out[k] = if sd.is_finite() {
             Ok(Uncertain {
                 value: ev.v[k],
