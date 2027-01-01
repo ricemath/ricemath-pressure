@@ -1,5 +1,5 @@
 // Native-code policy and live-summary checks for the Blood gate.
-import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -94,6 +94,14 @@ function freshWork(root) {
     cpSync(resolve(root, 'blood'), work, {
         recursive: true, filter: path => !path.split('/').includes('.blood'),
     });
+    // Compile the private numerical source in the replay program's namespace too.
+    // Only the namespace changes; library visibility and arithmetic stay intact.
+    for (const name of readdirSync(resolve(root, 'blood/pressure'))) {
+        if (!/^math_.*\.blood$/.test(name) || name.endsWith('_tests.blood')) continue;
+        const source = readFileSync(resolve(root, 'blood/pressure', name), 'utf8');
+        writeFileSync(resolve(work, 'check', name), source.replace(
+            'namespace ricemath_pressure.math_kernels', 'namespace check'));
+    }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
