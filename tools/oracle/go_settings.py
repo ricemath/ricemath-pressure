@@ -8,7 +8,7 @@ from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "tests/data"
+DATA = ROOT / "tests/data/go"
 
 
 def decimal_text(text: str) -> str:
@@ -18,6 +18,7 @@ def decimal_text(text: str) -> str:
 
 def main() -> None:
     """Write default constants, canonical YAML, FNV-1a and shared YAML cases."""
+    DATA.mkdir(parents=True, exist_ok=True)
     with (ROOT / "spec/constants.tsv").open() as source:
         rows = list(csv.DictReader(source, delimiter="\t"))
     key = rows[0]["set"]

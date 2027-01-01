@@ -28,7 +28,7 @@ func SettingsInfo(index int) (SettingInfo, error)
 Batch outputs match the scalar bits exactly and the oracle rows within the existing Go
 replay tolerance. It also tests empty slices, length mismatches, invalid elements and
 continued evaluation. The shared YAML cases are generated into
-`tests/data/go_settings_yaml.tsv` by `tools/oracle/go_settings.py`.
+`tests/data/go/go_settings_yaml.tsv` by `tools/oracle/go_settings.py`.
 Generated defaults, canonical YAML and the FNV-1a fingerprint match exactly.
 Fractions replay `tests/fixtures/exact_numbers.tsv` with exact binary64 bits.
 
@@ -37,3 +37,7 @@ batch loops; SIMD and offset-overlapping output slices are outside this task.
 Settings are passed as values or pointers without global mutable defaults. The formulas
 currently use none of the physical constants. File and environment loaders are outside
 this task; the caller supplies YAML text.
+
+Go settings fixtures live in `tests/data/go/`: the shared top-level TSV files hold
+formula replay rows for all language packages. `TestSharedFormulaFixtures` checks
+the shared schema and function names to prevent settings data entering that stream.

@@ -115,7 +115,7 @@ func TestReplayBatches(t *testing.T) {
 
 // Given the shared config cases, YAML application has the same values, errors and atomicity.
 func TestReplaySettingsYAML(t *testing.T) {
-	data, err := os.ReadFile(dataDir + "go_settings_yaml.tsv")
+	data, err := os.ReadFile(dataDir + "go/go_settings_yaml.tsv")
 	must(t, err)
 	for _, line := range strings.Split(string(data), "\n") {
 		if line == "" || strings.HasPrefix(line, "id\t") {
@@ -228,7 +228,7 @@ func TestSettingsAccessAndRoundtrip(t *testing.T) {
 
 // Given generated defaults and canonical text, settings match the specification bit for bit.
 func TestReplaySettingsDefaults(t *testing.T) {
-	rows, err := fixture.Read(dataDir + "go_settings_constants.tsv")
+	rows, err := fixture.Read(dataDir + "go/go_settings_constants.tsv")
 	must(t, err)
 	s := pressure.SettingsDefault()
 	for _, row := range rows {
@@ -238,7 +238,7 @@ func TestReplaySettingsDefaults(t *testing.T) {
 			t.Fatalf("%s: %+v", row.Case, got)
 		}
 	}
-	data, err := os.ReadFile(dataDir + "go_settings_fingerprint.tsv")
+	data, err := os.ReadFile(dataDir + "go/go_settings_fingerprint.tsv")
 	must(t, err)
 	cells := strings.Split(strings.Split(strings.TrimSpace(string(data)), "\n")[1], "\t")
 	yaml := strings.ReplaceAll(cells[0], `\n`, "\n")
