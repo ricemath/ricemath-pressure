@@ -119,6 +119,8 @@ def make_json(items):
          "result": {"dimensionality": "scalar"}},
         {"id": "SETTINGS_GET", "name": "SETTINGS_GET", "description": "value and standard deviation of one setting",
          "parameters": [param("key", "key of the setting")], "result": {"dimensionality": "matrix"}},
+        {"id": "SETTINGS_VALIDATE", "name": "SETTINGS_VALIDATE", "description": "check the default settings; gives TRUE or an error",
+         "parameters": [], "result": {"dimensionality": "scalar"}},
         {"id": "SETTINGS_YAML", "name": "SETTINGS_YAML", "description": "the default settings as text",
          "parameters": [], "result": {"dimensionality": "scalar"}},
         {"id": "SETTINGS_DESCRIBE", "name": "SETTINGS_DESCRIBE", "description": "key, unit, citation, locator and text of each setting",
