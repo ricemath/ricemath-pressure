@@ -150,7 +150,7 @@ pub fn pipe_pressure_thickness_batch(p: [f64], d_o: [f64], s: [f64], mut out: [f
         for i in start..end {
             let result = try pipe_pressure_thickness(p[i], d_o[i], s[i])
             match result {
-                .Ok(v) => { out[i] = v },
+                .Ok(value) => { out[i] = value },
                 .Err(error) => {
                     out[i] = std.f64.NAN
                     if first.is_none() { first = .Some(ElementError { index: i, error }) }
@@ -175,7 +175,7 @@ pub fn pipe_pressure_thickness_simple_batch(p: [f64], d_o: [f64], s: [f64], mut 
         for i in start..end {
             let result = try pipe_pressure_thickness_simple(p[i], d_o[i], s[i])
             match result {
-                .Ok(v) => { out[i] = v },
+                .Ok(value) => { out[i] = value },
                 .Err(error) => {
                     out[i] = std.f64.NAN
                     if first.is_none() { first = .Some(ElementError { index: i, error }) }
@@ -202,7 +202,7 @@ pub fn pipe_bending_stress_batch(m_in: [f64], m_out: [f64], i_in: [f64], i_out: 
         for i in start..end {
             let result = try pipe_bending_stress(m_in[i], m_out[i], i_in[i], i_out[i], z[i])
             match result {
-                .Ok(v) => { out[i] = v },
+                .Ok(value) => { out[i] = value },
                 .Err(error) => {
                     out[i] = std.f64.NAN
                     if first.is_none() { first = .Some(ElementError { index: i, error }) }
@@ -227,7 +227,7 @@ pub fn pipe_displacement_stress_batch(s_a: [f64], s_b: [f64], s_t: [f64], mut ou
         for i in start..end {
             let result = try pipe_displacement_stress(s_a[i], s_b[i], s_t[i])
             match result {
-                .Ok(v) => { out[i] = v },
+                .Ok(value) => { out[i] = value },
                 .Err(error) => {
                     out[i] = std.f64.NAN
                     if first.is_none() { first = .Some(ElementError { index: i, error }) }
@@ -252,7 +252,7 @@ pub fn saddle_shear_stress_batch(v: [f64], r: [f64], t: [f64], mut out: [f64]) -
         for i in start..end {
             let result = try saddle_shear_stress(v[i], r[i], t[i])
             match result {
-                .Ok(v) => { out[i] = v },
+                .Ok(value) => { out[i] = value },
                 .Err(error) => {
                     out[i] = std.f64.NAN
                     if first.is_none() { first = .Some(ElementError { index: i, error }) }
@@ -278,7 +278,7 @@ pub fn saddle_longitudinal_stress_batch(m: [f64], r: [f64], t: [f64], k1: [f64],
         for i in start..end {
             let result = try saddle_longitudinal_stress(m[i], r[i], t[i], k1[i])
             match result {
-                .Ok(v) => { out[i] = v },
+                .Ok(value) => { out[i] = value },
                 .Err(error) => {
                     out[i] = std.f64.NAN
                     if first.is_none() { first = .Some(ElementError { index: i, error }) }
@@ -304,7 +304,7 @@ pub fn cylinder_thickness_hoop_batch(p: [f64], r: [f64], s: [f64], e: [f64], mut
         for i in start..end {
             let result = try cylinder_thickness_hoop(p[i], r[i], s[i], e[i])
             match result {
-                .Ok(v) => { out[i] = v },
+                .Ok(value) => { out[i] = value },
                 .Err(error) => {
                     out[i] = std.f64.NAN
                     if first.is_none() { first = .Some(ElementError { index: i, error }) }
@@ -330,7 +330,7 @@ pub fn cylinder_pressure_hoop_batch(t: [f64], r: [f64], s: [f64], e: [f64], mut 
         for i in start..end {
             let result = try cylinder_pressure_hoop(t[i], r[i], s[i], e[i])
             match result {
-                .Ok(v) => { out[i] = v },
+                .Ok(value) => { out[i] = value },
                 .Err(error) => {
                     out[i] = std.f64.NAN
                     if first.is_none() { first = .Some(ElementError { index: i, error }) }
