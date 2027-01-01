@@ -1,7 +1,7 @@
 // Integration acceptance checks use temporary copies, never the compiler store.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { checkPolicy, validateSummary } from './policy.mjs';
@@ -14,6 +14,7 @@ test('Given native packages, when policy runs, then the head passes', () => {
 });
 
 test('Given invalid packages or sources, when checked, then each offending file is named', () => {
+    mkdirSync(resolve(root, 'target/blood'), { recursive: true });
     const dir = mkdtempSync(resolve(root, 'target/blood/policy-'));
     try {
         cpSync(resolve(root, 'blood'), resolve(dir, 'blood'), {
@@ -36,6 +37,9 @@ test('Given invalid packages or sources, when checked, then each offending file 
             ['blood/pressure/exact.blood', text => text + '\nexp(0)\n'],
             ['.gitignore', text => text.replace('blood/*/.blood/', '')],
         ];
+        for (const name of 'exp exp2 expm1 ln log1p log2 log10 pow sin cos sin_cos tan asin acos atan atan2 sinh cosh tanh cbrt hypot erf erfc'.split(' ')) {
+            cases.push(['blood/pressure/exact.blood', text => text + `\nstd.f64.${name}(0)\n`]);
+        }
         for (const [name, mutate] of cases) {
             const path = resolve(dir, name);
             const original = readFileSync(path, 'utf8');
@@ -50,6 +54,14 @@ test('Given invalid packages or sources, when checked, then each offending file 
         const path = resolve(dir, 'blood/pressure/exact.blood');
         writeFileSync(path, readFileSync(path, 'utf8') + '\n/* extern fn bad(); /* std.sys.Fs */ exp(0) */\n// std.f64.sin(0)\n');
         assert.ok(checkPolicy(dir) > 0);
+        mkdirSync(resolve(dir, 'blood/pressure/.blood'), { recursive: true });
+        writeFileSync(resolve(dir, 'blood/pressure/.blood/source-store'), 'must not copy');
+        for (let run = 0; run < 2; run++) {
+            const copy = spawnSync(process.execPath, [resolve(root, 'blood/policy.mjs'), 'work'], { cwd: dir, encoding: 'utf8', timeout: 10000 });
+            assert.equal(copy.status, 0, copy.stdout + copy.stderr);
+            assert.ok(!existsSync(resolve(dir, 'target/blood/work/pressure/.blood')));
+            mkdirSync(resolve(dir, 'target/blood/work/pressure/.blood'), { recursive: true });
+        }
     } finally {
         rmSync(dir, { recursive: true, force: true });
     }
