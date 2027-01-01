@@ -1,1 +1,2 @@
 - Kotlin, PHP, Swift and Visual Basic gates now fail with a named missing-tool error.
+- Make the language gate tool checks portable to POSIX `/bin/sh` and reject `pipefail` in sourced gate parts.
