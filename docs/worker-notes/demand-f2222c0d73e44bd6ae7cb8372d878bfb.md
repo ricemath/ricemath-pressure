@@ -3,3 +3,4 @@ Read repository instructions and inspect the notice generator before changing it
 Regenerate authorized notices, then run focused checks without starting the whole gate.
 Preserve the task plan, implementation scope, and existing kernel checks.
 Reproduced NOTICE failure, moved the Blood attribution before the generated section, and regenerated; notice check now passes. Focused Node tests exposed a namespace check rejecting whitespace left by mandatory source notices; corrected that assertion and will rerun.
+NOTICE, all 12 focused Node contract/gate tests, parts, gate-scope self-test, pages, basics, lint and native policy pass. Blood check passes; running the fresh native tests next, then lint/build/replay. Whole gate remains reserved for merge tests.
