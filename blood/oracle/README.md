@@ -43,3 +43,4 @@ then the result. Batch results encode `output-list|status`, including unchanged 
 length error and the first element error. All float fields use binary64 bits. The initial
 Rust APIs have no f32 forms. Regenerate input sources by staging `blood/oracle/replay.py` as
 `tools/oracle/blood_replay.py`, running it, then removing that temporary staged generator.
+After input-source generation, run `rustfmt --edition 2024 examples/blood_table.rs`.

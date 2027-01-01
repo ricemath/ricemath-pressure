@@ -2,9 +2,7 @@
 
 import csv
 import re
-import shutil
 import struct
-import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -233,11 +231,6 @@ def generate() -> None:
     coverage.extend(["    ]", "}"])
     rust.append("}")
     (ROOT / "examples/blood_table.rs").write_text("\n".join(rust) + "\n")
-    subprocess.run(
-        [str(shutil.which("rustfmt")), "--edition", "2024", "examples/blood_table.rs"],
-        cwd=ROOT,
-        check=True,
-    )
     (ROOT / "blood/check/coverage.blood").write_text("\n".join(coverage) + "\n")
     (ROOT / "blood/check/dispatch.blood").write_text(
         "namespace check\n\npriv fn replay_batch(c: Vec<str>) -> str fails { ReplayError } {\n"
