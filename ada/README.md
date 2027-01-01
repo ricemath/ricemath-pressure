@@ -249,14 +249,6 @@ MIT OR Apache-2.0.
 
 The array calls of the C header are in `Ricemath_Pressure.Batch`.
 
-## Technical notes
-
-### Tests
-
-The tests also need AUnit.
-
-To run the tests, run `sh gate.sh` in the folder `ada/`. The last line of the output has no error when all tests pass.
-
 ## Batch calls
 
 `Ricemath_Pressure.Batch` has these procedures. Each takes one `Real_Array` per scalar input,
@@ -278,6 +270,14 @@ may differ. Empty arrays succeed. A length mismatch writes nothing and gives `Ou
 with argument `length`. Each result has the same bits as its scalar call. A failed scalar call
 returns its status and a zero-based `Bad_Index`, writes the successful prefix, and leaves the
 failed element and the suffix unchanged. `Bad_Index` is meaningful only for a scalar failure.
+
+## Technical notes
+
+### Tests
+
+The tests also need AUnit.
+
+To run the tests, run `sh gate.sh` in the folder `ada/`. The last line of the output has no error when all tests pass.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
