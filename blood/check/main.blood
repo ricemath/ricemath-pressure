@@ -1,6 +1,6 @@
 namespace check
 
-@derive(Eq, Show)
+@derive(Copy, Eq, Show)
 priv enum ReplayError { Invalid }
 
 priv fn decimal(s: str) -> u64 fails { ReplayError } {
@@ -116,7 +116,7 @@ priv fn compare(text: str) -> u64 fails { ReplayError } {
 }
 
 /// Compare a freshly generated Rust table with native Blood results.
-pub fn main() fails { ReplayError, std.sys.IoError, std.Malformed } {
+pub fn main() fails { ReplayError, std.sys.IoError } {
     provide { std.sys.Host } {
         let args = std.os.args()
         let input: Option<str> = try {

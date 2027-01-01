@@ -1,17 +1,38 @@
 //! Generated input cases by blood/oracle/replay.py; results come only from Rust.
-use ricemath_pressure::{batch::*, exact::fraction, Error};
-fn floats(v: &[f64]) -> String { v.iter().map(|x| format!("{:016x}", x.to_bits())).collect::<Vec<_>>().join(",") }
-fn error(e: Error) -> String { match e {
-Error::OutOfRange { argument } => format!("OutOfRange:{argument}"),
-Error::NotFinite { argument } => format!("NotFinite:{argument}"),
-Error::BadSetting { setting } => format!("BadSetting:{setting}"),
-_ => unreachable!("new error needs replay coverage"), } }
+#![expect(
+    clippy::print_stdout,
+    clippy::indexing_slicing,
+    reason = "generated oracle prints cases and edits fixed-size input vectors"
+)]
+use ricemath_pressure::{Error, batch::*, exact::fraction};
+fn floats(v: &[f64]) -> String {
+    v.iter()
+        .map(|x| format!("{:016x}", x.to_bits()))
+        .collect::<Vec<_>>()
+        .join(",")
+}
+fn error(e: Error) -> String {
+    match e {
+        Error::OutOfRange { argument } => format!("OutOfRange:{argument}"),
+        Error::NotFinite { argument } => format!("NotFinite:{argument}"),
+        Error::BadSetting { setting } => format!("BadSetting:{setting}"),
+        _ => unreachable!("new error needs replay coverage"),
+    }
+}
 fn result(r: Result<Option<ElementError>, BatchError>, out: &[f64]) -> String {
-let status = match r { Ok(None) => "None".into(),
-Ok(Some(e)) => format!("ElementError:{}:{}", e.index, error(e.error)),
-Err(BatchError::LengthMismatch { argument, expected, found }) => format!("LengthMismatch:{argument}:{expected}:{found}"),
-_ => unreachable!("new batch error needs replay coverage"), };
-format!("{}|{status}", floats(out)) }
+    let status = match r {
+        Ok(None) => "None".into(),
+        Ok(Some(e)) => format!("ElementError:{}:{}", e.index, error(e.error)),
+        Err(BatchError::LengthMismatch {
+            argument,
+            expected,
+            found,
+        }) => format!("LengthMismatch:{argument}:{expected}:{found}"),
+        _ => unreachable!("new batch error needs replay coverage"),
+    };
+    format!("{}|{status}", floats(out))
+}
+#[rustfmt::skip]
 fn main() {
 println!("fraction	0	1	3\t{}", fraction(1, 3).map_or_else(|| "None".into(), |x| format!("{:016x}", x.to_bits())));
 println!("fraction	1	2	3\t{}", fraction(2, 3).map_or_else(|| "None".into(), |x| format!("{:016x}", x.to_bits())));

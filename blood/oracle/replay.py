@@ -26,7 +26,7 @@ def generate():
                   ((1 << 63) - 1, 1), (limit + 1, 1), (1, limit + 1),
                   (-limit - 1, 1), (0, 5), (-limit, 1), (1, -1), (1, 2)]
     rust = ['//! Generated input cases by blood/oracle/replay.py; results come only from Rust.',
-            'use ricemath_pressure::{batch::*, exact::fraction, Error};',
+            '#![expect(clippy::print_stdout, clippy::indexing_slicing, reason = "generated oracle prints cases and edits fixed-size input vectors")]', 'use ricemath_pressure::{batch::*, exact::fraction, Error};',
             'fn floats(v: &[f64]) -> String { v.iter().map(|x| format!("{:016x}", x.to_bits())).collect::<Vec<_>>().join(",") }',
             'fn error(e: Error) -> String { match e {',
             'Error::OutOfRange { argument } => format!("OutOfRange:{argument}"),',
@@ -38,7 +38,7 @@ def generate():
             'Ok(Some(e)) => format!("ElementError:{}:{}", e.index, error(e.error)),',
             'Err(BatchError::LengthMismatch { argument, expected, found }) => format!("LengthMismatch:{argument}:{expected}:{found}"),',
             '_ => unreachable!("new batch error needs replay coverage"), };',
-            'format!("{}|{status}", floats(out)) }', 'fn main() {']
+            'format!("{}|{status}", floats(out)) }', '#[rustfmt::skip]', 'fn main() {']
     for index, (num, den) in enumerate(fractions):
         key = f'fraction\t{index}\t{num}\t{den}'
         cases.append(key)
@@ -59,7 +59,7 @@ def generate():
                 '    let v = Vec.filled<str>(n, base.clone())',
                 '    for e in edits { v[e.0] = e.1.clone() }',
                 '    std.text.join(v, ",")', '}', '',
-                'priv fn expected_keys() -> Vec<str> {', '    let keys: Vec<str> = []']
+                'priv fn expected_keys() -> Vec<str> {', '    [']
     # Long arrays are built at runtime to keep the source compact around chunk boundaries.
     for name, signature in functions:
         args = re.findall(r'(\w+): &\[f64\]', signature)
@@ -131,8 +131,10 @@ def generate():
                 parts.append(f'cells("{base}", {len(values)}, [{changes}])')
             else:
                 parts.append('"' + field + '"')
-        coverage.append('    keys.push(std.text.join([' + ', '.join(parts) + '], "\\t"))')
-    coverage += ['    keys', '}']
+        coverage.append('    std.text.join([' + ', '.join(parts) + '], "\\t"),')
+    coverage += ['    ]', '}']
+    first = coverage.index('    [') + 1
+    coverage = coverage[:first] + [' '.join(coverage[i:i + 2]) for i in range(first, len(coverage) - 2, 2)] + coverage[-2:]
     rust.append('}')
     (ROOT / 'examples/blood_table.rs').write_text('\n'.join(rust) + '\n')
     (ROOT / 'blood/check/coverage.blood').write_text('\n'.join(coverage) + '\n')
