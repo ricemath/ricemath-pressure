@@ -263,25 +263,3 @@ To run the tests, run `sh gate.sh` in the folder `ada/`. The last line of the ou
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-pressure/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-pressure/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## Batch calls
-
-`Ricemath_Pressure.Batch` has these procedures. Each takes one `Real_Array` per scalar input,
-then `Output : in out Real_Array` and `Result : out Batch_Result`.
-
-| Procedure | Input arrays, in order |
-|---|---|
-| `Cylinder_Thickness_Hoop_Batch` | `P, R, S, E` |
-| `Cylinder_Pressure_Hoop_Batch` | `T, R, S, E` |
-| `Pipe_Pressure_Thickness_Batch` | `P, D_O, S` |
-| `Pipe_Pressure_Thickness_Simple_Batch` | `P, D_O, S` |
-| `Pipe_Bending_Stress_Batch` | `M_In, M_Out, I_In, I_Out, Z` |
-| `Pipe_Displacement_Stress_Batch` | `S_A, S_B, S_T` |
-| `Saddle_Shear_Stress_Batch` | `V, R, T` |
-| `Saddle_Longitudinal_Stress_Batch` | `M, R, T, K1` |
-
-The caller supplies the output memory. All arrays must have equal lengths; their lower bounds
-may differ. Empty arrays succeed. A length mismatch writes nothing and gives `Out_Of_Range`
-with argument `length`. Each result has the same bits as its scalar call. A failed scalar call
-returns its status and a zero-based `Bad_Index`, writes the successful prefix, and leaves the
-failed element and the suffix unchanged. `Bad_Index` is meaningful only for a scalar failure.
