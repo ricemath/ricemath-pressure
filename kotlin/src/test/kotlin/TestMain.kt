@@ -44,8 +44,15 @@ private fun coverage() {
         val base = name.removeSuffix("_propagate").removeSuffix("_u")
         val call = "Pressure.${camel(base)}("
         val form = if (base == name) "settings: Settings?" else "correlation: Array<DoubleArray>?"
-        val has = source.contains(call) && source.lines().any {
-            it.startsWith("fun ${camel(base)}(") && it.contains(form)
+        val has = if (name.endsWith("_batch")) {
+            wrappers().any {
+                it.name == camel(name) && it.returnType == Void.TYPE &&
+                    it.parameterTypes.isNotEmpty() && it.parameterTypes.all { t -> t == DoubleArray::class.java }
+            }
+        } else {
+            source.contains(call) && source.lines().any {
+                it.startsWith("fun ${camel(base)}(") && it.contains(form)
+            }
         }
         if (has) wrapped++ else if (!reasons.containsKey("rm_pressure_$name")) missing += name
     }
