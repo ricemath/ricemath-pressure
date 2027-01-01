@@ -8,3 +8,11 @@ left out for a technical reason.
 
 | language | function | reason |
 | --- | --- | --- |
+| matlab | cylinder_pressure_hoop_batch | the name is ricemath.pressure.cylinder_pressure_hoop |
+| matlab | cylinder_thickness_hoop_batch | the name is ricemath.pressure.cylinder_thickness_hoop |
+| matlab | pipe_bending_stress_batch | the name is ricemath.pressure.pipe_bending_stress |
+| matlab | pipe_displacement_stress_batch | the name is ricemath.pressure.pipe_displacement_stress |
+| matlab | pipe_pressure_thickness_batch | the name is ricemath.pressure.pipe_pressure_thickness |
+| matlab | pipe_pressure_thickness_simple_batch | the name is ricemath.pressure.pipe_pressure_thickness_simple |
+| matlab | saddle_longitudinal_stress_batch | the name is ricemath.pressure.saddle_longitudinal_stress |
+| matlab | saddle_shear_stress_batch | the name is ricemath.pressure.saddle_shear_stress |
