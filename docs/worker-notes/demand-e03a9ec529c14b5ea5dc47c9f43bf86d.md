@@ -6,3 +6,4 @@ Integration files inspected; no Blood gate part exists yet. Next: add policy che
 - 2027-01-01T19:26:37Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-e03a9ec529c14b5ea5dc47c9f43bf86d.md.
 Added Blood gate, policy enforcement and negative acceptance tests after observing the initial missing-policy failure. Native probe passed 32 tests.
 Focused policy/contracts tests pass (12); started the first complete Blood step and offline Rust workspace tests. Next: collect individual repository checks.
+First Blood step reached native check/test/lint successfully; 32 tests executed with zero failed, skipped or refused. Individual generation/page/list checks are running.
