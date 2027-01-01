@@ -134,7 +134,9 @@ package body Ricemath_Pressure.Engine is
          Any_Sd  : Boolean := False;
          W       : Real_Array (1 .. N);
          Var, R  : Real;
+         Scale, Scaled : Real;
          Sd      : Real;
+         Sd_Finite : Boolean;
       begin
          if Ev.Status.Status /= Ok then
             Result.Status := Ev.Status;
@@ -154,6 +156,7 @@ package body Ricemath_Pressure.Engine is
          end loop;
 
          for K in 1 .. Ev.M loop
+            Sd_Finite := True;
             for I in 1 .. N loop
                Result.Gradient (K, I) := Ev.G (K, I);
             end loop;
@@ -181,11 +184,41 @@ package body Ricemath_Pressure.Engine is
                      else
                         R := 0.0;
                      end if;
-                     Var := Var + W (I) * W (J) * R;
+                     if W (I) /= 0.0 and then W (J) /= 0.0 and then R /= 0.0 then
+                        Var := Var + W (I) * W (J) * R;
+                     end if;
                   end loop;
                end loop;
-               Sd := Sqrt (Real'Max (Var, 0.0));
-               if Is_Finite (Sd) then
+               if Is_Finite (Var) then
+                  Sd := Sqrt (Real'Max (Var, 0.0));
+               else
+                  Scale := 0.0;
+                  for I in 1 .. N loop
+                     Scale := Real'Max (Scale, abs W (I));
+                  end loop;
+                  if not Is_Finite (Scale) then
+                     Sd := Real'Last;
+                     Sd_Finite := False;
+                  else
+                     Scaled := 0.0;
+                     for I in 1 .. N loop
+                        for J in 1 .. N loop
+                           if Correlation'Length (1) /= 0 then
+                              R := Correlation (I, J);
+                           elsif I = J then
+                              R := 1.0;
+                           else
+                              R := 0.0;
+                           end if;
+                           if W (I) /= 0.0 and then W (J) /= 0.0 and then R /= 0.0 then
+                              Scaled := Scaled + (W (I) / Scale) * (W (J) / Scale) * R;
+                           end if;
+                        end loop;
+                     end loop;
+                     Sd := Scale * Sqrt (Real'Max (Scaled, 0.0));
+                  end if;
+               end if;
+               if Sd_Finite and then Is_Finite (Sd) then
                   Result.Outputs (K) :=
                     (Available => True, Reason => Names.Null_Bounded_String,
                      Item => (Value => Ev.V (K), Std_Dev => Sd,
