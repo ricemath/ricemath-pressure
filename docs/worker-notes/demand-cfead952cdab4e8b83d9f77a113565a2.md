@@ -1,4 +1,0 @@
-- start: fix NaN->0 in cylinder.rs variance sum; add tests first
-- rust overflow unit test passes; checking go/ada + plain_api
-- go test passes; plain_api passes; checking ada build
-- added Ada Overflow_Keeps_Sd test (13 pass). committing. last line.
