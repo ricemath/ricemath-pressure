@@ -21,7 +21,7 @@ def constants():
     """Write exp2's interleaved table from the source bits with its full notice."""
     src = (source_dir() / 'exp2.rs').read_text()
     notice = src.split('use super::')[0]
-    body = src.split('const TBL:', 1)[1].split('= &[', 1)[1].split('];', 1)[0]
+    body = src.split('static TBL:', 1)[1].split('= [', 1)[1].split('];', 1)[0]
     bits = re.findall(r'0x[0-9a-fA-F]+', body)
     assert len(bits) == 512
     table = '\n'.join('    ' + ', '.join(bits[i:i + 4]) + ',' for i in range(0, 512, 4))
