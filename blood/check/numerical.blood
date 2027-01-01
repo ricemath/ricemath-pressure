@@ -13,6 +13,8 @@ priv fn replay_math(c: Vec<str>) -> str fails { ReplayError } {
     let value = match c[0] {
         "cbrt" => math_cbrt(x),
         "cos" => math_cos(x),
+        "sin" => math_sin(x),
+        "tan" => math_tan(x),
         "exp2" => math_exp2(x),
         "pow" => math_pow(x, decode_float(c[3])?),
         "exp10" => math_exp10(x),

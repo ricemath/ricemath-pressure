@@ -70,7 +70,7 @@ fn cases() -> Vec<(&'static str, f64, Option<f64>)> {
     ] {
         boundary.push(f64::from_bits(bits));
     }
-    for name in ["cbrt", "cos", "exp2", "pow", "exp10", "log", "log10"] {
+    for name in ["cbrt", "cos", "sin", "tan", "exp2", "pow", "exp10", "log", "log10"] {
         let mut inputs: Vec<(f64, Option<f64>)> = boundary
             .iter()
             .map(|&x| (x, if name == "pow" { Some(1.25) } else { None }))
@@ -98,6 +98,23 @@ fn cases() -> Vec<(&'static str, f64, Option<f64>)> {
                 0x4350_0000_0000_0000,
             ] {
                 inputs.push((f64::from_bits(bits), None));
+            }
+        }
+        if name == "sin" || name == "tan" {
+            // Small-argument and pi/4 thresholds of sin and tan, both signs.
+            for hw in [
+                0x3e50_0000_u64,
+                0x3e40_0000,
+                0x0010_0000,
+                0x000f_ffff,
+                0x3fe9_21fb,
+                0x3fe9_21fc,
+            ] {
+                let bits = hw << 32;
+                for u in [bits - 1, bits, bits + 1, bits | 0xffff_ffff] {
+                    inputs.push((f64::from_bits(u), None));
+                    inputs.push((-f64::from_bits(u), None));
+                }
             }
         }
         if name == "pow" {
@@ -133,7 +150,7 @@ fn cases() -> Vec<(&'static str, f64, Option<f64>)> {
                 .wrapping_add(1_442_695_040_888_963_407);
             let unit = f64::from_bits(0x3ff0_0000_0000_0000 | (state >> 12)) - 1.0;
             let x = match (name, k % 4) {
-                ("cbrt" | "cos", _) | (_, 0) => f64::from_bits(state),
+                ("cbrt" | "cos" | "sin" | "tan", _) | (_, 0) => f64::from_bits(state),
                 ("exp2", _) => unit * 2200.0 - 1100.0,
                 ("exp10", _) => unit * 660.0 - 330.0,
                 ("log" | "log10", 1) => unit * 4.0,
@@ -166,6 +183,8 @@ pub(crate) fn emit() {
         let value = match name {
             "cbrt" => libm::cbrt(x),
             "cos" => libm::cos(x),
+            "sin" => libm::sin(x),
+            "tan" => libm::tan(x),
             "exp2" => libm::exp2(x),
             "pow" => libm::pow(x, y.unwrap_or(0.0)),
             "exp10" => libm::exp10(x),

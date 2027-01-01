@@ -39,7 +39,7 @@ test('Given Rust fixtures and APIs, when a fresh table is generated, then every 
     });
     for (const name of errors) assert.equal(counts.get(name), 1, name);
     for (const name of ["k_cos", "k_sin", "k_tan", "rem_pio2_large", "rem_pio2",
-        "cbrt", "cos", "exp2", "pow", "exp10", "log", "log10"]) {
+        "cbrt", "cos", "sin", "tan", "exp2", "pow", "exp10", "log", "log10"]) {
         assert.ok(counts.get(name) >= 2000, `${name}: ${counts.get(name)} rows`);
         const inputs = rows.filter(row => row.startsWith(name + '\t')).map(row => {
             const fields = row.split('\t');
