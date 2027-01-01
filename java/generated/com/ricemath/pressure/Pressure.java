@@ -3659,4 +3659,129 @@ public final class Pressure {
         return Native.uncertainScalar("saddle_shear_stress", new Measured[] {v, r, t}, correlation, new int[] {});
     }
 
+    /** Batch form of {@link #pipePressureThickness}.
+     * All arrays have the output length. Invalid elements become NaN; valid elements are written
+     * before an exception reports the first invalid element through elementIndex().
+     * Units: p, s Pa; d_o, t m
+     * @param p the input column p
+     * @param dO the input column d_o
+     * @param s the input column s
+     * @param out the output array, which may also be an input array
+     * @throws PressureException for null arrays, unequal lengths, or invalid elements
+     */
+    public static void pipePressureThicknessBatch(double[] p, double[] dO, double[] s, double[] out) {
+        Native.batch("pipe_pressure_thickness_batch", new String[] {"p", "d_o", "s"},
+            new double[][] {p, dO, s}, out);
+    }
+
+    /** Batch form of {@link #pipePressureThicknessSimple}.
+     * All arrays have the output length. Invalid elements become NaN; valid elements are written
+     * before an exception reports the first invalid element through elementIndex().
+     * Units: p, s Pa; d_o, t m
+     * @param p the input column p
+     * @param dO the input column d_o
+     * @param s the input column s
+     * @param out the output array, which may also be an input array
+     * @throws PressureException for null arrays, unequal lengths, or invalid elements
+     */
+    public static void pipePressureThicknessSimpleBatch(double[] p, double[] dO, double[] s, double[] out) {
+        Native.batch("pipe_pressure_thickness_simple_batch", new String[] {"p", "d_o", "s"},
+            new double[][] {p, dO, s}, out);
+    }
+
+    /** Batch form of {@link #pipeBendingStress}.
+     * All arrays have the output length. Invalid elements become NaN; valid elements are written
+     * before an exception reports the first invalid element through elementIndex().
+     * Units: moments N m; z m^3; stress Pa
+     * @param mIn the input column m_in
+     * @param mOut the input column m_out
+     * @param iIn the input column i_in
+     * @param iOut the input column i_out
+     * @param z the input column z
+     * @param out the output array, which may also be an input array
+     * @throws PressureException for null arrays, unequal lengths, or invalid elements
+     */
+    public static void pipeBendingStressBatch(double[] mIn, double[] mOut, double[] iIn, double[] iOut, double[] z, double[] out) {
+        Native.batch("pipe_bending_stress_batch", new String[] {"m_in", "m_out", "i_in", "i_out", "z"},
+            new double[][] {mIn, mOut, iIn, iOut, z}, out);
+    }
+
+    /** Batch form of {@link #pipeDisplacementStress}.
+     * All arrays have the output length. Invalid elements become NaN; valid elements are written
+     * before an exception reports the first invalid element through elementIndex().
+     * Units: Pa
+     * @param sA the input column s_a
+     * @param sB the input column s_b
+     * @param sT the input column s_t
+     * @param out the output array, which may also be an input array
+     * @throws PressureException for null arrays, unequal lengths, or invalid elements
+     */
+    public static void pipeDisplacementStressBatch(double[] sA, double[] sB, double[] sT, double[] out) {
+        Native.batch("pipe_displacement_stress_batch", new String[] {"s_a", "s_b", "s_t"},
+            new double[][] {sA, sB, sT}, out);
+    }
+
+    /** Batch form of {@link #saddleShearStress}.
+     * All arrays have the output length. Invalid elements become NaN; valid elements are written
+     * before an exception reports the first invalid element through elementIndex().
+     * Units: N; m; Pa
+     * @param v the input column v
+     * @param r the input column r
+     * @param t the input column t
+     * @param out the output array, which may also be an input array
+     * @throws PressureException for null arrays, unequal lengths, or invalid elements
+     */
+    public static void saddleShearStressBatch(double[] v, double[] r, double[] t, double[] out) {
+        Native.batch("saddle_shear_stress_batch", new String[] {"v", "r", "t"},
+            new double[][] {v, r, t}, out);
+    }
+
+    /** Batch form of {@link #saddleLongitudinalStress}.
+     * All arrays have the output length. Invalid elements become NaN; valid elements are written
+     * before an exception reports the first invalid element through elementIndex().
+     * Units: N m; m; Pa
+     * @param m the input column m
+     * @param r the input column r
+     * @param t the input column t
+     * @param k1 the input column k1
+     * @param out the output array, which may also be an input array
+     * @throws PressureException for null arrays, unequal lengths, or invalid elements
+     */
+    public static void saddleLongitudinalStressBatch(double[] m, double[] r, double[] t, double[] k1, double[] out) {
+        Native.batch("saddle_longitudinal_stress_batch", new String[] {"m", "r", "t", "k1"},
+            new double[][] {m, r, t, k1}, out);
+    }
+
+    /** Batch form of {@link #cylinderThicknessHoop}.
+     * All arrays have the output length. Invalid elements become NaN; valid elements are written
+     * before an exception reports the first invalid element through elementIndex().
+     * Units: p, s Pa; r, t m
+     * @param p the input column p
+     * @param r the input column r
+     * @param s the input column s
+     * @param e the input column e
+     * @param out the output array, which may also be an input array
+     * @throws PressureException for null arrays, unequal lengths, or invalid elements
+     */
+    public static void cylinderThicknessHoopBatch(double[] p, double[] r, double[] s, double[] e, double[] out) {
+        Native.batch("cylinder_thickness_hoop_batch", new String[] {"p", "r", "s", "e"},
+            new double[][] {p, r, s, e}, out);
+    }
+
+    /** Batch form of {@link #cylinderPressureHoop}.
+     * All arrays have the output length. Invalid elements become NaN; valid elements are written
+     * before an exception reports the first invalid element through elementIndex().
+     * Units: t, r m; s, P Pa
+     * @param t the input column t
+     * @param r the input column r
+     * @param s the input column s
+     * @param e the input column e
+     * @param out the output array, which may also be an input array
+     * @throws PressureException for null arrays, unequal lengths, or invalid elements
+     */
+    public static void cylinderPressureHoopBatch(double[] t, double[] r, double[] s, double[] e, double[] out) {
+        Native.batch("cylinder_pressure_hoop_batch", new String[] {"t", "r", "s", "e"},
+            new double[][] {t, r, s, e}, out);
+    }
+
 }

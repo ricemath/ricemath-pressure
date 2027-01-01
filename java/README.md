@@ -114,6 +114,16 @@ deviations are independent unless you give a correlation matrix as the last argu
 square, with one row for each `Measured` argument. The warning is `null` or has a kind
 (`near_limit` or `outside_calibration`) and the name of the input.
 
+## Batch calls
+
+Each method ending in `Batch` takes one `double[]` per input and a final `double[] out`.
+All arrays must have the same length; empty arrays are accepted. The caller owns the output,
+which may also be an input array. Each valid result has the same bits as the scalar call.
+Invalid elements become `NaN`; valid elements are still written. After writing the results,
+the call throws `PressureException` for the first invalid element, with its zero-based
+`elementIndex()`. Other errors have `elementIndex() == -1`. Null arrays and unequal lengths
+throw before any output is changed.
+
 ## Settings
 
 A function that uses a constant of a paper takes an optional `Settings` argument. No function reads a
@@ -187,12 +197,20 @@ several outputs is a record with named fields.
 - `SaddleMoments saddleBendingMoments(double q, double l, double r, double h, double a)`: Bending moments in N m of a vessel on two saddles: `q` in N, lengths in m. Units: q N; lengths m; moments N m. Range: q >= 0, l > 0, r, h >= 0, 0 <= a <= l / 2. Has an uncertain form.
 - `double saddleLongitudinalStress(double m, double r, double t, double k1)`: Longitudinal stress in Pa at a saddle: `m` in N m, `r` and `t` in m, `k1` no unit. Units: N m; m; Pa. Range: m finite, r, t, k1 > 0. Has an uncertain form.
 - `double saddleShearStress(double v, double r, double t)`: Shear stress in Pa at a saddle: `v` in N, `r` and `t` in m. Units: N; m; Pa. Range: v finite, r, t > 0. Has an uncertain form.
+- `void pipePressureThicknessBatch(double[] p, double[] dO, double[] s, double[] out)`: Batch call; inputs and output have equal lengths. Units: p, s Pa; d_o, t m.
+- `void pipePressureThicknessSimpleBatch(double[] p, double[] dO, double[] s, double[] out)`: Batch call; inputs and output have equal lengths. Units: p, s Pa; d_o, t m.
+- `void pipeBendingStressBatch(double[] mIn, double[] mOut, double[] iIn, double[] iOut, double[] z, double[] out)`: Batch call; inputs and output have equal lengths. Units: moments N m; z m^3; stress Pa.
+- `void pipeDisplacementStressBatch(double[] sA, double[] sB, double[] sT, double[] out)`: Batch call; inputs and output have equal lengths. Units: Pa.
+- `void saddleShearStressBatch(double[] v, double[] r, double[] t, double[] out)`: Batch call; inputs and output have equal lengths. Units: N; m; Pa.
+- `void saddleLongitudinalStressBatch(double[] m, double[] r, double[] t, double[] k1, double[] out)`: Batch call; inputs and output have equal lengths. Units: N m; m; Pa.
+- `void cylinderThicknessHoopBatch(double[] p, double[] r, double[] s, double[] e, double[] out)`: Batch call; inputs and output have equal lengths. Units: p, s Pa; r, t m.
+- `void cylinderPressureHoopBatch(double[] t, double[] r, double[] s, double[] e, double[] out)`: Batch call; inputs and output have equal lengths. Units: t, r m; s, P Pa.
 <!-- functions:end -->
 
 ## Release notes
 
 - 0.1.0: first version. All functions of the C header, the uncertain forms, the class `Settings` and
-  the errors. The batch calls on arrays are not in this version.
+  the errors, including batch calls on arrays.
 
 See [numbers with an uncertainty](https://github.com/ricemath/ricemath-pressure/blob/main/docs/guide/numbers-with-an-uncertainty.md) for adjacent plain and uncertain wall calculations.
 

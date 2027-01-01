@@ -55,6 +55,10 @@ def kotlin_type(java: str) -> str:
     """Return the Kotlin type of a Java type name."""
     if java == "double":
         return "Double"
+    if java == "double[]":
+        return "DoubleArray"
+    if java == "void":
+        return "Unit"
     if java == "double[][]":
         return "Array<DoubleArray>"
     if java in {"Measured", "Settings", "Uncertain"}:
@@ -146,7 +150,22 @@ def pressure_kt(forms: dict[str, dict[str, Method]]) -> str:
     ]
     for group in forms.values():
         if "plain" in group:
-            out += wrapper(group["plain"], group["plain"], ("settings", "Settings? = null"))
+            method = group["plain"]
+            if method.ret == "void":
+                params = ", ".join(f"{n}: {kotlin_type(k)}" for k, n in method.params)
+                names = ", ".join(n for _, n in method.params)
+                out += [
+                    "/**",
+                    f" * {summary(method)}.",
+                    " *",
+                    f" * Units: {units(method)}",
+                    " */",
+                    f"fun {method.name}({params}): Unit =",
+                    f"    Pressure.{method.name}({names})",
+                    "",
+                ]
+            else:
+                out += wrapper(method, method, ("settings", "Settings? = null"))
         if "uncertain" in group:
             extra = ("correlation", "Array<DoubleArray>? = null")
             out += wrapper(group["uncertain"], group["plain"], extra)
