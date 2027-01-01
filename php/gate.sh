@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Gate of the PHP package: generated files, syntax, replay, coverage, errors, loader and the page example.
 set -euo pipefail
-command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
+command -v php >/dev/null 2>&1 || { echo "MISSING TOOL: php" >&2; exit 1; }
 cd "$(dirname "$0")/.."
 echo "== PHP package: generated files, syntax, replay, coverage, errors, loader, page example"
 if ! php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);'; then
