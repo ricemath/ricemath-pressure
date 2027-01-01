@@ -1,67 +1,72 @@
 // Static acceptance checks for the native Blood foundation.
 import assert from 'node:assert/strict';
+import test from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = name => readFileSync(root + name, 'utf8');
 const code = text => text.replace(/\/\/[^\n]*/g, '');
-const workspace = read('blood/workspace.blood');
-assert.match(workspace, /members:\s*\["pressure",\s*"check"\]/);
-assert.match(workspace, /toolchain:\s*"0\.0\.25"/);
-const library = read('blood/pressure/package.blood');
-assert.match(library, /name:\s*"ricemath_pressure"/);
-assert.match(library, /version:\s*"0\.1\.0"/);
-assert.match(library, /caps:\s*\[\]/);
-assert.doesNotMatch(library, /\b(?:deps|ffi)\s*:/);
-const consumer = read('blood/check/package.blood');
-assert.match(consumer, /entry:\s*"check\.main"/);
-assert.match(consumer, /deps:\s*\[Dep\s*\{\s*name:\s*"ricemath_pressure"\s*\}\]/);
-assert.match(consumer, /caps:\s*\[\.Env,\s*\.Fs,\s*\.Stdio\]/);
-assert.doesNotMatch(consumer, /\bffi\s*:/);
-assert.ok(read('.gitignore').includes('blood/.blood/'));
-assert.ok(read('.gitignore').includes('blood/*/.blood/'));
-console.log('Workspace and package contracts: PASS');
+test('Workspace and package contracts', () => {
+    const workspace = read('blood/workspace.blood');
+    assert.match(workspace, /members:\s*\["pressure",\s*"check"\]/);
+    assert.match(workspace, /toolchain:\s*"0\.0\.25"/);
+    const library = read('blood/pressure/package.blood');
+    assert.match(library, /name:\s*"ricemath_pressure"/);
+    assert.match(library, /version:\s*"0\.1\.0"/);
+    assert.match(library, /caps:\s*\[\]/);
+    assert.doesNotMatch(library, /\b(?:deps|ffi)\s*:/);
+    const consumer = read('blood/check/package.blood');
+    assert.match(consumer, /entry:\s*"check\.main"/);
+    assert.match(consumer, /deps:\s*\[Dep\s*\{\s*name:\s*"ricemath_pressure"\s*\}\]/);
+    assert.match(consumer, /caps:\s*\[\.Env,\s*\.Fs,\s*\.Stdio\]/);
+    assert.doesNotMatch(consumer, /\bffi\s*:/);
+    assert.ok(read('.gitignore').includes('blood/.blood/'));
+    assert.ok(read('.gitignore').includes('blood/*/.blood/'));
+});
 
-for (const module of ['exact', 'batch']) {
-    const rust = read(`src/${module}.rs`);
-    const blood = read(`blood/pressure/${module}.blood`);
-    const signatures = [...rust.matchAll(/pub (?:const )?fn (\w+)\(\s*([^)]*)\)/gs)];
-    for (const [, name, args] of signatures) {
-        const match = blood.match(new RegExp(`pub fn ${name}\\(([^)]*)\\)`));
-        assert.ok(match, name);
-        const names = text => [...text.matchAll(/\b(\w+)\s*:/g)].map(m => m[1]);
-        assert.deepEqual(names(match[1]), names(args), name);
+test('Native module interfaces', () => {
+    for (const module of ['exact', 'batch']) {
+        const rust = read(`src/${module}.rs`);
+        const blood = read(`blood/pressure/${module}.blood`);
+        const signatures = [...rust.matchAll(/pub (?:const )?fn (\w+)\(\s*([^)]*)\)/gs)];
+        for (const [, name, args] of signatures) {
+            const match = blood.match(new RegExp(`pub fn ${name}\\(([^)]*)\\)`));
+            assert.ok(match, name);
+            const names = text => [...text.matchAll(/\b(\w+)\s*:/g)].map(m => m[1]);
+            assert.deepEqual(names(match[1]), names(args), name);
+        }
+        assert.equal(signatures.length, module === 'exact' ? 1 : 9);
     }
-    assert.equal(signatures.length, module === 'exact' ? 1 : 9);
-}
-for (const variant of ['OutOfRange', 'NotFinite', 'BadSetting']) {
-    assert.ok(read('blood/pressure/error.blood').includes(variant));
-}
-console.log('Native module interfaces: PASS');
+    for (const variant of ['OutOfRange', 'NotFinite', 'BadSetting']) {
+        assert.ok(read('blood/pressure/error.blood').includes(variant));
+    }
+});
 
-const forbiddenMath = /\.(?:exp|exp2|expm1|ln|log1p|log2|log10|pow|sin|cos|sin_cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|cbrt|hypot|erf|erfc)\s*\(/;
-for (const folder of ['pressure', 'check']) {
-    for (const name of readdirSync(root + `blood/${folder}`)) {
-        if (!name.endsWith('.blood')) continue;
-        const text = code(read(`blood/${folder}/${name}`));
-        assert.doesNotMatch(text, /\bextern\b|\bffi\s*:/, name);
-        if (name === 'package.blood') continue;
-        assert.ok(text.startsWith(`namespace ${folder === 'pressure' ? 'ricemath_pressure' : 'check'}`));
-        if (folder === 'pressure') {
-            assert.doesNotMatch(text, forbiddenMath, name);
-            if (!name.endsWith('_tests.blood')) assert.doesNotMatch(text, /std\.sys\./, name);
+test('Native Blood only', () => {
+    const forbiddenMath = /\.(?:exp|exp2|expm1|ln|log1p|log2|log10|pow|sin|cos|sin_cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|cbrt|hypot|erf|erfc)\s*\(/;
+    for (const folder of ['pressure', 'check']) {
+        for (const name of readdirSync(root + `blood/${folder}`)) {
+            if (!name.endsWith('.blood')) continue;
+            const text = code(read(`blood/${folder}/${name}`));
+            assert.doesNotMatch(text, /\bextern\b|\bffi\s*:/, name);
+            if (name === 'package.blood') continue;
+            assert.ok(text.startsWith(`namespace ${folder === 'pressure' ? 'ricemath_pressure' : 'check'}`));
+            if (folder === 'pressure') {
+                assert.doesNotMatch(text, forbiddenMath, name);
+                if (!name.endsWith('_tests.blood')) assert.doesNotMatch(text, /std\.sys\./, name);
+            }
         }
     }
-}
-console.log('Native Blood only: PASS');
+});
 
-const reports = read('blood/COMPILER-BUGS.md');
-assert.ok(reports.startsWith('# Blood compiler and tool reports\n'));
-assert.equal((reports.match(/^For Blood developers:/gm) || []).length, 2);
-assert.doesNotMatch(reports, /<!-- user-page -->/);
-for (const part of ['source', 'package.blood', 'commands', 'blood --version', 'OS version',
-    'architecture', 'Expected output', 'actual output', 'Workaround', 'experiments', 'sizes']) {
-    assert.ok(reports.includes(part), part);
-}
-console.log('Compiler fault record: PASS');
+test('Compiler fault record', () => {
+    const reports = read('blood/COMPILER-BUGS.md');
+    assert.ok(reports.startsWith('# Blood compiler and tool reports\n'));
+    assert.equal((reports.match(/^For Blood developers:/gm) || []).length, 2);
+    assert.doesNotMatch(reports, /<!-- user-page -->/);
+    for (const part of ['source', 'package.blood', 'commands', 'blood --version', 'OS version',
+        'architecture', 'Expected output', 'actual output', 'Workaround', 'experiments', 'sizes']) {
+        assert.ok(reports.includes(part), part);
+    }
+});
