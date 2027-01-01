@@ -730,7 +730,15 @@ static void settings_new_calls(void)
     call_none("settings_default");
     r = call_none("settings_fingerprint");
     memcpy(default_hex, r->val.str, sizeof default_hex);
-    call_text("settings_apply_yaml", "pressure:\n  constants.speed_of_light: 1\n");
+    r = call_text("settings_get", "constants.speed_of_light");
+    XLOPER12 changed = {.xltype = xltypeNum}, sd = {.xltype = xltypeNum};
+    changed.val.num = r->val.array.lparray[0].val.num / 2;
+    sd.val.num = 0;
+    key.xltype = xltypeStr;
+    key.val.str = xs("constants.speed_of_light");
+    LPXLOPER12 change_args[] = {&key, &changed, &sd};
+    rmx_invoke(find_id("settings_set"), change_args, 3);
+    free(key.val.str);
     key.xltype = xltypeStr;
     key.val.str = xs("constants");
     set.xltype = xltypeStr;

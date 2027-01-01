@@ -162,14 +162,14 @@ Each argument is a number in SI units. Each result is a number in SI units. The 
 | `PRESSURE_SADDLE_LONGITUDINAL_STRESS_BATCH(m, r, t, k1, out)` | `saddle_longitudinal_stress` |
 | `PRESSURE_CYLINDER_THICKNESS_HOOP_BATCH(p, r, s, e, out)` | `cylinder_thickness_hoop` |
 | `PRESSURE_CYLINDER_PRESSURE_HOOP_BATCH(t, r, s, e, out)` | `cylinder_pressure_hoop` |
-| `PRESSURE_CYLINDER_PRESSURE_HOOP_BATCH(...)` | equal-shaped ranges; one result for each cell, with the units of `cylinder_pressure_hoop` |
-| `PRESSURE_CYLINDER_THICKNESS_HOOP_BATCH(...)` | equal-shaped ranges; one result for each cell, with the units of `cylinder_thickness_hoop` |
-| `PRESSURE_PIPE_BENDING_STRESS_BATCH(...)` | equal-shaped ranges; one result for each cell, with the units of `pipe_bending_stress` |
-| `PRESSURE_PIPE_DISPLACEMENT_STRESS_BATCH(...)` | equal-shaped ranges; one result for each cell, with the units of `pipe_displacement_stress` |
-| `PRESSURE_PIPE_PRESSURE_THICKNESS_BATCH(...)` | equal-shaped ranges; one result for each cell, with the units of `pipe_pressure_thickness` |
-| `PRESSURE_PIPE_PRESSURE_THICKNESS_SIMPLE_BATCH(...)` | equal-shaped ranges; one result for each cell, with the units of `pipe_pressure_thickness_simple` |
-| `PRESSURE_SADDLE_LONGITUDINAL_STRESS_BATCH(...)` | equal-shaped ranges; one result for each cell, with the units of `saddle_longitudinal_stress` |
-| `PRESSURE_SADDLE_SHEAR_STRESS_BATCH(...)` | equal-shaped ranges; one result for each cell, with the units of `saddle_shear_stress` |
+| `PRESSURE_CYLINDER_PRESSURE_HOOP_BATCH(t, r, s, e)` | equal-shaped ranges; one result for each cell, with the units of `cylinder_pressure_hoop` |
+| `PRESSURE_CYLINDER_THICKNESS_HOOP_BATCH(p, r, s, e)` | equal-shaped ranges; one result for each cell, with the units of `cylinder_thickness_hoop` |
+| `PRESSURE_PIPE_BENDING_STRESS_BATCH(m_in, m_out, i_in, i_out, z)` | equal-shaped ranges; one result for each cell, with the units of `pipe_bending_stress` |
+| `PRESSURE_PIPE_DISPLACEMENT_STRESS_BATCH(s_a, s_b, s_t)` | equal-shaped ranges; one result for each cell, with the units of `pipe_displacement_stress` |
+| `PRESSURE_PIPE_PRESSURE_THICKNESS_BATCH(p, d_o, s)` | equal-shaped ranges; one result for each cell, with the units of `pipe_pressure_thickness` |
+| `PRESSURE_PIPE_PRESSURE_THICKNESS_SIMPLE_BATCH(p, d_o, s)` | equal-shaped ranges; one result for each cell, with the units of `pipe_pressure_thickness_simple` |
+| `PRESSURE_SADDLE_LONGITUDINAL_STRESS_BATCH(m, r, t, k1)` | equal-shaped ranges; one result for each cell, with the units of `saddle_longitudinal_stress` |
+| `PRESSURE_SADDLE_SHEAR_STRESS_BATCH(v, r, t)` | equal-shaped ranges; one result for each cell, with the units of `saddle_shear_stress` |
 <!-- functions:end -->
 
 ## Release notes

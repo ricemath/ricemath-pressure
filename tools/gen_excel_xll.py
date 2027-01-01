@@ -154,7 +154,7 @@ def render(text):
         )
         wrap.append(wrapper(name, len(inputs)))
     lists["blist"] = "\n".join(batch_list) + "\n"
-    lists["badapt"] = "\n".join(batch_adapt) + "\n"
+    lists["badapt"] = "\n".join(batch_adapt).rstrip() + "\n"
     slist = Path(ROOT, "excel-xll", "src", "udf_s_list.h").read_text(encoding="utf-8")
     for name, nargs in re.findall(r"RMX_UDF\((\w+), \"\w+\", (\d+),", slist):
         wrap.append(wrapper(name, int(nargs)))
@@ -166,17 +166,19 @@ def render(text):
 def readme_section(names):
     """The function table of excel-xll/README.md, from the table rows of docs/pages/functions.md."""
     rows = []
+    signatures = {}
     for line in Path(ROOT, "docs", "pages", "functions.md").read_text(encoding="utf-8").split("\n"):
         m = re.match(r"\| (`[^|]+`) \| (.+) \|$", line)
         if not m:
             continue
         calls = re.findall(r"`([a-z_0-9]+)\(([^`]*)\)`", m.group(1))
+        signatures.update(calls)
         if not calls or calls[0][0] not in names:
             continue
         text = re.sub(r"`([a-z_0-9]+)\(([^`]*)\)`", lambda x: f"`PRESSURE_{x.group(1).upper()}({x.group(2)})`", m.group(1))
         rows.append(f"| {text} | {m.group(2)} |")
     rows.extend(
-        f"| `PRESSURE_{name.upper()}(...)` | equal-shaped ranges; one result for each cell, with the units of `{name[:-6]}` |"
+        f"| `PRESSURE_{name.upper()}({signatures[name[:-6]]})` | equal-shaped ranges; one result for each cell, with the units of `{name[:-6]}` |"
         for name in sorted(n for n in names if n.endswith("_batch"))
     )
     return "\n".join(["| Function | Gives |", "|---|---|"] + rows)

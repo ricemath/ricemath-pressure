@@ -46,4 +46,3 @@ static int32_t rmx_b_cylinder_pressure_hoop_batch(const double *a, size_t n, dou
     size_t bad = 0;
     return rm_pressure_cylinder_pressure_hoop_batch(a + 0 * n, a + 1 * n, a + 2 * n, a + 3 * n, n, out, &bad, d);
 }
-
