@@ -177,6 +177,35 @@ def gen_function(name, entry, props, recs):
     return o
 
 
+def read_batches(text):
+    """Read the array inputs of batch declarations separately from scalar calls."""
+    batches = {}
+    for match in re.finditer(r"int32_t rm_pressure_(\w+_batch)\(([^;]+)\);", text):
+        name, params = match.groups()
+        inputs = re.findall(r"const double \*(\w+)", params)
+        batches[name] = inputs
+    return batches
+
+
+def gen_batch(name, args):
+    """One array per input, and an output array owned by the caller."""
+    sig = ", ".join(f"double[] {arg_name(n)}" for n in [*args, "out"])
+    names = ", ".join(arg_name(n) for n in args)
+    base = name.removesuffix("_batch")
+    spec = read_spec(base)
+    o = [f"    /** Batch form of {{@link #" + lower_camel(base) + "}}.",
+         "     * All arrays have the output length. Invalid elements become NaN; valid elements are written",
+         "     * before an exception reports the first invalid element through elementIndex().",
+         f"     * Units: {jd(spec.get('units', ''))}"]
+    o += [f"     * @param {arg_name(n)} the input column {n}" for n in args]
+    o += ["     * @param out the output array, which may also be an input array",
+          "     * @throws PressureException for null arrays, unequal lengths, or invalid elements",
+          "     */", f"    public static void {lower_camel(name)}({sig}) {{",
+          f'        Native.batch("{name}", new String[] {{{", ".join(chr(34) + n + chr(34) for n in args)}}},',
+          f"            new double[][] {{{names}}}, out);", "    }", ""]
+    return o
+
+
 def generate():
     text = Path(HEADER).read_text(encoding="utf-8")
     enums, structs, (funcs, props) = read_enums(text), read_structs(text), read_funcs(text)
@@ -187,6 +216,8 @@ def generate():
     o += rec_lines
     for name, entry in funcs.items():
         o += gen_function(name, entry, props, recs)
+    for name, args in read_batches(text).items():
+        o += gen_batch(name, args)
     return "\n".join([*o, "}", ""])
 
 
@@ -216,6 +247,11 @@ def readme_functions():
         ret = "double" if out == "double" else camel(out)
         o.append(f"- `{ret} {lower_camel(name)}({sig})`: {doc.rstrip('.')}. Units: {spec.get('units', '')}. "
                  f"Range: {spec.get('range', '')}." + (" Has an uncertain form." if name in props else ""))
+    for name, args in read_batches(text).items():
+        sig = ", ".join(f"double[] {arg_name(n)}" for n in [*args, "out"])
+        spec = read_spec(name.removesuffix("_batch"))
+        o.append(f"- `void {lower_camel(name)}({sig})`: Batch call; inputs and output have equal lengths. "
+                 f"Units: {spec.get('units', '')}.")
     return "\n".join(o)
 
 

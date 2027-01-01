@@ -187,6 +187,14 @@ several outputs is a record with named fields.
 - `SaddleMoments saddleBendingMoments(double q, double l, double r, double h, double a)`: Bending moments in N m of a vessel on two saddles: `q` in N, lengths in m. Units: q N; lengths m; moments N m. Range: q >= 0, l > 0, r, h >= 0, 0 <= a <= l / 2. Has an uncertain form.
 - `double saddleLongitudinalStress(double m, double r, double t, double k1)`: Longitudinal stress in Pa at a saddle: `m` in N m, `r` and `t` in m, `k1` no unit. Units: N m; m; Pa. Range: m finite, r, t, k1 > 0. Has an uncertain form.
 - `double saddleShearStress(double v, double r, double t)`: Shear stress in Pa at a saddle: `v` in N, `r` and `t` in m. Units: N; m; Pa. Range: v finite, r, t > 0. Has an uncertain form.
+- `void pipePressureThicknessBatch(double[] p, double[] dO, double[] s, double[] out)`: Batch call; inputs and output have equal lengths. Units: p, s Pa; d_o, t m.
+- `void pipePressureThicknessSimpleBatch(double[] p, double[] dO, double[] s, double[] out)`: Batch call; inputs and output have equal lengths. Units: p, s Pa; d_o, t m.
+- `void pipeBendingStressBatch(double[] mIn, double[] mOut, double[] iIn, double[] iOut, double[] z, double[] out)`: Batch call; inputs and output have equal lengths. Units: moments N m; z m^3; stress Pa.
+- `void pipeDisplacementStressBatch(double[] sA, double[] sB, double[] sT, double[] out)`: Batch call; inputs and output have equal lengths. Units: Pa.
+- `void saddleShearStressBatch(double[] v, double[] r, double[] t, double[] out)`: Batch call; inputs and output have equal lengths. Units: N; m; Pa.
+- `void saddleLongitudinalStressBatch(double[] m, double[] r, double[] t, double[] k1, double[] out)`: Batch call; inputs and output have equal lengths. Units: N m; m; Pa.
+- `void cylinderThicknessHoopBatch(double[] p, double[] r, double[] s, double[] e, double[] out)`: Batch call; inputs and output have equal lengths. Units: p, s Pa; r, t m.
+- `void cylinderPressureHoopBatch(double[] t, double[] r, double[] s, double[] e, double[] out)`: Batch call; inputs and output have equal lengths. Units: t, r m; s, P Pa.
 <!-- functions:end -->
 
 ## Release notes
