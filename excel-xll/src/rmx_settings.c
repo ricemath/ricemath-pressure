@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
+#include <inttypes.h>
 
 #include "ricemath_pressure.h"
 #include "rmx.h"
@@ -348,6 +350,38 @@ LPXLOPER12 rmx_settings_invoke(int id, LPXLOPER12 *args, int n)
     rm_pressure_measured m;
     double v = 0, sd = 0;
     switch (id) {
+    case RMX_ID_settings_fingerprint: {
+        uint64_t fingerprint = 0;
+        char hex[17];
+        if (note(rm_pressure_settings_fingerprint(rmx_block, &fingerprint, &d), &d)) {
+            result = fail_value();
+        } else {
+            snprintf(hex, sizeof hex, "%016" PRIx64, fingerprint);
+            result = give_text(hex);
+        }
+        break;
+    }
+    case RMX_ID_settings_validate:
+        result = note(rm_pressure_settings_validate(rmx_block, &d), &d) ? fail_value() : give_number(1);
+        break;
+    case RMX_ID_settings_set_fraction:
+        /* Integers through 2^53 convert exactly; the core checks denominator and key ranges. */
+        if (!number_arg(args[1], &v) || !number_arg(args[2], &sd) || !isfinite(v) || !isfinite(sd) ||
+            floor(v) != v || floor(sd) != sd || fabs(v) > 0x1p53 || fabs(sd) > 0x1p53) {
+            result = fail_value();
+        } else {
+            result = note(rm_pressure_settings_set_fraction(rmx_block, text, strlen(text), (int64_t)v,
+                                                          (int64_t)sd, &d), &d) ? fail_value() : give_number(1);
+        }
+        break;
+    case RMX_ID_settings_set_named: {
+        char *set_key = from_xstr(args[1]);
+        result = set_key == NULL ? fail_value()
+                 : note(rm_pressure_settings_set_named(rmx_block, text, strlen(text), set_key, strlen(set_key), &d), &d)
+                       ? fail_value() : give_number(1);
+        free(set_key);
+        break;
+    }
     case RMX_ID_settings_default:
         result = note(rm_pressure_settings_default(rmx_block, rmx_block_size, &d), &d) ? fail_value()
                                                                                          : give_number(0);

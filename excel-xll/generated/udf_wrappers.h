@@ -565,6 +565,54 @@ RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_saddle_bending_moments_u(LPXLOPER12 a0, LPX
     return rmx_invoke(RMX_ID_saddle_bending_moments_u, v, 10);
 }
 
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_pipe_pressure_thickness_batch(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2)
+{
+    LPXLOPER12 v[3] = {a0, a1, a2};
+    return rmx_invoke(RMX_ID_pipe_pressure_thickness_batch, v, 3);
+}
+
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_pipe_pressure_thickness_simple_batch(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2)
+{
+    LPXLOPER12 v[3] = {a0, a1, a2};
+    return rmx_invoke(RMX_ID_pipe_pressure_thickness_simple_batch, v, 3);
+}
+
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_pipe_bending_stress_batch(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3, LPXLOPER12 a4)
+{
+    LPXLOPER12 v[5] = {a0, a1, a2, a3, a4};
+    return rmx_invoke(RMX_ID_pipe_bending_stress_batch, v, 5);
+}
+
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_pipe_displacement_stress_batch(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2)
+{
+    LPXLOPER12 v[3] = {a0, a1, a2};
+    return rmx_invoke(RMX_ID_pipe_displacement_stress_batch, v, 3);
+}
+
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_saddle_shear_stress_batch(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2)
+{
+    LPXLOPER12 v[3] = {a0, a1, a2};
+    return rmx_invoke(RMX_ID_saddle_shear_stress_batch, v, 3);
+}
+
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_saddle_longitudinal_stress_batch(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3)
+{
+    LPXLOPER12 v[4] = {a0, a1, a2, a3};
+    return rmx_invoke(RMX_ID_saddle_longitudinal_stress_batch, v, 4);
+}
+
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_cylinder_thickness_hoop_batch(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3)
+{
+    LPXLOPER12 v[4] = {a0, a1, a2, a3};
+    return rmx_invoke(RMX_ID_cylinder_thickness_hoop_batch, v, 4);
+}
+
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_cylinder_pressure_hoop_batch(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2, LPXLOPER12 a3)
+{
+    LPXLOPER12 v[4] = {a0, a1, a2, a3};
+    return rmx_invoke(RMX_ID_cylinder_pressure_hoop_batch, v, 4);
+}
+
 RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_settings_default(void)
 {
     LPXLOPER12 v[1] = {};
@@ -617,4 +665,28 @@ RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_settings_describe(void)
 {
     LPXLOPER12 v[1] = {};
     return rmx_invoke(RMX_ID_settings_describe, v, 0);
+}
+
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_settings_fingerprint(void)
+{
+    LPXLOPER12 v[1] = {};
+    return rmx_invoke(RMX_ID_settings_fingerprint, v, 0);
+}
+
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_settings_set_fraction(LPXLOPER12 a0, LPXLOPER12 a1, LPXLOPER12 a2)
+{
+    LPXLOPER12 v[3] = {a0, a1, a2};
+    return rmx_invoke(RMX_ID_settings_set_fraction, v, 3);
+}
+
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_settings_set_named(LPXLOPER12 a0, LPXLOPER12 a1)
+{
+    LPXLOPER12 v[2] = {a0, a1};
+    return rmx_invoke(RMX_ID_settings_set_named, v, 2);
+}
+
+RMX_EXPORT LPXLOPER12 RMX_CALL rmx_x_settings_validate(void)
+{
+    LPXLOPER12 v[1] = {};
+    return rmx_invoke(RMX_ID_settings_validate, v, 0);
 }
