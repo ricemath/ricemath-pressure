@@ -269,3 +269,5 @@ have been licensed under extremely permissive terms.
 ------------------------------------------------------------------------------
 
 Copyright notices are retained in src/* files where relevant.
+
+The Blood modules blood/pressure/math_k_*.blood and math_rem_pio2*.blood follow libm 0.2.16 (MIT), including its Sun Microsystems notice (Copyright (C) 1993 by Sun Microsystems, Inc.).

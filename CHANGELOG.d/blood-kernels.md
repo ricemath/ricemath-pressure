@@ -1,0 +1,1 @@
+- Blood: private ports of the libm trigonometric kernels (k_cos, k_sin, k_tan) and argument reduction (rem_pio2, rem_pio2_large), bit-exact with the Rust table.
