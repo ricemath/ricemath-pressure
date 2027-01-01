@@ -48,7 +48,7 @@ test('Given Rust fixtures and APIs, when a fresh table is generated, then every 
         });
         assert.ok(new Set(inputs).size >= 2000, `${name}: distinct input coverage`);
     }
-    assert.equal(counts.size, functions.length + errors.length + 12);
+    assert.equal(counts.size, functions.length + errors.length + 14);
     const pairs = new Set(rows.filter(row => row.startsWith('fraction\t'))
         .map(row => row.split('\t').slice(2, 4).join('\t')));
     const fixtures = readFileSync('tests/fixtures/exact_numbers.tsv', 'utf8').trimEnd().split('\n').slice(1);
