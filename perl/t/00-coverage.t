@@ -2,7 +2,7 @@ use strict;
 use warnings;
 use Test2::V0;
 use lib 't/lib';
-use PressureTest qw(require_repo header_functions);
+use PressureTest qw(require_repo header_functions read_lines repo_file);
 use Math::RiceMath::Pressure;
 
 require_repo();
@@ -21,4 +21,14 @@ my @extra =
 is( \@extra, [], 'each wrapper has a function in the header' );
 my @propagate = grep { $header->{$_}{propagate} } @names;
 ok( scalar @propagate, 'the C header has uncertain forms' );
+my %batches;
+for my $line ( read_lines( repo_file( 'capi', 'include', 'ricemath_pressure.h' ) ) ) {
+    next if $line !~ /\Aint32_t rm_pressure_(\w+_batch)\((.*)\);/;
+    my ( $name, $params ) = ( $1, $2 );
+    $batches{$name} = [ $params =~ /const double \*(\w+)/g ];
+    ok( Math::RiceMath::Pressure->can($name), "batch wrapper for $name" );
+}
+is( \%Math::RiceMath::Pressure::Functions::BATCHES, \%batches, 'batch argument names and order match the header' );
+ok( Math::RiceMath::Pressure->can('settings_info'), 'settings info wrapper' );
+ok( Math::RiceMath::Pressure->can('settings_info_count'), 'settings info count wrapper' );
 done_testing;
