@@ -70,7 +70,9 @@ fn cases() -> Vec<(&'static str, f64, Option<f64>)> {
     ] {
         boundary.push(f64::from_bits(bits));
     }
-    for name in ["cbrt", "cos", "sin", "tan", "exp2", "pow", "exp10", "log", "log10"] {
+    for name in [
+        "cbrt", "cos", "sin", "tan", "exp2", "pow", "exp10", "log", "log10",
+    ] {
         let mut inputs: Vec<(f64, Option<f64>)> = boundary
             .iter()
             .map(|&x| (x, if name == "pow" { Some(1.25) } else { None }))
