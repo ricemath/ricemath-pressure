@@ -1,5 +1,5 @@
 // Verbatim extract of the private libm 0.2.16 kernels (MIT OR Apache-2.0; Sun notice in each part) used as oracle.
-#![allow(clippy::all, clippy::pedantic, unused_unsafe, dead_code)]
+#![allow(clippy::all, clippy::pedantic, unused_unsafe, dead_code, unreachable_pub, unused_imports, unused_macros, unused_mut)]
 macro_rules! i {
  ($a:expr, $i:expr) => { $a[$i] };
  ($a:expr, $i:expr, = , $r:expr) => { $a[$i] = $r };
@@ -460,7 +460,7 @@ pub mod rem_pio2_large {
      // on the callers of this function. As a workaround, avoid inlining `floor` here
      // when implemented with assembly.
          extern "C" fn floor(x: f64) -> f64 {
-         floor(x)
+         libm::floor(x)
      }
  
      let x1p24 = f64::from_bits(0x4170000000000000); // 0x1p24 === 2 ^ 24
