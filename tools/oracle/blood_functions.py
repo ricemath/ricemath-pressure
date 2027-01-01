@@ -43,16 +43,25 @@ def tests(table: str) -> None:
         )
         head += f'test "{name} special values thresholds and deterministic samples" {{\n'
         boundary_count = (len(cases) - 2048) // (33 if name == "pow" else 1)
+        selected = []
         for c in cases:
             index = int(c[1])
             keep = index < boundary_count or index % 64 == 0
             if name == "pow" and boundary_count <= index < boundary_count + 14 * 32:
                 keep = True
-            if not keep:
-                continue
-            args = ", ".join(f"std.f64.from_bits(0x{x})" for x in c[2:-1])
-            head += f"    assert math_{name}({args}).to_bits() == 0x{c[-1]}\n"
-        (ROOT / f"blood/pressure/math_{name}_tests.blood").write_text(head + "}\n")
+            if keep:
+                selected.append("(" + ", ".join("0x" + x for x in c[2:]) + ")")
+        head += "    for row in [\n"
+        for offset in range(0, len(selected), 4):
+            head += "        " + ", ".join(selected[offset : offset + 4]) + ",\n"
+        head += "    ] {\n"
+        args = "std.f64.from_bits(row.0)"
+        if name == "pow":
+            args += ", std.f64.from_bits(row.1)"
+        field = 2 if name == "pow" else 1
+        head += f"        assert math_{name}({args}).to_bits() == row.{field}\n"
+        head += "    }\n}\n"
+        (ROOT / f"blood/pressure/math_{name}_tests.blood").write_text(head)
 
 
 if __name__ == "__main__":
