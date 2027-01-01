@@ -8,3 +8,8 @@ left out for a technical reason.
 
 | language | function | reason |
 | --- | --- | --- |
+| wasm | settings_fingerprint | the name is Settings.fingerprint |
+| wasm | settings_set | the name is Settings.set |
+| wasm | settings_set_fraction | the name is Settings.setFraction |
+| wasm | settings_set_named | the name is Settings.setNamed |
+| wasm | settings_validate | the name is Settings.validate |

@@ -86,9 +86,12 @@ test("an error has kind, argument and reason, and the memory goes back", () => {
   assert.equal(live(), 0);
 });
 
-test("Settings: get, set, setNamed, yaml, fingerprint", () => {
+test("Settings: get, set, setFraction, setNamed, validate, yaml, fingerprint", () => {
   const s = new P.Settings();
   const fp = s.fingerprint();
+  const nativeFingerprint = read("tests/data/plain_api.tsv").split("\n")
+    .find((line) => line.startsWith("Settings::DEFAULT.fingerprint()\t")).split("\t")[1];
+  assert.equal(fp, BigInt(nativeFingerprint));
   const g = s.get("constants.gravitational_constant");
   assert.ok(g.value > 6e-11 && g.value < 7e-11);
   s.set("constants.gravitational_constant", 6.7e-11, 1e-12);
@@ -100,6 +103,27 @@ test("Settings: get, set, setNamed, yaml, fingerprint", () => {
   assert.throws(() => s.setNamed("constants", "nope"), { kind: "UnknownSet" });
   s.setNamed("constants", "codata2022");
   s.validate();
+  // Replay the generated exact-number oracle through the settings fraction method.
+  for (const line of read("tests/fixtures/exact_numbers.tsv").trim().split("\n").slice(1)) {
+    const [id, numerator, denominator, expectedBits] = line.split("\t");
+    if (numerator === "-") continue;
+    const before = s.fingerprint();
+    if (BigInt(numerator) <= 0n) {
+      assert.throws(() => s.setFraction("constants.speed_of_light", BigInt(numerator), BigInt(denominator)),
+        { kind: "OutOfRange" }, id);
+      assert.equal(s.fingerprint(), before, id);
+      continue;
+    }
+    assert.equal(s.setFraction("constants.speed_of_light", BigInt(numerator), BigInt(denominator)), s);
+    const got = s.get("constants.speed_of_light");
+    assert.equal(bits(got.value), expectedBits, id);
+    assert.equal(got.stdDev, 0, id);
+    s.validate();
+    const changed = s.fingerprint();
+    assert.throws(() => s.setFraction("constants.speed_of_light", BigInt(numerator), 0n), { kind: "BadNumber" });
+    assert.equal(s.fingerprint(), changed, id);
+    assert.equal(P.Settings.fromYaml(s.yaml()).fingerprint(), changed, id);
+  }
   assert.ok(P.settingsInfo().length > 0);
   assert.equal(live(), 0);
 });
