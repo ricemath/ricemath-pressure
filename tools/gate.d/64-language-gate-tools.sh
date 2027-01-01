@@ -1,5 +1,6 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/bin/sh
+# Gate fragments are sourced by /bin/sh; their shebang does not select the shell.
+set -eu
 
 mkdir -p target/language-gate-tools/bin
 for name in bash dirname readlink; do
