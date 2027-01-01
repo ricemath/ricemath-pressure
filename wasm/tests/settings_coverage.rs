@@ -19,8 +19,9 @@ fn settings_methods_have_language_coverage_names() {
         ("settings_validate", "validate"),
     ] {
         assert!(
-            table.lines().any(|line| line
-                == format!("| wasm | {function} | the name is Settings.{method} |")),
+            table.lines().any(
+                |line| line == format!("| wasm | {function} | the name is Settings.{method} |")
+            ),
             "missing WebAssembly method mapping for {function}"
         );
         assert!(source.contains(&format!("\n  {method}(")));

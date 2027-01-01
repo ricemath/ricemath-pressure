@@ -79,6 +79,9 @@ const fromEnv = new Settings().applyEnv(process.env);
 ```
 
 `Settings.fromEnvText(text)` reads the text of a `.env` file. `settings.yaml()` writes the settings back as text.
+`settings.setFraction(key, num, den)` sets an exact fraction; the integer arguments can be `bigint`.
+`settings.validate()` checks all values and throws `PressureError` for an invalid setting.
+See [the settings method table](../README.md) for the C API names of these methods.
 
 The same library is also available for MATLAB and GNU Octave (`matlab/README.md`).
 ## Licence
