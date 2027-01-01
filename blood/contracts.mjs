@@ -9,6 +9,8 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const read = name => readFileSync(root + name, 'utf8');
 const code = text => text.replace(/\/\/[^\n]*/g, '');
 test('Given the POSIX gate shell, when its tool-check fragment is sourced, then it passes', () => {
+    // The merge host's POSIX shell can lack pipefail even when the local shell accepts it.
+    assert.doesNotMatch(read('tools/gate.d/64-language-gate-tools.sh'), /\bset\s+[^\n]*\bpipefail\b/);
     const result = spawnSync('sh', ['-c', 'set -eu; (. ./tools/gate.d/64-language-gate-tools.sh)'], {
         cwd: root, encoding: 'utf8', timeout: 10000,
     });
