@@ -126,7 +126,7 @@ fn check_correlation<const N: usize>(c: &[[f64; N]; N]) -> Result<(), UncertainE
     Ok(())
 }
 
-fn variance<const N: usize>(w: &[f64; N], correlation: Option<&[[f64; N]; N]>) -> f64 {
+fn standard_deviation<const N: usize>(w: &[f64; N], correlation: Option<&[[f64; N]; N]>) -> f64 {
     let mut sum = 0.0;
     let mut scale = 0.0_f64;
     for i in 0..N {
@@ -142,7 +142,7 @@ fn variance<const N: usize>(w: &[f64; N], correlation: Option<&[[f64; N]; N]>) -
         }
     }
     if sum.is_finite() {
-        sum
+        libm::sqrt(sum.max(0.0))
     } else if scale.is_finite() {
         let mut scaled = 0.0;
         for i in 0..N {
@@ -156,9 +156,22 @@ fn variance<const N: usize>(w: &[f64; N], correlation: Option<&[[f64; N]; N]>) -
                 }
             }
         }
-        scale * scale * scaled
+        scale * libm::sqrt(scaled.max(0.0))
     } else {
         sum
+    }
+}
+
+#[cfg(test)]
+mod overflow_tests {
+    use super::standard_deviation;
+
+    #[test]
+    fn uncertainty_overflow_keeps_nonzero_result() {
+        assert_eq!(standard_deviation(&[1e200 * 0.0, 1.0], None), 1.0);
+        let correlation = [[1.0, -0.5], [-0.5, 1.0]];
+        assert_eq!(standard_deviation(&[1e200, 1e200], Some(&correlation)), 1e200);
+        assert_eq!(standard_deviation(&[3.0, 4.0], None), 5.0);
     }
 }
 
@@ -210,8 +223,7 @@ pub(crate) fn propagate<const N: usize, const M: usize>(
         for i in 0..N {
             w[i] = ev.g[k][i] * std_devs[i];
         }
-        let var = variance(&w, correlation);
-        let sd = libm::sqrt(var.max(0.0));
+        let sd = standard_deviation(&w, correlation);
         out[k] = if sd.is_finite() {
             Ok(Uncertain {
                 value: ev.v[k],
