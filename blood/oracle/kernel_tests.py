@@ -30,7 +30,7 @@ def main() -> None:
         rows.setdefault(c[0], []).append(c)
     for name in ("k_cos", "k_sin", "k_tan"):
         body = f"priv fn check_{name}(x: u64, y: u64, a: i32, want: u64) {{\n"
-        call = {"k_cos": "k_cos(xf, yf)", "k_sin": f"k_sin(xf, yf, a)", "k_tan": "k_tan(xf, yf, a)"}[name]
+        call = {"k_cos": "k_cos(xf, yf)", "k_sin": "k_sin(xf, yf, a)", "k_tan": "k_tan(xf, yf, a)"}[name]
         body += f"    let xf = std.f64.from_bits(x)\n    let yf = std.f64.from_bits(y)\n    assert {call}.to_bits() == want\n}}\n\n"
         body += f'test "{name} bits from the Rust table" {{\n'
         for r in pick(rows[name], 90):
