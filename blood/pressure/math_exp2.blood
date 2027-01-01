@@ -1,0 +1,35 @@
+// Algorithm follows.
+@overflow(wrap)
+priv fn math_exp2(x0: f64) -> f64 {
+    let x = x0
+    let redux = std.f64.from_bits(0x4338000000000000) / 256.0
+    let p1 = std.f64.from_bits(0x3fe62e42fefa39ef)
+    let p2 = std.f64.from_bits(0x3fcebfbdff82c575)
+    let p3 = std.f64.from_bits(0x3fac6b08d704a0a6)
+    let p4 = std.f64.from_bits(0x3f83b2ab88f70400)
+    let p5 = std.f64.from_bits(0x3f55d88003875c74)
+    let x1p1023 = std.f64.from_bits(0x7fe0000000000000)
+    let ui = x.to_bits()
+    let ix = (ui >> 32) & 0x7fffffff
+    if ix >= 0x408ff000 {
+        if ix >= 0x40900000 && ui >> 63 == 0 {
+            x *= x1p1023
+            return x
+        }
+        if ix >= 0x7ff00000 { return -1.0 / x }
+        // Blood has no floating exception flags; the source's force_eval only raises underflow.
+        if ui >> 63 != 0 && x <= -1075.0 { return 0.0 }
+    } else if ix < 0x3c900000 { return 1.0 + x }
+    let bits = (x + redux).to_bits()
+    let i0 = bits.to_u32()
+    i0 = i0 + 128
+    let ku = i0 / 256 * 256
+    let ki = ku.to_i32() / 256
+    i0 %= 256
+    let uf = std.f64.from_bits(bits) - redux
+    let z = x - uf
+    let t = std.f64.from_bits(EXP2_TBL[2 * i0.to_u64()])
+    z -= std.f64.from_bits(EXP2_TBL[2 * i0.to_u64() + 1])
+    let r = t + t * z * (p1 + z * (p2 + z * (p3 + z * (p4 + z * p5))))
+    scalbn(r, ki)
+}
