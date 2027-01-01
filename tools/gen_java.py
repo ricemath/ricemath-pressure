@@ -189,7 +189,7 @@ def read_batches(text):
 
 def gen_batch(name, args):
     """One array per input, and an output array owned by the caller."""
-    sig = ", ".join(f"double[] {arg_name(n)}" for n in [*args, "out"])
+    sig = ", ".join(f"double[] {arg_name(n)}" for n in (*args, "out"))
     names = ", ".join(arg_name(n) for n in args)
     labels = ", ".join(f'"{n}"' for n in args)
     base = name.removesuffix("_batch")
@@ -249,7 +249,7 @@ def readme_functions():
         o.append(f"- `{ret} {lower_camel(name)}({sig})`: {doc.rstrip('.')}. Units: {spec.get('units', '')}. "
                  f"Range: {spec.get('range', '')}." + (" Has an uncertain form." if name in props else ""))
     for name, args in read_batches(text).items():
-        sig = ", ".join(f"double[] {arg_name(n)}" for n in [*args, "out"])
+        sig = ", ".join(f"double[] {arg_name(n)}" for n in (*args, "out"))
         spec = read_spec(name.removesuffix("_batch"))
         o.append(f"- `void {lower_camel(name)}({sig})`: Batch call; inputs and output have equal lengths. "
                  f"Units: {spec.get('units', '')}.")
