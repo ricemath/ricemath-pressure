@@ -1,0 +1,15 @@
+namespace ricemath_pressure.batch
+
+test "kernel and batch error fields and reason text" {
+    assert batch_kernel() == "scalar"
+    let error = BatchError.LengthMismatch { argument: "r", expected: 2, found: 1 }
+    assert error.message() == "slice of argument `r` has length 1, the result slice has length 2"
+    let short: [f64; 1] = [1.0]
+    let long: [f64; 3] = [1.0, 1.0, 1.0]
+    let input: [f64; 2] = [1.0, 1.0]
+    let out: [f64; 2] = [7.0, 7.0]
+    assert (try saddle_shear_stress_batch(input, short, input, mut out)) == .Err(error)
+    assert (try saddle_shear_stress_batch(input, long, input, mut out)) ==
+        .Err(BatchError.LengthMismatch { argument: "r", expected: 2, found: 3 })
+    assert out == [7.0, 7.0]
+}
