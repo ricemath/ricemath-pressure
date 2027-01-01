@@ -2,6 +2,8 @@
 
 package pressure
 
+import "math"
+
 // ThickCylinderAxialStress is the plain call. Inputs in the order of the argument list, SI units.
 func ThickCylinderAxialStress(pI, pO, rI, rO, nu float64, ends EndCondition) (float64, error) {
 	v := []float64{pI, pO, rI, rO, nu}
@@ -1320,4 +1322,243 @@ func FlangeBoltLoadsU(g, b, p, gasketStressOperation, gasketStressSeating, boltS
 func FlangeBoltLoadsPropagate(values, stdDevs []float64, correlation [][]float64) (PropagatedSet, error) {
 	return propagateSet([]string{"g", "b", "p", "gasket_stress_operation", "gasket_stress_seating", "bolt_stress"}, []rng{rPos, rPos, rNn, rNn, rNn, rPos},
 		func(v []float64) (eval, error) { return evBolts(v) }, values, stdDevs, correlation)
+}
+
+// PipePressureThicknessBatch writes PipePressureThickness for each element into out, in the same SI units.
+// All slices must have equal length; a mismatch writes nothing. Invalid elements
+// become NaN; evaluation continues and the first ElementError is returned.
+// Output may alias an input slice only when both start at the same element.
+func PipePressureThicknessBatch(p, dO, s, out []float64) (*ElementError, error) {
+	if len(p) != len(out) {
+		return nil, &BatchError{Argument: "p", Expected: len(out), Found: len(p)}
+	}
+	if len(dO) != len(out) {
+		return nil, &BatchError{Argument: "d_o", Expected: len(out), Found: len(dO)}
+	}
+	if len(s) != len(out) {
+		return nil, &BatchError{Argument: "s", Expected: len(out), Found: len(s)}
+	}
+	var first *ElementError
+	for i := range out {
+		value, err := PipePressureThickness(p[i], dO[i], s[i])
+		if err != nil {
+			value = math.NaN()
+			if first == nil {
+				first = &ElementError{Index: i, Err: err}
+			}
+		}
+		out[i] = value
+	}
+	return first, nil
+}
+
+// PipePressureThicknessSimpleBatch writes PipePressureThicknessSimple for each element into out, in the same SI units.
+// All slices must have equal length; a mismatch writes nothing. Invalid elements
+// become NaN; evaluation continues and the first ElementError is returned.
+// Output may alias an input slice only when both start at the same element.
+func PipePressureThicknessSimpleBatch(p, dO, s, out []float64) (*ElementError, error) {
+	if len(p) != len(out) {
+		return nil, &BatchError{Argument: "p", Expected: len(out), Found: len(p)}
+	}
+	if len(dO) != len(out) {
+		return nil, &BatchError{Argument: "d_o", Expected: len(out), Found: len(dO)}
+	}
+	if len(s) != len(out) {
+		return nil, &BatchError{Argument: "s", Expected: len(out), Found: len(s)}
+	}
+	var first *ElementError
+	for i := range out {
+		value, err := PipePressureThicknessSimple(p[i], dO[i], s[i])
+		if err != nil {
+			value = math.NaN()
+			if first == nil {
+				first = &ElementError{Index: i, Err: err}
+			}
+		}
+		out[i] = value
+	}
+	return first, nil
+}
+
+// PipeBendingStressBatch writes PipeBendingStress for each element into out, in the same SI units.
+// All slices must have equal length; a mismatch writes nothing. Invalid elements
+// become NaN; evaluation continues and the first ElementError is returned.
+// Output may alias an input slice only when both start at the same element.
+func PipeBendingStressBatch(mIn, mOut, iIn, iOut, z, out []float64) (*ElementError, error) {
+	if len(mIn) != len(out) {
+		return nil, &BatchError{Argument: "m_in", Expected: len(out), Found: len(mIn)}
+	}
+	if len(mOut) != len(out) {
+		return nil, &BatchError{Argument: "m_out", Expected: len(out), Found: len(mOut)}
+	}
+	if len(iIn) != len(out) {
+		return nil, &BatchError{Argument: "i_in", Expected: len(out), Found: len(iIn)}
+	}
+	if len(iOut) != len(out) {
+		return nil, &BatchError{Argument: "i_out", Expected: len(out), Found: len(iOut)}
+	}
+	if len(z) != len(out) {
+		return nil, &BatchError{Argument: "z", Expected: len(out), Found: len(z)}
+	}
+	var first *ElementError
+	for i := range out {
+		value, err := PipeBendingStress(mIn[i], mOut[i], iIn[i], iOut[i], z[i])
+		if err != nil {
+			value = math.NaN()
+			if first == nil {
+				first = &ElementError{Index: i, Err: err}
+			}
+		}
+		out[i] = value
+	}
+	return first, nil
+}
+
+// PipeDisplacementStressBatch writes PipeDisplacementStress for each element into out, in the same SI units.
+// All slices must have equal length; a mismatch writes nothing. Invalid elements
+// become NaN; evaluation continues and the first ElementError is returned.
+// Output may alias an input slice only when both start at the same element.
+func PipeDisplacementStressBatch(sA, sB, sT, out []float64) (*ElementError, error) {
+	if len(sA) != len(out) {
+		return nil, &BatchError{Argument: "s_a", Expected: len(out), Found: len(sA)}
+	}
+	if len(sB) != len(out) {
+		return nil, &BatchError{Argument: "s_b", Expected: len(out), Found: len(sB)}
+	}
+	if len(sT) != len(out) {
+		return nil, &BatchError{Argument: "s_t", Expected: len(out), Found: len(sT)}
+	}
+	var first *ElementError
+	for i := range out {
+		value, err := PipeDisplacementStress(sA[i], sB[i], sT[i])
+		if err != nil {
+			value = math.NaN()
+			if first == nil {
+				first = &ElementError{Index: i, Err: err}
+			}
+		}
+		out[i] = value
+	}
+	return first, nil
+}
+
+// SaddleLongitudinalStressBatch writes SaddleLongitudinalStress for each element into out, in the same SI units.
+// All slices must have equal length; a mismatch writes nothing. Invalid elements
+// become NaN; evaluation continues and the first ElementError is returned.
+// Output may alias an input slice only when both start at the same element.
+func SaddleLongitudinalStressBatch(m, r, t, k1, out []float64) (*ElementError, error) {
+	if len(m) != len(out) {
+		return nil, &BatchError{Argument: "m", Expected: len(out), Found: len(m)}
+	}
+	if len(r) != len(out) {
+		return nil, &BatchError{Argument: "r", Expected: len(out), Found: len(r)}
+	}
+	if len(t) != len(out) {
+		return nil, &BatchError{Argument: "t", Expected: len(out), Found: len(t)}
+	}
+	if len(k1) != len(out) {
+		return nil, &BatchError{Argument: "k1", Expected: len(out), Found: len(k1)}
+	}
+	var first *ElementError
+	for i := range out {
+		value, err := SaddleLongitudinalStress(m[i], r[i], t[i], k1[i])
+		if err != nil {
+			value = math.NaN()
+			if first == nil {
+				first = &ElementError{Index: i, Err: err}
+			}
+		}
+		out[i] = value
+	}
+	return first, nil
+}
+
+// SaddleShearStressBatch writes SaddleShearStress for each element into out, in the same SI units.
+// All slices must have equal length; a mismatch writes nothing. Invalid elements
+// become NaN; evaluation continues and the first ElementError is returned.
+// Output may alias an input slice only when both start at the same element.
+func SaddleShearStressBatch(shear, r, t, out []float64) (*ElementError, error) {
+	if len(shear) != len(out) {
+		return nil, &BatchError{Argument: "v", Expected: len(out), Found: len(shear)}
+	}
+	if len(r) != len(out) {
+		return nil, &BatchError{Argument: "r", Expected: len(out), Found: len(r)}
+	}
+	if len(t) != len(out) {
+		return nil, &BatchError{Argument: "t", Expected: len(out), Found: len(t)}
+	}
+	var first *ElementError
+	for i := range out {
+		value, err := SaddleShearStress(shear[i], r[i], t[i])
+		if err != nil {
+			value = math.NaN()
+			if first == nil {
+				first = &ElementError{Index: i, Err: err}
+			}
+		}
+		out[i] = value
+	}
+	return first, nil
+}
+
+// CylinderThicknessHoopBatch writes CylinderThicknessHoop for each element into out, in the same SI units.
+// All slices must have equal length; a mismatch writes nothing. Invalid elements
+// become NaN; evaluation continues and the first ElementError is returned.
+// Output may alias an input slice only when both start at the same element.
+func CylinderThicknessHoopBatch(p, r, s, e, out []float64) (*ElementError, error) {
+	if len(p) != len(out) {
+		return nil, &BatchError{Argument: "p", Expected: len(out), Found: len(p)}
+	}
+	if len(r) != len(out) {
+		return nil, &BatchError{Argument: "r", Expected: len(out), Found: len(r)}
+	}
+	if len(s) != len(out) {
+		return nil, &BatchError{Argument: "s", Expected: len(out), Found: len(s)}
+	}
+	if len(e) != len(out) {
+		return nil, &BatchError{Argument: "e", Expected: len(out), Found: len(e)}
+	}
+	var first *ElementError
+	for i := range out {
+		value, err := CylinderThicknessHoop(p[i], r[i], s[i], e[i])
+		if err != nil {
+			value = math.NaN()
+			if first == nil {
+				first = &ElementError{Index: i, Err: err}
+			}
+		}
+		out[i] = value
+	}
+	return first, nil
+}
+
+// CylinderPressureHoopBatch writes CylinderPressureHoop for each element into out, in the same SI units.
+// All slices must have equal length; a mismatch writes nothing. Invalid elements
+// become NaN; evaluation continues and the first ElementError is returned.
+// Output may alias an input slice only when both start at the same element.
+func CylinderPressureHoopBatch(t, r, s, e, out []float64) (*ElementError, error) {
+	if len(t) != len(out) {
+		return nil, &BatchError{Argument: "t", Expected: len(out), Found: len(t)}
+	}
+	if len(r) != len(out) {
+		return nil, &BatchError{Argument: "r", Expected: len(out), Found: len(r)}
+	}
+	if len(s) != len(out) {
+		return nil, &BatchError{Argument: "s", Expected: len(out), Found: len(s)}
+	}
+	if len(e) != len(out) {
+		return nil, &BatchError{Argument: "e", Expected: len(out), Found: len(e)}
+	}
+	var first *ElementError
+	for i := range out {
+		value, err := CylinderPressureHoop(t[i], r[i], s[i], e[i])
+		if err != nil {
+			value = math.NaN()
+			if first == nil {
+				first = &ElementError{Index: i, Err: err}
+			}
+		}
+		out[i] = value
+	}
+	return first, nil
 }

@@ -53,7 +53,19 @@ Each function has a form that ends in `U` and a form that ends in `Propagate`. M
 
 ## Settings
 
-The functions in this version use no constant of a paper, so they take no settings (no `_with` forms).
+Start with `s := pressure.SettingsDefault()`. It returns a fresh copy of the CODATA 2022 physical constants, with their standard deviations. The vessel and piping formulas use no setting, so they take no settings argument.
+
+- `SettingsGet(s, key)` reads a measured constant; a key ending in `_sd` reads its standard deviation.
+- `SettingsSet(&s, key, value)` sets a `Measured` constant or a standard deviation.
+- `SettingsSetFraction(&s, key, num, den)` sets an exact fraction of two integers.
+- `SettingsSetNamed(&s, "constants", "codata2022")` restores the named constants.
+- `SettingsValidate(s)` checks ranges and standard deviations.
+- `SettingsApplyYAML(&s, text)` applies the supported YAML subset and returns the number of entries. An error leaves `s` unchanged. `ConfigError` gives the kind, line and byte span.
+- `SettingsYAML(s)` writes the full configuration with citation keys.
+- `SettingsFingerprint(s)` returns its FNV-1a fingerprint, compatible with the core. It is not a security hash.
+- `SettingsInfoCount()` gives the metadata count, and `SettingsInfo(index)` reads a metadata entry starting at index zero.
+
+Numeric keys are `constants.gravitational_constant`, `constants.speed_of_light`, `constants.planck_constant`, `constants.boltzmann_constant`, `constants.elementary_charge` and `constants.stefan_boltzmann_constant`.
 
 ## Functions
 
@@ -122,7 +134,16 @@ Wall thickness, heads, covers, openings and bolts (`thickness`). `s` is the larg
 - `OpeningAreaBalance(d, tR, t, width, tN, tRN, height, extra)`: removed, shell, nozzle, extra and spare areas in m^2 and the difference (spare minus removed; 0 or more means balanced). All inputs in m, `extra` in m^2.
 - `FlangeBoltLoads(g, b, p, gasketStressOperation, gasketStressSeating, boltStress)`: operating, seating and governing load in N and the bolt area in m^2. `g` and `b` in m, `p` and the stresses in Pa.
 
-Not in Go: use a loop. All `_batch` calls.
+Batch calls take one `[]float64` per input, followed by a caller-owned output slice. They return `(*ElementError, error)`. Unequal lengths return `*BatchError` and write nothing. An invalid element becomes NaN; the other elements run, and the first invalid index and scalar error are returned as `ElementError`. Empty slices succeed. Output may share storage with an input when both slices start at the same element; offset overlap is not supported.
+
+- `CylinderPressureHoopBatch(t, r, s, e, out)` and `CylinderThicknessHoopBatch(p, r, s, e, out)`.
+- `PipeBendingStressBatch(mIn, mOut, iIn, iOut, z, out)`.
+- `PipeDisplacementStressBatch(sA, sB, sT, out)`.
+- `PipePressureThicknessBatch(p, dO, s, out)` and `PipePressureThicknessSimpleBatch(p, dO, s, out)`.
+- `SaddleLongitudinalStressBatch(m, r, t, k1, out)`.
+- `SaddleShearStressBatch(shear, r, t, out)`.
+
+Each batch result has the same bits as its scalar call and uses the same SI units.
 
 ## Release notes
 
