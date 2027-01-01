@@ -21,26 +21,26 @@ pub struct ElementError {
 pub fn batch_kernel() -> str { "scalar" }
 
 priv fn check_len(argument: str, found: u64, expected: u64) fails { BatchError } {
-    if found != expected { fail .LengthMismatch { argument, expected, found } }
+    if found != expected { fail .LengthMismatch { argument: argument.clone(), expected, found } }
 }
 
 priv fn need_fin(x: f64, argument: str) fails { ricemath_pressure.Error } {
-    if !x.is_finite() { fail .OutOfRange { argument } }
+    if !x.is_finite() { fail .OutOfRange { argument: argument.clone() } }
 }
 
 priv fn need_pos(x: f64, argument: str) fails { ricemath_pressure.Error } {
-    if !x.is_finite() || x <= 0.0 { fail .OutOfRange { argument } }
+    if !x.is_finite() || x <= 0.0 { fail .OutOfRange { argument: argument.clone() } }
 }
 
 priv fn need_nonneg(x: f64, argument: str) fails { ricemath_pressure.Error } {
-    if !x.is_finite() || x < 0.0 { fail .OutOfRange { argument } }
+    if !x.is_finite() || x < 0.0 { fail .OutOfRange { argument: argument.clone() } }
 }
 
 // Rust's plain calls check both the value and its gradient, even without uncertainty.
 priv fn finite_ev(value: f64, gradient: [f64], argument: str) -> f64 fails { ricemath_pressure.Error } {
-    if !value.is_finite() { fail .NotFinite { argument } }
+    if !value.is_finite() { fail .NotFinite { argument: argument.clone() } }
     for g in gradient {
-        if !g.is_finite() { fail .NotFinite { argument } }
+        if !g.is_finite() { fail .NotFinite { argument: argument.clone() } }
     }
     value
 }
