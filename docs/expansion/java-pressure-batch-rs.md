@@ -20,3 +20,9 @@ using oracle rows from `tests/data/piping.tsv` and `tests/data/thickness.tsv` an
 0, 1, the fixture row count, 63, 64 and 65. Oracle agreement uses the existing Java replay
 tolerance: 1e-9 relative plus 1e-12 times the largest input magnitude.
 No formulas or coefficients were added. Other language gaps and uncertain forms are outside this task.
+
+Integration: the Kotlin generator reads the Java API. It now maps array inputs to
+`DoubleArray` and void results to `Unit`, and forwards batch calls without a settings
+argument. Its existing language replay test covers all eight generated calls against
+the oracle rows, exact scalar bits, empty arrays and aliased output. Kotlin header
+coverage checks the generated array signatures.
