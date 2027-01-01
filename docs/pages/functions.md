@@ -574,6 +574,10 @@ Each function is a static method of `Pressure` in the assembly `Ricemath.Pressur
 
 ## MATLAB and GNU Octave
 
+The eight C batch operations for cylinder hoop pressure and thickness, pipe pressure thickness
+(full and simple), pipe bending and displacement stress, and saddle longitudinal and shear stress
+use the plain MATLAB names with array arguments; see the batch names in `matlab/README.md`.
+
 Each function of this page is also in the MATLAB and GNU Octave package `matlab/` as `ricemath.pressure.<name>`; see `matlab/README.md`.
 
 Each function of this page is available in COBOL under its C name `rm_pressure_<name>`; the list with the arguments is in `cobol/README.md`.

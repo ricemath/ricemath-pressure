@@ -186,6 +186,21 @@ def readme_file(plain, props, structs, docs):
     return files
 
 
+def fraction_file():
+    """Keep the signed integers intact until the C fraction setter sees them."""
+    lines = [f"% {NOTE}",
+             "function s = settings_set_fraction(s, key, num, den)",
+             "% SETTINGS_SET_FRACTION  Set key to num/den with zero standard deviation.",
+             "%   s = ricemath.pressure.settings_set_fraction(s, key, num, den)",
+             "%   num and den must be scalar int64 values. The C library checks the fraction.",
+             "if ~isa(num, 'int64') || ~isscalar(num) || ~isa(den, 'int64') || ~isscalar(den)",
+             "    error('ricemath:pressure:bad_call', 'num and den must be scalar int64 values');",
+             "end",
+             "s.block = ricemath.pressure.internal.settings_call('set_fraction', s.block, key, '', num, den);",
+             "end"]
+    return {str(Path(PKG, "settings_set_fraction.m")): "\n".join(lines)}
+
+
 def build():
     text = Path(HEADER).read_text(encoding="utf-8")
     enums, kinds, structs = read_enums(text), read_errors(text), read_structs(text)
@@ -193,6 +208,7 @@ def build():
     files = {TABLE: table_c(plain, props, structs)}
     files.update(function_files(plain, props, structs, docs))
     files.update(kind_files(enums, kinds))
+    files.update(fraction_file())
     files.update(readme_file(plain, props, structs, docs))
     return {p: t.rstrip("\n") + "\n" for p, t in files.items()}
 
