@@ -5418,6 +5418,15 @@
       }
     },
     {
+      "id": "SETTINGS_VALIDATE",
+      "name": "SETTINGS_VALIDATE",
+      "description": "check the default settings; gives TRUE or an error",
+      "parameters": [],
+      "result": {
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "SETTINGS_YAML",
       "name": "SETTINGS_YAML",
       "description": "the default settings as text",

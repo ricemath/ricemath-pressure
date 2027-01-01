@@ -20,6 +20,7 @@ export function allFunctions(): Record<string, Impl> {
   fns["SETTINGS_FROM_ENV"] = S.settingsFromEnv;
   fns["SETTINGS_SET"] = S.settingsSet;
   fns["SETTINGS_GET"] = S.settingsGet;
+  fns["SETTINGS_VALIDATE"] = S.settingsValidate;
   fns["SETTINGS_YAML"] = S.settingsYaml;
   fns["SETTINGS_DESCRIBE"] = S.settingsDescribe;
   return fns;

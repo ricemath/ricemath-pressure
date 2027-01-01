@@ -139,6 +139,13 @@ static void do_settings(int nlhs, mxArray **plhs, const mxArray **prhs) {
             mxGetPr(result)[1] = m.std_dev;
         } else if (strcmp(op, "set") == 0) {
             status = rm_pressure_settings_set(block, s1, l1, v1, v2, &d);
+        } else if (strcmp(op, "set_fraction") == 0) {
+            if (!mxIsInt64(prhs[5]) || mxGetNumberOfElements(prhs[5]) != 1 ||
+                !mxIsInt64(prhs[6]) || mxGetNumberOfElements(prhs[6]) != 1)
+                mexErrMsgIdAndTxt("ricemath:pressure:bad_call", "num and den must be scalar int64 values");
+            int64_t num = *(const int64_t *)mxGetData(prhs[5]);
+            int64_t den = *(const int64_t *)mxGetData(prhs[6]);
+            status = rm_pressure_settings_set_fraction(block, s1, l1, num, den, &d);
         } else if (strcmp(op, "set_named") == 0) {
             status = rm_pressure_settings_set_named(block, s1, l1, s2, l2, &d);
         } else if (strcmp(op, "apply_yaml") == 0 || strcmp(op, "apply_env_text") == 0) {

@@ -134,6 +134,10 @@ The class `com.ricemath.pressure.Settings` has the same three ways: `Settings.fr
 
 ## MATLAB and GNU Octave
 
+`ricemath.pressure.settings_set_fraction(s, key, num, den)` sets an exact fraction with
+zero standard deviation. Pass scalar `int64` integers; the denominator must be positive and
+each integer must have magnitude at most 2^53.
+
 The MATLAB and GNU Octave package has the same settings calls (`settings_from_file`, `settings_from_env`, `settings_set_default`, `settings_yaml`, `settings_describe`); see `matlab/README.md`.
 
 In COBOL the settings are the calls `rm_pressure_settings_*` of the C library; see `cobol/README.md`.
@@ -145,6 +149,8 @@ The Ada library in `ada/` has the settings with the same text forms (the package
 ## Perl
 
 The package `Math::RiceMath::Pressure` in `perl/` has the same three ways: `Settings->from_file`, `Settings->from_env` and `apply_yaml`, with `set`, `yaml`, `describe` and `set_default_settings`. Perl reads files and the environment; the C library parses the text. The tests replay `spec/config_cases.tsv`.
+
+`settings_info_count()` gives the number of metadata entries. `settings_info($index, $field)` returns a field as text, with a zero based index and a field of `key`, `unit`, `citation`, `locator` or `text`. Both calls are exported by `Math::RiceMath::Pressure`.
 
 ## Excel
 
