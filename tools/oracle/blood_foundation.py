@@ -84,11 +84,11 @@ def oracle_output(cases: list) -> str:
     )
     rs = OUT / "replay.rs"
     rs.write_text("\n".join(source) + "\n")
-    deps = ROOT / "target/debug/deps"
+    deps = ROOT / "target/debug"
     library = max(
-        deps.glob("libricemath_pressure-*.rlib"), key=lambda p: p.stat().st_mtime
+        deps.rglob("libricemath_pressure-*.rlib"), key=lambda p: p.stat().st_mtime
     )
-    libm = max(deps.glob("liblibm-*.rlib"), key=lambda p: p.stat().st_mtime)
+    libm = max(deps.rglob("liblibm-*.rlib"), key=lambda p: p.stat().st_mtime)
     binary = OUT / "replay"
     run(
         [
@@ -99,7 +99,9 @@ def oracle_output(cases: list) -> str:
             "--edition=2024",
             str(rs),
             "-L",
-            f"dependency={deps}",
+            f"dependency={libm.parent}",
+            "-L",
+            f"dependency={library.parent}",
             "--extern",
             f"ricemath_pressure={library}",
             "--extern",
@@ -108,10 +110,9 @@ def oracle_output(cases: list) -> str:
             str(binary),
         ]
     )
-    output = subprocess.check_output(  # noqa: S603 - just-built local oracle
+    return subprocess.check_output(  # noqa: S603 - just-built local oracle
         [str(binary)], cwd=ROOT, text=True
     )
-    return output
 
 
 def batch_tests(functions: list, output: str) -> None:
