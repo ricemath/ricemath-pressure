@@ -1,0 +1,1 @@
+- Excel XLL: add eight pressure batch functions over equal-shaped ranges, exact fraction and named settings setters, settings validation, and a hexadecimal settings fingerprint.

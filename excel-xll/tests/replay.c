@@ -614,7 +614,7 @@ static void settings_new_calls(void)
                 memcpy(&bits, &r->val.array.lparray[0].val.num, sizeof bits);
             }
             checks++;
-            if (bits != strtoull(c[3], NULL, 16) || r->val.array.lparray[1].val.num != 0) {
+            if (r->xltype != xltypeMulti || bits != strtoull(c[3], NULL, 16) || r->val.array.lparray[1].val.num != 0) {
                 fail("fraction replay: %s bits differ%s", c[0], "");
             }
         }
@@ -651,6 +651,18 @@ static void settings_new_calls(void)
             checks++;
             if (!is_error(r, xlerrValue)) {
                 fail("fraction replay: bad denominator accepted %s%s", c[0], "");
+            }
+        }
+        r = call_none("settings_fingerprint");
+        checks++;
+        if (r->xltype != xltypeStr || r->val.str[0] != 16) {
+            fail("fraction replay: fingerprint missing after rejection %s%s", c[0], "");
+        } else {
+            for (int i = 0; i < 16; i++) {
+                if (r->val.str[i + 1] != (unsigned char)hex[i]) {
+                    fail("fraction replay: rejection changed settings %s%s", c[0], "");
+                    break;
+                }
             }
         }
         free(key.val.str);
@@ -702,9 +714,9 @@ static void coverage(void)
         size_t eol = strcspn(p, "\n");
         char sig[2048];
         snprintf(sig, sizeof sig, "%.*s", (int)(eol < sizeof sig - 1 ? eol : sizeof sig - 1), p);
-        if (strncmp(name, "settings_", 9) == 0 || (n > 6 && strcmp(name + n - 6, "_batch") == 0) ||
+        if (strncmp(name, "settings_", 9) == 0 ||
             (n > 10 && strcmp(name + n - 10, "_propagate") == 0)) {
-            continue; /* named as open in the README: settings, batch and propagate forms */
+            continue; /* Settings have separate tests; propagate forms are outside this add-in. */
         }
         int ok = strstr(sig, "rm_pressure_field *outputs") || strstr(sig, "double *out") || strstr(sig, "rm_pressure_uncertain *out") ||
                  (strstr(sig, " *out,") && !strstr(sig, "rm_pressure_budget"));

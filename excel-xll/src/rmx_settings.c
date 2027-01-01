@@ -366,7 +366,10 @@ LPXLOPER12 rmx_settings_invoke(int id, LPXLOPER12 *args, int n)
         break;
     case RMX_ID_settings_set_fraction:
         /* Integers through 2^53 convert exactly; the core checks denominator and key ranges. */
-        if (!number_arg(args[1], &v) || !number_arg(args[2], &sd) || !isfinite(v) || !isfinite(sd) ||
+        if (args[1] == NULL || args[2] == NULL ||
+            ((args[1]->xltype & 0xfff) != xltypeNum && (args[1]->xltype & 0xfff) != xltypeInt) ||
+            ((args[2]->xltype & 0xfff) != xltypeNum && (args[2]->xltype & 0xfff) != xltypeInt) ||
+            !number_arg(args[1], &v) || !number_arg(args[2], &sd) || !isfinite(v) || !isfinite(sd) ||
             floor(v) != v || floor(sd) != sd || fabs(v) > 0x1p53 || fabs(sd) > 0x1p53) {
             result = fail_value();
         } else {

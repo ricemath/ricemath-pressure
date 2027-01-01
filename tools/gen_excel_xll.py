@@ -175,8 +175,10 @@ def readme_section(names):
             continue
         text = re.sub(r"`([a-z_0-9]+)\(([^`]*)\)`", lambda x: f"`PRESSURE_{x.group(1).upper()}({x.group(2)})`", m.group(1))
         rows.append(f"| {text} | {m.group(2)} |")
-    for name in sorted(n for n in names if n.endswith("_batch")):
-        rows.append(f"| `PRESSURE_{name.upper()}(...)` | equal-shaped ranges; one result for each cell, with the units of `{name[:-6]}` |")
+    rows.extend(
+        f"| `PRESSURE_{name.upper()}(...)` | equal-shaped ranges; one result for each cell, with the units of `{name[:-6]}` |"
+        for name in sorted(n for n in names if n.endswith("_batch"))
+    )
     return "\n".join(["| Function | Gives |", "|---|---|"] + rows)
 
 
