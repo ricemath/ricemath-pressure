@@ -15,6 +15,8 @@
 static int failures = 0;
 static void checks_add(void);
 static int checks = 0;
+static int batch_seen[RMX_COUNT];
+static double batch_max_relative_error;
 static char root[512];
 static void checks_add(void)
 {
@@ -174,6 +176,7 @@ static void replay_batch(const char *name, const double *a, int n, double want, 
     if (id < 0) {
         return; /* Only the eight batch functions in the C header have a batch entry. */
     }
+    batch_seen[id] = 1;
     XLOPER12 ranges[RMX_MAX_ARGS], values[RMX_MAX_ARGS][4];
     LPXLOPER12 args[RMX_MAX_ARGS];
     for (int i = 0; i < n; i++) {
@@ -199,11 +202,37 @@ static void replay_batch(const char *name, const double *a, int n, double want, 
         }
         for (int j = 0; j < 4; j++) {
             double got = r->val.array.lparray[j].val.num;
+            if (want != 0) {
+                batch_max_relative_error = fmax(batch_max_relative_error, fabs((got - want) / want));
+            }
             checks++;
             if (memcmp(&got, &scalar, sizeof got) != 0 || !close_to(got, want, 1e-9)) {
                 fail("%s: batch differs from scalar or oracle%s", batch, "");
             }
         }
+    }
+    /* Different inputs in each cell detect transposed or interleaved adapter storage. */
+    double expected[4], varied[RMX_MAX_ARGS];
+    memcpy(varied, a, (size_t)n * sizeof *a);
+    for (int j = 0; j < 4; j++) {
+        varied[0] = a[0] * (double)(j + 1) / 4;
+        values[0][j].val.num = varied[0];
+        expected[j] = call(find_id(name), varied, n)->val.num;
+    }
+    LPXLOPER12 mixed = rmx_invoke(id, args, n);
+    checks++;
+    if (mixed->xltype != xltypeMulti) {
+        fail("%s: mixed batch rejected%s", batch, "");
+    } else {
+        for (int j = 0; j < 4; j++) {
+            checks++;
+            if (memcmp(&mixed->val.array.lparray[j].val.num, &expected[j], sizeof(double)) != 0) {
+                fail("%s: mixed batch cell differs%s", batch, "");
+            }
+        }
+    }
+    for (int j = 0; j < 4; j++) {
+        values[0][j].val.num = a[0];
     }
     /* An error in a later cell rejects the whole batch, without a partial array. */
     values[0][3].xltype = xltypeErr;
@@ -697,6 +726,23 @@ static void settings_new_calls(void)
         fail("named set replay: missing name accepted%s%s", "", "");
     }
     free(key.val.str);
+    XCHAR default_hex[17];
+    call_none("settings_default");
+    r = call_none("settings_fingerprint");
+    memcpy(default_hex, r->val.str, sizeof default_hex);
+    call_text("settings_apply_yaml", "pressure:\n  constants.speed_of_light: 1\n");
+    key.xltype = xltypeStr;
+    key.val.str = xs("constants");
+    set.xltype = xltypeStr;
+    set.val.str = xs("codata2022");
+    rmx_invoke(find_id("settings_set_named"), args, 2);
+    r = call_none("settings_fingerprint");
+    checks++;
+    if (r->xltype != xltypeStr || memcmp(default_hex, r->val.str, sizeof default_hex) != 0) {
+        fail("named set replay: coefficients not reset%s%s", "", "");
+    }
+    free(key.val.str);
+    free(set.val.str);
 }
 
 static void coverage(void)
@@ -771,6 +817,16 @@ int main(int argc, char **argv)
     settings_calls();
     settings_new_calls();
     coverage();
+    int batches = 0;
+    for (int id = RMX_SCALAR_COUNT; id < RMX_NUM_COUNT; id++) {
+        checks++;
+        if (!batch_seen[id]) {
+            fail("%s: no oracle batch replay%s", rmx_table[id].c_name, "");
+        }
+        batches += batch_seen[id];
+    }
+    printf("batch replay: %d functions, maximum relative oracle error %.6g, scalar bits equal\n",
+           batches, batch_max_relative_error);
     printf("excel-xll host test: %d checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;
 }
