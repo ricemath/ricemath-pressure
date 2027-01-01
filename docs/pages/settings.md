@@ -144,7 +144,7 @@ In COBOL the settings are the calls `rm_pressure_settings_*` of the C library; s
 
 ## Ada
 
-The Ada library in `ada/` has the settings with the same text forms (the package `Ricemath_Pressure.Settings`): `.yml` text and file, `.env` text, the variables `RICEMATH_PRESSURE_*`, a default, `Yaml` and `Describe`. The functions of `cylinder`, `external`, `thickness`, `limit` and `piping` use no setting. See `ada/README.md`.
+The Ada library in `ada/` has the settings with the same text forms (the package `Ricemath_Pressure.Settings`): `.yml` text and file, `.env` text, the variables `RICEMATH_PRESSURE_*`, a default, `Yaml`, `Describe`, `Set_Fraction`, `Validate` and `Fingerprint`. The generated `Settings_Data.Info_Count` and `Info_Key`, `Info_Unit`, `Info_Citation`, `Info_Locator`, `Info_Exact` and `Info_Text` expose metadata with one-based indices. The functions of `cylinder`, `external`, `thickness`, `limit` and `piping` use no setting. See `ada/README.md`.
 
 ## Perl
 

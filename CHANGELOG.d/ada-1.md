@@ -1,0 +1,2 @@
+- Ada: add eight caller-owned batch calls, exact fraction setting and settings fingerprints; document existing settings names and replay core settings pins.
+- Keep the Ada batch documentation before the generated footer, and preserve the language coverage rows when joining language updates.

@@ -586,7 +586,7 @@ Each function of this page is available in COBOL under its C name `rm_pressure_<
 
 ## Ada
 
-The Ada library (`ada/`) has all functions of the modules `cylinder`, `external`, `thickness`, `limit` and `piping` of this page (for example `Lame_Hoop_Stress` and `Thick_Cylinder_Bore_Check` in the package `Ricemath_Pressure.Cylinder`, `External_Collapse` in `Ricemath_Pressure.External`, `Autofrettage_Pressure` in `Ricemath_Pressure.Limit` and `Pipe_Pressure_Thickness` in `Ricemath_Pressure.Piping`, and `Cylinder_Thickness_Hoop` in `Ricemath_Pressure.Thickness`), each with the plain, `_U` and `_Propagate` forms, and the same inputs, units and results. The array calls are not in Ada: use a loop. A call gives a result record with a status, not an exception. See `ada/README.md`.
+The Ada library (`ada/`) has all functions of the modules `cylinder`, `external`, `thickness`, `limit` and `piping` of this page (for example `Lame_Hoop_Stress` and `Thick_Cylinder_Bore_Check` in the package `Ricemath_Pressure.Cylinder`, `External_Collapse` in `Ricemath_Pressure.External`, `Autofrettage_Pressure` in `Ricemath_Pressure.Limit` and `Pipe_Pressure_Thickness` in `Ricemath_Pressure.Piping`, and `Cylinder_Thickness_Hoop` in `Ricemath_Pressure.Thickness`), each with the plain, `_U` and `_Propagate` forms, and the same inputs, units and results. The eight array calls of the C header are procedures in `Ricemath_Pressure.Batch`, with caller-supplied output arrays and a status with the failing index. A call gives a result record with a status, not an exception. See `ada/README.md`.
 
 ## Perl
 

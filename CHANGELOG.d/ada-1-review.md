@@ -1,0 +1,1 @@
+- Keep the Ada batch call reference before the final technical notes section and preserve the generated page footer.
