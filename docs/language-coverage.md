@@ -8,6 +8,11 @@ left out for a technical reason.
 
 | language | function | reason |
 | --- | --- | --- |
+| wasm | settings_fingerprint | the name is Settings.fingerprint |
+| wasm | settings_set | the name is Settings.set |
+| wasm | settings_set_fraction | the name is Settings.setFraction |
+| wasm | settings_set_named | the name is Settings.setNamed |
+| wasm | settings_validate | the name is Settings.validate |
 | r | cylinder_pressure_hoop_batch | the name is cylinder_pressure_hoop (each R function takes vectors) |
 | r | cylinder_thickness_hoop_batch | the name is cylinder_thickness_hoop (each R function takes vectors) |
 | r | pipe_bending_stress_batch | the name is pipe_bending_stress (each R function takes vectors) |
