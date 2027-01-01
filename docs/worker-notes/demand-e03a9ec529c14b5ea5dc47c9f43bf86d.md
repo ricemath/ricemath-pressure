@@ -11,3 +11,4 @@ All 35 individual generation, page, name, list and Python lint checks pass. Firs
 Rust workspace, clippy, formatting, crate-package tests, exports and C-page checks pass. Cumulative size fixed by grouping generated oracle tuples without changing cases; regenerating and rechecking Blood.
 Final Blood replay passes with Compared 327 lines; generated native cases remain 238 batch and 512 sqrt. Crate tests also pass with Python, Node and Git unavailable (253 tests). No compiler fault discovered.
 Expanded policy tests cover all forbidden math names and prove stores are excluded and recreated. All focused checks pass; full gate and coverage remain reserved for external review.
+Completed the integration: Blood 0.0.25, 32 native tests, 327 replay lines, corruption rejection and policy checks pass. Language lint functions pass using live diagnostics; no full gate or coverage run.
