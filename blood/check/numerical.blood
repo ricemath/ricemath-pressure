@@ -27,4 +27,3 @@ priv fn replay_math(c: Vec<str>) -> str fails { ReplayError } {
     }
     hex(value.to_bits())
 }
-
