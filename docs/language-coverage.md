@@ -19,3 +19,17 @@ left out for a technical reason.
 | r | settings_info | the name is describe_settings |
 | r | settings_info_count | the name is describe_settings (the result has one row for each entry) |
 | r | settings_validate | the name is settings_apply_yaml (the C parser validates the text) |
+| excel | cylinder_pressure_hoop_batch | an Excel function takes a range for each number input and gives an array, so the function has no separate batch form |
+| excel | cylinder_thickness_hoop_batch | an Excel function takes a range for each number input and gives an array, so the function has no separate batch form |
+| excel | pipe_bending_stress_batch | an Excel function takes a range for each number input and gives an array, so the function has no separate batch form |
+| excel | pipe_displacement_stress_batch | an Excel function takes a range for each number input and gives an array, so the function has no separate batch form |
+| excel | pipe_pressure_thickness_batch | an Excel function takes a range for each number input and gives an array, so the function has no separate batch form |
+| excel | pipe_pressure_thickness_simple_batch | an Excel function takes a range for each number input and gives an array, so the function has no separate batch form |
+| excel | saddle_longitudinal_stress_batch | an Excel function takes a range for each number input and gives an array, so the function has no separate batch form |
+| excel | saddle_shear_stress_batch | an Excel function takes a range for each number input and gives an array, so the function has no separate batch form |
+| excel | settings_apply_yaml | the name is SETTINGS_FROM_YAML |
+| excel | settings_default | the name is SETTINGS_RESET |
+| excel | settings_fingerprint | the name is SETTINGS_RESET (it gives the fingerprint; SETTINGS_SET also gives it) |
+| excel | settings_info_count | the name is SETTINGS_DESCRIBE (one row for each setting) |
+| excel | settings_set_fraction | the name is SETTINGS_SET (a fraction is a number) |
+| excel | settings_set_named | the name is SETTINGS_SET |
