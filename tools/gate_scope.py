@@ -60,7 +60,7 @@ TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
 # Pages and text files that no language step reads: the checks that read them still run.
 TEXT = re.compile(r"(AGENTS\.md|README\.md|docs/[\w.-]+\.md|docs/(pages|guide)/.+)")
-# Files of the gate that a name can tie to a language: tools/gate.d, tools/language_gaps, tools/lint.
+# Files of the gate that a name ties to a language: tools/gate.d, language_gaps, lint.
 PARTS = re.compile(r"tools/(gate\.d|language_gaps|lint/baseline\.d)/(\d*-?)([\w.-]+?)(\.\w+)?")
 ALIASES = {"cpan": "perl", "nuget": "csharp", "npm": "wasm", "maven": "java"}
 STEP = re.compile(r'^step "([^"]*)"')
@@ -84,10 +84,8 @@ def part_language(stem: str) -> str | None:
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
-        return ""
-    if name.startswith("tests/"):
-        return CORE_KEY
+    if name.startswith(NEUTRAL) or name.startswith("tests/"):
+        return "" if name.startswith(NEUTRAL) else CORE_KEY
     if TEXT.fullmatch(name) and not any(
         name.startswith(f) or re.fullmatch(rf"docs/{s}\.md|docs/{s}/.+", name)
         for _, folders, stems in LANGUAGES.values()
@@ -194,7 +192,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or (CORE.match(title) and "@rust" not in langs) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and "@rust" not in langs)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
