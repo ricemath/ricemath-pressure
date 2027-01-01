@@ -13,4 +13,8 @@ It checks rejection of negative settings and zero denominators, unchanged
 fingerprints after errors, validation and YAML round trips.
 
 No C ABI, Rust core, settings defaults, or other language gaps were changed.
+Measured accuracy: the generated fraction cases match the oracle bits exactly;
+the default fingerprint matches the native reference exactly. Focused validation
+passed five Rust tests, nine Node tests, and ABI replay of 126 reference rows
+and 41 config cases with zero failures. TypeScript and Clippy checks pass.
 The full project gate is reserved for merge validation.
