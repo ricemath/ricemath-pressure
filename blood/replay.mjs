@@ -39,7 +39,7 @@ test('Given Rust fixtures and APIs, when a fresh table is generated, then every 
     });
     for (const name of errors) assert.equal(counts.get(name), 1, name);
     for (const name of ["cbrt", "cos", "exp2", "pow", "exp10"]) assert.ok(counts.get(name) >= 2048, name);
-    assert.equal(counts.size, functions.length + errors.length + 5);
+    assert.equal(counts.size, functions.length + errors.length + 10);
     const pairs = new Set(rows.filter(row => row.startsWith('fraction\t'))
         .map(row => row.split('\t').slice(2, 4).join('\t')));
     const fixtures = readFileSync('tests/fixtures/exact_numbers.tsv', 'utf8').trimEnd().split('\n').slice(1);
@@ -88,7 +88,7 @@ test('Given removed, duplicate or changed-bit cases, when replayed, then each co
         if (!first.has(name)) first.set(name, index);
     });
     for (const [name, index] of first) {
-        if (name !== 'fraction' && name !== 'batch_kernel' && !name.endsWith('_batch')) continue;
+        if (['OutOfRange', 'NotFinite', 'BadSetting', 'LengthMismatch'].includes(name)) continue;
         reject(rows.filter((_, i) => i !== index).join('\n') + '\n');
         reject(table + rows[index] + '\n');
         if (name === 'batch_kernel') continue;

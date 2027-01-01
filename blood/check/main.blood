@@ -112,7 +112,8 @@ priv fn compare(text: str) -> u64 fails { ReplayError } {
         let c = line.split("\t")
         if c.len() < 3 { fail .Invalid }
         let key = std.text.join(c.slice(0, c.len() - 1), "\t")
-        if !expected.contains(key) || !seen.insert(key.clone()) { fail .Invalid }
+        if !expected.contains(key) { fail .Mismatch { input: key.clone(), expected: "registered input identity", actual: "unknown identity" } }
+        if !seen.insert(key.clone()) { fail .Invalid }
         let actual = replay(c)?
         if actual != c[c.len() - 1] { fail .Mismatch { input: key.clone(), expected: c[c.len() - 1].clone(), actual } }
     }
