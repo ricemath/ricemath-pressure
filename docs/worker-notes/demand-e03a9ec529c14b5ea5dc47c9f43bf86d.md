@@ -12,3 +12,4 @@ Rust workspace, clippy, formatting, crate-package tests, exports and C-page chec
 Final Blood replay passes with Compared 327 lines; generated native cases remain 238 batch and 512 sqrt. Crate tests also pass with Python, Node and Git unavailable (253 tests). No compiler fault discovered.
 Expanded policy tests cover all forbidden math names and prove stores are excluded and recreated. All focused checks pass; full gate and coverage remain reserved for external review.
 Completed the integration: Blood 0.0.25, 32 native tests, 327 replay lines, corruption rejection and policy checks pass. Language lint functions pass using live diagnostics; no full gate or coverage run.
+Final checks complete: built the missing XLL host replay prerequisite and its page now passes (69 functions). SBOM, pkg-config and assistant checks pass. Only full gate and coverage are unrun by instruction.
