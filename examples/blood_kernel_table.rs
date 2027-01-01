@@ -1,12 +1,10 @@
 //! Table of private libm kernel results for the Blood port (inputs: fixed sequence, no seed).
 #![expect(
     clippy::print_stdout,
+    clippy::too_many_lines,
     clippy::indexing_slicing,
-    clippy::unreadable_literal,
     clippy::cast_possible_truncation,
     clippy::cast_possible_wrap,
-    clippy::many_single_char_names,
-    clippy::similar_names,
     reason = "generated table of bit patterns from a fixed input sequence"
 )]
 #[path = "blood_kernels/libm_private.rs"]
@@ -21,7 +19,9 @@ fn sequence(count: usize) -> Vec<u64> {
     let mut s: u64 = 0x9E37_79B9_7F4A_7C15;
     (0..count)
         .map(|_| {
-            s = s.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            s = s
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
             s
         })
         .collect()
@@ -46,8 +46,18 @@ fn specials() -> Vec<f64> {
     ];
     // Threshold words of rem_pio2 and k_tan, on both sides.
     for hw in [
-        0x3fe5_9428_u64, 0x3e40_0000, 0x400f_6a7a, 0x4002_d97c, 0x4015_fdbc, 0x401c_463b, 0x4012_d97c,
-        0x4019_21fb, 0x4139_21fb, 0x7ff0_0000, 0x3fe9_21fb, 0x4009_21fb,
+        0x3fe5_9428_u64,
+        0x3e40_0000,
+        0x400f_6a7a,
+        0x4002_d97c,
+        0x4015_fdbc,
+        0x401c_463b,
+        0x4012_d97c,
+        0x4019_21fb,
+        0x4139_21fb,
+        0x7ff0_0000,
+        0x3fe9_21fb,
+        0x4009_21fb,
     ] {
         for lo in [0_u64, 1, 0xffff_ffff] {
             let x = f64::from_bits((hw << 32) | lo);
@@ -67,17 +77,32 @@ fn main() {
         .filter(|x| !x.is_finite() || x.abs() <= 0.8)
         .map(|x| (x, 0.0))
         .chain(seq.iter().map(|&u| {
-            let x = (unit(u) * 2.0 - 1.0) * 0.785_398_163_397_448_3;
+            let x = (unit(u) * 2.0 - 1.0) * core::f64::consts::FRAC_PI_4;
             (x, unit(u.rotate_left(17)) * 1e-17)
         }))
         .collect();
     for (i, &(x, y)) in kin.iter().enumerate() {
-        println!("k_cos\t{i}\t{}\t{}\t{}", hx(x), hx(y), hx(private::k_cos::k_cos(x, y)));
+        println!(
+            "k_cos\t{i}\t{}\t{}\t{}",
+            hx(x),
+            hx(y),
+            hx(private::k_cos::k_cos(x, y))
+        );
         for iy in [0, 1] {
-            println!("k_sin\t{i}\t{}\t{}\t{iy}\t{}", hx(x), hx(y), hx(private::k_sin::k_sin(x, y, iy)));
+            println!(
+                "k_sin\t{i}\t{}\t{}\t{iy}\t{}",
+                hx(x),
+                hx(y),
+                hx(private::k_sin::k_sin(x, y, iy))
+            );
         }
         for odd in [0, 1] {
-            println!("k_tan\t{i}\t{}\t{}\t{odd}\t{}", hx(x), hx(y), hx(private::k_tan::k_tan(x, y, odd)));
+            println!(
+                "k_tan\t{i}\t{}\t{}\t{odd}\t{}",
+                hx(x),
+                hx(y),
+                hx(private::k_tan::k_tan(x, y, odd))
+            );
         }
     }
     // rem_pio2: all magnitudes from 0.78 up to 2^1023.
@@ -87,20 +112,29 @@ fn main() {
             let mag = match k % 4 {
                 0 => unit(u) * 8.0,
                 1 => unit(u) * 1.0e6,
-                2 => f64::from_bits(0x3ff0_0000_0000_0000 | (u >> 12)) * 2f64.powi((u % 1000) as i32 + 20),
-                _ => f64::from_bits(0x3ff0_0000_0000_0000 | (u >> 12)) * 2f64.powi(((u >> 5) % 60) as i32),
+                2 => {
+                    f64::from_bits(0x3ff0_0000_0000_0000 | (u >> 12))
+                        * 2f64.powi((u % 1000) as i32 + 20)
+                }
+                _ => {
+                    f64::from_bits(0x3ff0_0000_0000_0000 | (u >> 12))
+                        * 2f64.powi(((u >> 5) % 60) as i32)
+                }
             };
             if u & 1 == 0 { mag } else { -mag }
         }))
-        .filter(|x| !x.is_finite() || x.abs() > 0.785_398_163_397_448_3)
+        .filter(|x| !x.is_finite() || x.abs() > core::f64::consts::FRAC_PI_4)
         .collect();
     for (i, &x) in rin.iter().enumerate() {
         let (n, y0, y1) = private::rem_pio2::rem_pio2(x);
         println!("rem_pio2\t{i}\t{}\t{n}\t{}\t{}", hx(x), hx(y0), hx(y1));
     }
     // rem_pio2_large: three 24-bit pieces of a finite x >= 2^20*pi/2, as rem_pio2 builds them.
-    let mut k = 0;
-    for &x in rin.iter().filter(|x| x.is_finite() && x.abs() >= 1_647_099.0) {
+    for (k, &x) in rin
+        .iter()
+        .filter(|x| x.is_finite() && x.abs() >= 1_647_099.0)
+        .enumerate()
+    {
         let mut ui = x.to_bits();
         ui &= (!1_u64) >> 12;
         ui |= (0x3ff + 23) << 52;
@@ -120,7 +154,11 @@ fn main() {
         let mut y = [0.0_f64; 2];
         let n = private::rem_pio2_large::rem_pio2_large(&tx[..nz], &mut y, e0, 1);
         let pieces: Vec<String> = tx[..nz].iter().map(|&t| hx(t)).collect();
-        println!("rem_pio2_large\t{k}\t{}\t{e0}\t{n}\t{}\t{}", pieces.join(","), hx(y[0]), hx(y[1]));
-        k += 1;
+        println!(
+            "rem_pio2_large\t{k}\t{}\t{e0}\t{n}\t{}\t{}",
+            pieces.join(","),
+            hx(y[0]),
+            hx(y[1])
+        );
     }
 }
