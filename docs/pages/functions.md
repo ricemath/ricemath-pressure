@@ -586,6 +586,8 @@ The Ada library (`ada/`) has all functions of the modules `cylinder`, `external`
 
 The Perl package (`perl/`) has each function of this page under the same name. A call returns a number, or a hash for several results; the option `std_dev` gives an uncertain result. Inputs, units and results are in `perl/README.md`.
 
+The batch calls `cylinder_pressure_hoop_batch`, `cylinder_thickness_hoop_batch`, `pipe_bending_stress_batch`, `pipe_displacement_stress_batch`, `pipe_pressure_thickness_batch`, `pipe_pressure_thickness_simple_batch`, `saddle_longitudinal_stress_batch` and `saddle_shear_stress_batch` take equally sized array references and return an array reference. A rejected C row raises an error with a zero based `bad_index`. See [the Perl function list](../../perl/README.md#functions) for argument order.
+
 ## Excel
 
 Each function of this page is an Excel function `RICEMATH.PRESSURE.<NAME>` with the name in capitals, for example `RICEMATH.PRESSURE.LAME_HOOP_STRESS`. A range for an input gives an array. A function with a `_u` or `_propagate` form also has `<NAME>_U` (inputs, one standard deviation for each number, optional correlation matrix; the result is value, std_dev and note). An error gives `#VALUE!` or `#NUM!` with the argument name. See `excel/README.md`.

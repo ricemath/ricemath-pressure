@@ -146,6 +146,8 @@ The Ada library in `ada/` has the settings with the same text forms (the package
 
 The package `Math::RiceMath::Pressure` in `perl/` has the same three ways: `Settings->from_file`, `Settings->from_env` and `apply_yaml`, with `set`, `yaml`, `describe` and `set_default_settings`. Perl reads files and the environment; the C library parses the text. The tests replay `spec/config_cases.tsv`.
 
+`settings_info_count()` gives the number of metadata entries. `settings_info($index, $field)` returns a field as text, with a zero based index and a field of `key`, `unit`, `citation`, `locator` or `text`. Both calls are exported by `Math::RiceMath::Pressure`.
+
 ## Excel
 
 Excel keeps one set of default settings. `SETTINGS_RESET`, `SETTINGS_FROM_YAML(text)`, `SETTINGS_FROM_ENV(text)`, `SETTINGS_SET(key, value, std_dev)`, `SETTINGS_GET(key)`, `SETTINGS_YAML()` and `SETTINGS_DESCRIBE()` use the config parser of the C library. Excel cannot read a file, so the text of the file is given in a cell. See `excel/README.md`.

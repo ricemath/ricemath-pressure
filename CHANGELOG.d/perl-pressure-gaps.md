@@ -1,0 +1,1 @@
+- Perl: add the eight C pressure batch calls with array inputs and failing-row indices, plus settings metadata info and count calls; replay existing oracle data and settings metadata.
