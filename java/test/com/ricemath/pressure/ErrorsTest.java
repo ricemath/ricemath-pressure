@@ -12,7 +12,7 @@ public final class ErrorsTest {
         Object[] a = new Object[m.getParameterCount()];
         for (int i = 0; i < a.length; i++) {
             Class<?> t = m.getParameterTypes()[i];
-            a[i] = t.isEnum() ? t.getEnumConstants()[0] : t == Measured.class ? new Measured(value, 0.0)
+            a[i] = t == double[].class ? new double[] {value} : t.isEnum() ? t.getEnumConstants()[0] : t == Measured.class ? new Measured(value, 0.0)
                 : t == double[][].class || t == Settings.class ? null : (Object) value;
         }
         return a;
