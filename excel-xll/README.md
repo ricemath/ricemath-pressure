@@ -57,6 +57,14 @@ sphere. Each other option has its numbers in `capi/include/ricemath_pressure.h` 
 A function with several results fills one row of cells. Select the cells and enter the formula as an array
 formula, or use a dynamic-array version of Excel. The order of the results is the order in the table below.
 
+## Batch calls
+
+The eight functions with the ending `_BATCH` take the same arguments as their scalar forms, in the same
+order, with one equal-shaped range for each argument. A scalar is a one-cell range; scalars do not
+broadcast over larger ranges. Each result fills an array with the input shape. Enter the formula as an
+array formula or use dynamic-array Excel. A bad input rejects the whole result: `#NUM!` for a number
+outside its range, `#VALUE!` for mismatched shapes or non-numeric cells. An input cell error is preserved.
+
 ## Uncertainty
 
 The form with the ending `_U` takes two arguments for each number: the value and its standard deviation. A
@@ -84,6 +92,10 @@ set with the same parser as the C library. The keys are in `docs/pages/settings.
 |---|---|
 | `PRESSURE_SETTINGS_DEFAULT()` | sets the default settings back to the library defaults; gives 0 |
 | `PRESSURE_SETTINGS_SET(key, value, std_dev)` | sets one number; `std_dev` may be left empty (0); gives 1. For a key `name_sd` the value is the standard deviation |
+| `PRESSURE_SETTINGS_SET_FRACTION(key, num, den)` | sets an exact fraction with zero standard deviation; integer numerator and positive denominator through 2^53; gives 1 |
+| `PRESSURE_SETTINGS_SET_NAMED(key, set_key)` | selects a named set such as `constants`, `codata2022`; gives 1 |
+| `PRESSURE_SETTINGS_VALIDATE()` | validates the session settings; gives 1 |
+| `PRESSURE_SETTINGS_FINGERPRINT()` | the full 64-bit fingerprint as 16 lowercase hexadecimal characters |
 | `PRESSURE_SETTINGS_GET(key)` | one row: the value and the standard deviation |
 | `PRESSURE_SETTINGS_YAML_APPLY(text)` | applies the text of a `.yml` file; gives the number of lines applied |
 | `PRESSURE_SETTINGS_ENV_APPLY(text)` | applies the text of a `.env` file; gives the number of lines applied |
@@ -164,7 +176,7 @@ Each argument is a number in SI units. Each result is a number in SI units. The 
 
 Version 0.1.0: the first form of the add-in. It has the plain function of each module, the `_U` form of each
 function that has one in the C library, and the settings functions. Not yet in this add-in: the forms with a
-correlation matrix (`_propagate`), the batch calls, and option names as text (use the option numbers).
+correlation matrix (`_propagate`), and option names as text (use the option numbers).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

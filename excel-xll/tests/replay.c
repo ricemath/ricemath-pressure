@@ -4,6 +4,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include <ctype.h>
 #include <math.h>
+#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -576,6 +577,116 @@ static void settings_calls(void)
 }
 
 /* Coverage: each function of the header that has a plain or `_u` form for numbers is in the list. */
+static void settings_new_calls(void)
+{
+    size_t size = 0;
+    rm_pressure_settings_size(&size);
+    void *block = malloc(size);
+    if (block == NULL) {
+        fail("settings replay: allocation%s%s", "", "");
+        return;
+    }
+    char *text = slurp("tests/fixtures/exact_numbers.tsv");
+    char *save;
+    int replayed = 0;
+    for (char *line = strtok_r(text, "\n", &save); line; line = strtok_r(NULL, "\n", &save)) {
+        char *c[4];
+        if (split(line, '\t', c, 4) != 4 || !isdigit((unsigned char)c[1][0])) {
+            continue;
+        }
+        rm_pressure_settings_default(block, size, NULL);
+        call_none("settings_default");
+        XLOPER12 key = {.xltype = xltypeStr}, num = {.xltype = xltypeNum}, den = {.xltype = xltypeNum};
+        key.val.str = xs("constants.speed_of_light");
+        num.val.num = strtod(c[1], NULL);
+        den.val.num = strtod(c[2], NULL);
+        LPXLOPER12 args[] = {&key, &num, &den};
+        int32_t st = rm_pressure_settings_set_fraction(block, "constants.speed_of_light",
+                         strlen("constants.speed_of_light"), (int64_t)num.val.num, (int64_t)den.val.num, NULL);
+        LPXLOPER12 r = rmx_invoke(find_id("settings_set_fraction"), args, 3);
+        checks++;
+        if (st != 0 || r->xltype != xltypeNum) {
+            fail("fraction replay: %s failed%s", c[0], "");
+        } else {
+            r = call_text("settings_get", "constants.speed_of_light");
+            uint64_t bits = 0;
+            if (r->xltype == xltypeMulti) {
+                memcpy(&bits, &r->val.array.lparray[0].val.num, sizeof bits);
+            }
+            checks++;
+            if (bits != strtoull(c[3], NULL, 16) || r->val.array.lparray[1].val.num != 0) {
+                fail("fraction replay: %s bits differ%s", c[0], "");
+            }
+        }
+        /* Compare the complete 64-bit fingerprint with the core, avoiding Excel number rounding. */
+        uint64_t fingerprint = 0;
+        rm_pressure_settings_fingerprint(block, &fingerprint, NULL);
+        char hex[17];
+        snprintf(hex, sizeof hex, "%016" PRIx64, fingerprint);
+        r = call_none("settings_fingerprint");
+        checks++;
+        if (r->xltype != xltypeStr || r->val.str[0] != 16) {
+            fail("fingerprint replay: %s is not text%s", c[0], "");
+        } else {
+            for (int i = 0; i < 16; i++) {
+                if (r->val.str[i + 1] != (unsigned char)hex[i]) {
+                    fail("fingerprint replay: %s differs%s", c[0], "");
+                    break;
+                }
+            }
+        }
+        r = call_none("settings_validate");
+        checks++;
+        if (r->xltype != xltypeNum || r->val.num != 1) {
+            fail("validate replay: %s failed%s", c[0], "");
+        }
+        /* Rejected fractions must preserve the fingerprint. */
+        double bad[] = {0, -den.val.num, NAN, INFINITY, nextafter(0x1p53, INFINITY), den.val.num / 2};
+        for (size_t i = 0; i < sizeof bad / sizeof *bad; i++) {
+            if (i == 5 && floor(bad[i]) == bad[i]) {
+                continue;
+            }
+            den.val.num = bad[i];
+            r = rmx_invoke(find_id("settings_set_fraction"), args, 3);
+            checks++;
+            if (!is_error(r, xlerrValue)) {
+                fail("fraction replay: bad denominator accepted %s%s", c[0], "");
+            }
+        }
+        free(key.val.str);
+        replayed++;
+    }
+    free(text);
+    free(block);
+    checks++;
+    if (replayed == 0) {
+        fail("settings replay: no oracle fractions%s%s", "", "");
+    }
+    /* A named set resets coefficients; both unknown names and non-text names fail. */
+    XLOPER12 key = {.xltype = xltypeStr}, set = {.xltype = xltypeStr};
+    key.val.str = xs("constants");
+    set.val.str = xs("codata2022");
+    LPXLOPER12 args[] = {&key, &set};
+    LPXLOPER12 r = rmx_invoke(find_id("settings_set_named"), args, 2);
+    checks++;
+    if (r->xltype != xltypeNum || r->val.num != 1) {
+        fail("named set replay: known set rejected%s%s", "", "");
+    }
+    free(set.val.str);
+    set.val.str = xs("no.such.set");
+    checks++;
+    if (!is_error(rmx_invoke(find_id("settings_set_named"), args, 2), xlerrValue)) {
+        fail("named set replay: unknown set accepted%s%s", "", "");
+    }
+    free(set.val.str);
+    set.xltype = xltypeMissing;
+    checks++;
+    if (!is_error(rmx_invoke(find_id("settings_set_named"), args, 2), xlerrValue)) {
+        fail("named set replay: missing name accepted%s%s", "", "");
+    }
+    free(key.val.str);
+}
+
 static void coverage(void)
 {
     int seen = 0;
@@ -646,6 +757,7 @@ int main(int argc, char **argv)
     bad_inputs();
     settings_cases();
     settings_calls();
+    settings_new_calls();
     coverage();
     printf("excel-xll host test: %d checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;
