@@ -764,61 +764,61 @@ fun saddleShearStress(v: Measured, r: Measured, t: Measured, correlation: Array<
  *
  * Units: p, s Pa; d_o, t m
  */
-fun pipePressureThicknessBatch(p: Pressure.double[], dO: Pressure.double[], s: Pressure.double[], out: Pressure.double[], settings: Settings? = null): Pressure.void =
-    if (settings == null) Pressure.pipePressureThicknessBatch(p, dO, s, out) else Pressure.pipePressureThicknessBatch(p, dO, s, out, settings)
+fun pipePressureThicknessBatch(p: DoubleArray, dO: DoubleArray, s: DoubleArray, out: DoubleArray): Unit =
+    Pressure.pipePressureThicknessBatch(p, dO, s, out)
 
 /**
  * Batch form of {@link #pipePressureThicknessSimple}.
  *
  * Units: p, s Pa; d_o, t m
  */
-fun pipePressureThicknessSimpleBatch(p: Pressure.double[], dO: Pressure.double[], s: Pressure.double[], out: Pressure.double[], settings: Settings? = null): Pressure.void =
-    if (settings == null) Pressure.pipePressureThicknessSimpleBatch(p, dO, s, out) else Pressure.pipePressureThicknessSimpleBatch(p, dO, s, out, settings)
+fun pipePressureThicknessSimpleBatch(p: DoubleArray, dO: DoubleArray, s: DoubleArray, out: DoubleArray): Unit =
+    Pressure.pipePressureThicknessSimpleBatch(p, dO, s, out)
 
 /**
  * Batch form of {@link #pipeBendingStress}.
  *
  * Units: moments N m; z m^3; stress Pa
  */
-fun pipeBendingStressBatch(mIn: Pressure.double[], mOut: Pressure.double[], iIn: Pressure.double[], iOut: Pressure.double[], z: Pressure.double[], out: Pressure.double[], settings: Settings? = null): Pressure.void =
-    if (settings == null) Pressure.pipeBendingStressBatch(mIn, mOut, iIn, iOut, z, out) else Pressure.pipeBendingStressBatch(mIn, mOut, iIn, iOut, z, out, settings)
+fun pipeBendingStressBatch(mIn: DoubleArray, mOut: DoubleArray, iIn: DoubleArray, iOut: DoubleArray, z: DoubleArray, out: DoubleArray): Unit =
+    Pressure.pipeBendingStressBatch(mIn, mOut, iIn, iOut, z, out)
 
 /**
  * Batch form of {@link #pipeDisplacementStress}.
  *
  * Units: Pa
  */
-fun pipeDisplacementStressBatch(sA: Pressure.double[], sB: Pressure.double[], sT: Pressure.double[], out: Pressure.double[], settings: Settings? = null): Pressure.void =
-    if (settings == null) Pressure.pipeDisplacementStressBatch(sA, sB, sT, out) else Pressure.pipeDisplacementStressBatch(sA, sB, sT, out, settings)
+fun pipeDisplacementStressBatch(sA: DoubleArray, sB: DoubleArray, sT: DoubleArray, out: DoubleArray): Unit =
+    Pressure.pipeDisplacementStressBatch(sA, sB, sT, out)
 
 /**
  * Batch form of {@link #saddleShearStress}.
  *
  * Units: N; m; Pa
  */
-fun saddleShearStressBatch(v: Pressure.double[], r: Pressure.double[], t: Pressure.double[], out: Pressure.double[], settings: Settings? = null): Pressure.void =
-    if (settings == null) Pressure.saddleShearStressBatch(v, r, t, out) else Pressure.saddleShearStressBatch(v, r, t, out, settings)
+fun saddleShearStressBatch(v: DoubleArray, r: DoubleArray, t: DoubleArray, out: DoubleArray): Unit =
+    Pressure.saddleShearStressBatch(v, r, t, out)
 
 /**
  * Batch form of {@link #saddleLongitudinalStress}.
  *
  * Units: N m; m; Pa
  */
-fun saddleLongitudinalStressBatch(m: Pressure.double[], r: Pressure.double[], t: Pressure.double[], k1: Pressure.double[], out: Pressure.double[], settings: Settings? = null): Pressure.void =
-    if (settings == null) Pressure.saddleLongitudinalStressBatch(m, r, t, k1, out) else Pressure.saddleLongitudinalStressBatch(m, r, t, k1, out, settings)
+fun saddleLongitudinalStressBatch(m: DoubleArray, r: DoubleArray, t: DoubleArray, k1: DoubleArray, out: DoubleArray): Unit =
+    Pressure.saddleLongitudinalStressBatch(m, r, t, k1, out)
 
 /**
  * Batch form of {@link #cylinderThicknessHoop}.
  *
  * Units: p, s Pa; r, t m
  */
-fun cylinderThicknessHoopBatch(p: Pressure.double[], r: Pressure.double[], s: Pressure.double[], e: Pressure.double[], out: Pressure.double[], settings: Settings? = null): Pressure.void =
-    if (settings == null) Pressure.cylinderThicknessHoopBatch(p, r, s, e, out) else Pressure.cylinderThicknessHoopBatch(p, r, s, e, out, settings)
+fun cylinderThicknessHoopBatch(p: DoubleArray, r: DoubleArray, s: DoubleArray, e: DoubleArray, out: DoubleArray): Unit =
+    Pressure.cylinderThicknessHoopBatch(p, r, s, e, out)
 
 /**
  * Batch form of {@link #cylinderPressureHoop}.
  *
  * Units: t, r m; s, P Pa
  */
-fun cylinderPressureHoopBatch(t: Pressure.double[], r: Pressure.double[], s: Pressure.double[], e: Pressure.double[], out: Pressure.double[], settings: Settings? = null): Pressure.void =
-    if (settings == null) Pressure.cylinderPressureHoopBatch(t, r, s, e, out) else Pressure.cylinderPressureHoopBatch(t, r, s, e, out, settings)
+fun cylinderPressureHoopBatch(t: DoubleArray, r: DoubleArray, s: DoubleArray, e: DoubleArray, out: DoubleArray): Unit =
+    Pressure.cylinderPressureHoopBatch(t, r, s, e, out)

@@ -110,6 +110,7 @@ private fun find(list: List<Method>, name: String, measured: Boolean): Method? =
 private fun replay() {
     val list = wrappers()
     val seen = mutableSetOf<String>()
+    val batches = mutableSetOf<String>()
     var rows = 0
     for (file in listOf("cylinder", "thickness", "external", "piping")) {
         val all = lines("tests/data/$file.tsv")
@@ -123,6 +124,18 @@ private fun replay() {
             val want = c[5].toDouble()
             val got = field(m.invoke(null, *arguments(m, values, options, false)) ?: fail("null"), c[4])
             if (!close(got, want, scale(values))) fail("${c[0]} ${c[1]} ${c[4]}: got $got, expected $want")
+            // Oracle rows verify that generated array calls forward every input and the caller's output.
+            list.firstOrNull { it.name == name + "Batch" }?.let { batch ->
+                val out = DoubleArray(1)
+                val columns = values.map { doubleArrayOf(it) } + listOf(out)
+                batch.invoke(null, *columns.toTypedArray())
+                if (out.single().toBits() != got.toBits()) fail("${c[0]} batch differs from scalar bits")
+                if (!close(out.single(), want, scale(values))) fail("${c[0]} batch differs from oracle")
+                batch.invoke(null, *columns.map { DoubleArray(0) }.toTypedArray())
+                batch.invoke(null, *(columns.dropLast(1) + listOf(columns.first())).toTypedArray())
+                if (columns.first().single().toBits() != got.toBits()) fail("${c[0]} aliased batch differs")
+                batches += batch.name
+            }
             find(list, name, true)?.let { u ->
                 val r = u.invoke(null, *arguments(u, values, options, true))!!
                 val x = if (r is Uncertain) r else r.javaClass.getMethod(camel(c[4])).invoke(r)
@@ -134,10 +147,11 @@ private fun replay() {
         }
     }
     if (rows < 100) fail("only $rows rows replayed")
+    if (batches.size != 8) fail("expected eight batch replays, got ${batches.size}")
     for (m in list.filter { find(list, it.name, false) == it && it.name !in seen }) {
         println("no replay data for ${m.name}: no row in tests/data")
     }
-    println("replay: $rows rows, double and uncertain forms; no float form in this package")
+    println("replay: $rows rows, double and uncertain forms, ${batches.size} batches; no float form in this package")
 }
 
 /** A wrong input throws PressureException with a kind, through the wrapper. */
