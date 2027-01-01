@@ -13,11 +13,3 @@ rm_pressure_settings_fingerprint	Settings: use the class Settings of the Java pa
 rm_pressure_settings_validate	Settings: use the class Settings of the Java package, which this package keeps
 rm_pressure_settings_info_count	Settings: use the class Settings of the Java package, which this package keeps
 rm_pressure_settings_info	Settings: use the class Settings of the Java package, which this package keeps
-rm_pressure_pipe_pressure_thickness_batch	The Java package has no call on a whole column
-rm_pressure_pipe_pressure_thickness_simple_batch	The Java package has no call on a whole column
-rm_pressure_pipe_bending_stress_batch	The Java package has no call on a whole column
-rm_pressure_pipe_displacement_stress_batch	The Java package has no call on a whole column
-rm_pressure_saddle_shear_stress_batch	The Java package has no call on a whole column
-rm_pressure_saddle_longitudinal_stress_batch	The Java package has no call on a whole column
-rm_pressure_cylinder_thickness_hoop_batch	The Java package has no call on a whole column
-rm_pressure_cylinder_pressure_hoop_batch	The Java package has no call on a whole column

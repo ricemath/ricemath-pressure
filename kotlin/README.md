@@ -145,14 +145,14 @@ A line that says "Not in this package" is a C function that this package does no
 | `saddleBendingMoments(q, l, r, h, a)` | Bending moments in N m of a vessel on two saddles: q in N, lengths in m; with `Measured` arguments it gives an uncertain result | q N; lengths m; moments N m |
 | `saddleLongitudinalStress(m, r, t, k1)` | Longitudinal stress in Pa at a saddle: m in N m, r and t in m, k1 no unit; with `Measured` arguments it gives an uncertain result | N m; m; Pa |
 | `saddleShearStress(v, r, t)` | Shear stress in Pa at a saddle: v in N, r and t in m; with `Measured` arguments it gives an uncertain result | N; m; Pa |
-| `pipePressureThicknessBatch(...)` | Not in this package: The Java package has no call on a whole column | not applicable |
-| `pipePressureThicknessSimpleBatch(...)` | Not in this package: The Java package has no call on a whole column | not applicable |
-| `pipeBendingStressBatch(...)` | Not in this package: The Java package has no call on a whole column | not applicable |
-| `pipeDisplacementStressBatch(...)` | Not in this package: The Java package has no call on a whole column | not applicable |
-| `saddleShearStressBatch(...)` | Not in this package: The Java package has no call on a whole column | not applicable |
-| `saddleLongitudinalStressBatch(...)` | Not in this package: The Java package has no call on a whole column | not applicable |
-| `cylinderThicknessHoopBatch(...)` | Not in this package: The Java package has no call on a whole column | not applicable |
-| `cylinderPressureHoopBatch(...)` | Not in this package: The Java package has no call on a whole column | not applicable |
+| `pipePressureThicknessBatch(p, dO, s, out)` | Batch form of {@link #pipePressureThickness}; no uncertain form | p, s Pa; d_o, t m |
+| `pipePressureThicknessSimpleBatch(p, dO, s, out)` | Batch form of {@link #pipePressureThicknessSimple}; no uncertain form | p, s Pa; d_o, t m |
+| `pipeBendingStressBatch(mIn, mOut, iIn, iOut, z, out)` | Batch form of {@link #pipeBendingStress}; no uncertain form | moments N m; z m^3; stress Pa |
+| `pipeDisplacementStressBatch(sA, sB, sT, out)` | Batch form of {@link #pipeDisplacementStress}; no uncertain form | Pa |
+| `saddleShearStressBatch(v, r, t, out)` | Batch form of {@link #saddleShearStress}; no uncertain form | N; m; Pa |
+| `saddleLongitudinalStressBatch(m, r, t, k1, out)` | Batch form of {@link #saddleLongitudinalStress}; no uncertain form | N m; m; Pa |
+| `cylinderThicknessHoopBatch(p, r, s, e, out)` | Batch form of {@link #cylinderThicknessHoop}; no uncertain form | p, s Pa; r, t m |
+| `cylinderPressureHoopBatch(t, r, s, e, out)` | Batch form of {@link #cylinderPressureHoop}; no uncertain form | t, r m; s, P Pa |
 <!-- functions:end -->
 
 ## Release notes

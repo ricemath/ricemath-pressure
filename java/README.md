@@ -210,7 +210,7 @@ several outputs is a record with named fields.
 ## Release notes
 
 - 0.1.0: first version. All functions of the C header, the uncertain forms, the class `Settings` and
-  the errors. The batch calls on arrays are not in this version.
+  the errors, including batch calls on arrays.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
