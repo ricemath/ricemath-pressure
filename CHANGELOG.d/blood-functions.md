@@ -1,0 +1,1 @@
+- Add private native Blood cbrt, cos, exp2, pow and exp10 routines with boundary tests and deterministic Rust bit replay.
