@@ -8,6 +8,8 @@
     clippy::too_many_lines,
     reason = "generated inputs use fixed indices and bit literals; new errors must stop"
 )]
+#[path = "blood_functions_table.rs"]
+mod numerical;
 use ricemath_pressure::{Error, batch::*, exact::fraction};
 fn floats(v: &[f64]) -> String {
     v.iter()
@@ -38,6 +40,7 @@ fn result(r: Result<Option<ElementError>, BatchError>, out: &[f64]) -> String {
 }
 #[rustfmt::skip]
 fn main() {
+numerical::emit();
 println!("fraction	0	1	3\t{}", fraction(1, 3).map_or_else(|| "None".into(), |x| format!("{:016x}", x.to_bits())));
 println!("fraction	1	2	3\t{}", fraction(2, 3).map_or_else(|| "None".into(), |x| format!("{:016x}", x.to_bits())));
 println!("fraction	2	-1	5\t{}", fraction(-1, 5).map_or_else(|| "None".into(), |x| format!("{:016x}", x.to_bits())));

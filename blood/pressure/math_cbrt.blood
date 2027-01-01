@@ -6,7 +6,10 @@ namespace ricemath_pressure.math_kernels
 priv fn cbrt_leading_zeros(x: u64) -> u32 {
     let n: u32 = 0
     let v = x
-    while (v >> 63) == 0 { n += 1 v <<= 1 }
+    while (v >> 63) == 0 {
+        n += 1
+        v <<= 1
+    }
     n
 }
 
@@ -28,9 +31,9 @@ priv fn math_cbrt(x: f64) -> f64 {
     let u0: f64 = std.f64.from_bits(0x3fd5555555555555)
     let u1: f64 = std.f64.from_bits(0x3fcc71c71c71c71c)
 
-    let rsc = [1.0, -1.0, 0.5, -0.5, 0.25, -0.25]
+    let rsc: [f64; 6] = [1.0, -1.0, 0.5, -0.5, 0.25, -0.25]
 
-    let off = [std.f64.from_bits(0x3ca0000000000000), 0.0, 0.0, 0.0]
+    let off: [f64; 4] = [std.f64.from_bits(0x3ca0000000000000), 0.0, 0.0, 0.0]
 
     let hx: u64 = x.to_bits()
     let mant: u64 = hx & 0x000fffffffffffff
