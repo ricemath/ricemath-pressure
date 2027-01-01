@@ -61,6 +61,7 @@ A setting is a constant of a paper. The library holds one set of default setting
 | `SETTINGS_FROM_ENV(text)` | apply the lines `RICEMATH_PRESSURE_*=value` of a `.env` text |
 | `SETTINGS_SET(key, value, [std_dev])` | set one setting |
 | `SETTINGS_GET(key)` | value and standard deviation of one setting |
+| `SETTINGS_VALIDATE()` | check the default settings; gives TRUE or an error that names the setting |
 | `SETTINGS_YAML()` | the settings as text |
 | `SETTINGS_DESCRIBE()` | key, unit, citation, locator and text of each setting |
 

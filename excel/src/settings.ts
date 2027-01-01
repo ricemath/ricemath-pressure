@@ -45,6 +45,12 @@ export const settingsGet = (key: Arg): Matrix =>
     const g = cur().get(text("key", key));
     return [[g.value, g.stdDev]];
   });
+/** Checks the default settings (ranges and relations of the values). Gives TRUE, or an error that names the setting. */
+export const settingsValidate = (): boolean =>
+  guard(() => {
+    cur().validate();
+    return true;
+  });
 /** The default settings as text. */
 export const settingsYaml = (): string => guard(() => cur().yaml());
 /** Key, unit, citation, locator and text of each setting. */
