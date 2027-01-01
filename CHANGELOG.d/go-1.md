@@ -1,2 +1,3 @@
 - Go: add eight caller-owned batch forms and the settings API, including fractions, atomic YAML application, metadata and compatible fingerprints. Replay existing oracle rows and generated settings cases.
 - Keep generated Go settings fixtures in their own data folder so shared formula replay readers receive only formula rows.
+- Simplify the Go YAML parser's Boolean conditions to pass staticcheck while preserving the shared config replay results.
