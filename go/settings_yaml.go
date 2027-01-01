@@ -13,7 +13,7 @@ func word(text string) bool {
 		return false
 	}
 	for _, c := range text {
-		if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || strings.ContainsRune("_.+-", c)) {
+		if (c < 'a' || c > 'z') && (c < 'A' || c > 'Z') && (c < '0' || c > '9') && !strings.ContainsRune("_.+-", c) {
 			return false
 		}
 	}
@@ -54,7 +54,7 @@ func yamlPair(content string, line, start int) (yamlItem, bool, error) {
 		}
 		rest := tail[end+2:]
 		trimmed := strings.TrimLeft(rest, " ")
-		if trimmed != "" && !(len(trimmed) < len(rest) && strings.HasPrefix(trimmed, "#")) {
+		if trimmed != "" && (len(trimmed) >= len(rest) || !strings.HasPrefix(trimmed, "#")) {
 			return item, false, fail("BadSyntax")
 		}
 		item.value = tail[1 : end+1]
@@ -70,7 +70,7 @@ func yamlPair(content string, line, start int) (yamlItem, bool, error) {
 	}
 	item.value = strings.TrimRight(tail, " ")
 	for _, c := range item.value {
-		if !(word(string(c)) || c == '/' || c == ' ' && strings.Contains(item.value, "/")) {
+		if !word(string(c)) && c != '/' && (c != ' ' || !strings.Contains(item.value, "/")) {
 			return item, false, fail("BadSyntax")
 		}
 	}
