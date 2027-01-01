@@ -19,4 +19,11 @@ node blood/policy.mjs work
 (cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood lint)
 node blood/policy.mjs work
 (cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood build check.main -o ../replay)
+BLOOD_REPLAY_OUTPUT=$(target/blood/replay target/blood/table.tsv)
+BLOOD_TABLE_LINES=$(wc -l < target/blood/table.tsv | tr -d '[:space:]')
+if [ "$BLOOD_REPLAY_OUTPUT" != "Compared $BLOOD_TABLE_LINES lines" ]; then
+    echo "ERROR: the Blood functions and the table have different line counts" >&2
+    exit 1
+fi
+printf '%s\n' "$BLOOD_REPLAY_OUTPUT"
 node --test blood/replay.mjs

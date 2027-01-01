@@ -7,3 +7,4 @@ Integration files inspected; no Blood gate part exists yet. Next: add policy che
 Added Blood gate, policy enforcement and negative acceptance tests after observing the initial missing-policy failure. Native probe passed 32 tests.
 Focused policy/contracts tests pass (12); started the first complete Blood step and offline Rust workspace tests. Next: collect individual repository checks.
 First Blood step reached native check/test/lint successfully; 32 tests executed with zero failed, skipped or refused. Individual generation/page/list checks are running.
+All 35 individual generation, page, name, list and Python lint checks pass. First Blood step passed, including corruption replays. Added explicit compared-line output and started repeat Blood and crate-package checks.
