@@ -1,0 +1,27 @@
+// Port of libm 0.2.16 src/math/k_cos.rs (origin: FreeBSD msun k_cos.c). Private; exports nothing.
+// ====================================================
+// Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+//
+// Developed at SunSoft, a Sun Microsystems, Inc. business.
+// Permission to use, copy, modify, and distribute this
+// software is freely granted, provided that this notice
+// is preserved.
+// ====================================================
+namespace ricemath_pressure.math_k_cos
+
+priv const C1: f64 = 4.16666666666666019037e-02
+priv const C2: f64 = -1.38888888888741095749e-03
+priv const C3: f64 = 2.48015872894767294178e-05
+priv const C4: f64 = -2.75573143513906633035e-07
+priv const C5: f64 = 2.08757232129817482790e-09
+priv const C6: f64 = -1.13596475577881948265e-11
+
+// Kernel cos on [-pi/4, pi/4]; y is the tail of x.
+priv fn k_cos(x: f64, y: f64) -> f64 {
+    let z = x * x
+    let w = z * z
+    let r = z * (C1 + z * (C2 + z * C3)) + w * w * (C4 + z * (C5 + z * C6))
+    let hz = 0.5 * z
+    let w2 = 1.0 - hz
+    w2 + (((1.0 - w2) - hz) + (z * r - x * y))
+}
