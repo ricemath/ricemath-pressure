@@ -164,7 +164,7 @@ def batch_tests(functions: list, output: str) -> None:
             assert error.error == want
         }
     }
-}""".replace("assert false;", "assert false")
+}""".replace("assert false;", "assert false\n                ")
         )
         # Every input must reject a mismatched length without touching the result.
         text.append(f'\ntest "{name} lengths and validation order" {{')
@@ -194,11 +194,17 @@ def batch_tests(functions: list, output: str) -> None:
             f'argument: "{args[0]}", expected: 2, found: 0 }})'
         )
         text.append("    assert out == [7.0, 7.0]\n}")
+    for name, args in functions:
+        good = next(row for row in by_name[name] if row[1] == "ok")
+        chunk_test(text, name, args, good)
     text.append(
         '\ntest "sqrt libm bit replay including subnormals and exponent edges" {'
     )
     text.append("    let cases: [(u64, u64)] = [")
-    text.extend(f"        ({bits}, {expected})," for bits, expected in sqrt)
+    pairs = [f"({bits}, {expected})," for bits, expected in sqrt]
+    text.extend(
+        "        " + " ".join(pairs[i : i + 4]) for i in range(0, len(pairs), 4)
+    )
     text.append("""    ]
     for c in cases {
         let got = std.f64.from_bits(c.0).sqrt()
@@ -208,6 +214,44 @@ def batch_tests(functions: list, output: str) -> None:
     }
 }""")
     (ROOT / "blood/pressure/batch_tests.blood").write_text("\n".join(text) + "\n")
+
+
+def chunk_test(text: list[str], name: str, args: list[str], good: list[str]) -> None:
+    """Exercise Rust's chunk boundaries, first errors and continuation behavior."""
+    bits, _, want = good
+    text.append(f'\ntest "{name} chunk boundaries and first bad element" {{')
+    for arg, value in zip(args, bits.split(","), strict=True):
+        text.append(f"    let {arg} = [std.f64.from_bits({value}); 200]")
+    text.append("    let out = [0.0; 200]")
+    text.append("    for n in [0, 1, 63, 64, 65, 200] {")
+    slices = ", ".join(f"{a}[0..n]" for a in args)
+    text.append(f"        let result = {name}_batch({slices}, mut out[0..n])?")
+    text.append("        assert result.is_none()")
+    text.append(f"        for i in 0..n {{ assert out[i].to_bits() == {want} }}")
+    text.append("    }")
+    text.append("    for bad in [0, 63, 64, 65, 199] {")
+    text.append(f"        let save = {args[0]}[bad]")
+    text.append(f"        {args[0]}[bad] = std.f64.NAN")
+    text.append(f"        let got = {name}_batch(" + ", ".join(args) + ", mut out)?")
+    text.append("        let .Some(error) = got else { assert false; return }")
+    text.append("        assert error.index == bad")
+    text.append(
+        "        assert error.error == ricemath_pressure.Error.OutOfRange { "
+        f'argument: "{args[0]}" }}'
+    )
+    text.append("        for i in 0..200 {")
+    text.append("            if i == bad { assert out[i].is_nan() }")
+    text.append(f"            else {{ assert out[i].to_bits() == {want} }}")
+    text.append("        }")
+    text.append(f"        {args[0]}[bad] = save")
+    text.append("    }")
+    text.append(f"    {args[0]}[70] = std.f64.INFINITY")
+    text.append(f"    {args[0]}[100] = std.f64.NAN")
+    text.append(f"    let got = {name}_batch(" + ", ".join(args) + ", mut out)?")
+    text.append("    let .Some(error) = got else { assert false; return }")
+    text.append("    assert error.index == 70")
+    text.append("    assert out[70].is_nan() && out[100].is_nan()")
+    text.append("}")
 
 
 def exact_tests() -> None:
@@ -227,7 +271,7 @@ def exact_tests() -> None:
                     f"    let .Some(v{len(exact)}) = fraction("
                     f"{row['numerator']}, {row['denominator']}) "
                     "else { assert false; return }"
-                ).replace("assert false;", "assert false")
+                ).replace("assert false;", "assert false\n                ")
             )
             exact.append(f"    assert v{len(exact) - 1}.to_bits() == 0x{row['bits']}")
     exact.append("}")
