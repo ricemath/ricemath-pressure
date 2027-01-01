@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -290,6 +291,39 @@ func TestReplaySettingsFractions(t *testing.T) {
 			must(t, err)
 			if s != other {
 				t.Fatal("fraction roundtrip")
+			}
+		})
+	}
+}
+
+// Given shared formula fixtures, their schema and function names must remain usable by every language.
+func TestSharedFormulaFixtures(t *testing.T) {
+	files, err := filepath.Glob(dataDir + "*.tsv")
+	must(t, err)
+	if len(files) == 0 {
+		t.Fatal("no shared formula fixtures")
+	}
+	known := map[string]bool{}
+	for _, name := range pressure.Implemented() {
+		known[name] = true
+	}
+	for _, file := range files {
+		if filepath.Base(file) == "plain_api.tsv" {
+			continue // Plain-call pins have their own schema and reader.
+		}
+		t.Run(filepath.Base(file), func(t *testing.T) {
+			data, err := os.ReadFile(file)
+			must(t, err)
+			header, _, _ := strings.Cut(string(data), "\n")
+			if header != "function\tcase\toption\tinputs\toutput\tvalue\tgradient" {
+				t.Fatalf("shared formula schema differs: %s", header)
+			}
+			rows, err := fixture.Read(file)
+			must(t, err)
+			for _, row := range rows {
+				if !known[row.Function] {
+					t.Errorf("%s is not a shared formula", row.Function)
+				}
 			}
 		})
 	}
