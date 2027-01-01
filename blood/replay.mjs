@@ -41,6 +41,12 @@ test('Given Rust fixtures and APIs, when a fresh table is generated, then every 
     for (const name of ["k_cos", "k_sin", "k_tan", "rem_pio2_large", "rem_pio2",
         "cbrt", "cos", "exp2", "pow", "exp10"]) {
         assert.ok(counts.get(name) >= 2000, `${name}: ${counts.get(name)} rows`);
+        const inputs = rows.filter(row => row.startsWith(name + '\t')).map(row => {
+            const fields = row.split('\t');
+            // Ignore case IDs and every computed output when counting distinct inputs.
+            return fields.slice(2, name === 'rem_pio2_large' ? 4 : 3).join('\t');
+        });
+        assert.ok(new Set(inputs).size >= 2000, `${name}: distinct input coverage`);
     }
     assert.equal(counts.size, functions.length + errors.length + 10);
     const pairs = new Set(rows.filter(row => row.startsWith('fraction\t'))
