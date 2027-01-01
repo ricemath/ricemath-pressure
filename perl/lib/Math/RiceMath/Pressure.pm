@@ -161,6 +161,64 @@ sub _check_settings {
     return;
 }
 
+# Batch buffers stay alive until the C call returns. No partial result is returned on error.
+sub call_batch {
+    my ( $name, @arrays ) = @_;
+    my $args = $Math::RiceMath::Pressure::Functions::BATCHES{$name};
+    if ( @arrays != @{$args} ) {
+        Math::RiceMath::Pressure::Error->throw( kind => 'BadArgument', argument => $name, reason => 'wrong number of arrays' );
+    }
+    my ( @buffers, @pointers );
+    my $n;
+    for my $i ( 0 .. $#arrays ) {
+        my $array = $arrays[$i];
+        my $arg = $args->[$i];
+        if ( ref $array ne 'ARRAY' ) {
+            Math::RiceMath::Pressure::Error->throw( kind => 'BadArgument', argument => $arg, reason => 'need an array reference' );
+        }
+        $n //= @{$array};
+        if ( @{$array} != $n ) {
+            Math::RiceMath::Pressure::Error->throw( kind => 'LengthMismatch', argument => $arg, reason => 'unequal array lengths' );
+        }
+        push @buffers, pack 'd*', map { _number( $_, $arg ) } @{$array};
+    }
+    return [] if !$n;
+    push @pointers, ( scalar_to_buffer($_) )[0] for @buffers;
+    my $out = "\0" x ( 8 * $n );
+    my $bad = pack 'J', 0;
+    my ($op) = scalar_to_buffer($out);
+    my ($bp) = scalar_to_buffer($bad);
+    my @types = ( ( map { 'opaque' } @arrays ), 'size_t', 'opaque', 'opaque' );
+    my ( $code, $detail ) = _status( $name, \@types, @pointers, $n, $op, $bp );
+    die _fail( $code, $detail, bad_index => unpack( 'J', $bad ) ) if $code != 0;
+    return [ unpack 'd*', $out ];
+}
+
+sub _settings_info_count {
+    if (@_) {
+        Math::RiceMath::Pressure::Error->throw( kind => 'BadArgument', argument => 'settings_info_count', reason => 'no arguments expected' );
+    }
+    my $out = pack 'J', 0;
+    my ($op) = scalar_to_buffer($out);
+    my $fn = $FN{settings_info_count} //= _ffi()->function( 'rm_pressure_settings_info_count' => ['opaque'] => 'sint32' );
+    my $code = $fn->($op);
+    die _fail( $code, {} ) if $code != 0;
+    return unpack 'J', $out;
+}
+
+sub _settings_info {
+    my ( $index, $field ) = @_;
+    if ( @_ != 2 ) {
+        Math::RiceMath::Pressure::Error->throw( kind => 'BadArgument', argument => 'settings_info', reason => 'need index and field' );
+    }
+    if ( !defined $index || ref $index || $index !~ /\A[0-9]+\z/ || $index >= _settings_info_count() ) {
+        Math::RiceMath::Pressure::Error->throw( kind => 'OutOfRange', argument => 'index', reason => 'outside its range' );
+    }
+    local $Math::RiceMath::Pressure::Functions::ENUMS{InfoField} = { map { uc($_) => $Math::RiceMath::Pressure::Functions::INFO_FIELDS{$_} } keys %Math::RiceMath::Pressure::Functions::INFO_FIELDS };
+    $field = _enum( $field, 'InfoField', 'field' );
+    return Math::RiceMath::Pressure::Settings->_text_field( 'settings_info', [ 'size_t', 'sint32' ], $index, $field );
+}
+
 sub call_function {
     my ( $name, @arg ) = @_;
     my $spec = $Math::RiceMath::Pressure::Functions::FUNCTIONS{$name} or Carp::croak("no function $name");

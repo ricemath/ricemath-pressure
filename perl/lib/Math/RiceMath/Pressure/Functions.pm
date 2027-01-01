@@ -83,6 +83,25 @@ our %FUNCTIONS = (
     saddle_shear_stress => { doc => 'Shear stress in Pa at a saddle: `v` in N, `r` and `t` in m.', args => [['v', 'd'], ['r', 'd'], ['t', 'd']], out => 'double', uncertain => [] },
 );
 
+our %BATCHES = (
+    pipe_pressure_thickness_batch => ['p', 'd_o', 's'],
+    pipe_pressure_thickness_simple_batch => ['p', 'd_o', 's'],
+    pipe_bending_stress_batch => ['m_in', 'm_out', 'i_in', 'i_out', 'z'],
+    pipe_displacement_stress_batch => ['s_a', 's_b', 's_t'],
+    saddle_shear_stress_batch => ['v', 'r', 't'],
+    saddle_longitudinal_stress_batch => ['m', 'r', 't', 'k1'],
+    cylinder_thickness_hoop_batch => ['p', 'r', 's', 'e'],
+    cylinder_pressure_hoop_batch => ['t', 'r', 's', 'e'],
+);
+
+our %INFO_FIELDS = (
+    key => 0,
+    unit => 1,
+    citation => 2,
+    locator => 3,
+    text => 4,
+);
+
 # key, unit, citation of each setting of the default set (spec/constants.tsv)
 our @SETTINGS = (
     ['constants.gravitational_constant', 'm^3 kg^-1 s^-2', 'CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII'],
@@ -141,7 +160,17 @@ sub pipe_sustained_check { return Math::RiceMath::Pressure::call_function( 'pipe
 sub saddle_bending_moments { return Math::RiceMath::Pressure::call_function( 'saddle_bending_moments', @_ ); }
 sub saddle_longitudinal_stress { return Math::RiceMath::Pressure::call_function( 'saddle_longitudinal_stress', @_ ); }
 sub saddle_shear_stress { return Math::RiceMath::Pressure::call_function( 'saddle_shear_stress', @_ ); }
+sub pipe_pressure_thickness_batch { return Math::RiceMath::Pressure::call_batch( 'pipe_pressure_thickness_batch', @_ ); }
+sub pipe_pressure_thickness_simple_batch { return Math::RiceMath::Pressure::call_batch( 'pipe_pressure_thickness_simple_batch', @_ ); }
+sub pipe_bending_stress_batch { return Math::RiceMath::Pressure::call_batch( 'pipe_bending_stress_batch', @_ ); }
+sub pipe_displacement_stress_batch { return Math::RiceMath::Pressure::call_batch( 'pipe_displacement_stress_batch', @_ ); }
+sub saddle_shear_stress_batch { return Math::RiceMath::Pressure::call_batch( 'saddle_shear_stress_batch', @_ ); }
+sub saddle_longitudinal_stress_batch { return Math::RiceMath::Pressure::call_batch( 'saddle_longitudinal_stress_batch', @_ ); }
+sub cylinder_thickness_hoop_batch { return Math::RiceMath::Pressure::call_batch( 'cylinder_thickness_hoop_batch', @_ ); }
+sub cylinder_pressure_hoop_batch { return Math::RiceMath::Pressure::call_batch( 'cylinder_pressure_hoop_batch', @_ ); }
+sub settings_info { return Math::RiceMath::Pressure::_settings_info(@_); }
+sub settings_info_count { return Math::RiceMath::Pressure::_settings_info_count(@_); }
 
-our @NAMES = qw(thin_wall_membrane_stresses thin_wall_required_thickness lame_radial_stress lame_hoop_stress thick_cylinder_axial_stress lame_radial_displacement thick_cylinder_bore_check thick_sphere_stresses compound_cylinder_interface_pressure compound_cylinder_stresses cylinder_thickness_hoop cylinder_pressure_hoop cylinder_thickness_axial cylinder_pressure_axial sphere_thickness sphere_pressure ellipsoidal_head_stresses ellipsoidal_head_thickness ellipsoidal_head_pressure conical_shell_stresses conical_shell_thickness conical_shell_pressure flat_circular_cover_thickness flat_circular_cover_pressure opening_area_balance flange_bolt_loads external_collapse_long external_collapse_finite external_collapse external_strain_factor largest_unsupported_length autofrettage_pressure autofrettage_residual_stresses full_yield_pressure thick_cylinder_thermal_stress pipe_pressure_thickness pipe_pressure_thickness_simple pipe_pressure_from_thickness pipe_thickness_with_allowances pipe_order_thickness pipe_bending_stress pipe_torsion_stress pipe_displacement_stress pipe_sustained_stress pipe_sustained_check saddle_bending_moments saddle_longitudinal_stress saddle_shear_stress);
+our @NAMES = qw(thin_wall_membrane_stresses thin_wall_required_thickness lame_radial_stress lame_hoop_stress thick_cylinder_axial_stress lame_radial_displacement thick_cylinder_bore_check thick_sphere_stresses compound_cylinder_interface_pressure compound_cylinder_stresses cylinder_thickness_hoop cylinder_pressure_hoop cylinder_thickness_axial cylinder_pressure_axial sphere_thickness sphere_pressure ellipsoidal_head_stresses ellipsoidal_head_thickness ellipsoidal_head_pressure conical_shell_stresses conical_shell_thickness conical_shell_pressure flat_circular_cover_thickness flat_circular_cover_pressure opening_area_balance flange_bolt_loads external_collapse_long external_collapse_finite external_collapse external_strain_factor largest_unsupported_length autofrettage_pressure autofrettage_residual_stresses full_yield_pressure thick_cylinder_thermal_stress pipe_pressure_thickness pipe_pressure_thickness_simple pipe_pressure_from_thickness pipe_thickness_with_allowances pipe_order_thickness pipe_bending_stress pipe_torsion_stress pipe_displacement_stress pipe_sustained_stress pipe_sustained_check saddle_bending_moments saddle_longitudinal_stress saddle_shear_stress pipe_pressure_thickness_batch pipe_pressure_thickness_simple_batch pipe_bending_stress_batch pipe_displacement_stress_batch saddle_shear_stress_batch saddle_longitudinal_stress_batch cylinder_thickness_hoop_batch cylinder_pressure_hoop_batch settings_info settings_info_count);
 
 1;

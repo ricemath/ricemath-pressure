@@ -37,6 +37,7 @@ sub new {
         reason   => $arg{reason}   // q{},
         line     => $arg{line}     // 0,
         path     => $arg{path},
+        bad_index => $arg{bad_index},
     };
     return bless $self, $class;
 }
@@ -57,6 +58,7 @@ sub argument { return $_[0]{argument} }
 sub reason   { return $_[0]{reason} }
 sub line     { return $_[0]{line} }
 sub path     { return $_[0]{path} }
+sub bad_index { return $_[0]{bad_index} }
 
 sub message {
     my ($self) = @_;
