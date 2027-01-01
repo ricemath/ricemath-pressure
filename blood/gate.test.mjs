@@ -14,7 +14,7 @@ test('Given native packages, when policy runs, then the head passes', () => {
 });
 
 test('Given invalid packages or sources, when checked, then each offending file is named', () => {
-    const dir = mkdtempSync(resolve(root, 'target/blood-policy-'));
+    const dir = mkdtempSync(resolve(root, 'target/blood/policy-'));
     try {
         cpSync(resolve(root, 'blood'), resolve(dir, 'blood'), {
             recursive: true, filter: path => !path.split('/').includes('.blood'),

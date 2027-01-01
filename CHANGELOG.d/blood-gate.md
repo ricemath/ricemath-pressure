@@ -1,0 +1,1 @@
+- Blood: integrate fresh offline native checks, package restrictions, live test counts and bit-for-bit replay with corruption checks.

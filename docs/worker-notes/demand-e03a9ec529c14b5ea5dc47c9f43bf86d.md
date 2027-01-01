@@ -4,3 +4,4 @@ I will run focused Rust and individual repository checks without starting the fu
 I will preserve the plan, fixtures, public APIs, and other language implementations.
 Integration files inspected; no Blood gate part exists yet. Next: add policy checker, acceptance script and numbered gate part.
 - 2027-01-01T19:26:37Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-e03a9ec529c14b5ea5dc47c9f43bf86d.md.
+Added Blood gate, policy enforcement and negative acceptance tests after observing the initial missing-policy failure. Native probe passed 32 tests.
