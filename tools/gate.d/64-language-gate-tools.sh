@@ -14,7 +14,7 @@ for entry in "kotlin/gate.sh kotlinc" "php/gate.sh php" "swift/gate.sh swift" "v
     output=$(PATH="$path" bash "$script" 2>&1)
     status=$?
     set -e
-    if [ "$status" -ne 1 ] || ! grep -Fxq "MISSING TOOL: $tool" <<<"$output"; then
+    if [ "$status" -ne 1 ] || ! printf '%s\n' "$output" | grep -Fxq "MISSING TOOL: $tool"; then
         echo "language gate tool check failed: $script (status $status)" >&2
         echo "$output" >&2
         exit 1
