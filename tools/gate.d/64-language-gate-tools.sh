@@ -1,4 +1,5 @@
 #!/bin/sh
+# Gate fragments are sourced by /bin/sh; their shebang does not select the shell.
 set -eu
 
 mkdir -p target/language-gate-tools/bin
@@ -14,19 +15,11 @@ for entry in "kotlin/gate.sh kotlinc" "php/gate.sh php" "swift/gate.sh swift" "v
     output=$(PATH="$path" bash "$script" 2>&1)
     status=$?
     set -e
-    if [ "$status" -ne 1 ]; then
+    if [ "$status" -ne 1 ] || ! printf '%s\n' "$output" | grep -Fxq "MISSING TOOL: $tool"; then
         echo "language gate tool check failed: $script (status $status)" >&2
         echo "$output" >&2
         exit 1
     fi
-    case "$output" in
-        *"MISSING TOOL: $tool"*) ;;
-        *)
-        echo "language gate tool check failed: $script (status $status)" >&2
-        echo "$output" >&2
-        exit 1
-        ;;
-    esac
 done
 
 if grep -n 'S[K]IPPED' kotlin/gate.sh php/gate.sh swift/gate.sh vb/gate.sh; then

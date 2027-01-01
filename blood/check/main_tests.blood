@@ -1,0 +1,34 @@
+namespace check
+
+test "workspace consumer calls the foundation" {
+    assert ricemath_pressure.exact.fraction(1, 2) == .Some(1.0 / 2.0)
+    assert ricemath_pressure.batch.batch_kernel() == "scalar"
+    assert (try compare("")).is_err()
+}
+
+test "lossless f64 list encoding preserves order and bits" {
+    let values = [std.f64.from_bits(1), -0.0, std.f64.INFINITY, std.f64.NAN, 1.0]
+    let text = encode_list(values)
+    let decoded = decode_list(text)?
+    assert decoded.len() == 5
+    for i in 0..decoded.len() { assert decoded[i].to_bits() == values[i].to_bits() }
+    assert hex(values[0].to_bits()).len() == 16
+    assert (try decode_float("0")).is_err()
+    assert (try decode_float("zzzzzzzzzzzzzzzz")).is_err()
+    assert (try decimal("01")).is_err()
+}
+
+test "coverage identities are unique and invalid tables fail" {
+    let keys = expected_keys()
+    let unique = Set.new<str>()
+    for key in keys { assert unique.insert(key.clone()) }
+    assert unique.len() == keys.len()
+    assert (try compare("")).is_err()
+    assert (try compare("unknown\t0\t0\n")).is_err()
+    assert (try compare("malformed\n")).is_err()
+    let key = keys[0]
+    let c = "$key\tunused".split("\t")
+    let row = "$key\t${replay(c)?}\n"
+    assert (try compare(row)).is_err()
+    assert (try compare("$row$row")).is_err()
+}

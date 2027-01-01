@@ -1,0 +1,84 @@
+namespace check
+
+priv fn replay_batch(c: Vec<str>) -> str fails { ReplayError } {
+    match c[0] {
+        "pipe_pressure_thickness_batch" => {
+            if c.len() != 7 { fail .Invalid }
+            let a0 = decode_list(c[2])?
+            let a1 = decode_list(c[3])?
+            let a2 = decode_list(c[4])?
+            let out = Vec.filled<f64>(decimal(c[5])?, 7.0)
+            let r = try ricemath_pressure.batch.pipe_pressure_thickness_batch(a0, a1, a2, mut out.items.slice_mut(0, out.len()))
+            batch_result(r, out)
+        },
+        "pipe_pressure_thickness_simple_batch" => {
+            if c.len() != 7 { fail .Invalid }
+            let a0 = decode_list(c[2])?
+            let a1 = decode_list(c[3])?
+            let a2 = decode_list(c[4])?
+            let out = Vec.filled<f64>(decimal(c[5])?, 7.0)
+            let r = try ricemath_pressure.batch.pipe_pressure_thickness_simple_batch(a0, a1, a2, mut out.items.slice_mut(0, out.len()))
+            batch_result(r, out)
+        },
+        "pipe_bending_stress_batch" => {
+            if c.len() != 9 { fail .Invalid }
+            let a0 = decode_list(c[2])?
+            let a1 = decode_list(c[3])?
+            let a2 = decode_list(c[4])?
+            let a3 = decode_list(c[5])?
+            let a4 = decode_list(c[6])?
+            let out = Vec.filled<f64>(decimal(c[7])?, 7.0)
+            let r = try ricemath_pressure.batch.pipe_bending_stress_batch(a0, a1, a2, a3, a4, mut out.items.slice_mut(0, out.len()))
+            batch_result(r, out)
+        },
+        "pipe_displacement_stress_batch" => {
+            if c.len() != 7 { fail .Invalid }
+            let a0 = decode_list(c[2])?
+            let a1 = decode_list(c[3])?
+            let a2 = decode_list(c[4])?
+            let out = Vec.filled<f64>(decimal(c[5])?, 7.0)
+            let r = try ricemath_pressure.batch.pipe_displacement_stress_batch(a0, a1, a2, mut out.items.slice_mut(0, out.len()))
+            batch_result(r, out)
+        },
+        "saddle_shear_stress_batch" => {
+            if c.len() != 7 { fail .Invalid }
+            let a0 = decode_list(c[2])?
+            let a1 = decode_list(c[3])?
+            let a2 = decode_list(c[4])?
+            let out = Vec.filled<f64>(decimal(c[5])?, 7.0)
+            let r = try ricemath_pressure.batch.saddle_shear_stress_batch(a0, a1, a2, mut out.items.slice_mut(0, out.len()))
+            batch_result(r, out)
+        },
+        "saddle_longitudinal_stress_batch" => {
+            if c.len() != 8 { fail .Invalid }
+            let a0 = decode_list(c[2])?
+            let a1 = decode_list(c[3])?
+            let a2 = decode_list(c[4])?
+            let a3 = decode_list(c[5])?
+            let out = Vec.filled<f64>(decimal(c[6])?, 7.0)
+            let r = try ricemath_pressure.batch.saddle_longitudinal_stress_batch(a0, a1, a2, a3, mut out.items.slice_mut(0, out.len()))
+            batch_result(r, out)
+        },
+        "cylinder_thickness_hoop_batch" => {
+            if c.len() != 8 { fail .Invalid }
+            let a0 = decode_list(c[2])?
+            let a1 = decode_list(c[3])?
+            let a2 = decode_list(c[4])?
+            let a3 = decode_list(c[5])?
+            let out = Vec.filled<f64>(decimal(c[6])?, 7.0)
+            let r = try ricemath_pressure.batch.cylinder_thickness_hoop_batch(a0, a1, a2, a3, mut out.items.slice_mut(0, out.len()))
+            batch_result(r, out)
+        },
+        "cylinder_pressure_hoop_batch" => {
+            if c.len() != 8 { fail .Invalid }
+            let a0 = decode_list(c[2])?
+            let a1 = decode_list(c[3])?
+            let a2 = decode_list(c[4])?
+            let a3 = decode_list(c[5])?
+            let out = Vec.filled<f64>(decimal(c[6])?, 7.0)
+            let r = try ricemath_pressure.batch.cylinder_pressure_hoop_batch(a0, a1, a2, a3, mut out.items.slice_mut(0, out.len()))
+            batch_result(r, out)
+        },
+        _ => { fail .Invalid },
+    }
+}

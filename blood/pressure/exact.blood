@@ -1,0 +1,10 @@
+namespace ricemath_pressure.exact
+
+/// The nearest f64 to num/den; both integers must have magnitude at most 2^53.
+pub fn fraction(num: i64, den: i64) -> Option<f64> {
+    let limit: i64 = 1 << 53
+    if den < 1 || den > limit || num > limit || num < -limit {
+        return .None
+    }
+    .Some(num.to_f64() / den.to_f64())
+}

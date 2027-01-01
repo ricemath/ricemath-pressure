@@ -72,3 +72,7 @@ unwrap_used = "deny"
 
 [lints]
 workspace = true
+
+[[example]]
+name = "blood_table"
+path = "examples/blood_table.rs"

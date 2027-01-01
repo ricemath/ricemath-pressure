@@ -1,0 +1,15 @@
+namespace ricemath_pressure.exact
+
+test "fraction normal and integer limits" {
+    assert fraction(1, 4) == .Some(1.0 / 4.0)
+    let limit: i64 = 1 << 53
+    assert fraction(limit, 1) == .Some(limit.to_f64())
+    assert fraction(-limit, 1) == .Some(-limit.to_f64())
+    assert fraction(1, limit) == .Some(1.0 / limit.to_f64())
+    assert fraction(limit + 1, 1) == .None
+    assert fraction(-limit - 1, 1) == .None
+    assert fraction(1, limit + 1) == .None
+    assert fraction(1, 0) == .None
+    assert fraction(1, -1) == .None
+    assert fraction(std.i64.MIN, 1) == .None
+}
