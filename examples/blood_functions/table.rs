@@ -1,8 +1,6 @@
 //! Deterministic numerical cases; Rust libm alone produces the expected bits.
 #![expect(
     clippy::print_stdout,
-    clippy::cast_precision_loss,
-    clippy::cast_possible_wrap,
     reason = "fixed sequence and exact bit replay oracle"
 )]
 
@@ -95,7 +93,7 @@ fn cases() -> Vec<(&'static str, f64, Option<f64>)> {
                     f64::NEG_INFINITY,
                     f64::NAN,
                     2_147_483_648.0,
-                    18_446_744_073_709_551_616.0,
+                    f64::from_bits(0x43f0_0000_0000_0000),
                 ] {
                     inputs.push((x, Some(y)));
                     inputs.push((y, Some(x)));
@@ -141,7 +139,7 @@ pub(crate) fn emit() {
             "cbrt" => libm::cbrt(x),
             "cos" => libm::cos(x),
             "exp2" => libm::exp2(x),
-            "pow" => libm::pow(x, y.expect("pow cases have an exponent")),
+            "pow" => libm::pow(x, y.unwrap_or(0.0)),
             "exp10" => libm::exp10(x),
             _ => unreachable!(),
         };

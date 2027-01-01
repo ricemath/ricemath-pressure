@@ -1,6 +1,14 @@
 namespace check
 
 priv fn replay_math(c: Vec<str>) -> str fails { ReplayError } {
+    if c[0] == "rem_pio2_large" {
+        let pieces = decode_list(c[2])?
+        let e: Option<i64> = try std.num.parse_i64(c[3])
+        let .Some(e) = e else { fail .Invalid }
+        let y = Vec.filled<f64>(2, 0.0)
+        rem_pio2_large(pieces, mut y, e.to_i32(), 1)
+        return hex(y[1].to_bits())
+    }
     let x = decode_float(c[2])?
     let value = match c[0] {
         "cbrt" => math_cbrt(x),
@@ -8,6 +16,13 @@ priv fn replay_math(c: Vec<str>) -> str fails { ReplayError } {
         "exp2" => math_exp2(x),
         "pow" => math_pow(x, decode_float(c[3])?),
         "exp10" => math_exp10(x),
+        "k_cos" => k_cos(x, decode_float(c[3])?),
+        "k_sin" | "k_tan" => {
+            let a = decimal(c[4])?.to_i32()
+            let y = decode_float(c[3])?
+            if c[0] == "k_sin" { k_sin(x, y, a) } else { k_tan(x, y, a) }
+        },
+        "rem_pio2" => rem_pio2(x).2,
         _ => { fail .Invalid },
     }
     hex(value.to_bits())

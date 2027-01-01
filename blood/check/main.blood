@@ -95,7 +95,7 @@ priv fn replay(c: Vec<str>) -> str fails { ReplayError } {
             }
             e.message()
         },
-        "cbrt" | "cos" | "exp2" | "pow" | "exp10" => replay_math(c)?,
+        "cbrt" | "cos" | "exp2" | "pow" | "exp10" | "k_cos" | "k_sin" | "k_tan" | "rem_pio2" | "rem_pio2_large" => replay_math(c)?,
         _ => replay_batch(c)?,
     }
 }
@@ -106,6 +106,7 @@ priv fn compare(text: str) -> u64 fails { ReplayError } {
     let expected = Set.new<str>()
     for key in expected_keys() { expected.insert(key.clone()) }
     for key in math_keys() { expected.insert(key.clone()) }
+    for key in kernel_keys() { expected.insert(key.clone()) }
     let seen = Set.new<str>()
     for line in text.lines() {
         let c = line.split("\t")

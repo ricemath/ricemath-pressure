@@ -10,6 +10,8 @@
 )]
 #[path = "blood_functions/table.rs"]
 mod numerical;
+#[path = "blood_kernel_table.rs"]
+mod kernels;
 use ricemath_pressure::{Error, batch::*, exact::fraction};
 fn floats(v: &[f64]) -> String {
     v.iter()
@@ -41,6 +43,7 @@ fn result(r: Result<Option<ElementError>, BatchError>, out: &[f64]) -> String {
 #[rustfmt::skip]
 fn main() {
 numerical::emit();
+kernels::main();
 println!("fraction	0	1	3\t{}", fraction(1, 3).map_or_else(|| "None".into(), |x| format!("{:016x}", x.to_bits())));
 println!("fraction	1	2	3\t{}", fraction(2, 3).map_or_else(|| "None".into(), |x| format!("{:016x}", x.to_bits())));
 println!("fraction	2	-1	5\t{}", fraction(-1, 5).map_or_else(|| "None".into(), |x| format!("{:016x}", x.to_bits())));

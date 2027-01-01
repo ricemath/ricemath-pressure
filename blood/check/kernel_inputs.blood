@@ -1,0 +1,87 @@
+namespace check
+
+priv fn kernel_unit(u: u64) -> f64 { std.f64.from_bits(0x3ff0000000000000 | (u >> 12)) - 1.0 }
+
+priv fn kernel_specials() -> Vec<f64> {
+    let v: Vec<f64> = []
+    for bits in [0u64, 0x8000000000000000, 1, 0x8000000000000001,
+        0x7fefffffffffffff, 0xffefffffffffffff, 0x7ff0000000000000,
+        0xfff0000000000000, 0x7ff8000000000000, 0x0010000000000000] { v.push(std.f64.from_bits(bits)) }
+    for hw in [0x3fe59428u64, 0x3e400000, 0x400f6a7a, 0x4002d97c, 0x4015fdbc,
+        0x401c463b, 0x4012d97c, 0x401921fb, 0x413921fb, 0x7ff00000, 0x3fe921fb, 0x400921fb] {
+        for lo in [0u64, 1, 0xffffffff] {
+            let x = std.f64.from_bits((hw << 32) | lo)
+            v.push(x)
+            v.push(-x)
+            v.push(std.f64.from_bits(x.to_bits() - 1))
+        }
+    }
+    v
+}
+
+priv fn push_kernel_keys(mut keys: Vec<str>, i: u64, x: f64, y: f64) {
+    let xb = hex(x.to_bits())
+    let yb = hex(y.to_bits())
+    keys.push("k_cos\t$i\t$xb\t$yb")
+    for a in 0..2 {
+        keys.push("k_sin\t$i\t$xb\t$yb\t$a")
+        keys.push("k_tan\t$i\t$xb\t$yb\t$a")
+    }
+}
+
+@overflow(wrap)
+priv fn kernel_keys() -> Vec<str> {
+    let keys: Vec<str> = []
+    let kin: u64 = 0
+    let rin: Vec<f64> = []
+    for x in kernel_specials() {
+        if !x.is_finite() || x.abs() <= 0.8 {
+            push_kernel_keys(mut keys, kin, x, 0.0)
+            kin += 1
+        }
+        if !x.is_finite() || x.abs() > std.f64.from_bits(0x3fe921fb54442d18) { rin.push(x) }
+    }
+    let state: u64 = 0x9e3779b97f4a7c15
+    for k in 0..2000 {
+        state = state * 6364136223846793005 + 1442695040888963407
+        let rotated = (state << 17) | (state >> 47)
+        let x = (kernel_unit(state) * 2.0 - 1.0) * std.f64.from_bits(0x3fe921fb54442d18)
+        let y = kernel_unit(rotated) * 1e-17
+        push_kernel_keys(mut keys, kin, x, y)
+        kin += 1
+        let mag = match k % 4 {
+            0 => kernel_unit(state) * 8.0,
+            1 => kernel_unit(state) * 1e6,
+            2 => std.f64.from_bits(0x3ff0000000000000 | (state >> 12)) * scalbn(1.0, (state % 1000).to_i32() + 20),
+            _ => std.f64.from_bits(0x3ff0000000000000 | (state >> 12)) * scalbn(1.0, ((state >> 5) % 60).to_i32()),
+        }
+        let r = if state & 1 == 0 { mag } else { -mag }
+        if !r.is_finite() || r.abs() > std.f64.from_bits(0x3fe921fb54442d18) { rin.push(r) }
+    }
+    let id: u64 = 0
+    let large_id: u64 = 0
+    for x in rin {
+        let (n, y0, _) = rem_pio2(x)
+        keys.push("rem_pio2\t$id\t${hex(x.to_bits())}\t$n\t${hex(y0.to_bits())}")
+        id += 1
+        if x.is_finite() && x.abs() >= 1647099.0 {
+            let ui = (x.to_bits() & (0x7fffffffffffffffu64 >> 12)) | ((0x3ffu64 + 23) << 52)
+            let z = std.f64.from_bits(ui)
+            let tx: Vec<f64> = []
+            for unused in 0..2 {
+                let t = z.to_i32().to_f64()
+                tx.push(t)
+                z = (z - t) * std.f64.from_bits(0x4170000000000000)
+            }
+            tx.push(z)
+            while tx.len() > 1 && tx[tx.len() - 1] == 0.0 { tx.truncate(tx.len() - 1) }
+            let e0 = ((x.to_bits() >> 32).to_u32() & 0x7fffffff).to_i32() >> 20
+            e0 -= 0x3ff + 23
+            let y = Vec.filled<f64>(2, 0.0)
+            let nn = rem_pio2_large(tx, mut y, e0, 1)
+            keys.push("rem_pio2_large\t$large_id\t${encode_list(tx)}\t$e0\t$nn\t${hex(y[0].to_bits())}")
+            large_id += 1
+        }
+    }
+    keys
+}
