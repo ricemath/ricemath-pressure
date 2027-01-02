@@ -1,7 +1,9 @@
 namespace ricemath_pressure.uncertain
 
 // Rust `Measured<T>` is generic but only `impl Measured<f64>` exists, so one f64 type is ported.
-// The first three public functions of src/uncertain.rs: Measured::new, Measured::exact, Measured::value.
+// The six public functions of src/uncertain.rs: Measured::new, Measured::exact, Measured::value,
+// Measured::std_dev, linear_from_log10 and log10_from_linear.
+// src/cylinder.rs has 0 public functions, so it has no Blood file.
 // Not ported: from_parts (crate-private, no ported function needs it).
 
 /// One output that could not be given, with the reason.
@@ -60,3 +62,23 @@ pub fn Measured.value(m: Measured) -> f64 { m.value }
 
 /// The standard deviation (used by the check of the stored field).
 pub fn Measured.std_dev(m: Measured) -> f64 { m.std_dev }
+
+/// Changes a value in log10 (with its standard deviation in dex) to linear form: (value, lower, upper).
+pub fn linear_from_log10(value_dex: Measured) -> (f64, f64, f64) {
+    let v = value_dex.value
+    let s = value_dex.std_dev
+    (math_exp10(v), math_exp10(v - s), math_exp10(v + s))
+}
+
+/// Changes a linear value and its standard deviation to log10 with a standard deviation in dex.
+pub fn log10_from_linear(value: f64, std_dev: f64) -> Measured fails { ricemath_pressure.Error } {
+    if !(value.is_finite() && value > 0.0) {
+        fail .OutOfRange { argument: "value" }
+    }
+    if !(std_dev.is_finite() && std_dev >= 0.0) {
+        fail .OutOfRange { argument: "std_dev" }
+    }
+    // core::f64::consts::LN_10
+    let ln_10 = std.f64.from_bits(0x40026bb1bbb55516u64)
+    Measured { value: math_log10(value), std_dev: std_dev / (value * ln_10) }
+}
