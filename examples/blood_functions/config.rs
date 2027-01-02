@@ -66,7 +66,10 @@ const VAR_CASES: [(&str, &str); 10] = [
     ("RICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT", "-2"),
     ("RICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT_SD", "-2"),
     ("RICEMATH_PRESSURE_CONSTANTS", "other"),
-    ("RICEMATH_PRESSURE_CONSTANTS__STEFAN_BOLTZMANN_CONSTANT_SD", "1e-9"),
+    (
+        "RICEMATH_PRESSURE_CONSTANTS__STEFAN_BOLTZMANN_CONSTANT_SD",
+        "1e-9",
+    ),
     ("RICEMATH_PRESSURE_CONSTANTS", "codata2022"),
 ];
 
@@ -80,9 +83,7 @@ fn state(s: &Settings) -> String {
     let mut parts = Vec::new();
     for k in KEYS {
         let v = s.get(k).map_or(0, |m| m.value().to_bits());
-        let sd = s
-            .get(&format!("{k}_sd"))
-            .map_or(0, |m| m.value().to_bits());
+        let sd = s.get(&format!("{k}_sd")).map_or(0, |m| m.value().to_bits());
         parts.push(format!("{v:016x}"));
         parts.push(format!("{sd:016x}"));
     }

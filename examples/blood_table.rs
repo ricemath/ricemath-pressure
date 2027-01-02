@@ -8,12 +8,12 @@
     clippy::too_many_lines,
     reason = "generated inputs use fixed indices and bit literals; new errors must stop"
 )]
+#[path = "blood_functions/config.rs"]
+mod config;
 #[path = "blood_kernel_table.rs"]
 mod kernels;
 #[path = "blood_functions/table.rs"]
 mod numerical;
-#[path = "blood_functions/config.rs"]
-mod config;
 #[path = "blood_functions/piping.rs"]
 mod piping;
 #[path = "blood_functions/thickness.rs"]
