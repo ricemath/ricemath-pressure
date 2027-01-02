@@ -36,7 +36,12 @@ pub(crate) fn emit() {
         [f64::NAN, 0.5, 138000000.0, 0.85],
     ];
     for (i, v) in cases.iter().enumerate() {
-        line("cylinder_thickness_hoop", i, v, cylinder_thickness_hoop(v[0], v[1], v[2], v[3]).map(|x| vec![x]));
+        line(
+            "cylinder_thickness_hoop",
+            i,
+            v,
+            cylinder_thickness_hoop(v[0], v[1], v[2], v[3]).map(|x| vec![x]),
+        );
     }
     let cases: [[f64; 4]; 9] = [
         [0.00859908266373, 0.5, 138000000.0, 0.85],
@@ -50,7 +55,12 @@ pub(crate) fn emit() {
         [10000000000.0, 1e-300, 1.0, 1.0],
     ];
     for (i, v) in cases.iter().enumerate() {
-        line("cylinder_pressure_hoop", i, v, cylinder_pressure_hoop(v[0], v[1], v[2], v[3]).map(|x| vec![x]));
+        line(
+            "cylinder_pressure_hoop",
+            i,
+            v,
+            cylinder_pressure_hoop(v[0], v[1], v[2], v[3]).map(|x| vec![x]),
+        );
     }
     let cases: [[f64; 4]; 9] = [
         [2000000.0, 0.5, 138000000.0, 0.85],
@@ -64,7 +74,12 @@ pub(crate) fn emit() {
         [1e+308, 1e+308, 1.0, 1.0],
     ];
     for (i, v) in cases.iter().enumerate() {
-        line("cylinder_thickness_axial", i, v, cylinder_thickness_axial(v[0], v[1], v[2], v[3]).map(|x| vec![x]));
+        line(
+            "cylinder_thickness_axial",
+            i,
+            v,
+            cylinder_thickness_axial(v[0], v[1], v[2], v[3]).map(|x| vec![x]),
+        );
     }
     let cases: [[f64; 4]; 9] = [
         [0.00424455831973, 0.5, 138000000.0, 0.85],
@@ -78,7 +93,12 @@ pub(crate) fn emit() {
         [10000000000.0, 1e-300, 1.0, 1.0],
     ];
     for (i, v) in cases.iter().enumerate() {
-        line("cylinder_pressure_axial", i, v, cylinder_pressure_axial(v[0], v[1], v[2], v[3]).map(|x| vec![x]));
+        line(
+            "cylinder_pressure_axial",
+            i,
+            v,
+            cylinder_pressure_axial(v[0], v[1], v[2], v[3]).map(|x| vec![x]),
+        );
     }
     let cases: [[f64; 4]; 9] = [
         [2000000.0, 0.5, 138000000.0, 0.85],
@@ -92,7 +112,12 @@ pub(crate) fn emit() {
         [f64::NAN, 0.5, 138000000.0, 0.85],
     ];
     for (i, v) in cases.iter().enumerate() {
-        line("sphere_thickness", i, v, sphere_thickness(v[0], v[1], v[2], v[3]).map(|x| vec![x]));
+        line(
+            "sphere_thickness",
+            i,
+            v,
+            sphere_thickness(v[0], v[1], v[2], v[3]).map(|x| vec![x]),
+        );
     }
     let cases: [[f64; 4]; 9] = [
         [0.00426278026775, 0.5, 138000000.0, 0.85],
@@ -106,7 +131,12 @@ pub(crate) fn emit() {
         [10000000000.0, 1e-300, 1.0, 1.0],
     ];
     for (i, v) in cases.iter().enumerate() {
-        line("sphere_pressure", i, v, sphere_pressure(v[0], v[1], v[2], v[3]).map(|x| vec![x]));
+        line(
+            "sphere_pressure",
+            i,
+            v,
+            sphere_pressure(v[0], v[1], v[2], v[3]).map(|x| vec![x]),
+        );
     }
     let cases: [[f64; 4]; 10] = [
         [2000000.0, 0.5, 0.25, 0.01],
@@ -121,7 +151,13 @@ pub(crate) fn emit() {
         [1e+308, 1e+308, 1.0, 1.0],
     ];
     for (i, v) in cases.iter().enumerate() {
-        line("ellipsoidal_head_stresses", i, v, ellipsoidal_head_stresses(v[0], v[1], v[2], v[3]).map(|s| vec![s.crown, s.equator_meridian, s.equator_hoop]));
+        line(
+            "ellipsoidal_head_stresses",
+            i,
+            v,
+            ellipsoidal_head_stresses(v[0], v[1], v[2], v[3])
+                .map(|s| vec![s.crown, s.equator_meridian, s.equator_hoop]),
+        );
     }
     let cases: [[f64; 5]; 14] = [
         [2000000.0, 0.5, 0.25, 138000000.0, 0.85],
@@ -140,6 +176,11 @@ pub(crate) fn emit() {
         [1e+308, 1e+308, 1.0, 1.0, 1.0],
     ];
     for (i, v) in cases.iter().enumerate() {
-        line("ellipsoidal_head_thickness", i, v, ellipsoidal_head_thickness(v[0], v[1], v[2], v[3], v[4]).map(|x| vec![x]));
+        line(
+            "ellipsoidal_head_thickness",
+            i,
+            v,
+            ellipsoidal_head_thickness(v[0], v[1], v[2], v[3], v[4]).map(|x| vec![x]),
+        );
     }
 }
