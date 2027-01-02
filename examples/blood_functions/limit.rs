@@ -11,7 +11,7 @@ use ricemath_pressure::limit::{
 };
 
 /// One case: the function name and its inputs. A float is 16 hexadecimal digits of its bits; the
-/// criterion is 0 (Tresca) or 1 (VonMisesClosedEnds).
+/// criterion is 0 (Tresca) or 1 (`VonMisesClosedEnds`).
 const CASES: [(&str, &[&str]); 71] = [
     (
         "largest_unsupported_length",
