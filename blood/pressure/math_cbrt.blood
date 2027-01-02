@@ -14,7 +14,7 @@ priv fn cbrt_leading_zeros(x: u64) -> u32 {
 }
 
 @overflow(wrap)
-pub fn math_cbrt(x: f64) -> f64 {
+priv fn math_cbrt(x: f64) -> f64 {
     let ESCALE: [f64; 3] = [
         1.0,
         std.f64.from_bits(0x3ff428a2f98d728b),
