@@ -1,0 +1,93 @@
+namespace ricemath_pressure.piping
+
+// The first six public functions of src/piping.rs, in source order: pipe_pressure_thickness,
+// pipe_pressure_thickness_simple, pipe_pressure_from_thickness, pipe_thickness_with_allowances,
+// pipe_order_thickness and pipe_bending_stress. All are f64 only, so there is no `_f32` twin.
+// The other seven public functions are the work of the next piping task.
+
+priv fn need_fin(x: f64, argument: str) fails { ricemath_pressure.Error } {
+    if !x.is_finite() { fail .OutOfRange { argument: argument.clone() } }
+}
+
+priv fn need_pos(x: f64, argument: str) fails { ricemath_pressure.Error } {
+    if !x.is_finite() || x <= 0.0 { fail .OutOfRange { argument: argument.clone() } }
+}
+
+priv fn need_nonneg(x: f64, argument: str) fails { ricemath_pressure.Error } {
+    if !x.is_finite() || x < 0.0 { fail .OutOfRange { argument: argument.clone() } }
+}
+
+// Rust's plain calls check both the value and its gradient, even without uncertainty.
+priv fn finite_ev(value: f64, gradient: [f64], argument: str) -> f64 fails { ricemath_pressure.Error } {
+    if !value.is_finite() { fail .NotFinite { argument: argument.clone() } }
+    for g in gradient {
+        if !g.is_finite() { fail .NotFinite { argument: argument.clone() } }
+    }
+    value
+}
+
+priv fn check_pds(p: f64, d_o: f64, s: f64, first: str) fails { ricemath_pressure.Error } {
+    need_nonneg(p, first)?
+    need_pos(d_o, "d_o")?
+    need_pos(s, "s")?
+}
+
+/// Wall thickness in m of a straight pipe: `d_o / 2 (1 - sqrt((s - p) / (s + p)))`.
+pub fn pipe_pressure_thickness(p: f64, d_o: f64, s: f64) -> f64 fails { ricemath_pressure.Error } {
+    check_pds(p, d_o, s, "p")?
+    if p >= s { fail .OutOfRange { argument: "p" } }
+    let r = ((s - p) / (s + p)).sqrt()
+    let q = (s + p) * (s + p) * r
+    let value = d_o * p / ((s + p) * (1.0 + r))
+    finite_ev(value, [d_o * s / (2.0 * q), (1.0 - r) / 2.0, -d_o * p / (2.0 * q)], "p")?
+}
+
+/// The simple form of the wall thickness in m: `p d_o / (2 s)`.
+pub fn pipe_pressure_thickness_simple(p: f64, d_o: f64, s: f64) -> f64 fails { ricemath_pressure.Error } {
+    check_pds(p, d_o, s, "p")?
+    let value = p * d_o / (2.0 * s)
+    finite_ev(value, [d_o / (2.0 * s), p / (2.0 * s), -p * d_o / (2.0 * s * s)], "p")?
+}
+
+/// Pressure in Pa that a pipe of outer diameter `d_o` and wall `t` carries.
+pub fn pipe_pressure_from_thickness(t: f64, d_o: f64, s: f64) -> f64 fails { ricemath_pressure.Error } {
+    check_pds(t, d_o, s, "t")?
+    if 2.0 * t >= d_o { fail .OutOfRange { argument: "t" } }
+    let u = 2.0 * t / d_o
+    let x = 1.0 - u
+    let y = x * x
+    let w = (1.0 + y) * (1.0 + y)
+    let value = s * u * (2.0 - u) / (1.0 + y)
+    let du = 4.0 * s * x / w
+    finite_ev(value, [du * 2.0 / d_o, -du * 2.0 * t / (d_o * d_o), (1.0 - y) / (1.0 + y)], "t")?
+}
+
+/// The wall thickness in m with the allowances `c` added: `t + c`.
+pub fn pipe_thickness_with_allowances(t: f64, c: f64) -> f64 fails { ricemath_pressure.Error } {
+    need_nonneg(t, "t")?
+    need_nonneg(c, "c")?
+    finite_ev(t + c, [1.0, 1.0], "t")?
+}
+
+/// The nominal thickness in m to order: `t_m / (1 - tol)`.
+pub fn pipe_order_thickness(t_m: f64, tol: f64) -> f64 fails { ricemath_pressure.Error } {
+    need_nonneg(t_m, "t_m")?
+    if !(tol.is_finite() && tol >= 0.0 && tol < 1.0) { fail .OutOfRange { argument: "tol" } }
+    let k = 1.0 - tol
+    finite_ev(t_m / k, [1.0 / k, t_m / (k * k)], "t_m")?
+}
+
+/// Bending stress in Pa: `sqrt((i_in m_in)^2 + (i_out m_out)^2) / z`.
+pub fn pipe_bending_stress(m_in: f64, m_out: f64, i_in: f64, i_out: f64, z: f64) -> f64 fails { ricemath_pressure.Error } {
+    need_fin(m_in, "m_in")?
+    need_fin(m_out, "m_out")?
+    need_nonneg(i_in, "i_in")?
+    need_nonneg(i_out, "i_out")?
+    need_pos(z, "z")?
+    let a = i_in * m_in
+    let b = i_out * m_out
+    let rad = (a * a + b * b).sqrt()
+    if rad == 0.0 { return 0.0 }
+    let s = rad / z
+    finite_ev(s, [a * i_in / (rad * z), b * i_out / (rad * z), a * m_in / (rad * z), b * m_out / (rad * z), -s / z], "m_in")?
+}

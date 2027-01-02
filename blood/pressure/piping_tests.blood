@@ -1,0 +1,72 @@
+namespace ricemath_pressure.piping
+
+priv fn oor(argument: str) -> ricemath_pressure.Error { .OutOfRange { argument: argument.clone() } }
+priv fn nonfinite(argument: str) -> ricemath_pressure.Error { .NotFinite { argument: argument.clone() } }
+priv fn near(x: f64, want: f64, tol: f64) -> bool { (x - want).abs() < tol }
+
+test "pipe_pressure_thickness normal case and Rust doc value" {
+    let t = pipe_pressure_thickness(5e6, 0.2191, 138e6) ?? 0.0
+    assert near(t, 3.89983402791e-3, 1e-12)
+    assert (pipe_pressure_thickness(0.0, 0.2191, 138e6) ?? 1.0) == 0.0
+}
+
+test "pipe_pressure_thickness errors in check order" {
+    assert (try pipe_pressure_thickness(-1.0, 0.0, 0.0)) == .Err(oor("p"))
+    assert (try pipe_pressure_thickness(1.0, 0.0, 0.0)) == .Err(oor("d_o"))
+    assert (try pipe_pressure_thickness(1.0, 1.0, 0.0)) == .Err(oor("s"))
+    assert (try pipe_pressure_thickness(138e6, 0.2191, 138e6)) == .Err(oor("p"))
+    assert (try pipe_pressure_thickness(std.f64.from_bits(0x7ff8000000000000), 1.0, 1.0)) == .Err(oor("p"))
+    assert (try pipe_pressure_thickness(1e5, 1e308, 1e7)) == .Err(nonfinite("p"))
+}
+
+test "pipe_pressure_thickness_simple normal case and errors" {
+    let t = pipe_pressure_thickness_simple(5e6, 0.2191, 138e6) ?? 0.0
+    assert near(t, 3.96920289855e-3, 1e-12)
+    assert (pipe_pressure_thickness_simple(0.0, 1.0, 1.0) ?? 1.0) == 0.0
+    assert (try pipe_pressure_thickness_simple(-1.0, 1.0, 1.0)) == .Err(oor("p"))
+    assert (try pipe_pressure_thickness_simple(1.0, -1.0, 1.0)) == .Err(oor("d_o"))
+    assert (try pipe_pressure_thickness_simple(1.0, 1.0, 0.0)) == .Err(oor("s"))
+    assert (try pipe_pressure_thickness_simple(1e308, 2.0, 1e-300)) == .Err(nonfinite("p"))
+}
+
+test "pipe_pressure_from_thickness inverts the thickness and checks errors" {
+    let t = pipe_pressure_thickness(5e6, 0.2191, 138e6) ?? 0.0
+    let p = pipe_pressure_from_thickness(t, 0.2191, 138e6) ?? 0.0
+    assert near(p, 5e6, 1e-3)
+    assert (pipe_pressure_from_thickness(0.0, 0.2191, 138e6) ?? 1.0) == 0.0
+    assert (try pipe_pressure_from_thickness(-1.0, 1.0, 1.0)) == .Err(oor("t"))
+    assert (try pipe_pressure_from_thickness(0.11, 0.2191, 138e6)) == .Err(oor("t"))
+    assert (try pipe_pressure_from_thickness(0.01, 0.0, 1.0)) == .Err(oor("d_o"))
+    assert (try pipe_pressure_from_thickness(0.01, 1.0, 0.0)) == .Err(oor("s"))
+}
+
+test "pipe_thickness_with_allowances adds and checks errors" {
+    assert (pipe_thickness_with_allowances(3.9e-3, 1.5e-3) ?? 0.0) == 3.9e-3 + 1.5e-3
+    assert (pipe_thickness_with_allowances(0.0, 0.0) ?? 1.0) == 0.0
+    assert (try pipe_thickness_with_allowances(-1.0, 1.0)) == .Err(oor("t"))
+    assert (try pipe_thickness_with_allowances(1.0, -1.0)) == .Err(oor("c"))
+    assert (try pipe_thickness_with_allowances(1.7e308, 1.7e308)) == .Err(nonfinite("t"))
+}
+
+test "pipe_order_thickness divides and checks errors" {
+    let t = pipe_order_thickness(5.0e-3, 0.125) ?? 0.0
+    assert near(t, 5.0e-3 / 0.875, 1e-15)
+    assert (pipe_order_thickness(0.0, 0.0) ?? 1.0) == 0.0
+    assert (try pipe_order_thickness(-1.0, 0.1)) == .Err(oor("t_m"))
+    assert (try pipe_order_thickness(1.0, 1.0)) == .Err(oor("tol"))
+    assert (try pipe_order_thickness(1.0, -0.1)) == .Err(oor("tol"))
+    assert (try pipe_order_thickness(1.0, std.f64.from_bits(0x7ff8000000000000))) == .Err(oor("tol"))
+    assert (try pipe_order_thickness(1e308, 0.5)) == .Err(nonfinite("t_m"))
+}
+
+test "pipe_bending_stress normal case, zero radicand and errors" {
+    let s = pipe_bending_stress(3000.0, 4000.0, 1.0, 1.0, 1e-4) ?? 0.0
+    assert near(s, 5e7, 1e-6)
+    assert (pipe_bending_stress(0.0, 0.0, 1.0, 1.0, 1e-4) ?? 1.0) == 0.0
+    assert (try pipe_bending_stress(std.f64.from_bits(0x7ff8000000000000), 1.0, 1.0, 1.0, 1.0)) == .Err(oor("m_in"))
+    assert (try pipe_bending_stress(1.0, std.f64.from_bits(0x7ff8000000000000), 1.0, 1.0, 1.0)) == .Err(oor("m_out"))
+    assert (try pipe_bending_stress(1.0, 1.0, -1.0, 1.0, 1.0)) == .Err(oor("i_in"))
+    assert (try pipe_bending_stress(1.0, 1.0, 1.0, -1.0, 1.0)) == .Err(oor("i_out"))
+    assert (try pipe_bending_stress(1.0, 1.0, 1.0, 1.0, 0.0)) == .Err(oor("z"))
+    assert (try pipe_bending_stress(1e200, 1e200, 1e200, 1e200, 1.0)) == .Err(nonfinite("m_in"))
+}

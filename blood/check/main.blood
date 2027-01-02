@@ -95,6 +95,7 @@ priv fn replay(c: Vec<str>) -> str fails { ReplayError } {
             }
             e.message()
         },
+        "pipe_pressure_thickness" | "pipe_pressure_thickness_simple" | "pipe_pressure_from_thickness" | "pipe_thickness_with_allowances" | "pipe_order_thickness" | "pipe_bending_stress" => replay_piping(c)?,
         "Measured_new" | "Measured_exact" | "Measured_value" | "Measured_std_dev" | "linear_from_log10" | "log10_from_linear" => replay_uncertain(c)?,
         "cbrt" | "cos" | "sin" | "tan" | "exp2" | "pow" | "exp10" | "log" | "log10" | "k_cos" | "k_sin" | "k_tan" | "rem_pio2" | "rem_pio2_large" => replay_math(c)?,
         _ => replay_batch(c)?,
@@ -107,6 +108,7 @@ priv fn compare(text: str) -> u64 fails { ReplayError } {
     let expected = Set.new<str>()
     for key in expected_keys() { expected.insert(key.clone()) }
     for key in math_keys() { expected.insert(key.clone()) }
+    for key in piping_keys() { expected.insert(key.clone()) }
     for key in uncertain_keys() { expected.insert(key.clone()) }
     for key in kernel_keys() { expected.insert(key.clone()) }
     let seen = Set.new<str>()
