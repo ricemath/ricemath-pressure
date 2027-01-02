@@ -1,7 +1,7 @@
 // Integration acceptance checks use temporary copies, never the compiler store.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { checkCoverage, checkExample, checkPolicy, validateSummary } from './policy.mjs';
@@ -145,4 +145,30 @@ test('Given src/ and blood/pressure/, when coverage is checked, then an unlisted
     } finally {
         rmSync(dir, { recursive: true, force: true });
     }
+});
+
+test('Given blood/bench and blood/PERFORMANCE.md, when inspected, then 40 benchmarks and all omitted functions are accounted for', () => {
+    const bench = read('blood/bench/bench.blood');
+    const matches = [...bench.matchAll(/^pub fn bench_([A-Za-z0-9_]+)\(mut b: std\.perf\.Bencher\) -> u64 \{/gm)];
+    assert.equal(matches.length, 40);
+    const benched = new Set(matches.map(m => m[1]));
+    assert.equal(benched.size, 40);
+    const perf = read('blood/PERFORMANCE.md');
+    assert.doesNotMatch(perf, /<!-- user-page -->/);
+    assert.match(perf, /blood 0\.0\.25/);
+    assert.match(perf, /perf_event_paranoid/);
+    assert.match(perf, /## Measured hotspots/);
+    for (const entry of readdirSync(resolve(root, 'blood/pressure'))) {
+        if (!entry.endsWith('.blood') || entry.endsWith('_tests.blood') || entry === 'package.blood') continue;
+        const text = read(`blood/pressure/${entry}`);
+        for (const m of text.matchAll(/^\s*pub\s+fn\s+([A-Za-z_][\w.]*)\s*\(/gm)) {
+            const name = m[1];
+            if (!benched.has(name)) {
+                assert.ok(perf.includes(`\`${name}\``), `blood/PERFORMANCE.md missing omitted function ${name}`);
+            }
+        }
+    }
+    const gatePart = read('tools/gate.d/65-blood.sh');
+    assert.match(gatePart, /\bblood check\b/);
+    assert.doesNotMatch(gatePart, /\bblood bench\b/);
 });

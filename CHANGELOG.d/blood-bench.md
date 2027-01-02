@@ -1,0 +1,1 @@
+- Added the `blood/bench/` workspace member with 40 `std.perf.Bencher` benchmarks and recorded the unchanged library performance baseline and hotspots in `blood/PERFORMANCE.md`.
