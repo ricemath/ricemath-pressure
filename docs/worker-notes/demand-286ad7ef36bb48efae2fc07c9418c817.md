@@ -13,3 +13,4 @@
 - 2027-01-02T02:55:45Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: CHANGELOG.d/blood-thickness-2.md, blood/replay.mjs, docs/worker-notes/demand-286ad7ef36bb48efae2fc07c9418c817.md.
 - `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace --offline --locked -j 2 --no-fail-fast`, generator `--check` scripts, page/table/plain-word/basics/language-function checks, `gate_scope --self-test`, and lint standard v1 all passed.
 - Final step: Verify `cargo doc` and `check_assistant.py`, ensure clean git tree and commit final worker notes, then report completion and criteria evidence.
+- Done: `cargo doc` with `-D warnings` and `cargo package --list` passed; diff against base `ae7cfe6d64774824fac46bc5d53595970a88061f` is 10 files, +695/-17 lines (well under 30 files / 3000 lines). Committing final clean state and reporting `RESULT: COMPLETE`.
