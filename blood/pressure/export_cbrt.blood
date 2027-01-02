@@ -1,0 +1,5 @@
+namespace ricemath_pressure.math_kernels
+
+// One public door for the private libm cbrt port (math_cbrt.blood), which stays `priv`.
+// Only the thickness module calls it.
+pub fn thickness_cbrt(x: f64) -> f64 { math_cbrt(x) }

@@ -89,7 +89,7 @@ pub fn sphere_thickness(p: f64, r: f64, s: f64, e: f64) -> f64 fails { ricemath_
     let w = check_p_r_w(p, r, s, e, "p")?
     if p >= 2.0 * w { fail .OutOfRange { argument: "p" } }
     let q = 2.0 * w - p
-    let k = ricemath_pressure.math_kernels.math_cbrt(2.0 * (w + p) / q)
+    let k = ricemath_pressure.math_kernels.thickness_cbrt(2.0 * (w + p) / q)
     let f = 3.0 * p / (q * (k * k + k + 1.0))
     let dfdc = 1.0 / (3.0 * k * k)
     forward(r, s, e, f, dfdc * 6.0 * w / (q * q), -dfdc * 6.0 * p / (q * q))?
