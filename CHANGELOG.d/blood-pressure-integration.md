@@ -1,0 +1,1 @@
+- Blood: verify the combined external and limit port, the gate scope and the release checks.
