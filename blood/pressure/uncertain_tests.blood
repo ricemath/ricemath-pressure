@@ -40,3 +40,38 @@ test "uncertain error texts" {
     let e: ricemath_pressure.Error = .OutOfRange { argument: "p" }
     assert UncertainError.Plain(e).message() == "argument `p` is outside its range"
 }
+
+test "linear from log10 exact and spread" {
+    let (v, lo, hi) = linear_from_log10(Measured.exact(2.0))
+    assert v == 100.0 && lo == v && hi == v
+    let m = try Measured.new(0.0, 0.5)
+    let .Ok(m) = m else { assert false }
+    let (v, lo, hi) = linear_from_log10(m)
+    assert v == 1.0 && lo < 1.0 && hi > 1.0
+}
+
+test "linear from log10 edge values" {
+    let (v, _lo, _hi) = linear_from_log10(Measured.exact(std.f64.from_bits(0x7ff8000000000000)))
+    assert v.is_nan()
+    let (v, _lo, _hi) = linear_from_log10(Measured.exact(400.0))
+    assert v.is_infinite()
+}
+
+test "log10 from linear normal case" {
+    let r = try log10_from_linear(100.0, 0.0)
+    let .Ok(m) = r else { assert false }
+    assert m.value() == 2.0 && m.std_dev() == 0.0
+}
+
+test "log10 from linear error cases and check order" {
+    for v in [0.0f64, -1.0, std.f64.from_bits(0x7ff8000000000000), std.f64.from_bits(0x7ff0000000000000)] {
+        let r = try log10_from_linear(v, 1.0)
+        assert r == .Err(ricemath_pressure.Error.OutOfRange { argument: "value" })
+    }
+    for s in [-1.0f64, std.f64.from_bits(0x7ff8000000000000), std.f64.from_bits(0x7ff0000000000000)] {
+        let r = try log10_from_linear(1.0, s)
+        assert r == .Err(ricemath_pressure.Error.OutOfRange { argument: "std_dev" })
+    }
+    let r = try log10_from_linear(-1.0, -1.0)
+    assert r == .Err(ricemath_pressure.Error.OutOfRange { argument: "value" })
+}

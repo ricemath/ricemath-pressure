@@ -1,0 +1,9 @@
+// Public entry points to the private kernels of libm 0.2.16 (see math_exp10.blood and math_log10.blood).
+// The bridge lives in the kernel namespace, where the private functions are visible.
+namespace ricemath_pressure.math_kernels
+
+/// exp10 as in the Rust crate `libm`, for the uncertain module.
+pub fn uncertain_exp10(x: f64) -> f64 { math_exp10(x) }
+
+/// log10 as in the Rust crate `libm`, for the uncertain module.
+pub fn uncertain_log10(x: f64) -> f64 { math_log10(x) }
