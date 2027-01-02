@@ -115,3 +115,110 @@ test "ellipsoidal_head_thickness Rust doc value, largest-stress branches and err
     assert (try ellipsoidal_head_thickness(1.0, 1.0, 1.0, 1.0, 1.5)) == .Err(oor("e"))
     assert (try ellipsoidal_head_thickness(1e308, 1e308, 1.0, 1.0, 1.0)) == .Err(nonfinite("p"))
 }
+
+test "ellipsoidal_head_pressure inverts the thickness and checks errors in order" {
+    let t = ellipsoidal_head_thickness(2e6, 0.5, 0.25, 138e6, 0.85) ?? 0.0
+    assert near(t, 2e6 * 0.5 / (138e6 * 0.85), 1e-12)
+    let p = ellipsoidal_head_pressure(t, 0.5, 0.25, 138e6, 0.85) ?? 0.0
+    assert near(p, 2e6, 1e-3)
+    assert (ellipsoidal_head_pressure(0.0, 0.5, 0.25, 138e6, 0.85) ?? 1.0) == 0.0
+    assert (try ellipsoidal_head_pressure(-1.0, 1.0, 1.0, 1.0, 1.0)) == .Err(oor("t"))
+    assert (try ellipsoidal_head_pressure(1.0, 0.0, 1.0, 1.0, 1.0)) == .Err(oor("a"))
+    assert (try ellipsoidal_head_pressure(1.0, 1.0, 0.0, 1.0, 1.0)) == .Err(oor("b"))
+    assert (try ellipsoidal_head_pressure(1.0, 1.0, 1.0, 0.0, 1.0)) == .Err(oor("s"))
+    assert (try ellipsoidal_head_pressure(1.0, 1.0, 1.0, 1.0, 1.5)) == .Err(oor("e"))
+    assert (try ellipsoidal_head_pressure(nan(), 1.0, 1.0, 1.0, 1.0)) == .Err(oor("t"))
+}
+
+test "conical_shell_stresses normal case, cylinder limit and errors" {
+    let s = conical_shell_stresses(2e6, 0.5, 0.01, 0.0) ?? ConicalShellStresses { hoop: 0.0, meridian: 0.0 }
+    assert near(s.hoop, 1e8, 1e-3)
+    assert near(s.meridian, 5e7, 1e-3)
+    let c = conical_shell_stresses(2e6, 0.5, 0.01, 0.5) ?? ConicalShellStresses { hoop: 0.0, meridian: 0.0 }
+    assert c.hoop > 1e8
+    assert (try conical_shell_stresses(-1.0, 1.0, 1.0, 0.0)) == .Err(oor("p"))
+    assert (try conical_shell_stresses(1.0, 0.0, 1.0, 0.0)) == .Err(oor("r"))
+    assert (try conical_shell_stresses(1.0, 1.0, 0.0, 0.0)) == .Err(oor("t"))
+    assert (try conical_shell_stresses(1.0, 1.0, 1.0, -0.1)) == .Err(oor("alpha"))
+    assert (try conical_shell_stresses(1.0, 1.0, 1.0, std.f64.PI / 2.0)) == .Err(oor("alpha"))
+    assert (try conical_shell_stresses(1.0, 1.0, 1.0, nan())) == .Err(oor("alpha"))
+}
+
+test "conical_shell_thickness normal case and errors in order" {
+    let t = conical_shell_thickness(2e6, 0.5, 138e6, 0.85, 0.0) ?? 0.0
+    assert near(t, 2e6 * 0.5 / (138e6 * 0.85), 1e-15)
+    assert (try conical_shell_thickness(-1.0, 1.0, 1.0, 1.0, 0.0)) == .Err(oor("p"))
+    assert (try conical_shell_thickness(1.0, 0.0, 1.0, 1.0, 0.0)) == .Err(oor("r"))
+    assert (try conical_shell_thickness(1.0, 1.0, 0.0, 1.0, 0.0)) == .Err(oor("s"))
+    assert (try conical_shell_thickness(1.0, 1.0, 1.0, 0.0, 0.0)) == .Err(oor("e"))
+    assert (try conical_shell_thickness(1.0, 1.0, 1.0, 1.0, 2.0)) == .Err(oor("alpha"))
+}
+
+test "conical_shell_pressure normal case and errors in order" {
+    let p = conical_shell_pressure(0.01, 0.5, 138e6, 0.85, 0.0) ?? 0.0
+    assert near(p, 138e6 * 0.85 * 0.02, 1e-6)
+    assert (conical_shell_pressure(0.0, 0.5, 138e6, 0.85, 0.3) ?? 1.0) == 0.0
+    assert (try conical_shell_pressure(-1.0, 1.0, 1.0, 1.0, 0.0)) == .Err(oor("t"))
+    assert (try conical_shell_pressure(1.0, 0.0, 1.0, 1.0, 0.0)) == .Err(oor("r"))
+    assert (try conical_shell_pressure(1.0, 1.0, 0.0, 1.0, 0.0)) == .Err(oor("s"))
+    assert (try conical_shell_pressure(1.0, 1.0, 1.0, 1.5, 0.0)) == .Err(oor("e"))
+    assert (try conical_shell_pressure(1.0, 1.0, 1.0, 1.0, -1.0)) == .Err(oor("alpha"))
+}
+
+test "flat_circular_cover_thickness both edges and errors" {
+    let t = flat_circular_cover_thickness(1e6, 0.3, 100e6, 1.0, 0.3, .Clamped) ?? 0.0
+    assert near(t, 0.3 * (0.75e6 / 100e6).sqrt(), 1e-12)
+    let f = flat_circular_cover_thickness(1e6, 0.3, 100e6, 1.0, 0.3, .FreeTurning) ?? 0.0
+    assert f > 0.0 && f != t
+    assert (try flat_circular_cover_thickness(0.0, 1.0, 1.0, 1.0, 0.3, .Clamped)) == .Err(oor("p"))
+    assert (try flat_circular_cover_thickness(1.0, 0.0, 1.0, 1.0, 0.3, .Clamped)) == .Err(oor("a"))
+    assert (try flat_circular_cover_thickness(1.0, 1.0, 0.0, 1.0, 0.3, .Clamped)) == .Err(oor("s"))
+    assert (try flat_circular_cover_thickness(1.0, 1.0, 1.0, 0.0, 0.3, .Clamped)) == .Err(oor("e"))
+    assert (try flat_circular_cover_thickness(1.0, 1.0, 1.0, 1.0, 0.6, .Clamped)) == .Err(oor("nu"))
+    assert (try flat_circular_cover_thickness(1.0, 1.0, 1.0, 1.0, -1.1, .FreeTurning)) == .Err(oor("nu"))
+}
+
+test "flat_circular_cover_pressure both edges and errors" {
+    let p = flat_circular_cover_pressure(0.03, 0.3, 100e6, 1.0, 0.3, .FreeTurning) ?? 0.0
+    assert p > 0.0
+    let c = flat_circular_cover_pressure(0.03, 0.3, 100e6, 1.0, 0.3, .Clamped) ?? 0.0
+    assert near(c, 100e6 * 0.03 * 0.03 / (0.75 * 0.3 * 0.3), 1e-6)
+    assert (flat_circular_cover_pressure(0.0, 0.3, 100e6, 1.0, 0.3, .Clamped) ?? 1.0) == 0.0
+    assert (try flat_circular_cover_pressure(-1.0, 1.0, 1.0, 1.0, 0.3, .Clamped)) == .Err(oor("t"))
+    assert (try flat_circular_cover_pressure(1.0, 0.0, 1.0, 1.0, 0.3, .Clamped)) == .Err(oor("a"))
+    assert (try flat_circular_cover_pressure(1.0, 1.0, 1.0, 1.0, nan(), .Clamped)) == .Err(oor("nu"))
+}
+
+test "opening_area_balance normal case, spare areas and errors" {
+    let z = OpeningBalance { removed: 0.0, shell: 0.0, nozzle: 0.0, extra: 0.0, spare: 0.0, difference: 0.0 }
+    let b = opening_area_balance(0.1, 0.01, 0.02, 0.2, 0.01, 0.002, 0.03, 0.0) ?? z
+    assert near(b.removed, 1e-3, 1e-15)
+    assert b.difference > 0.0
+    // A thickness below the needed one counts as 0 spare area.
+    let n = opening_area_balance(0.1, 0.02, 0.01, 0.2, 0.001, 0.002, 0.03, 0.0005) ?? z
+    assert n.shell == 0.0 && n.nozzle == 0.0 && n.extra == 0.0005
+    assert (try opening_area_balance(0.0, 0.01, 0.02, 0.2, 0.01, 0.002, 0.03, 0.0)) == .Err(oor("d"))
+    assert (try opening_area_balance(0.1, -1.0, 0.02, 0.2, 0.01, 0.002, 0.03, 0.0)) == .Err(oor("t_r"))
+    assert (try opening_area_balance(0.1, 0.01, 0.0, 0.2, 0.01, 0.002, 0.03, 0.0)) == .Err(oor("t"))
+    assert (try opening_area_balance(0.1, 0.01, 0.02, 0.1, 0.01, 0.002, 0.03, 0.0)) == .Err(oor("width"))
+    assert (try opening_area_balance(0.1, 0.01, 0.02, std.f64.INFINITY, 0.01, 0.002, 0.03, 0.0)) == .Err(oor("width"))
+    assert (try opening_area_balance(0.1, 0.01, 0.02, 0.2, -1.0, 0.002, 0.03, 0.0)) == .Err(oor("t_n"))
+    assert (try opening_area_balance(0.1, 0.01, 0.02, 0.2, 0.01, -1.0, 0.03, 0.0)) == .Err(oor("t_rn"))
+    assert (try opening_area_balance(0.1, 0.01, 0.02, 0.2, 0.01, 0.002, -1.0, 0.0)) == .Err(oor("height"))
+    assert (try opening_area_balance(0.1, 0.01, 0.02, 0.2, 0.01, 0.002, 0.03, -1.0)) == .Err(oor("extra"))
+}
+
+test "flange_bolt_loads normal case, governing load and errors" {
+    let z = FlangeBoltLoads { operating: 0.0, seating: 0.0, governing: 0.0, bolt_area: 0.0 }
+    let l = flange_bolt_loads(0.5, 0.01, 2e6, 20e6, 40e6, 150e6) ?? z
+    assert l.governing >= l.operating && l.governing >= l.seating
+    assert near(l.bolt_area, l.governing / 150e6, 1e-18)
+    let s = flange_bolt_loads(0.5, 0.01, 0.0, 0.0, 40e6, 150e6) ?? z
+    assert s.governing == s.seating
+    assert (try flange_bolt_loads(0.0, 0.01, 2e6, 20e6, 40e6, 150e6)) == .Err(oor("g"))
+    assert (try flange_bolt_loads(0.5, 0.0, 2e6, 20e6, 40e6, 150e6)) == .Err(oor("b"))
+    assert (try flange_bolt_loads(0.5, 0.01, -1.0, 20e6, 40e6, 150e6)) == .Err(oor("p"))
+    assert (try flange_bolt_loads(0.5, 0.01, 2e6, -1.0, 40e6, 150e6)) == .Err(oor("gasket_stress_operation"))
+    assert (try flange_bolt_loads(0.5, 0.01, 2e6, 20e6, -1.0, 150e6)) == .Err(oor("gasket_stress_seating"))
+    assert (try flange_bolt_loads(0.5, 0.01, 2e6, 20e6, 40e6, 0.0)) == .Err(oor("bolt_stress"))
+}
