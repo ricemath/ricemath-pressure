@@ -73,7 +73,6 @@ test "apply_yaml leaves the settings unchanged on failure" {
 }
 
 test "apply_yaml reads a key of 96 bytes and refuses a longer one" {
-    let key = "constants.speed_of_light"
     let long = ""
     for _ in 0..97 { long.push("a") }
     assert yaml_err("pressure:\n  ${long}: 1\n").kind == .UnknownKey

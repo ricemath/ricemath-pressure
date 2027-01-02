@@ -719,7 +719,7 @@ priv fn apply_text(mut settings: ricemath_pressure.settings.Settings, text: str,
             .Some(item) => item,
             .None => { break },
         }
-        classify(item.clone())?
+        classify(item)?
         if check_duplicates {
             let earlier = Reader.new(text, yaml)
             for _ in 0..count {
