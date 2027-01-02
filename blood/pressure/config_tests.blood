@@ -1,0 +1,157 @@
+namespace ricemath_pressure.config
+
+priv fn err(kind: ConfigErrorKind, line: u64, start: u64, end: u64) -> ConfigError {
+    ConfigError { kind, line, start, end }
+}
+
+priv fn c() -> ricemath_pressure.settings.Settings { ricemath_pressure.settings.Settings.new() }
+
+priv fn yaml(text: str) -> Result<u64, ConfigError> {
+    let s = c()
+    try apply_yaml(mut s, text)
+}
+
+priv fn yaml_err(text: str) -> ConfigError {
+    let s = c()
+    match try apply_yaml(mut s, text) {
+        .Ok(_) => err(.BadSyntax, 999, 0, 0),
+        .Err(e) => e,
+    }
+}
+
+priv fn env_err(text: str) -> ConfigError {
+    let s = c()
+    match try apply_env_text(mut s, text) {
+        .Ok(_) => err(.BadSyntax, 999, 0, 0),
+        .Err(e) => e,
+    }
+}
+
+test "apply_yaml normal case, Rust doc value" {
+    let s = c()
+    assert (try apply_yaml(mut s, "pressure:\n  constants.speed_of_light: 3e8\n")) == .Ok(1)
+    assert s.constants.speed_of_light.value == 3e8
+    assert s.constants.speed_of_light.std_dev == 0.0
+}
+
+test "apply_yaml nested blocks, sd, comments, fractions, quotes and sets" {
+    let s = c()
+    let text = "---\nother:\n  x: 1\npressure: # c\n  constants:\n    speed_of_light: 1/4 # q\n    planck_constant_sd: 2e-40\n    set: \"codata2022\"\n  constants.boltzmann_constant: 5\n"
+    assert (try apply_yaml(mut s, text)) == .Ok(4)
+    assert s.constants.speed_of_light.value == 0.25
+    assert s.constants.planck_constant.std_dev == 2e-40
+    assert s.constants.boltzmann_constant.value == 5.0
+    assert s.constants.key == "codata2022"
+    let t = c()
+    assert (try apply_yaml(mut t, "")) == .Ok(0)
+    assert (try apply_yaml(mut t, "other: 1\n")) == .Ok(0)
+    assert t == c()
+}
+
+test "apply_yaml errors with Rust positions" {
+    assert yaml_err("pressure:\n  constants.gravity: 1\n") == err(.UnknownKey, 2, 12, 29)
+    assert yaml_err("pressure:\n  constants.speed_of_light: abc\n") == err(.BadNumber, 2, 38, 41)
+    assert yaml_err("pressure:\n  constants.speed_of_light: 1/0\n") == err(.BadNumber, 2, 38, 41)
+    assert yaml_err("pressure:\n  constants.speed_of_light: -1\n") == err(.OutOfRange, 2, 38, 40)
+    assert yaml_err("pressure:\n  constants.speed_of_light_sd: -1\n") == err(.NegativeStdDev, 2, 41, 43)
+    assert yaml_err("pressure:\n  constants: other\n") == err(.UnknownSet, 2, 23, 28)
+    assert yaml_err("pressure:\n  constants.speed_of_light 1\n") == err(.BadSyntax, 2, 12, 38)
+    assert yaml_err("pressure:\n  a:\n    b:\n      c: 1\n") == err(.TooDeep, 4, 28, 32)
+    assert yaml_err("pressure:\n  constants.speed_of_light: 1\n  constants.speed_of_light: 2\n") == err(.DuplicateKey, 3, 42, 66)
+    assert yaml_err("pressure:\n  constants.speed_of_light: 1\npressure:\n") == err(.DuplicateSection, 3, 40, 48)
+    assert yaml_err("pressure:\n  - a\n") == err(.NotSupported, 2, 12, 15)
+    assert yaml_err("pressure: {a: 1}\n") == err(.NotSupported, 1, 0, 16)
+    assert yaml_err("pressure:\n  constants.speed_of_light: [1]\n") == err(.NotSupported, 2, 38, 41)
+    assert yaml_err("pressure:\n  constants:\n") == err(.BadSyntax, 2, 12, 21)
+    assert yaml_err("pressure:\n  constants.speed_of_light: 1 2\n") == err(.BadSyntax, 2, 38, 41)
+}
+
+test "apply_yaml leaves the settings unchanged on failure" {
+    let s = c()
+    assert (try apply_yaml(mut s, "pressure:\n  constants.speed_of_light: 3\n  constants.nope: 1\n")) is .Err(_)
+    assert s == c()
+}
+
+test "apply_yaml reads a key of 96 bytes and refuses a longer one" {
+    let long = ""
+    for _ in 0..97 { long.push("a") }
+    assert yaml_err("pressure:\n  ${long}: 1\n").kind == .UnknownKey
+}
+
+test "parse_number edge values of the Rust unit test" {
+    assert parse_number("-1/5") == .Some(-0.2)
+    assert parse_number("+1/5") == .Some(0.2)
+    assert parse_number("1/ 5") == .None
+    assert parse_number("/5") == .None
+    assert parse_number("1/") == .None
+    assert parse_number("99999999999999999999/1") == .None
+    assert parse_number("3e8") == .Some(3e8)
+    assert parse_number("abc") == .None
+    assert parse_number("inf") == .None
+    assert parse_number("nan") == .None
+}
+
+test "apply_env_text normal case, Rust doc value" {
+    let s = c()
+    assert (try apply_env_text(mut s, "RICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT=3e8\nPATH=/bin\n")) == .Ok(1)
+    assert s.constants.speed_of_light.value == 3e8
+}
+
+test "apply_env_text forms: export, quotes, comments and sd" {
+    let s = c()
+    let text = "# c\n\nexport RICEMATH_PRESSURE_CONSTANTS__PLANCK_CONSTANT = '2'\nRICEMATH_PRESSURE_CONSTANTS__PLANCK_CONSTANT_SD=\"1e-3\"\nRICEMATH_PRESSURE_CONSTANTS=codata2022\n"
+    assert (try apply_env_text(mut s, text)) == .Ok(3)
+    assert s.constants.planck_constant.value == 2.0
+    assert s.constants.planck_constant.std_dev == 1e-3
+    let t = c()
+    assert (try apply_env_text(mut t, "")) == .Ok(0)
+    assert (try apply_env_text(mut t, "HOME=/root\n")) == .Ok(0)
+    assert t == c()
+}
+
+test "apply_env_text errors" {
+    assert env_err("RICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT\n") == err(.BadSyntax, 1, 0, 43)
+    assert env_err("RICEMATH_PRESSURE_=1\n") == err(.UnknownKey, 1, 0, 18)
+    assert env_err("RICEMATH_PRESSURE_A-B=1\n") == err(.UnknownKey, 1, 0, 21)
+    assert env_err("RICEMATH_PRESSURE_NOPE=1\n") == err(.UnknownKey, 1, 0, 22)
+    assert env_err("RICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT=x\n") == err(.BadNumber, 1, 44, 45)
+    assert env_err("RICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT=0\n") == err(.OutOfRange, 1, 44, 45)
+    assert env_err("RICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT_SD=-1\n") == err(.NegativeStdDev, 1, 47, 49)
+    assert env_err("RICEMATH_PRESSURE_CONSTANTS=other\n") == err(.UnknownSet, 1, 28, 33)
+    assert env_err("RICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT=\"1\n") == err(.BadSyntax, 1, 44, 46)
+    assert env_err("RICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT=\n") == err(.BadNumber, 1, 44, 44)
+}
+
+test "apply_env_text keeps duplicates and applies the last" {
+    let s = c()
+    assert (try apply_env_text(mut s, "RICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT=1\nRICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT=2\n")) == .Ok(2)
+    assert s.constants.speed_of_light.value == 2.0
+}
+
+test "apply_env_var normal case and foreign name, Rust doc values" {
+    let s = c()
+    assert (try apply_env_var(mut s, "RICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT", "3e8")) == .Ok(true)
+    assert s.constants.speed_of_light.value == 3e8
+    assert (try apply_env_var(mut s, "HOME", "/root")) == .Ok(false)
+}
+
+test "apply_env_var errors at line 0" {
+    let s = c()
+    assert (try apply_env_var(mut s, "RICEMATH_PRESSURE_", "1")) == .Err(err(.UnknownKey, 0, 0, 18))
+    assert (try apply_env_var(mut s, "RICEMATH_PRESSURE_NOPE", "1")) == .Err(err(.UnknownKey, 0, 0, 22))
+    assert (try apply_env_var(mut s, "RICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT", "x")) == .Err(err(.BadNumber, 0, 0, 1))
+    assert (try apply_env_var(mut s, "RICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT", "-2")) == .Err(err(.OutOfRange, 0, 0, 2))
+    assert (try apply_env_var(mut s, "RICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT_SD", "-2")) == .Err(err(.NegativeStdDev, 0, 0, 2))
+    assert (try apply_env_var(mut s, "RICEMATH_PRESSURE_CONSTANTS", "other")) == .Err(err(.UnknownSet, 0, 0, 5))
+    assert s == c()
+    assert (try apply_env_var(mut s, "RICEMATH_PRESSURE_CONSTANTS__STEFAN_BOLTZMANN_CONSTANT_SD", "1e-9")) == .Ok(true)
+    assert s.constants.stefan_boltzmann_constant.std_dev == 1e-9
+    assert (try apply_env_var(mut s, "RICEMATH_PRESSURE_CONSTANTS", "codata2022")) == .Ok(true)
+    assert s == c()
+}
+
+test "ConfigError messages are the Rust Display texts" {
+    assert err(.UnknownKey, 2, 12, 29).message() == "line 2: unknown key"
+    assert ConfigErrorKind.BadNumber.message() == "not a finite number"
+    assert ConfigErrorKind.NotSupported.message() == "correct YAML outside the supported subset"
+}

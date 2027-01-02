@@ -1,0 +1,97 @@
+namespace check
+
+// Input identities only; the same cases as examples/blood_functions/config.rs. A newline in a text is the
+// two characters backslash and n. The results come only from the Rust table.
+priv fn config_keys() -> Vec<str> {
+    let keys: Vec<str> = []
+    keys.push("apply_yaml\t0\tpressure:\\n  constants.speed_of_light: 3e8\\n")
+    keys.push("apply_yaml\t1\tpressure:\\n  constants:\\n    speed_of_light: 1/4 # q\\n    planck_constant_sd: 2e-40\\n    set: \"codata2022\"\\n")
+    keys.push("apply_yaml\t2\t---\\nother:\\n  x: 1\\npressure: # c\\n  constants.boltzmann_constant: 5\\n")
+    keys.push("apply_yaml\t3\t")
+    keys.push("apply_yaml\t4\tpressure:\\n  constants.gravity: 1\\n")
+    keys.push("apply_yaml\t5\tpressure:\\n  constants.speed_of_light: abc\\n")
+    keys.push("apply_yaml\t6\tpressure:\\n  constants.speed_of_light: -1\\n")
+    keys.push("apply_yaml\t7\tpressure:\\n  constants.speed_of_light_sd: -1\\n")
+    keys.push("apply_yaml\t8\tpressure:\\n  constants: other\\n")
+    keys.push("apply_yaml\t9\tpressure:\\n  constants.speed_of_light 1\\n")
+    keys.push("apply_yaml\t10\tpressure:\\n  a:\\n    b:\\n      c: 1\\n")
+    keys.push("apply_yaml\t11\tpressure:\\n  constants.speed_of_light: 1\\n  constants.speed_of_light: 2\\n")
+    keys.push("apply_yaml\t12\tpressure:\\n  constants.speed_of_light: 1\\npressure:\\n")
+    keys.push("apply_yaml\t13\tpressure:\\n  - a\\n")
+    keys.push("apply_yaml\t14\tpressure: {a: 1}\\n")
+    keys.push("apply_yaml\t15\tpressure:\\n  constants:\\n")
+    keys.push("apply_yaml\t16\tpressure:\\n  constants.speed_of_light: 1 2\\n")
+    keys.push("apply_yaml\t17\tpressure:\\n  constants.speed_of_light: 1_0\\n")
+    keys.push("apply_yaml\t18\tpressure:\\n  constants.speed_of_light: .5\\n")
+    keys.push("apply_yaml\t19\tpressure:\\n  constants.speed_of_light: 1e400\\n")
+    keys.push("apply_yaml\t20\tpressure:\\n  constants.speed_of_light: +.5e1\\n")
+    keys.push("apply_yaml\t21\tpressure:\\n  constants.speed_of_light: 1e\\n")
+    keys.push("apply_env_text\t0\tRICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT=3e8\\nPATH=/bin\\n")
+    keys.push("apply_env_text\t1\t# c\\n\\nexport RICEMATH_PRESSURE_CONSTANTS__PLANCK_CONSTANT = '2'\\nRICEMATH_PRESSURE_CONSTANTS__PLANCK_CONSTANT_SD=\"1e-3\"\\nRICEMATH_PRESSURE_CONSTANTS=codata2022\\n")
+    keys.push("apply_env_text\t2\t")
+    keys.push("apply_env_text\t3\tHOME=/root\\n")
+    keys.push("apply_env_text\t4\tRICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT\\n")
+    keys.push("apply_env_text\t5\tRICEMATH_PRESSURE_=1\\n")
+    keys.push("apply_env_text\t6\tRICEMATH_PRESSURE_A-B=1\\n")
+    keys.push("apply_env_text\t7\tRICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT=x\\n")
+    keys.push("apply_env_text\t8\tRICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT=0\\n")
+    keys.push("apply_env_text\t9\tRICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT_SD=-1\\n")
+    keys.push("apply_env_text\t10\tRICEMATH_PRESSURE_CONSTANTS=other\\n")
+    keys.push("apply_env_text\t11\tRICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT=\"1\\n")
+    keys.push("apply_env_text\t12\tRICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT=\\n")
+    keys.push("apply_env_var\t0\tRICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT\t3e8")
+    keys.push("apply_env_var\t1\tHOME\t/root")
+    keys.push("apply_env_var\t2\tRICEMATH_PRESSURE_\t1")
+    keys.push("apply_env_var\t3\tRICEMATH_PRESSURE_NOPE\t1")
+    keys.push("apply_env_var\t4\tRICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT\tx")
+    keys.push("apply_env_var\t5\tRICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT\t-2")
+    keys.push("apply_env_var\t6\tRICEMATH_PRESSURE_CONSTANTS__SPEED_OF_LIGHT_SD\t-2")
+    keys.push("apply_env_var\t7\tRICEMATH_PRESSURE_CONSTANTS\tother")
+    keys.push("apply_env_var\t8\tRICEMATH_PRESSURE_CONSTANTS__STEFAN_BOLTZMANN_CONSTANT_SD\t1e-9")
+    keys.push("apply_env_var\t9\tRICEMATH_PRESSURE_CONSTANTS\tcodata2022")
+    keys
+}
+priv fn config_text(s: str) -> str { s.replace("\\n", "\n") }
+
+priv fn config_state(s: ricemath_pressure.settings.Settings) -> str {
+    let c = s.constants
+    let parts: Vec<str> = []
+    for m in [c.gravitational_constant.clone(), c.speed_of_light.clone(), c.planck_constant.clone(),
+        c.boltzmann_constant.clone(), c.elementary_charge.clone(), c.stefan_boltzmann_constant.clone()] {
+        parts.push(hex(m.value.to_bits()))
+        parts.push(hex(m.std_dev.to_bits()))
+    }
+    std.text.join(parts, ",")
+}
+
+priv fn config_failed(e: ricemath_pressure.config.ConfigError) -> str {
+    "Err:${e.kind.name()}:${e.line}:${e.start}:${e.end}"
+}
+
+priv fn replay_config(c: Vec<str>) -> str fails { ReplayError } {
+    let s = ricemath_pressure.settings.Settings.new()
+    match c[0] {
+        "apply_yaml" => {
+            if c.len() != 4 { fail .Invalid }
+            match try ricemath_pressure.config.apply_yaml(mut s, config_text(c[2])) {
+                .Ok(n) => "Ok:$n:${config_state(s)}",
+                .Err(e) => config_failed(e),
+            }
+        },
+        "apply_env_text" => {
+            if c.len() != 4 { fail .Invalid }
+            match try ricemath_pressure.config.apply_env_text(mut s, config_text(c[2])) {
+                .Ok(n) => "Ok:$n:${config_state(s)}",
+                .Err(e) => config_failed(e),
+            }
+        },
+        "apply_env_var" => {
+            if c.len() != 5 { fail .Invalid }
+            match try ricemath_pressure.config.apply_env_var(mut s, config_text(c[2]), config_text(c[3])) {
+                .Ok(b) => "Ok:$b:${config_state(s)}",
+                .Err(e) => config_failed(e),
+            }
+        },
+        _ => { fail .Invalid },
+    }
+}
