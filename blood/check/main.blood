@@ -97,6 +97,7 @@ priv fn replay(c: Vec<str>) -> str fails { ReplayError } {
         },
         "pipe_pressure_thickness" | "pipe_pressure_thickness_simple" | "pipe_pressure_from_thickness" | "pipe_thickness_with_allowances" | "pipe_order_thickness" | "pipe_bending_stress" | "pipe_torsion_stress" | "pipe_displacement_stress" | "pipe_sustained_stress" | "pipe_sustained_check" | "saddle_bending_moments" | "saddle_longitudinal_stress" | "saddle_shear_stress" => replay_piping(c)?,
         "cylinder_thickness_hoop" | "cylinder_pressure_hoop" | "cylinder_thickness_axial" | "cylinder_pressure_axial" | "sphere_thickness" | "sphere_pressure" | "ellipsoidal_head_stresses" | "ellipsoidal_head_thickness" | "ellipsoidal_head_pressure" | "conical_shell_stresses" | "conical_shell_thickness" | "conical_shell_pressure" | "flat_circular_cover_thickness" | "flat_circular_cover_pressure" | "opening_area_balance" | "flange_bolt_loads" => replay_thickness(c)?,
+        "apply_yaml" | "apply_env_text" | "apply_env_var" => replay_config(c)?,
         "Measured_new" | "Measured_exact" | "Measured_value" | "Measured_std_dev" | "linear_from_log10" | "log10_from_linear" => replay_uncertain(c)?,
         "cbrt" | "cos" | "sin" | "tan" | "exp2" | "pow" | "exp10" | "log" | "log10" | "k_cos" | "k_sin" | "k_tan" | "rem_pio2" | "rem_pio2_large" => replay_math(c)?,
         _ => replay_batch(c)?,
@@ -112,6 +113,7 @@ priv fn compare(text: str) -> u64 fails { ReplayError } {
     for key in piping_keys() { expected.insert(key.clone()) }
     for key in thickness_keys() { expected.insert(key.clone()) }
     for key in uncertain_keys() { expected.insert(key.clone()) }
+    for key in config_keys() { expected.insert(key.clone()) }
     for key in kernel_keys() { expected.insert(key.clone()) }
     let seen = Set.new<str>()
     for line in text.lines() {
