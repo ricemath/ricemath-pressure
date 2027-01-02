@@ -59,7 +59,7 @@ priv fn dual_div(a: Dual, o: Dual) -> Dual {
 }
 
 // One dual output with one output value; NotFinite when the value or a slope is not finite.
-priv fn ev1(x: Dual, argument: str) -> Dual fails { ricemath_pressure.Error } {
+priv fn ev1(move x: Dual, argument: str) -> Dual fails { ricemath_pressure.Error } {
     if !x.v.is_finite() { fail .NotFinite { argument: argument.clone() } }
     for g in x.d {
         if !g.is_finite() { fail .NotFinite { argument: argument.clone() } }
