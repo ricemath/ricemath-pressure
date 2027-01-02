@@ -16,3 +16,8 @@ Plan:
 - Updated tools/check_pages.py and tools/gen_pages.py, ran gen_pages.py to update Languages line across all 22 user pages, added CHANGELOG.d/blood-user-page.md, and added example + coverage checks to blood/policy.mjs, blood/contracts.mjs, blood/gate.test.mjs, and tools/gate.d/65-blood.sh.
 - Next: commit checkpoint and run all Blood step commands, cargo test, gen_*.py --check, page/coverage/lint checks.
 - 2027-01-02T07:33:58Z launcher: no commit for 63 s; 336 s elapsed. Files changed so far: CHANGELOG.d/blood-user-page.md, README.md, ada/README.md, blood/README.md, blood/contracts.mjs, blood/example/main.blood, blood/example/package.blood, blood/gate.test.mjs, blood/policy.mjs, blood/workspace.blood, cobol/README.md, csharp/README.md.
+
+- Fixed hardcoded Languages line in tools/gen_fortran.py and re-ran gen_fortran.py + gen_fortran.py --check + gen_pages.py --check + ruff.
+- Ran full Blood gate step (all 16 Node tests, blood check, 131/131 blood test, blood lint, 43,245-line replay, 5/5 replay.mjs, coverage check for 172 Rust public functions, example build + output match): all passed.
+- Ran cargo test --workspace --offline --locked -j 2 --no-fail-fast: all unit, integration, and doc tests passed.
+- Finalizing commit and diff check.
