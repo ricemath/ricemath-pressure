@@ -1,0 +1,780 @@
+namespace ricemath_pressure.settings
+
+// The part of src/settings.rs that the first three public functions of src/config.rs need: the
+// constants set, `Settings`, its default, and the numeric and set tables. The remaining functions
+// of src/settings.rs belong to the module `settings` and are not ported here.
+
+/// The physical constants, in SI units. Each is finite and above 0.
+@derive(Eq, Show)
+pub struct Constants {
+    gravitational_constant: ricemath_pressure.uncertain.Measured,
+    speed_of_light: ricemath_pressure.uncertain.Measured,
+    planck_constant: ricemath_pressure.uncertain.Measured,
+    boltzmann_constant: ricemath_pressure.uncertain.Measured,
+    elementary_charge: ricemath_pressure.uncertain.Measured,
+    stefan_boltzmann_constant: ricemath_pressure.uncertain.Measured,
+    key: str,
+    citation: str,
+}
+
+/// All settings of the library.
+@derive(Eq, Show)
+pub struct Settings {
+    constants: Constants,
+}
+
+priv fn measured_exact(v: f64) -> ricemath_pressure.uncertain.Measured {
+    ricemath_pressure.uncertain.Measured.exact(v)
+}
+
+priv fn measured_parts(v: f64, sd: f64) -> ricemath_pressure.uncertain.Measured {
+    ricemath_pressure.uncertain.Measured.new(v, sd) ?? ricemath_pressure.uncertain.Measured.exact(v)
+}
+
+/// The CODATA 2022 recommended values (Table XXXII of the adjustment paper).
+pub fn Constants.codata2022() -> Constants {
+    Constants {
+        gravitational_constant: measured_parts(6.67430e-11, 0.00015e-11),
+        speed_of_light: measured_exact(299_792_458.0),
+        planck_constant: measured_exact(6.626_070_15e-34),
+        boltzmann_constant: measured_exact(1.380_649e-23),
+        elementary_charge: measured_exact(1.602_176_634e-19),
+        stefan_boltzmann_constant: measured_exact(5.670_374_419_184_429_4e-8),
+        key: "codata2022",
+        citation: "CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: direct",
+    }
+}
+
+/// Finds a named set.
+pub fn Constants.by_key(key: str) -> Option<Constants> {
+    if key == "codata2022" { .Some(Constants.codata2022()) } else { .None }
+}
+
+/// The default settings.
+pub fn Settings.new() -> Settings {
+    Settings { constants: Constants.codata2022() }
+}
+
+/// The number of numeric keys of the table.
+priv fn num_count() -> u64 { 6 }
+
+priv fn num_key(i: u64) -> str {
+    match i {
+        0 => "constants.gravitational_constant",
+        1 => "constants.speed_of_light",
+        2 => "constants.planck_constant",
+        3 => "constants.boltzmann_constant",
+        4 => "constants.elementary_charge",
+        _ => "constants.stefan_boltzmann_constant",
+    }
+}
+
+/// The index of a numeric key in the table.
+priv fn num_entry(key: str) -> Option<u64> {
+    for i in 0..num_count() {
+        if num_key(i) == key { return .Some(i) }
+    }
+    .None
+}
+
+priv fn num_get(s: Settings, i: u64) -> ricemath_pressure.uncertain.Measured {
+    match i {
+        0 => s.constants.gravitational_constant.clone(),
+        1 => s.constants.speed_of_light.clone(),
+        2 => s.constants.planck_constant.clone(),
+        3 => s.constants.boltzmann_constant.clone(),
+        4 => s.constants.elementary_charge.clone(),
+        _ => s.constants.stefan_boltzmann_constant.clone(),
+    }
+}
+
+priv fn num_put(s: mut Settings, i: u64, move m: ricemath_pressure.uncertain.Measured) {
+    match i {
+        0 => { s.constants.gravitational_constant = m },
+        1 => { s.constants.speed_of_light = m },
+        2 => { s.constants.planck_constant = m },
+        3 => { s.constants.boltzmann_constant = m },
+        4 => { s.constants.elementary_charge = m },
+        _ => { s.constants.stefan_boltzmann_constant = m },
+    }
+}
+
+/// The range of every numeric key: finite, above 0 (the bound is open) and at most infinity.
+priv fn num_in_range(v: f64) -> bool {
+    v.is_finite() && v <= std.f64.from_bits(0x7ff0000000000000) && v > 0.0
+}
+
+/// A set field of the table: selects a named set by key (false when the key is unknown).
+priv fn set_entry(key: str) -> bool { key == "constants" }
+
+priv fn set_select(s: mut Settings, name: str) -> bool {
+    match Constants.by_key(name) {
+        .Some(c) => {
+            s.constants = c
+            true
+        },
+        .None => false,
+    }
+}
+
+namespace ricemath_pressure.config
+
+// The first three public functions of src/config.rs in source order: Settings::apply_yaml,
+// Settings::apply_env_text and Settings::apply_env_var. They are methods of `Settings` in Rust; here
+// they are free functions with the settings as the first argument.
+// Not ported: apply_text is generic over a `Source` trait with two implementations; it is one
+// function with a `yaml` flag. Key is a `str` of at most 96 ASCII bytes.
+// The yaml and env readers take the text as ASCII: a byte range of a text with a multi-byte
+// character is not a supported input of the ported readers.
+// Not ported: Settings::from_yaml, Settings::yaml and Settings::fingerprint (the next child).
+
+/// The kind of a config error.
+@derive(Eq, Show)
+pub enum ConfigErrorKind {
+    UnknownKey,
+    UnknownSet,
+    BadNumber,
+    OutOfRange,
+    NegativeStdDev,
+    BadSyntax,
+    TooDeep,
+    DuplicateKey,
+    DuplicateSection,
+    NotSupported,
+}
+
+/// The Rust Display text of a kind.
+pub fn ConfigErrorKind.message(kind: ConfigErrorKind) -> str {
+    match kind {
+        .UnknownKey => "unknown key",
+        .UnknownSet => "unknown named set",
+        .BadNumber => "not a finite number",
+        .OutOfRange => "value outside its range",
+        .NegativeStdDev => "negative standard deviation",
+        .BadSyntax => "bad syntax",
+        .TooDeep => "block is deeper than two levels",
+        .DuplicateKey => "key occurs two times",
+        .DuplicateSection => "section occurs two times",
+        .NotSupported => "correct YAML outside the supported subset",
+    }
+}
+
+/// An error of the config text, with the line and the byte range of the wrong key or value.
+@derive(Eq, Show)
+pub struct ConfigError {
+    kind: ConfigErrorKind,
+    line: u64,
+    start: u64,
+    end: u64,
+}
+
+/// The Rust Display text of an error.
+pub fn ConfigError.message(e: ConfigError) -> str {
+    "line ${e.line}: ${e.kind.message()}"
+}
+
+/// The name of a kind, for the table.
+pub fn ConfigErrorKind.name(kind: ConfigErrorKind) -> str {
+    match kind {
+        .UnknownKey => "UnknownKey",
+        .UnknownSet => "UnknownSet",
+        .BadNumber => "BadNumber",
+        .OutOfRange => "OutOfRange",
+        .NegativeStdDev => "NegativeStdDev",
+        .BadSyntax => "BadSyntax",
+        .TooDeep => "TooDeep",
+        .DuplicateKey => "DuplicateKey",
+        .DuplicateSection => "DuplicateSection",
+        .NotSupported => "NotSupported",
+    }
+}
+
+/// The prefix of the names of environment variables.
+priv fn env_prefix() -> str { "RICEMATH_PRESSURE_" }
+/// The name of the section in a `.yml` file.
+priv fn section() -> str { "pressure" }
+/// The longest key (bytes).
+priv fn max_key() -> u64 { 96 }
+
+@derive(Eq, Show)
+priv struct Span {
+    start: u64,
+    end: u64,
+}
+
+/// One `key: value` of the text.
+@derive(Eq, Show)
+priv struct Item {
+    key: str,
+    value: str,
+    line: u64,
+    key_span: Span,
+    value_span: Span,
+}
+
+priv fn span(start: u64, end: u64) -> Span { Span { start, end } }
+
+priv fn fail_at(kind: ConfigErrorKind, line: u64, s: Span) -> ConfigError {
+    ConfigError { kind, line, start: s.start, end: s.end }
+}
+
+priv fn sub(text: str, a: u64, b: u64) -> str { text[a..b].clone() }
+
+// ---- byte helpers (ASCII)
+
+priv fn is_ws(c: u8) -> bool { c == 32 || (c >= 9 && c <= 13) }
+
+/// The first index in [a, b) whose byte is not a space; b when none.
+priv fn skip_space(text: str, a: u64, b: u64) -> u64 {
+    let i = a
+    while i < b && text.byte(i) == 32 { i = i + 1 }
+    i
+}
+
+/// The first index in [a, b) whose byte is not white space; b when none.
+priv fn skip_ws(text: str, a: u64, b: u64) -> u64 {
+    let i = a
+    while i < b && is_ws(text.byte(i)) { i = i + 1 }
+    i
+}
+
+/// The end of [a, b) without the white space at its end.
+priv fn trim_end(text: str, a: u64, b: u64) -> u64 {
+    let e = b
+    while e > a && is_ws(text.byte(e - 1)) { e = e - 1 }
+    e
+}
+
+priv fn find_byte(text: str, c: u8, a: u64, b: u64) -> Option<u64> {
+    let i = a
+    while i < b {
+        if text.byte(i) == c { return .Some(i) }
+        i = i + 1
+    }
+    .None
+}
+
+/// The first `:` in [a, b) that ends the range or is followed by a space.
+priv fn find_colon(text: str, a: u64, b: u64) -> Option<u64> {
+    let i = a
+    while i < b {
+        if text.byte(i) == 58 && (i + 1 == b || text.byte(i + 1) == 32) { return .Some(i) }
+        i = i + 1
+    }
+    .None
+}
+
+priv fn is_alnum(c: u8) -> bool {
+    (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122)
+}
+
+/// Letters, digits and `_ . + -`.
+priv fn is_word_byte(c: u8) -> bool {
+    is_alnum(c) || c == 95 || c == 46 || c == 43 || c == 45
+}
+
+/// The first byte of a key or value that this parser does not support.
+priv fn unsupported(c: u8) -> bool {
+    c == 34 || c == 39 || c == 38 || c == 42 || c == 33 || c == 63 || c == 123 || c == 91
+        || c == 124 || c == 62 || c == 37 || c == 64 || c == 96
+}
+
+/// Appends a byte to a key; false when the key is full or the byte is not ASCII.
+priv fn key_push_byte(key: mut str, c: u8) -> bool {
+    if key.len() == max_key() || c > 127 { return false }
+    key.push(std.text.from_utf8_slice([c]) ?? "")
+    true
+}
+
+/// Appends a text to a key; false when it does not fit or is not ASCII.
+priv fn key_push_str(key: mut str, s: str) -> bool {
+    for i in 0..s.len() {
+        if !key_push_byte(mut key, s.byte(i)) { return false }
+    }
+    true
+}
+
+// ---- the `.yml` form
+
+/// The state of the reader of the `.yml` form or of the `.env` form.
+priv struct Reader {
+    text: str,
+    yaml: bool,
+    pos: u64,
+    line: u64,
+    mode: u64,
+    seen_section: bool,
+    seen_content: bool,
+    l1: u64,
+    l2: u64,
+    has_parent: bool,
+    parent: str,
+    has_pending: bool,
+    p_line: u64,
+    p_start: u64,
+    p_end: u64,
+    p_level2: bool,
+}
+
+priv fn Reader.new(text: str, yaml: bool) -> Reader {
+    Reader {
+        text: text.clone(), yaml, pos: 0, line: 0, mode: 0, seen_section: false, seen_content: false,
+        l1: 0, l2: 0, has_parent: false, parent: "", has_pending: false, p_line: 0, p_start: 0,
+        p_end: 0, p_level2: false,
+    }
+}
+
+/// One `key: value` of a line: the key range, the value range and whether it opens a block.
+priv struct Kv {
+    kstart: u64,
+    kend: u64,
+    vstart: u64,
+    vend: u64,
+    block: bool,
+}
+
+/// The key and value rules of spec/settings.md 3.1 for the byte range [a, b) of one line.
+priv fn parse_kv(text: str, line: u64, a: u64, b: u64) -> Kv fails { ConfigError } {
+    let whole = span(a, b)
+    let colon = match find_colon(text, a, b) {
+        .Some(i) => i,
+        .None => { fail fail_at(.BadSyntax, line, whole) },
+    }
+    if colon == a { fail fail_at(.BadSyntax, line, whole) }
+    if unsupported(text.byte(a)) { fail fail_at(.NotSupported, line, whole) }
+    for i in a..colon {
+        if !is_word_byte(text.byte(i)) { fail fail_at(.BadSyntax, line, span(a, colon)) }
+    }
+    let vs = skip_space(text, colon + 1, b)
+    if vs == b || text.byte(vs) == 35 {
+        return Kv { kstart: a, kend: colon, vstart: vs, vend: vs, block: true }
+    }
+    let first = text.byte(vs)
+    if first == 34 || first == 39 {
+        let close = match find_byte(text, first, vs + 1, b) {
+            .Some(i) => i,
+            .None => { fail fail_at(.BadSyntax, line, span(vs, b)) },
+        }
+        let tail = skip_space(text, close + 1, b)
+        if !(tail == b || (tail > close + 1 && text.byte(tail) == 35)) {
+            fail fail_at(.BadSyntax, line, span(vs, b))
+        }
+        return Kv { kstart: a, kend: colon, vstart: vs + 1, vend: close, block: false }
+    }
+    if unsupported(first) { fail fail_at(.NotSupported, line, span(vs, b)) }
+    let end = b
+    let i = vs
+    while i + 1 < b {
+        if text.byte(i) == 32 && text.byte(i + 1) == 35 {
+            end = i
+            break
+        }
+        i = i + 1
+    }
+    let vend = trim_end(text, vs, end)
+    // A `/` marks a fraction (`spec/exact.md` section 4); the number reader refuses a bad one.
+    let fraction = find_byte(text, 47, vs, vend) is .Some(_)
+    for j in vs..vend {
+        let c = text.byte(j)
+        if !(is_word_byte(c) || c == 47 || (fraction && c == 32)) {
+            fail fail_at(.BadSyntax, line, span(vs, vend))
+        }
+    }
+    Kv { kstart: a, kend: colon, vstart: vs, vend, block: false }
+}
+
+priv fn kv_item(r: Reader, key: str, kv: Kv) -> Item {
+    Item {
+        key, value: sub(r.text, kv.vstart, kv.vend), line: r.line,
+        key_span: span(kv.kstart, kv.kend), value_span: span(kv.vstart, kv.vend),
+    }
+}
+
+/// The next `key: value` of the `.yml` form; `.None` at the end of the text.
+priv fn yaml_next(r: mut Reader) -> Option<Item> fails { ConfigError } {
+    while true {
+        if r.pos >= r.text.len() {
+            if r.has_pending {
+                r.has_pending = false
+                fail fail_at(.BadSyntax, r.p_line, span(r.p_start, r.p_end))
+            }
+            return .None
+        }
+        let base = r.pos
+        let total = r.text.len()
+        let rawend = match find_byte(r.text, 10, base, total) {
+            .Some(i) => { r.pos = i + 1
+                i },
+            .None => { r.pos = total
+                total },
+        }
+        r.line = r.line + 1
+        if rawend > base && r.text.byte(rawend - 1) == 13 { rawend = rawend - 1 }
+        let k = base
+        let has_tab = false
+        while k < rawend && (r.text.byte(k) == 32 || r.text.byte(k) == 9) {
+            if r.text.byte(k) == 9 { has_tab = true }
+            k = k + 1
+        }
+        let cend = trim_end(r.text, k, rawend)
+        if cend == k || r.text.byte(k) == 35 { continue }
+        let whole = span(k, cend)
+        if has_tab {
+            if r.mode == 1 { fail fail_at(.BadSyntax, r.line, whole) }
+            continue
+        }
+        let indent = k - base
+        if !r.seen_content && sub(r.text, k, cend) == "---" {
+            r.seen_content = true
+            continue
+        }
+        r.seen_content = true
+        if indent == 0 {
+            if r.has_pending {
+                r.has_pending = false
+                fail fail_at(.BadSyntax, r.p_line, span(r.p_start, r.p_end))
+            }
+            match find_colon(r.text, k, cend) {
+                .None => {
+                    if r.mode != 1 { continue }
+                    let kind = if r.text.byte(k) == 45 { ConfigErrorKind.NotSupported } else { ConfigErrorKind.BadSyntax }
+                    fail fail_at(kind, r.line, whole)
+                },
+                .Some(colon) => {
+                    if sub(r.text, k, colon) != section() {
+                        r.mode = 2
+                        continue
+                    }
+                    if r.seen_section { fail fail_at(.DuplicateSection, r.line, span(k, colon)) }
+                    let v = skip_ws(r.text, colon + 1, cend)
+                    if !(v == cend || r.text.byte(v) == 35) {
+                        let kind = if r.text.byte(v) == 123 || r.text.byte(v) == 91 { ConfigErrorKind.NotSupported } else { ConfigErrorKind.BadSyntax }
+                        fail fail_at(kind, r.line, whole)
+                    }
+                    r.seen_section = true
+                    r.mode = 1
+                    r.l1 = 0
+                    r.l2 = 0
+                    r.has_parent = false
+                    continue
+                },
+            }
+        }
+        if r.mode != 1 { continue }
+        let content = sub(r.text, k, cend)
+        if content == "-" || content.starts_with("- ") { fail fail_at(.NotSupported, r.line, whole) }
+        if r.has_pending {
+            r.has_pending = false
+            if r.p_level2 {
+                if indent > r.l2 { fail fail_at(.TooDeep, r.line, whole) }
+                fail fail_at(.BadSyntax, r.p_line, span(r.p_start, r.p_end))
+            }
+            if indent <= r.l1 { fail fail_at(.BadSyntax, r.p_line, span(r.p_start, r.p_end)) }
+        }
+        if r.l1 == 0 { r.l1 = indent }
+        if indent == r.l1 {
+            let kv = parse_kv(r.text, r.line, k, cend)?
+            let key = ""
+            let kname = sub(r.text, kv.kstart, kv.kend)
+            if !key_push_str(mut key, kname) {
+                fail fail_at(.UnknownKey, r.line, span(kv.kstart, kv.kend))
+            }
+            r.l2 = 0
+            if kv.block {
+                r.has_parent = true
+                r.parent = key
+                r.has_pending = true
+                r.p_line = r.line
+                r.p_start = kv.kstart
+                r.p_end = kv.kend
+                r.p_level2 = false
+                continue
+            }
+            r.has_parent = false
+            return .Some(kv_item(r, key, kv))
+        }
+        if indent < r.l1 { fail fail_at(.BadSyntax, r.line, whole) }
+        if !r.has_parent { fail fail_at(.BadSyntax, r.line, whole) }
+        if r.l2 == 0 { r.l2 = indent }
+        if indent > r.l2 { fail fail_at(.TooDeep, r.line, whole) }
+        if indent < r.l2 { fail fail_at(.BadSyntax, r.line, whole) }
+        let kv = parse_kv(r.text, r.line, k, cend)?
+        let key = r.parent.clone()
+        if !(key_push_byte(mut key, 46) && key_push_str(mut key, sub(r.text, kv.kstart, kv.kend))) {
+            fail fail_at(.UnknownKey, r.line, span(kv.kstart, kv.kend))
+        }
+        if kv.block {
+            r.has_pending = true
+            r.p_line = r.line
+            r.p_start = kv.kstart
+            r.p_end = kv.kend
+            r.p_level2 = true
+            continue
+        }
+        return .Some(kv_item(r, key, kv))
+    }
+    .None
+}
+
+// ---- the `.env` form
+
+/// The key of a variable name (the part after the prefix): lower case, `__` is `.`.
+priv fn env_key(rest: str) -> Option<str> {
+    let n = rest.len()
+    if n == 0 { return .None }
+    let key = ""
+    let i = 0
+    while i < n {
+        let c = rest.byte(i)
+        if !(is_alnum(c) || c == 95) { return .None }
+        let ok = if c == 95 && i + 1 < n && rest.byte(i + 1) == 95 {
+            i = i + 1
+            key_push_byte(mut key, 46)
+        } else {
+            key_push_byte(mut key, if c >= 65 && c <= 90 { c + 32 } else { c })
+        }
+        if !ok { return .None }
+        i = i + 1
+    }
+    .Some(key)
+}
+
+/// The next `NAME=value` line of this library in the `.env` form; `.None` at the end of the text.
+priv fn env_next(r: mut Reader) -> Option<Item> fails { ConfigError } {
+    while true {
+        if r.pos >= r.text.len() { return .None }
+        let base = r.pos
+        let total = r.text.len()
+        let rawend = match find_byte(r.text, 10, base, total) {
+            .Some(i) => { r.pos = i + 1
+                i },
+            .None => { r.pos = total
+                total },
+        }
+        r.line = r.line + 1
+        let ls = skip_ws(r.text, base, rawend)
+        let le = trim_end(r.text, ls, rawend)
+        if ls == le || r.text.byte(ls) == 35 { continue }
+        let bs = if sub(r.text, ls, le).starts_with("export ") { skip_ws(r.text, ls + 7, le) } else { ls }
+        let ne = le
+        let vs0 = le
+        let has_eq = false
+        match find_byte(r.text, 61, bs, le) {
+            .Some(i) => {
+                ne = trim_end(r.text, bs, i)
+                vs0 = i + 1
+                has_eq = true
+            },
+            .None => {},
+        }
+        let name = sub(r.text, bs, ne)
+        if !name.starts_with(env_prefix()) { continue }
+        let key_span = span(bs, ne)
+        if !has_eq { fail fail_at(.BadSyntax, r.line, key_span) }
+        let key = match env_key(sub(r.text, bs + env_prefix().len(), ne)) {
+            .Some(k) => k,
+            .None => { fail fail_at(.UnknownKey, r.line, key_span) },
+        }
+        // `trim` of an empty or blank value starts at the start of the value.
+        let v0 = skip_ws(r.text, vs0, le)
+        let v1 = trim_end(r.text, v0, le)
+        if v0 == le { v0 = vs0 }
+        if v1 > v0 && (r.text.byte(v0) == 34 || r.text.byte(v0) == 39) {
+            let q = r.text.byte(v0)
+            if v1 - v0 < 2 || r.text.byte(v1 - 1) != q {
+                fail fail_at(.BadSyntax, r.line, span(v0, v1))
+            }
+            v0 = v0 + 1
+            v1 = v1 - 1
+        }
+        if v1 < v0 { v1 = v0 }
+        return .Some(Item {
+            key, value: sub(r.text, v0, v1), line: r.line, key_span, value_span: span(v0, v1),
+        })
+    }
+    .None
+}
+
+priv fn next_item(r: mut Reader) -> Option<Item> fails { ConfigError } {
+    if r.yaml { yaml_next(mut r)? } else { env_next(mut r)? }
+}
+
+// ---- the generic part
+
+/// What one item does: select a set, set a value or set a standard deviation.
+priv enum Op {
+    Select { key: str, name: str },
+    Value { index: u64, v: f64 },
+    Sd { index: u64, v: f64 },
+}
+
+/// The fraction form `p/q` of a number: an optional sign, digits, `/`, digits (`spec/exact.md` section 4).
+priv fn parse_fraction(text: str) -> Option<f64> {
+    let slash = match find_byte(text, 47, 0, text.len()) {
+        .Some(i) => i,
+        .None => { return .None },
+    }
+    let p0 = 0u64
+    let negative = false
+    if slash > 0 && text.byte(0) == 45 {
+        negative = true
+        p0 = 1
+    } else if slash > 0 && text.byte(0) == 43 {
+        p0 = 1
+    }
+    let num = match digits(text, p0, slash) {
+        .Some(n) => n,
+        .None => { return .None },
+    }
+    let den = match digits(text, slash + 1, text.len()) {
+        .Some(n) => n,
+        .None => { return .None },
+    }
+    ricemath_pressure.exact.fraction(if negative { -num } else { num }, den)
+}
+
+/// The decimal digits of [a, b) as an i64; `.None` when empty, not all digits, or too large.
+priv fn digits(text: str, a: u64, b: u64) -> Option<i64> {
+    if a >= b { return .None }
+    let n: i64 = 0
+    for i in a..b {
+        let c = text.byte(i)
+        if c < 48 || c > 57 { return .None }
+        let d = (c - 48).to_i64()
+        if n > 922337203685477580 { return .None }
+        n = n * 10
+        if n > 9223372036854775807 - d { return .None }
+        n = n + d
+    }
+    .Some(n)
+}
+
+/// The one reader of the number text, for a value and for a `_sd` line, in the `.yml` and the `.env` form.
+/// A text with a `/` is a fraction; each other text is a decimal number.
+priv fn parse_number(text: str) -> Option<f64> {
+    if find_byte(text, 47, 0, text.len()) is .Some(_) { return parse_fraction(text) }
+    let r: Result<f64, std.Malformed> = try std.num.parse_f64(text)
+    match r {
+        .Ok(v) => if v.is_finite() { .Some(v) } else { .None },
+        .Err(_) => .None,
+    }
+}
+
+/// Reads the meaning of one item and checks it. The settings are not changed.
+priv fn classify(item: Item) -> Op fails { ConfigError } {
+    let key = item.key.clone()
+    if num_entry(key) is .Some(index) {
+        let v = match parse_number(item.value) {
+            .Some(v) => v,
+            .None => { fail fail_at(.BadNumber, item.line, item.value_span) },
+        }
+        if !ricemath_pressure.settings.num_in_range(v) { fail fail_at(.OutOfRange, item.line, item.value_span) }
+        return .Value { index, v }
+    }
+    if key.ends_with("_sd") {
+        if num_entry(sub(key, 0, key.len() - 3)) is .Some(index) {
+            let v = match parse_number(item.value) {
+                .Some(v) => v,
+                .None => { fail fail_at(.BadNumber, item.line, item.value_span) },
+            }
+            if v < 0.0 { fail fail_at(.NegativeStdDev, item.line, item.value_span) }
+            return .Sd { index, v }
+        }
+    }
+    let set_key = if set_entry(key) {
+        key.clone()
+    } else if key.ends_with(".set") && set_entry(sub(key, 0, key.len() - 4)) {
+        sub(key, 0, key.len() - 4)
+    } else {
+        ""
+    }
+    if !set_key.is_empty() {
+        let scratch = Settings.new()
+        if !set_select(mut scratch, item.value) { fail fail_at(.UnknownSet, item.line, item.value_span) }
+        return .Select { key: set_key, name: item.value.clone() }
+    }
+    fail fail_at(.UnknownKey, item.line, item.key_span)
+}
+
+priv fn apply_op(settings: mut Settings, op: Op) {
+    match op {
+        .Select { key, name } => {
+            let _ = set_select(mut settings, name)
+        },
+        .Value { index, v } => { num_put(mut settings, index, measured_exact(v)) },
+        .Sd { index, v } => {
+            let old = num_get(settings, index)
+            num_put(mut settings, index, measured_parts(old.value, v))
+        },
+    }
+}
+
+/// Applies a text in four passes: check everything, select sets, set values, set standard deviations.
+/// A set is replaced before its coefficients change, and a value without `_sd` is exact (rules 5 and 6).
+priv fn apply_text(settings: mut Settings, text: str, yaml: bool, check_duplicates: bool) -> u64 fails { ConfigError } {
+    let count: u64 = 0
+    let source = Reader.new(text, yaml)
+    while true {
+        let item = match next_item(mut source)? {
+            .Some(item) => item,
+            .None => { break },
+        }
+        classify(item.clone())?
+        if check_duplicates {
+            let earlier = Reader.new(text, yaml)
+            for _ in 0..count {
+                if next_item(mut earlier)? is .Some(p) {
+                    if p.key == item.key {
+                        fail fail_at(.DuplicateKey, item.line, item.key_span)
+                    }
+                }
+            }
+        }
+        count = count + 1
+    }
+    let work = settings.clone()
+    for pass in 0..3 {
+        let source = Reader.new(text, yaml)
+        while true {
+            let item = match next_item(mut source)? {
+                .Some(item) => item,
+                .None => { break },
+            }
+            let op = classify(item)?
+            let wanted: u64 = match op {
+                .Select { key, name } => 0,
+                .Value { index, v } => 1,
+                .Sd { index, v } => 2,
+            }
+            if wanted == pass { apply_op(mut work, op) }
+        }
+    }
+    settings = work
+    count
+}
+
+/// Applies the text of a `.yml` file; returns the number of `key: value` lines applied.
+/// The settings are not changed when it fails.
+pub fn apply_yaml(settings: mut ricemath_pressure.settings.Settings, text: str) -> u64 fails { ConfigError } {
+    apply_text(mut settings, text, true, true)?
+}
+
+/// Applies the text of a `.env` file; returns the number of lines applied.
+/// The settings are not changed when it fails.
+pub fn apply_env_text(settings: mut ricemath_pressure.settings.Settings, text: str) -> u64 fails { ConfigError } {
+    apply_text(mut settings, text, false, false)?
+}
+
+/// Applies one environment variable; returns `false` when the name is not for this library.
+pub fn apply_env_var(settings: mut ricemath_pressure.settings.Settings, name: str, value: str) -> bool fails { ConfigError } {
+    if !name.starts_with(env_prefix()) { return false }
+    let key_span = span(0, name.len())
+    let key = match env_key(sub(name, env_prefix().len(), name.len())) {
+        .Some(k) => k,
+        .None => { fail fail_at(.UnknownKey, 0, key_span) },
+    }
+    let item = Item { key, value: value.clone(), line: 0, key_span, value_span: span(0, value.len()) }
+    let op = classify(item)?
+    apply_op(mut settings, op)
+    true
+}
