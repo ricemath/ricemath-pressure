@@ -10,3 +10,4 @@ Plan:
 - [start] Starting exploration of blood/, guides, examples/blood_table.rs, and gate steps.
 - 2027-01-02T12:25:28Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-afcfd9c86165410a8e71c31c25cdc63b.md.
 - [explore] Inspected blood/ workspace, policy.mjs, contracts.mjs, gate.test.mjs, 65-blood.sh, Blood guides, and examples/blood_table.rs inputs. Ready to create blood/bench/ with 40 benchmarks.
+- [bench] Created blood/bench/ with 40 Bencher functions (inputs from examples/blood_table.rs), updated blood/workspace.blood, policy.mjs, contracts.mjs, gate.test.mjs. blood check and blood lint both pass cleanly. Next: run baseline blood bench (2+ runs) and blood profile --alloc.
