@@ -42,12 +42,21 @@ pub(crate) fn emit() {
     }
     for (i, v) in VALUES.iter().enumerate() {
         let v = f64::from_bits(*v);
-        println!("Measured_exact\t{i}\t{}\t{}", hx(v), pair(&Measured::exact(v)));
+        println!(
+            "Measured_exact\t{i}\t{}\t{}",
+            hx(v),
+            pair(&Measured::exact(v))
+        );
     }
     for (i, (v, s)) in VALUES.iter().zip(STDS.iter()).enumerate() {
         let (v, s) = (f64::from_bits(*v), f64::from_bits(*s));
         if let Ok(m) = Measured::new(v, s) {
-            println!("Measured_value\t{i}\t{}\t{}\t{}", hx(v), hx(s), hx(m.value()));
+            println!(
+                "Measured_value\t{i}\t{}\t{}\t{}",
+                hx(v),
+                hx(s),
+                hx(m.value())
+            );
         }
     }
 }
