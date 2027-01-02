@@ -1,0 +1,166 @@
+namespace ricemath_pressure.thickness
+
+// The first 8 of the 16 public functions of src/thickness.rs, in source order: cylinder_thickness_hoop,
+// cylinder_pressure_hoop, cylinder_thickness_axial, cylinder_pressure_axial, sphere_thickness,
+// sphere_pressure, ellipsoidal_head_stresses and ellipsoidal_head_thickness. All are f64 only, so there
+// is no `_f32` twin. The `_u` and `_propagate` forms come from Rust macros, not from declarations, and
+// are not ported here. The eight functions are ported. src/batch/kernel.rs has no public function; its
+// helper is in batch.blood. The functions from ellipsoidal_head_pressure on are for a later task.
+
+priv fn need_pos(x: f64, argument: str) fails { ricemath_pressure.Error } {
+    if !x.is_finite() || x <= 0.0 { fail .OutOfRange { argument: argument.clone() } }
+}
+
+priv fn need_nonneg(x: f64, argument: str) fails { ricemath_pressure.Error } {
+    if !x.is_finite() || x < 0.0 { fail .OutOfRange { argument: argument.clone() } }
+}
+
+priv fn need_eff(e: f64) fails { ricemath_pressure.Error } {
+    if !e.is_finite() || e <= 0.0 || e > 1.0 { fail .OutOfRange { argument: "e" } }
+}
+
+// Rust's plain calls check both the values and the gradient, even without uncertainty.
+priv fn finite_ev(values: [f64], gradient: [f64], argument: str) fails { ricemath_pressure.Error } {
+    for v in values {
+        if !v.is_finite() { fail .NotFinite { argument: argument.clone() } }
+    }
+    for g in gradient {
+        if !g.is_finite() { fail .NotFinite { argument: argument.clone() } }
+    }
+}
+
+priv fn check_p_r_w(p: f64, r: f64, s: f64, e: f64, pname: str) -> f64 fails { ricemath_pressure.Error } {
+    need_nonneg(p, pname)?
+    need_pos(r, "r")?
+    need_pos(s, "s")?
+    need_eff(e)?
+    s * e
+}
+
+priv fn forward(r: f64, s: f64, e: f64, f: f64, dfdp: f64, dfdw: f64) -> f64 fails { ricemath_pressure.Error } {
+    let value = r * f
+    finite_ev([value], [r * dfdp, f, r * dfdw * e, r * dfdw * s], "p")?
+    value
+}
+
+priv fn inverse(t: f64, r: f64, s: f64, e: f64, f: f64, dfdx: f64) -> f64 fails { ricemath_pressure.Error } {
+    let w = s * e
+    let x = t / r
+    let value = w * f
+    finite_ev([value], [w * dfdx / r, -x * w * dfdx / r, e * f, s * f], "t")?
+    value
+}
+
+/// Wall thickness `t` in m of a cylinder for the pressure `p` (hoop stress of Lame at the bore is `S E`).
+pub fn cylinder_thickness_hoop(p: f64, r: f64, s: f64, e: f64) -> f64 fails { ricemath_pressure.Error } {
+    let w = check_p_r_w(p, r, s, e, "p")?
+    if p >= w { fail .OutOfRange { argument: "p" } }
+    let sq = ((w + p) / (w - p)).sqrt()
+    let f = 2.0 * p / ((w - p) * (sq + 1.0))
+    let den = sq * (w - p) * (w - p)
+    forward(r, s, e, f, w / den, -p / den)?
+}
+
+/// Pressure `P` in Pa that a cylinder of inner radius `r` and wall `t` carries (hoop stress).
+pub fn cylinder_pressure_hoop(t: f64, r: f64, s: f64, e: f64) -> f64 fails { ricemath_pressure.Error } {
+    check_p_r_w(t, r, s, e, "t")?
+    let x = t / r
+    let y = x * (x + 2.0)
+    inverse(t, r, s, e, y / (y + 2.0), 2.0 * (2.0 * x + 2.0) / ((y + 2.0) * (y + 2.0)))?
+}
+
+/// Wall thickness `t` in m of a cylinder with closed ends (axial stress at the bore is `S E`).
+pub fn cylinder_thickness_axial(p: f64, r: f64, s: f64, e: f64) -> f64 fails { ricemath_pressure.Error } {
+    let w = check_p_r_w(p, r, s, e, "p")?
+    let sq = (1.0 + p / w).sqrt()
+    let f = (p / w) / (sq + 1.0)
+    forward(r, s, e, f, 1.0 / (2.0 * sq * w), -p / (2.0 * sq * w * w))?
+}
+
+/// Pressure `P` in Pa for a closed-end cylinder of inner radius `r` and wall `t`.
+pub fn cylinder_pressure_axial(t: f64, r: f64, s: f64, e: f64) -> f64 fails { ricemath_pressure.Error } {
+    check_p_r_w(t, r, s, e, "t")?
+    let x = t / r
+    inverse(t, r, s, e, x * (x + 2.0), 2.0 * x + 2.0)?
+}
+
+/// Wall thickness `t` in m of a sphere or a hemispherical head.
+pub fn sphere_thickness(p: f64, r: f64, s: f64, e: f64) -> f64 fails { ricemath_pressure.Error } {
+    let w = check_p_r_w(p, r, s, e, "p")?
+    if p >= 2.0 * w { fail .OutOfRange { argument: "p" } }
+    let q = 2.0 * w - p
+    let k = ricemath_pressure.math_kernels.math_cbrt(2.0 * (w + p) / q)
+    let f = 3.0 * p / (q * (k * k + k + 1.0))
+    let dfdc = 1.0 / (3.0 * k * k)
+    forward(r, s, e, f, dfdc * 6.0 * w / (q * q), -dfdc * 6.0 * p / (q * q))?
+}
+
+/// Pressure `P` in Pa for a sphere of inner radius `r` and wall `t`.
+pub fn sphere_pressure(t: f64, r: f64, s: f64, e: f64) -> f64 fails { ricemath_pressure.Error } {
+    check_p_r_w(t, r, s, e, "t")?
+    let x = t / r
+    let n = x * (x * x + 3.0 * x + 3.0)
+    let d = (n + 3.0) * (n + 3.0)
+    inverse(t, r, s, e, 2.0 * n / (n + 3.0), 6.0 / d * 3.0 * (1.0 + x) * (1.0 + x))?
+}
+
+/// Membrane stresses in Pa of an ellipsoidal head: at the crown, and at the equator along the meridian
+/// and around it (negative is compression).
+@derive(Eq, Show)
+pub struct EllipsoidalHeadStresses {
+    pub crown: f64,
+    pub equator_meridian: f64,
+    pub equator_hoop: f64,
+}
+
+priv fn check_head(p: f64, a: f64, b: f64) fails { ricemath_pressure.Error } {
+    need_nonneg(p, "p")?
+    need_pos(a, "a")?
+    need_pos(b, "b")?
+}
+
+/// Membrane stresses of an ellipsoidal head under the internal pressure `p` (half axes `a`, `b`, wall `t`).
+pub fn ellipsoidal_head_stresses(p: f64, a: f64, b: f64, t: f64) -> EllipsoidalHeadStresses fails { ricemath_pressure.Error } {
+    check_head(p, a, b)?
+    need_pos(t, "t")?
+    let k = 1.0 - a * a / (2.0 * b * b)
+    let crown = p * a * a / (2.0 * b * t)
+    let mer = p * a / (2.0 * t)
+    let hoop = p * a * k / t
+    let g0: [f64; 4] = [a * a / (2.0 * b * t), p * a / (b * t), -crown / b, -crown / t]
+    let g1: [f64; 4] = [a / (2.0 * t), p / (2.0 * t), 0.0, -mer / t]
+    let g2: [f64; 4] = [a * k / t, p / t * (1.0 - 3.0 * a * a / (2.0 * b * b)), p * a * a * a / (b * b * b * t), -hoop / t]
+    finite_ev([crown, mer, hoop], [g0[0], g0[1], g0[2], g0[3], g1[0], g1[1], g1[2], g1[3], g2[0], g2[1], g2[2], g2[3]], "p")?
+    EllipsoidalHeadStresses { crown: crown, equator_meridian: mer, equator_hoop: hoop }
+}
+
+// The largest stress in size for P = 1, t = 1: [m, dm/da, dm/db]. The Rust tie flag only marks the
+// uncertainty forms, so it is not needed here.
+priv fn ell_max(a: f64, b: f64) -> [f64] {
+    let g = a - a * a * a / (2.0 * b * b)
+    let sg = if g < 0.0 { -1.0 } else { 1.0 }
+    let c0 = a * a / (2.0 * b)
+    let c1 = a / 2.0
+    let c2 = sg * g
+    let best = 0
+    let m = c0
+    if c1 > m { best = 1
+        m = c1 }
+    if c2 > m { best = 2
+        m = c2 }
+    if best == 0 { [c0, a / b, -a * a / (2.0 * b * b)] }
+    else if best == 1 { [c1, 0.5, 0.0] }
+    else { [c2, sg * (1.0 - 3.0 * a * a / (2.0 * b * b)), sg * a * a * a / (b * b * b)] }
+}
+
+/// Wall thickness `t` in m of an ellipsoidal head: `t = P m / (S E)`.
+pub fn ellipsoidal_head_thickness(p: f64, a: f64, b: f64, s: f64, e: f64) -> f64 fails { ricemath_pressure.Error } {
+    check_head(p, a, b)?
+    need_pos(s, "s")?
+    need_eff(e)?
+    let w = s * e
+    let mm = ell_max(a, b)
+    let t = p * mm[0] / w
+    finite_ev([t], [mm[0] / w, p * mm[1] / w, p * mm[2] / w, -t / s, -t / e], "p")?
+    t
+}
