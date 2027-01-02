@@ -82,6 +82,99 @@ priv fn thickness_cases() -> Vec<(str, Vec<str>)> {
     v.push(("ellipsoidal_head_thickness", ["3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff8000000000000"]))
     v.push(("ellipsoidal_head_thickness", ["7ff8000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"]))
     v.push(("ellipsoidal_head_thickness", ["7fe1ccf385ebc8a0", "7fe1ccf385ebc8a0", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"]))
+    v.push(("ellipsoidal_head_pressure", ["3f816872b020c49c", "3fe0000000000000", "3fd0000000000000", "41a0736d00000000", "3feb333333333333"]))
+    v.push(("ellipsoidal_head_pressure", ["0000000000000000", "3fe0000000000000", "3fd0000000000000", "41a0736d00000000", "3feb333333333333"]))
+    v.push(("ellipsoidal_head_pressure", ["bff0000000000000", "3fe0000000000000", "3fd0000000000000", "41a0736d00000000", "3feb333333333333"]))
+    v.push(("ellipsoidal_head_pressure", ["3f847ae147ae147b", "0000000000000000", "3fd0000000000000", "41a0736d00000000", "3feb333333333333"]))
+    v.push(("ellipsoidal_head_pressure", ["3f847ae147ae147b", "3fe0000000000000", "0000000000000000", "41a0736d00000000", "3feb333333333333"]))
+    v.push(("ellipsoidal_head_pressure", ["3f847ae147ae147b", "3fe0000000000000", "3fd0000000000000", "0000000000000000", "3feb333333333333"]))
+    v.push(("ellipsoidal_head_pressure", ["3f847ae147ae147b", "3fe0000000000000", "3fd0000000000000", "41a0736d00000000", "3ff8000000000000"]))
+    v.push(("ellipsoidal_head_pressure", ["7ff8000000000000", "3fe0000000000000", "3fd0000000000000", "41a0736d00000000", "3feb333333333333"]))
+    v.push(("ellipsoidal_head_pressure", ["3f847ae147ae147b", "3ff0000000000000", "3ff0000000000000", "41a0736d00000000", "3ff0000000000000"]))
+    v.push(("ellipsoidal_head_pressure", ["3f847ae147ae147b", "3fe0000000000000", "3fc999999999999a", "41a0736d00000000", "3feb333333333333"]))
+    v.push(("ellipsoidal_head_pressure", ["7fe1ccf385ebc8a0", "3fe0000000000000", "3fd0000000000000", "4202a05f20000000", "3ff0000000000000"]))
+    v.push(("conical_shell_stresses", ["413e848000000000", "3fe0000000000000", "3f847ae147ae147b", "0000000000000000"]))
+    v.push(("conical_shell_stresses", ["413e848000000000", "3fe0000000000000", "3f847ae147ae147b", "3fe0000000000000"]))
+    v.push(("conical_shell_stresses", ["413e848000000000", "3fe0000000000000", "3f847ae147ae147b", "3ff8000000000000"]))
+    v.push(("conical_shell_stresses", ["0000000000000000", "3fe0000000000000", "3f847ae147ae147b", "3fd3333333333333"]))
+    v.push(("conical_shell_stresses", ["bff0000000000000", "3fe0000000000000", "3f847ae147ae147b", "0000000000000000"]))
+    v.push(("conical_shell_stresses", ["413e848000000000", "0000000000000000", "3f847ae147ae147b", "0000000000000000"]))
+    v.push(("conical_shell_stresses", ["413e848000000000", "3fe0000000000000", "0000000000000000", "0000000000000000"]))
+    v.push(("conical_shell_stresses", ["413e848000000000", "3fe0000000000000", "3f847ae147ae147b", "bfb999999999999a"]))
+    v.push(("conical_shell_stresses", ["413e848000000000", "3fe0000000000000", "3f847ae147ae147b", "3ff921fb54442d18"]))
+    v.push(("conical_shell_stresses", ["413e848000000000", "3fe0000000000000", "3f847ae147ae147b", "7ff8000000000000"]))
+    v.push(("conical_shell_stresses", ["413e848000000000", "3fe0000000000000", "3f847ae147ae147b", "3ff921fb54442d17"]))
+    v.push(("conical_shell_thickness", ["413e848000000000", "3fe0000000000000", "41a0736d00000000", "3feb333333333333", "0000000000000000"]))
+    v.push(("conical_shell_thickness", ["413e848000000000", "3fe0000000000000", "41a0736d00000000", "3feb333333333333", "3fe6666666666666"]))
+    v.push(("conical_shell_thickness", ["0000000000000000", "3fe0000000000000", "41a0736d00000000", "3feb333333333333", "3fd3333333333333"]))
+    v.push(("conical_shell_thickness", ["bff0000000000000", "3fe0000000000000", "41a0736d00000000", "3feb333333333333", "0000000000000000"]))
+    v.push(("conical_shell_thickness", ["413e848000000000", "0000000000000000", "41a0736d00000000", "3feb333333333333", "0000000000000000"]))
+    v.push(("conical_shell_thickness", ["413e848000000000", "3fe0000000000000", "0000000000000000", "3feb333333333333", "0000000000000000"]))
+    v.push(("conical_shell_thickness", ["413e848000000000", "3fe0000000000000", "41a0736d00000000", "0000000000000000", "0000000000000000"]))
+    v.push(("conical_shell_thickness", ["413e848000000000", "3fe0000000000000", "41a0736d00000000", "3ff8000000000000", "0000000000000000"]))
+    v.push(("conical_shell_thickness", ["413e848000000000", "3fe0000000000000", "41a0736d00000000", "3feb333333333333", "4000000000000000"]))
+    v.push(("conical_shell_thickness", ["7ff8000000000000", "3fe0000000000000", "41a0736d00000000", "3feb333333333333", "0000000000000000"]))
+    v.push(("conical_shell_thickness", ["413e848000000000", "3fe0000000000000", "41a0736d00000000", "3feb333333333333", "3ff921fb54442d17"]))
+    v.push(("conical_shell_pressure", ["3f847ae147ae147b", "3fe0000000000000", "41a0736d00000000", "3feb333333333333", "0000000000000000"]))
+    v.push(("conical_shell_pressure", ["3f847ae147ae147b", "3fe0000000000000", "41a0736d00000000", "3feb333333333333", "3fe6666666666666"]))
+    v.push(("conical_shell_pressure", ["0000000000000000", "3fe0000000000000", "41a0736d00000000", "3feb333333333333", "3fd3333333333333"]))
+    v.push(("conical_shell_pressure", ["bff0000000000000", "3fe0000000000000", "41a0736d00000000", "3feb333333333333", "0000000000000000"]))
+    v.push(("conical_shell_pressure", ["3f847ae147ae147b", "0000000000000000", "41a0736d00000000", "3feb333333333333", "0000000000000000"]))
+    v.push(("conical_shell_pressure", ["3f847ae147ae147b", "3fe0000000000000", "0000000000000000", "3feb333333333333", "0000000000000000"]))
+    v.push(("conical_shell_pressure", ["3f847ae147ae147b", "3fe0000000000000", "41a0736d00000000", "0000000000000000", "0000000000000000"]))
+    v.push(("conical_shell_pressure", ["3f847ae147ae147b", "3fe0000000000000", "41a0736d00000000", "3ff8000000000000", "0000000000000000"]))
+    v.push(("conical_shell_pressure", ["3f847ae147ae147b", "3fe0000000000000", "41a0736d00000000", "3feb333333333333", "bff0000000000000"]))
+    v.push(("conical_shell_pressure", ["7ff8000000000000", "3fe0000000000000", "41a0736d00000000", "3feb333333333333", "0000000000000000"]))
+    v.push(("conical_shell_pressure", ["7e37e43c8800759c", "01a56e1fc2f8f359", "41a0736d00000000", "3feb333333333333", "3fd3333333333333"]))
+    v.push(("flat_circular_cover_thickness", ["412e848000000000", "3fd3333333333333", "4197d78400000000", "3ff0000000000000", "3fd3333333333333", "0"]))
+    v.push(("flat_circular_cover_thickness", ["412e848000000000", "3fd3333333333333", "4197d78400000000", "3ff0000000000000", "3fd3333333333333", "1"]))
+    v.push(("flat_circular_cover_thickness", ["0000000000000000", "3fd3333333333333", "4197d78400000000", "3ff0000000000000", "3fd3333333333333", "0"]))
+    v.push(("flat_circular_cover_thickness", ["412e848000000000", "0000000000000000", "4197d78400000000", "3ff0000000000000", "3fd3333333333333", "0"]))
+    v.push(("flat_circular_cover_thickness", ["412e848000000000", "3fd3333333333333", "0000000000000000", "3ff0000000000000", "3fd3333333333333", "0"]))
+    v.push(("flat_circular_cover_thickness", ["412e848000000000", "3fd3333333333333", "4197d78400000000", "0000000000000000", "3fd3333333333333", "0"]))
+    v.push(("flat_circular_cover_thickness", ["412e848000000000", "3fd3333333333333", "4197d78400000000", "3ff0000000000000", "3fe3333333333333", "0"]))
+    v.push(("flat_circular_cover_thickness", ["412e848000000000", "3fd3333333333333", "4197d78400000000", "3ff0000000000000", "bff199999999999a", "1"]))
+    v.push(("flat_circular_cover_thickness", ["412e848000000000", "3fd3333333333333", "4197d78400000000", "3ff0000000000000", "3fe0000000000000", "1"]))
+    v.push(("flat_circular_cover_thickness", ["412e848000000000", "3fd3333333333333", "4197d78400000000", "3ff0000000000000", "bff0000000000000", "0"]))
+    v.push(("flat_circular_cover_thickness", ["412e848000000000", "3fd3333333333333", "4197d78400000000", "3ff0000000000000", "7ff8000000000000", "1"]))
+    v.push(("flat_circular_cover_thickness", ["bff0000000000000", "3fd3333333333333", "4197d78400000000", "3ff0000000000000", "3fd3333333333333", "0"]))
+    v.push(("flat_circular_cover_pressure", ["3f9eb851eb851eb8", "3fd3333333333333", "4197d78400000000", "3ff0000000000000", "3fd3333333333333", "0"]))
+    v.push(("flat_circular_cover_pressure", ["3f9eb851eb851eb8", "3fd3333333333333", "4197d78400000000", "3ff0000000000000", "3fd3333333333333", "1"]))
+    v.push(("flat_circular_cover_pressure", ["0000000000000000", "3fd3333333333333", "4197d78400000000", "3ff0000000000000", "3fd3333333333333", "0"]))
+    v.push(("flat_circular_cover_pressure", ["bff0000000000000", "3fd3333333333333", "4197d78400000000", "3ff0000000000000", "3fd3333333333333", "0"]))
+    v.push(("flat_circular_cover_pressure", ["3f9eb851eb851eb8", "0000000000000000", "4197d78400000000", "3ff0000000000000", "3fd3333333333333", "0"]))
+    v.push(("flat_circular_cover_pressure", ["3f9eb851eb851eb8", "3fd3333333333333", "0000000000000000", "3ff0000000000000", "3fd3333333333333", "0"]))
+    v.push(("flat_circular_cover_pressure", ["3f9eb851eb851eb8", "3fd3333333333333", "4197d78400000000", "4000000000000000", "3fd3333333333333", "0"]))
+    v.push(("flat_circular_cover_pressure", ["3f9eb851eb851eb8", "3fd3333333333333", "4197d78400000000", "3ff0000000000000", "7ff8000000000000", "1"]))
+    v.push(("flat_circular_cover_pressure", ["3f9eb851eb851eb8", "3fd3333333333333", "4197d78400000000", "3ff0000000000000", "bff0000000000000", "1"]))
+    v.push(("flat_circular_cover_pressure", ["3f9eb851eb851eb8", "3fd3333333333333", "4197d78400000000", "3ff0000000000000", "3fe6666666666666", "0"]))
+    v.push(("flat_circular_cover_pressure", ["7e37e43c8800759c", "01a56e1fc2f8f359", "4197d78400000000", "3ff0000000000000", "3fd3333333333333", "0"]))
+    v.push(("opening_area_balance", ["3fb999999999999a", "3f847ae147ae147b", "3f947ae147ae147b", "3fc999999999999a", "3f847ae147ae147b", "3f60624dd2f1a9fc", "3f9eb851eb851eb8", "0000000000000000"]))
+    v.push(("opening_area_balance", ["3fb999999999999a", "3f947ae147ae147b", "3f847ae147ae147b", "3fc999999999999a", "3f50624dd2f1a9fc", "3f60624dd2f1a9fc", "3f9eb851eb851eb8", "3f40624dd2f1a9fc"]))
+    v.push(("opening_area_balance", ["3fb999999999999a", "3f847ae147ae147b", "3f847ae147ae147b", "3fc999999999999a", "3f847ae147ae147b", "3f847ae147ae147b", "3f9eb851eb851eb8", "0000000000000000"]))
+    v.push(("opening_area_balance", ["0000000000000000", "3f847ae147ae147b", "3f947ae147ae147b", "3fc999999999999a", "3f847ae147ae147b", "3f60624dd2f1a9fc", "3f9eb851eb851eb8", "0000000000000000"]))
+    v.push(("opening_area_balance", ["3fb999999999999a", "bff0000000000000", "3f947ae147ae147b", "3fc999999999999a", "3f847ae147ae147b", "3f60624dd2f1a9fc", "3f9eb851eb851eb8", "0000000000000000"]))
+    v.push(("opening_area_balance", ["3fb999999999999a", "3f847ae147ae147b", "0000000000000000", "3fc999999999999a", "3f847ae147ae147b", "3f60624dd2f1a9fc", "3f9eb851eb851eb8", "0000000000000000"]))
+    v.push(("opening_area_balance", ["3fb999999999999a", "3f847ae147ae147b", "3f947ae147ae147b", "3fb999999999999a", "3f847ae147ae147b", "3f60624dd2f1a9fc", "3f9eb851eb851eb8", "0000000000000000"]))
+    v.push(("opening_area_balance", ["3fb999999999999a", "3f847ae147ae147b", "3f947ae147ae147b", "7ff0000000000000", "3f847ae147ae147b", "3f60624dd2f1a9fc", "3f9eb851eb851eb8", "0000000000000000"]))
+    v.push(("opening_area_balance", ["3fb999999999999a", "3f847ae147ae147b", "3f947ae147ae147b", "3fc999999999999a", "bff0000000000000", "3f60624dd2f1a9fc", "3f9eb851eb851eb8", "0000000000000000"]))
+    v.push(("opening_area_balance", ["3fb999999999999a", "3f847ae147ae147b", "3f947ae147ae147b", "3fc999999999999a", "3f847ae147ae147b", "bff0000000000000", "3f9eb851eb851eb8", "0000000000000000"]))
+    v.push(("opening_area_balance", ["3fb999999999999a", "3f847ae147ae147b", "3f947ae147ae147b", "3fc999999999999a", "3f847ae147ae147b", "3f60624dd2f1a9fc", "bff0000000000000", "0000000000000000"]))
+    v.push(("opening_area_balance", ["3fb999999999999a", "3f847ae147ae147b", "3f947ae147ae147b", "3fc999999999999a", "3f847ae147ae147b", "3f60624dd2f1a9fc", "3f9eb851eb851eb8", "bff0000000000000"]))
+    v.push(("opening_area_balance", ["7ff8000000000000", "3f847ae147ae147b", "3f947ae147ae147b", "3fc999999999999a", "3f847ae147ae147b", "3f60624dd2f1a9fc", "3f9eb851eb851eb8", "0000000000000000"]))
+    v.push(("opening_area_balance", ["3fb999999999999a", "3f847ae147ae147b", "3f947ae147ae147b", "3fc999999999999a", "7fe1ccf385ebc8a0", "0000000000000000", "7fe1ccf385ebc8a0", "0000000000000000"]))
+    v.push(("flange_bolt_loads", ["3fe0000000000000", "3f847ae147ae147b", "413e848000000000", "417312d000000000", "418312d000000000", "41a1e1a300000000"]))
+    v.push(("flange_bolt_loads", ["3fe0000000000000", "3f847ae147ae147b", "0000000000000000", "0000000000000000", "418312d000000000", "41a1e1a300000000"]))
+    v.push(("flange_bolt_loads", ["3fe0000000000000", "3f847ae147ae147b", "413e848000000000", "417312d000000000", "0000000000000000", "41a1e1a300000000"]))
+    v.push(("flange_bolt_loads", ["3fe0000000000000", "3f847ae147ae147b", "0000000000000000", "0000000000000000", "0000000000000000", "41a1e1a300000000"]))
+    v.push(("flange_bolt_loads", ["0000000000000000", "3f847ae147ae147b", "413e848000000000", "417312d000000000", "418312d000000000", "41a1e1a300000000"]))
+    v.push(("flange_bolt_loads", ["3fe0000000000000", "0000000000000000", "413e848000000000", "417312d000000000", "418312d000000000", "41a1e1a300000000"]))
+    v.push(("flange_bolt_loads", ["3fe0000000000000", "3f847ae147ae147b", "bff0000000000000", "417312d000000000", "418312d000000000", "41a1e1a300000000"]))
+    v.push(("flange_bolt_loads", ["3fe0000000000000", "3f847ae147ae147b", "413e848000000000", "bff0000000000000", "418312d000000000", "41a1e1a300000000"]))
+    v.push(("flange_bolt_loads", ["3fe0000000000000", "3f847ae147ae147b", "413e848000000000", "417312d000000000", "bff0000000000000", "41a1e1a300000000"]))
+    v.push(("flange_bolt_loads", ["3fe0000000000000", "3f847ae147ae147b", "413e848000000000", "417312d000000000", "418312d000000000", "0000000000000000"]))
+    v.push(("flange_bolt_loads", ["7ff8000000000000", "3f847ae147ae147b", "413e848000000000", "417312d000000000", "418312d000000000", "41a1e1a300000000"]))
+    v.push(("flange_bolt_loads", ["6974e718d7d7625a", "6974e718d7d7625a", "413e848000000000", "417312d000000000", "418312d000000000", "41a1e1a300000000"]))
     v
 }
 
@@ -99,20 +192,28 @@ priv fn thickness_keys() -> Vec<str> {
 
 priv fn replay_thickness(c: Vec<str>) -> str fails { ReplayError } {
     let n = match c[0] {
-        "ellipsoidal_head_thickness" => 5,
+        "ellipsoidal_head_thickness" | "ellipsoidal_head_pressure" | "conical_shell_thickness" | "conical_shell_pressure" => 5,
+        "flat_circular_cover_thickness" | "flat_circular_cover_pressure" => 6,
+        "opening_area_balance" => 8,
+        "flange_bolt_loads" => 6,
         _ => 4,
     }
     if c.len() != n + 3 { fail .Invalid }
     let a: Vec<f64> = []
-    for i in 2..c.len() - 1 { a.push(decode_float(c[i])?) }
-    let r = try thickness_call(c[0].clone(), a)
+    let float_count = if n == 6 && c[0] != "flange_bolt_loads" { 5 } else { n }
+    for i in 2..2 + float_count { a.push(decode_float(c[i])?) }
+    // The cover edge is a decimal integer: 0 is Clamped, 1 is FreeTurning.
+    let edge = if float_count == 5 && n == 6 { decimal(c[7])? } else { 0 }
+    if edge > 1 { fail .Invalid }
+    let r = try thickness_call(c[0].clone(), a, edge)
     match r {
         .Ok(x) => encode_list(x),
         .Err(e) => error_name(e),
     }
 }
 
-priv fn thickness_call(name: str, a: [f64]) -> Vec<f64> fails { ricemath_pressure.Error } {
+priv fn thickness_call(name: str, a: [f64], edge: u64) -> Vec<f64> fails { ricemath_pressure.Error } {
+    let e = if edge == 0 { ricemath_pressure.thickness.CoverEdge.Clamped } else { ricemath_pressure.thickness.CoverEdge.FreeTurning }
     match name {
         "cylinder_thickness_hoop" => floats([ricemath_pressure.thickness.cylinder_thickness_hoop(a[0], a[1], a[2], a[3])?]),
         "cylinder_pressure_hoop" => floats([ricemath_pressure.thickness.cylinder_pressure_hoop(a[0], a[1], a[2], a[3])?]),
@@ -124,6 +225,23 @@ priv fn thickness_call(name: str, a: [f64]) -> Vec<f64> fails { ricemath_pressur
             let s = ricemath_pressure.thickness.ellipsoidal_head_stresses(a[0], a[1], a[2], a[3])?
             floats([s.crown, s.equator_meridian, s.equator_hoop])
         },
-        _ => floats([ricemath_pressure.thickness.ellipsoidal_head_thickness(a[0], a[1], a[2], a[3], a[4])?]),
+        "ellipsoidal_head_thickness" => floats([ricemath_pressure.thickness.ellipsoidal_head_thickness(a[0], a[1], a[2], a[3], a[4])?]),
+        "ellipsoidal_head_pressure" => floats([ricemath_pressure.thickness.ellipsoidal_head_pressure(a[0], a[1], a[2], a[3], a[4])?]),
+        "conical_shell_stresses" => {
+            let s = ricemath_pressure.thickness.conical_shell_stresses(a[0], a[1], a[2], a[3])?
+            floats([s.hoop, s.meridian])
+        },
+        "conical_shell_thickness" => floats([ricemath_pressure.thickness.conical_shell_thickness(a[0], a[1], a[2], a[3], a[4])?]),
+        "conical_shell_pressure" => floats([ricemath_pressure.thickness.conical_shell_pressure(a[0], a[1], a[2], a[3], a[4])?]),
+        "flat_circular_cover_thickness" => floats([ricemath_pressure.thickness.flat_circular_cover_thickness(a[0], a[1], a[2], a[3], a[4], e)?]),
+        "flat_circular_cover_pressure" => floats([ricemath_pressure.thickness.flat_circular_cover_pressure(a[0], a[1], a[2], a[3], a[4], e)?]),
+        "opening_area_balance" => {
+            let s = ricemath_pressure.thickness.opening_area_balance(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7])?
+            floats([s.removed, s.shell, s.nozzle, s.extra, s.spare, s.difference])
+        },
+        _ => {
+            let s = ricemath_pressure.thickness.flange_bolt_loads(a[0], a[1], a[2], a[3], a[4], a[5])?
+            floats([s.operating, s.seating, s.governing, s.bolt_area])
+        },
     }
 }

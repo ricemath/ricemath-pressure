@@ -1,10 +1,12 @@
-//! Table lines for the first 8 public functions of src/thickness.rs; Rust gives the results.
+//! Table lines for the 16 public functions of src/thickness.rs; Rust gives the results.
 #![expect(clippy::print_stdout, reason = "the table is printed for the replay")]
 use ricemath_pressure::Error;
 use ricemath_pressure::thickness::{
+    CoverEdge, conical_shell_pressure, conical_shell_stresses, conical_shell_thickness,
     cylinder_pressure_axial, cylinder_pressure_hoop, cylinder_thickness_axial,
-    cylinder_thickness_hoop, ellipsoidal_head_stresses, ellipsoidal_head_thickness,
-    sphere_pressure, sphere_thickness,
+    cylinder_thickness_hoop, ellipsoidal_head_pressure, ellipsoidal_head_stresses,
+    ellipsoidal_head_thickness, flange_bolt_loads, flat_circular_cover_pressure,
+    flat_circular_cover_thickness, opening_area_balance, sphere_pressure, sphere_thickness,
 };
 
 fn hx(x: f64) -> String {
@@ -181,6 +183,221 @@ pub(crate) fn emit() {
             i,
             v,
             ellipsoidal_head_thickness(v[0], v[1], v[2], v[3], v[4]).map(|x| vec![x]),
+        );
+    }
+
+    emit_rest();
+}
+
+fn edge_of(n: u8) -> CoverEdge {
+    if n == 0 {
+        CoverEdge::Clamped
+    } else {
+        CoverEdge::FreeTurning
+    }
+}
+
+fn line_edge(name: &str, i: usize, inputs: &[f64], edge: u8, r: Result<f64, Error>) {
+    let out = match r {
+        Ok(x) => hx(x),
+        Err(Error::OutOfRange { argument }) => format!("OutOfRange:{argument}"),
+        Err(Error::NotFinite { argument }) => format!("NotFinite:{argument}"),
+        Err(_) => unreachable!("new error needs replay coverage"),
+    };
+    let ins: Vec<String> = inputs.iter().map(|x| hx(*x)).collect();
+    println!("{name}\t{i}\t{}\t{edge}\t{out}", ins.join("\t"));
+}
+
+fn emit_rest() {
+    let cases: [[f64; 5]; 11] = [
+        [0.0085, 0.5, 0.25, 138000000.0, 0.85],
+        [0.0, 0.5, 0.25, 138000000.0, 0.85],
+        [-1.0, 0.5, 0.25, 138000000.0, 0.85],
+        [0.01, 0.0, 0.25, 138000000.0, 0.85],
+        [0.01, 0.5, 0.0, 138000000.0, 0.85],
+        [0.01, 0.5, 0.25, 0.0, 0.85],
+        [0.01, 0.5, 0.25, 138000000.0, 1.5],
+        [f64::NAN, 0.5, 0.25, 138000000.0, 0.85],
+        [0.01, 1.0, 1.0, 138000000.0, 1.0],
+        [0.01, 0.5, 0.2, 138000000.0, 0.85],
+        [1e+308, 0.5, 0.25, 10000000000.0, 1.0],
+    ];
+    for (i, v) in cases.iter().enumerate() {
+        line(
+            "ellipsoidal_head_pressure",
+            i,
+            v,
+            ellipsoidal_head_pressure(v[0], v[1], v[2], v[3], v[4]).map(|x| vec![x]),
+        );
+    }
+    let cases: [[f64; 4]; 11] = [
+        [2000000.0, 0.5, 0.01, 0.0],
+        [2000000.0, 0.5, 0.01, 0.5],
+        [2000000.0, 0.5, 0.01, 1.5],
+        [0.0, 0.5, 0.01, 0.3],
+        [-1.0, 0.5, 0.01, 0.0],
+        [2000000.0, 0.0, 0.01, 0.0],
+        [2000000.0, 0.5, 0.0, 0.0],
+        [2000000.0, 0.5, 0.01, -0.1],
+        [2000000.0, 0.5, 0.01, core::f64::consts::FRAC_PI_2],
+        [2000000.0, 0.5, 0.01, f64::NAN],
+        [2000000.0, 0.5, 0.01, 1.5707963267948963],
+    ];
+    for (i, v) in cases.iter().enumerate() {
+        line(
+            "conical_shell_stresses",
+            i,
+            v,
+            conical_shell_stresses(v[0], v[1], v[2], v[3]).map(|s| vec![s.hoop, s.meridian]),
+        );
+    }
+    let cases: [[f64; 5]; 11] = [
+        [2000000.0, 0.5, 138000000.0, 0.85, 0.0],
+        [2000000.0, 0.5, 138000000.0, 0.85, 0.7],
+        [0.0, 0.5, 138000000.0, 0.85, 0.3],
+        [-1.0, 0.5, 138000000.0, 0.85, 0.0],
+        [2000000.0, 0.0, 138000000.0, 0.85, 0.0],
+        [2000000.0, 0.5, 0.0, 0.85, 0.0],
+        [2000000.0, 0.5, 138000000.0, 0.0, 0.0],
+        [2000000.0, 0.5, 138000000.0, 1.5, 0.0],
+        [2000000.0, 0.5, 138000000.0, 0.85, 2.0],
+        [f64::NAN, 0.5, 138000000.0, 0.85, 0.0],
+        [2000000.0, 0.5, 138000000.0, 0.85, 1.5707963267948963],
+    ];
+    for (i, v) in cases.iter().enumerate() {
+        line(
+            "conical_shell_thickness",
+            i,
+            v,
+            conical_shell_thickness(v[0], v[1], v[2], v[3], v[4]).map(|x| vec![x]),
+        );
+    }
+    let cases: [[f64; 5]; 11] = [
+        [0.01, 0.5, 138000000.0, 0.85, 0.0],
+        [0.01, 0.5, 138000000.0, 0.85, 0.7],
+        [0.0, 0.5, 138000000.0, 0.85, 0.3],
+        [-1.0, 0.5, 138000000.0, 0.85, 0.0],
+        [0.01, 0.0, 138000000.0, 0.85, 0.0],
+        [0.01, 0.5, 0.0, 0.85, 0.0],
+        [0.01, 0.5, 138000000.0, 0.0, 0.0],
+        [0.01, 0.5, 138000000.0, 1.5, 0.0],
+        [0.01, 0.5, 138000000.0, 0.85, -1.0],
+        [f64::NAN, 0.5, 138000000.0, 0.85, 0.0],
+        [1e+300, 1e-300, 138000000.0, 0.85, 0.3],
+    ];
+    for (i, v) in cases.iter().enumerate() {
+        line(
+            "conical_shell_pressure",
+            i,
+            v,
+            conical_shell_pressure(v[0], v[1], v[2], v[3], v[4]).map(|x| vec![x]),
+        );
+    }
+    let cases: [([f64; 5], u8); 12] = [
+        ([1000000.0, 0.3, 100000000.0, 1.0, 0.3], 0),
+        ([1000000.0, 0.3, 100000000.0, 1.0, 0.3], 1),
+        ([0.0, 0.3, 100000000.0, 1.0, 0.3], 0),
+        ([1000000.0, 0.0, 100000000.0, 1.0, 0.3], 0),
+        ([1000000.0, 0.3, 0.0, 1.0, 0.3], 0),
+        ([1000000.0, 0.3, 100000000.0, 0.0, 0.3], 0),
+        ([1000000.0, 0.3, 100000000.0, 1.0, 0.6], 0),
+        ([1000000.0, 0.3, 100000000.0, 1.0, -1.1], 1),
+        ([1000000.0, 0.3, 100000000.0, 1.0, 0.5], 1),
+        ([1000000.0, 0.3, 100000000.0, 1.0, -1.0], 0),
+        ([1000000.0, 0.3, 100000000.0, 1.0, f64::NAN], 1),
+        ([-1.0, 0.3, 100000000.0, 1.0, 0.3], 0),
+    ];
+    for (i, (v, edge)) in cases.iter().enumerate() {
+        line_edge(
+            "flat_circular_cover_thickness",
+            i,
+            v,
+            *edge,
+            flat_circular_cover_thickness(v[0], v[1], v[2], v[3], v[4], edge_of(*edge)),
+        );
+    }
+    let cases: [([f64; 5], u8); 11] = [
+        ([0.03, 0.3, 100000000.0, 1.0, 0.3], 0),
+        ([0.03, 0.3, 100000000.0, 1.0, 0.3], 1),
+        ([0.0, 0.3, 100000000.0, 1.0, 0.3], 0),
+        ([-1.0, 0.3, 100000000.0, 1.0, 0.3], 0),
+        ([0.03, 0.0, 100000000.0, 1.0, 0.3], 0),
+        ([0.03, 0.3, 0.0, 1.0, 0.3], 0),
+        ([0.03, 0.3, 100000000.0, 2.0, 0.3], 0),
+        ([0.03, 0.3, 100000000.0, 1.0, f64::NAN], 1),
+        ([0.03, 0.3, 100000000.0, 1.0, -1.0], 1),
+        ([0.03, 0.3, 100000000.0, 1.0, 0.7], 0),
+        ([1e+300, 1e-300, 100000000.0, 1.0, 0.3], 0),
+    ];
+    for (i, (v, edge)) in cases.iter().enumerate() {
+        line_edge(
+            "flat_circular_cover_pressure",
+            i,
+            v,
+            *edge,
+            flat_circular_cover_pressure(v[0], v[1], v[2], v[3], v[4], edge_of(*edge)),
+        );
+    }
+    let cases: [[f64; 8]; 14] = [
+        [0.1, 0.01, 0.02, 0.2, 0.01, 0.002, 0.03, 0.0],
+        [0.1, 0.02, 0.01, 0.2, 0.001, 0.002, 0.03, 0.0005],
+        [0.1, 0.01, 0.01, 0.2, 0.01, 0.01, 0.03, 0.0],
+        [0.0, 0.01, 0.02, 0.2, 0.01, 0.002, 0.03, 0.0],
+        [0.1, -1.0, 0.02, 0.2, 0.01, 0.002, 0.03, 0.0],
+        [0.1, 0.01, 0.0, 0.2, 0.01, 0.002, 0.03, 0.0],
+        [0.1, 0.01, 0.02, 0.1, 0.01, 0.002, 0.03, 0.0],
+        [0.1, 0.01, 0.02, f64::INFINITY, 0.01, 0.002, 0.03, 0.0],
+        [0.1, 0.01, 0.02, 0.2, -1.0, 0.002, 0.03, 0.0],
+        [0.1, 0.01, 0.02, 0.2, 0.01, -1.0, 0.03, 0.0],
+        [0.1, 0.01, 0.02, 0.2, 0.01, 0.002, -1.0, 0.0],
+        [0.1, 0.01, 0.02, 0.2, 0.01, 0.002, 0.03, -1.0],
+        [f64::NAN, 0.01, 0.02, 0.2, 0.01, 0.002, 0.03, 0.0],
+        [0.1, 0.01, 0.02, 0.2, 1e+308, 0.0, 1e+308, 0.0],
+    ];
+    for (i, v) in cases.iter().enumerate() {
+        line(
+            "opening_area_balance",
+            i,
+            v,
+            opening_area_balance(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7])
+                .map(|s| vec![s.removed, s.shell, s.nozzle, s.extra, s.spare, s.difference]),
+        );
+    }
+    let cases: [[f64; 6]; 12] = [
+        [0.5, 0.01, 2000000.0, 20000000.0, 40000000.0, 150000000.0],
+        [0.5, 0.01, 0.0, 0.0, 40000000.0, 150000000.0],
+        [0.5, 0.01, 2000000.0, 20000000.0, 0.0, 150000000.0],
+        [0.5, 0.01, 0.0, 0.0, 0.0, 150000000.0],
+        [0.0, 0.01, 2000000.0, 20000000.0, 40000000.0, 150000000.0],
+        [0.5, 0.0, 2000000.0, 20000000.0, 40000000.0, 150000000.0],
+        [0.5, 0.01, -1.0, 20000000.0, 40000000.0, 150000000.0],
+        [0.5, 0.01, 2000000.0, -1.0, 40000000.0, 150000000.0],
+        [0.5, 0.01, 2000000.0, 20000000.0, -1.0, 150000000.0],
+        [0.5, 0.01, 2000000.0, 20000000.0, 40000000.0, 0.0],
+        [
+            f64::NAN,
+            0.01,
+            2000000.0,
+            20000000.0,
+            40000000.0,
+            150000000.0,
+        ],
+        [
+            1e+200,
+            1e+200,
+            2000000.0,
+            20000000.0,
+            40000000.0,
+            150000000.0,
+        ],
+    ];
+    for (i, v) in cases.iter().enumerate() {
+        line(
+            "flange_bolt_loads",
+            i,
+            v,
+            flange_bolt_loads(v[0], v[1], v[2], v[3], v[4], v[5])
+                .map(|s| vec![s.operating, s.seating, s.governing, s.bolt_area]),
         );
     }
 }

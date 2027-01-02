@@ -33,12 +33,14 @@ test "coverage identities are unique and invalid tables fail" {
     assert (try compare("$row$row")).is_err()
 }
 
-test "thickness table needs every first-group function and rejects unknown ones" {
+test "thickness table needs every function and rejects unknown ones" {
     let keys = thickness_keys()
     let counts: Map<str, u64> = Map.new()
     for c in thickness_cases() { counts.insert(c.0.clone(), (counts.get(c.0.clone()) ?? 0) + 1) }
     for name in ["cylinder_thickness_hoop", "cylinder_pressure_hoop", "cylinder_thickness_axial", "cylinder_pressure_axial",
-        "sphere_thickness", "sphere_pressure", "ellipsoidal_head_stresses", "ellipsoidal_head_thickness"] {
+        "sphere_thickness", "sphere_pressure", "ellipsoidal_head_stresses", "ellipsoidal_head_thickness",
+        "ellipsoidal_head_pressure", "conical_shell_stresses", "conical_shell_thickness", "conical_shell_pressure",
+        "flat_circular_cover_thickness", "flat_circular_cover_pressure", "opening_area_balance", "flange_bolt_loads"] {
         assert (counts.get(name.clone()) ?? 0) >= 3
     }
     assert keys.len() == thickness_cases().len()
@@ -47,4 +49,7 @@ test "thickness table needs every first-group function and rejects unknown ones"
     assert (try compare("ellipsoidal_head_volume\t0\t0000000000000000\t0000000000000000\n")).is_err()
     // A table with no line for the registered functions is refused.
     assert (try compare("")).is_err()
+    // A changed result, an unknown function and a missing line each fail the comparison.
+    assert (try compare("flange_bolt_loads\t0\t3fe0000000000000\t0000000000000000\n")).is_err()
+    assert (try compare("conical_shell_volume\t0\t0000000000000000\t0000000000000000\n")).is_err()
 }
