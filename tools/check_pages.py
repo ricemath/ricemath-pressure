@@ -26,6 +26,7 @@ FOLDERS = {
     "php": ("php/README.md",),
     "swift": ("swift/README.md",),
     "vb": ("vb/README.md",),
+    "blood": ("blood/README.md",),
 }
 PARTS = ("**Languages:**", "justanyone.com", "LICENSE-MIT", "LICENSE-APACHE")
 PREP = "<!-- package: in preparation -->"
