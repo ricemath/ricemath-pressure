@@ -14,7 +14,7 @@ const KEYS: [&str; 6] = [
 ];
 
 /// One case: the function name and its inputs. A float is 16 hexadecimal digits of its bits; an
-/// integer is a decimal number. The fractions are the lines of tests/fixtures/exact_numbers.tsv.
+/// integer is a decimal number. The fractions are the lines of `tests/fixtures/exact_numbers.tsv`.
 const CASES: [(&str, &[&str]); 84] = [
     ("Constants_by_key", &["codata2022"]),
     ("Constants_by_key", &["none"]),
@@ -149,7 +149,7 @@ pub(crate) fn emit() {
                     format!("Some:{}:{}", c.key, state(&s))
                 },
             ),
-            ("Settings_info", [n]) => Settings::info().get(int(n) as usize).map_or_else(
+            ("Settings_info", [n]) => usize::try_from(int(n)).ok().and_then(|i| Settings::info().get(i)).map_or_else(
                 || "None".into(),
                 |e| {
                     format!(
