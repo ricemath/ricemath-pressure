@@ -1,0 +1,179 @@
+namespace check
+
+// Input identities only; the same cases as examples/blood_functions/settings.rs. The results come
+// only from the Rust table.
+priv fn settings_keys() -> Vec<str> {
+    let keys: Vec<str> = []
+    keys.push("Constants_by_key\t0\tcodata2022")
+    keys.push("Constants_by_key\t1\tnone")
+    keys.push("Constants_by_key\t2\t")
+    keys.push("Constants_by_key\t3\tCODATA2022")
+    keys.push("Settings_info\t0\t0")
+    keys.push("Settings_info\t1\t1")
+    keys.push("Settings_info\t2\t2")
+    keys.push("Settings_get\t0\tconstants.gravitational_constant")
+    keys.push("Settings_get\t1\tconstants.speed_of_light")
+    keys.push("Settings_get\t2\tconstants.planck_constant")
+    keys.push("Settings_get\t3\tconstants.boltzmann_constant")
+    keys.push("Settings_get\t4\tconstants.elementary_charge")
+    keys.push("Settings_get\t5\tconstants.stefan_boltzmann_constant")
+    keys.push("Settings_get\t6\tconstants.speed_of_light_sd")
+    keys.push("Settings_get\t7\tconstants.gravitational_constant_sd")
+    keys.push("Settings_get\t8\tconstants.stefan_boltzmann_constant_sd")
+    keys.push("Settings_get\t9\tnope")
+    keys.push("Settings_get\t10\tconstants")
+    keys.push("Settings_get\t11\tnope_sd")
+    keys.push("Settings_get\t12\t_sd")
+    keys.push("Settings_get\t13\tconstants.speed_of_light_sd_sd")
+    keys.push("Settings_set\t0\tconstants.speed_of_light\t41b1e1a300000000")
+    keys.push("Settings_set\t1\tconstants.speed_of_light\tbff0000000000000")
+    keys.push("Settings_set\t2\tconstants.speed_of_light\t0000000000000000")
+    keys.push("Settings_set\t3\tconstants.speed_of_light\t7ff0000000000000")
+    keys.push("Settings_set\t4\tconstants.speed_of_light\t7ff8000000000000")
+    keys.push("Settings_set\t5\tconstants.speed_of_light\t8000000000000000")
+    keys.push("Settings_set\t6\tconstants.planck_constant\t01a56e1fc2f8f359")
+    keys.push("Settings_set\t7\tconstants.speed_of_light_sd\t37b16c262777579c")
+    keys.push("Settings_set\t8\tconstants.speed_of_light_sd\t0000000000000000")
+    keys.push("Settings_set\t9\tconstants.speed_of_light_sd\tbff0000000000000")
+    keys.push("Settings_set\t10\tconstants.speed_of_light_sd\t7ff8000000000000")
+    keys.push("Settings_set\t11\tconstants.speed_of_light_sd\t7ff0000000000000")
+    keys.push("Settings_set\t12\tnope\t3ff0000000000000")
+    keys.push("Settings_set\t13\tnope_sd\t3ff0000000000000")
+    keys.push("Settings_set\t14\t_sd\t3ff0000000000000")
+    keys.push("Settings_set\t15\tconstants\t3ff0000000000000")
+    keys.push("Settings_set_fraction\t0\tconstants.gravitational_constant\t1\t4")
+    keys.push("Settings_set_fraction\t1\tconstants.speed_of_light\t1\t0")
+    keys.push("Settings_set_fraction\t2\tconstants.speed_of_light\t1\t-2")
+    keys.push("Settings_set_fraction\t3\tconstants.speed_of_light\t9007199254740993\t1")
+    keys.push("Settings_set_fraction\t4\tconstants.speed_of_light\t-1\t2")
+    keys.push("Settings_set_fraction\t5\tnope\t1\t2")
+    keys.push("Settings_set_fraction\t6\tconstants.speed_of_light_sd\t1\t8")
+    keys.push("Settings_set_fraction\t7\tconstants.planck_constant\t2\t3")
+    keys.push("Settings_set_fraction\t8\tconstants.speed_of_light\t9007199254740992\t1")
+    keys.push("Settings_set_fraction\t9\tconstants.speed_of_light\t1\t9007199254740992")
+    keys.push("Settings_set_fraction\t10\tconstants.speed_of_light\t1\t9007199254740993")
+    keys.push("Settings_set_fraction\t11\tconstants.speed_of_light\t0\t1")
+    keys.push("Settings_set_fraction\t12\tconstants.speed_of_light\t1\t3")
+    keys.push("Settings_set_fraction\t13\tconstants.speed_of_light\t2\t3")
+    keys.push("Settings_set_fraction\t14\tconstants.speed_of_light\t-1\t5")
+    keys.push("Settings_set_fraction\t15\tconstants.speed_of_light\t1\t10")
+    keys.push("Settings_set_fraction\t16\tconstants.speed_of_light\t4\t405")
+    keys.push("Settings_set_fraction\t17\tconstants.speed_of_light\t743\t336")
+    keys.push("Settings_set_fraction\t18\tconstants.speed_of_light\t46\t25515")
+    keys.push("Settings_set_fraction\t19\tconstants.speed_of_light\t9007199254740992\t1")
+    keys.push("Settings_set_fraction\t20\tconstants.speed_of_light\t1\t9007199254740992")
+    keys.push("Settings_set_fraction\t21\tconstants.speed_of_light\t9007199254740991\t9007199254740992")
+    keys.push("Settings_set_fraction\t22\tconstants.speed_of_light\t8106479329266893\t6004799503160661")
+    keys.push("Settings_set_fraction\t23\tconstants.speed_of_light\t-9007199254740991\t7")
+    keys.push("Settings_set_fraction\t24\tconstants.speed_of_light\t1234567890123457\t9007199254740989")
+    keys.push("Settings_set_fraction\t25\tconstants.speed_of_light\t6369051672525773\t4503599627370497")
+    keys.push("Settings_set_named\t0\tconstants\tcodata2022")
+    keys.push("Settings_set_named\t1\tconstants\tother")
+    keys.push("Settings_set_named\t2\tnope\tcodata2022")
+    keys.push("Settings_set_named\t3\tconstants.speed_of_light\tcodata2022")
+    keys.push("Settings_set_named\t4\tconstants\t")
+    keys.push("Settings_validate\t0\tnone\t0000000000000000")
+    keys.push("Settings_validate\t1\tspeed_of_light\tbff0000000000000")
+    keys.push("Settings_validate\t2\tspeed_of_light\t7ff0000000000000")
+    keys.push("Settings_validate\t3\tspeed_of_light\t7ff8000000000000")
+    keys.push("Settings_validate\t4\tspeed_of_light\t0000000000000000")
+    keys.push("Settings_validate\t5\telementary_charge\t3ff0000000000000")
+    keys.push("Settings_validate\t6\tspeed_of_light\t7e37e43c8800759c")
+    keys.push("named_set_value\t0\tcodata2022\tgravitational_constant")
+    keys.push("named_set_value\t1\tcodata2022\tspeed_of_light")
+    keys.push("named_set_value\t2\tcodata2022\tplanck_constant")
+    keys.push("named_set_value\t3\tcodata2022\tboltzmann_constant")
+    keys.push("named_set_value\t4\tcodata2022\telementary_charge")
+    keys.push("named_set_value\t5\tcodata2022\tstefan_boltzmann_constant")
+    keys.push("named_set_value\t6\tcodata2022\tnope")
+    keys.push("named_set_value\t7\tnone\tplanck_constant")
+    keys.push("named_set_value\t8\t\tspeed_of_light")
+    keys
+}
+
+priv fn settings_state(s: ricemath_pressure.settings.Settings) -> str { config_state(s) }
+
+priv fn settings_pair(m: Option<ricemath_pressure.uncertain.Measured>) -> str {
+    match m {
+        .Some(m) => "Some:${hex(m.value.to_bits())}:${hex(m.std_dev.to_bits())}",
+        .None => "None",
+    }
+}
+
+priv fn settings_int(s: str) -> i64 fails { ReplayError } {
+    let n: Option<i64> = try std.num.parse_i64(s)
+    match n {
+        .Some(n) => { if "$n" != s { fail .Invalid }
+            n },
+        .None => { fail .Invalid },
+    }
+}
+
+priv fn settings_result(r: Result<(), ricemath_pressure.config.ConfigError>, s: ricemath_pressure.settings.Settings) -> str {
+    match r {
+        .Ok(_) => "Ok:${settings_state(s)}",
+        .Err(e) => config_failed(e),
+    }
+}
+
+priv fn replay_settings(c: Vec<str>) -> str fails { ReplayError } {
+    let s = ricemath_pressure.settings.Settings.new()
+    match c[0] {
+        "Constants_by_key" => {
+            if c.len() != 4 { fail .Invalid }
+            match ricemath_pressure.settings.Constants.by_key(c[2]) {
+                .Some(k) => {
+                    let t = ricemath_pressure.settings.Settings { constants: k.clone() }
+                    "Some:${k.key}:${settings_state(t)}"
+                },
+                .None => "None",
+            }
+        },
+        "Settings_info" => {
+            if c.len() != 4 { fail .Invalid }
+            let v = ricemath_pressure.settings.Settings.info()
+            let i = decimal(c[2])?
+            if i < v.len() {
+                let e = v[i].clone()
+                "Some:${e.key}|${e.unit}|${e.citation}|${e.locator}|${e.exact}|${e.text}"
+            } else {
+                "None"
+            }
+        },
+        "Settings_get" => {
+            if c.len() != 4 { fail .Invalid }
+            settings_pair(ricemath_pressure.settings.Settings.get(s, c[2]))
+        },
+        "Settings_set" => {
+            if c.len() != 5 { fail .Invalid }
+            let m = ricemath_pressure.uncertain.Measured.exact(decode_float(c[3])?)
+            settings_result(try ricemath_pressure.settings.Settings.set(mut s, c[2], m), s)
+        },
+        "Settings_set_fraction" => {
+            if c.len() != 6 { fail .Invalid }
+            settings_result(try ricemath_pressure.settings.Settings.set_fraction(mut s, c[2], settings_int(c[3])?, settings_int(c[4])?), s)
+        },
+        "Settings_set_named" => {
+            if c.len() != 5 { fail .Invalid }
+            settings_result(try ricemath_pressure.settings.Settings.set_named(mut s, c[2], c[3]), s)
+        },
+        "Settings_validate" => {
+            if c.len() != 5 { fail .Invalid }
+            let m = ricemath_pressure.uncertain.Measured.exact(decode_float(c[3])?)
+            match c[2] {
+                "speed_of_light" => { s.constants.speed_of_light = m },
+                "elementary_charge" => { s.constants.elementary_charge = m },
+                _ => {},
+            }
+            match try ricemath_pressure.settings.Settings.validate(s) {
+                .Ok(_) => "Ok",
+                .Err(e) => config_failed(e),
+            }
+        },
+        "named_set_value" => {
+            if c.len() != 5 { fail .Invalid }
+            settings_pair(ricemath_pressure.settings.named_set_value(c[2], c[3]))
+        },
+        _ => { fail .Invalid },
+    }
+}
