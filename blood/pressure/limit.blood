@@ -1,0 +1,266 @@
+namespace ricemath_pressure.limit
+
+// The 14 public functions of src/limit.rs, in source order: largest_unsupported_length, _u,
+// autofrettage_pressure, _u, _propagate, full_yield_pressure, _u, _propagate,
+// autofrettage_residual_stresses, _u, _propagate, thick_cylinder_thermal_stress, _u and _propagate.
+// All are f64 only, so there is no `_f32` twin. Ported: largest_unsupported_length,
+// autofrettage_pressure, full_yield_pressure, autofrettage_residual_stresses and
+// thick_cylinder_thermal_stress.
+// Not ported: largest_unsupported_length_u: needs the uncertainty engine of src/cylinder.rs (propagate, Uncertain, Propagated, Warning), which no earlier Blood task ported
+// Not ported: autofrettage_pressure_u: needs the uncertainty engine of src/cylinder.rs (propagate, Uncertain, Propagated, Warning), which no earlier Blood task ported
+// Not ported: autofrettage_pressure_propagate: needs the uncertainty engine of src/cylinder.rs (propagate, Uncertain, Propagated, Warning), which no earlier Blood task ported
+// Not ported: full_yield_pressure_u: needs the uncertainty engine of src/cylinder.rs (propagate, Uncertain, Propagated, Warning), which no earlier Blood task ported
+// Not ported: full_yield_pressure_propagate: needs the uncertainty engine of src/cylinder.rs (propagate, Uncertain, Propagated, Warning), which no earlier Blood task ported
+// Not ported: autofrettage_residual_stresses_u: needs the uncertainty engine of src/cylinder.rs (propagate, Uncertain, Propagated, Warning), which no earlier Blood task ported
+// Not ported: autofrettage_residual_stresses_propagate: needs the uncertainty engine of src/cylinder.rs (propagate, Uncertain, Propagated, Warning), which no earlier Blood task ported
+// Not ported: thick_cylinder_thermal_stress_u: needs the uncertainty engine of src/cylinder.rs (propagate, Uncertain, Propagated, Warning), which no earlier Blood task ported
+// Not ported: thick_cylinder_thermal_stress_propagate: needs the uncertainty engine of src/cylinder.rs (propagate, Uncertain, Propagated, Warning), which no earlier Blood task ported
+// The private forward-mode Dual is ported again here (the external.blood one is private to its module)
+// because the plain calls check the gradient for NotFinite. Dual::ln uses `libm::log` in Rust, so it
+// calls the private libm port `math_log` through `limit_log`; no `.ln()` of the Rust standard library
+// is used and no replay difference is expected.
+
+/// The yield criterion of a cylinder.
+@derive(Eq, Show)
+pub enum Criterion {
+    Tresca,
+    VonMisesClosedEnds,
+}
+
+/// The answer of `largest_unsupported_length`.
+@derive(Eq, Show)
+pub enum LengthLimit {
+    AnyLength,
+    Length(f64),
+}
+
+/// The residual stresses at one radius after autofrettage, and the check of reversed yielding.
+@derive(Eq, Show)
+pub struct AutofrettageResidual {
+    pub radial: f64,
+    pub hoop: f64,
+    pub bore_reyields: bool,
+}
+
+/// Radial, hoop and axial stress in Pa.
+@derive(Eq, Show)
+pub struct ThermalStresses {
+    pub radial: f64,
+    pub hoop: f64,
+    pub axial: f64,
+}
+
+priv struct Dual {
+    v: f64,
+    d: Vec<f64>,
+}
+
+priv fn dual_k(n: u64, v: f64) -> Dual { Dual { v, d: Vec.filled<f64>(n, 0.0) } }
+
+priv fn dual_var(n: u64, v: f64, i: u64) -> Dual {
+    let d = Vec.filled<f64>(n, 0.0)
+    d[i] = 1.0
+    Dual { v, d }
+}
+
+priv fn dual_chain(a: Dual, v: f64, slope: f64) -> Dual {
+    let d: Vec<f64> = []
+    for x in a.d { d.push(x * slope) }
+    Dual { v, d }
+}
+
+priv fn dual_ln(a: Dual) -> Dual {
+    dual_chain(a, ricemath_pressure.math_kernels.limit_log(a.v), 1.0 / a.v)
+}
+
+priv fn dual_add(a: Dual, o: Dual) -> Dual {
+    let d: Vec<f64> = []
+    for i in 0..a.d.len() { d.push(a.d[i] + o.d[i]) }
+    Dual { v: a.v + o.v, d }
+}
+
+priv fn dual_sub(a: Dual, o: Dual) -> Dual {
+    let d: Vec<f64> = []
+    for i in 0..a.d.len() { d.push(a.d[i] - o.d[i]) }
+    Dual { v: a.v - o.v, d }
+}
+
+priv fn dual_mul(a: Dual, o: Dual) -> Dual {
+    let d: Vec<f64> = []
+    for i in 0..a.d.len() { d.push(a.d[i] * o.v + a.v * o.d[i]) }
+    Dual { v: a.v * o.v, d }
+}
+
+priv fn dual_div(a: Dual, o: Dual) -> Dual {
+    let q = a.v / o.v
+    let d: Vec<f64> = []
+    for i in 0..a.d.len() { d.push((a.d[i] - q * o.d[i]) / o.v) }
+    Dual { v: q, d }
+}
+
+// NotFinite when the value or a slope is not finite (finite_ev of src/cylinder.rs).
+priv fn finite_dual(move x: Dual, argument: str) -> Dual fails { ricemath_pressure.Error } {
+    if !x.v.is_finite() { fail .NotFinite { argument: argument.clone() } }
+    for g in x.d {
+        if !g.is_finite() { fail .NotFinite { argument: argument.clone() } }
+    }
+    x
+}
+
+priv fn need_pos(x: f64, argument: str) fails { ricemath_pressure.Error } {
+    if !x.is_finite() || x <= 0.0 { fail .OutOfRange { argument: argument.clone() } }
+}
+
+// exact::ratio(45, 100) and exact::ratio(1, 2): the nearest f64 is the quotient of the two integers.
+priv fn offset() -> f64 { 45.0 / 100.0 }
+priv fn coefficient() -> f64 { 242.0 / 100.0 }
+
+priv fn k_of(c: Criterion) -> f64 {
+    match c {
+        .Tresca => 1.0 / 2.0,
+        .VonMisesClosedEnds => 1.0 / (3.0).sqrt(),
+    }
+}
+
+// The value of finite_coefficient of src/external.rs (Dual with N = 0 has no slopes).
+priv fn finite_coefficient_value(e: f64, nu: f64, x: f64) -> f64 {
+    let s = 1.0 - nu * nu
+    coefficient() * e * x * x * x.sqrt() / (s.sqrt() * s.sqrt().sqrt())
+}
+
+/// The largest unsupported length in m for which formula `[9]` gives at least `p` times the design factor.
+pub fn largest_unsupported_length(p: f64, e: f64, nu: f64, t: f64, d: f64, design_factor: f64) -> LengthLimit fails { ricemath_pressure.Error } {
+    need_pos(p, "p")?
+    need_pos(design_factor, "design_factor")?
+    let a = ricemath_pressure.external.external_collapse_long(e, nu, t, d)?
+    let q = p * design_factor
+    if a >= q { return .AnyLength }
+    let coef = finite_coefficient_value(e, nu, t / d)
+    let length = d * (coef / q + offset() * (t / d).sqrt())
+    if length.is_finite() {
+        .Length(length)
+    } else {
+        fail .NotFinite { argument: "p" }
+    }
+}
+
+priv fn check_radii(r_i: f64, r_o: f64, c: f64) fails { ricemath_pressure.Error } {
+    need_pos(r_i, "r_i")?
+    need_pos(r_o, "r_o")?
+    if r_i >= r_o { fail .OutOfRange { argument: "r_o" } }
+    if !(c.is_finite() && c >= r_i && c <= r_o) { fail .OutOfRange { argument: "c" } }
+}
+
+priv fn ev_autofrettage(ri0: f64, ro0: f64, c0: f64, sy0: f64, crit: Criterion) -> Dual fails { ricemath_pressure.Error } {
+    check_radii(ri0, ro0, c0)?
+    need_pos(sy0, "sy")?
+    let ri = dual_var(4, ri0, 0)
+    let ro = dual_var(4, ro0, 1)
+    let c = dual_var(4, c0, 2)
+    let sy = dual_var(4, sy0, 3)
+    let one = dual_k(4, 1.0)
+    let two = dual_k(4, 2.0)
+    let inner = dual_add(dual_sub(one, dual_div(dual_mul(c, c), dual_mul(ro, ro))), dual_mul(two, dual_ln(dual_div(c, ri))))
+    let p = dual_mul(dual_mul(dual_k(4, k_of(crit)), sy), inner)
+    finite_dual(p, "c")?
+}
+
+/// The pressure `p = k Sy (1 - c^2/r_o^2 + 2 ln(c/r_i))` in Pa that carries the plastic zone to the radius `c`.
+pub fn autofrettage_pressure(r_i: f64, r_o: f64, c: f64, sy: f64, criterion: Criterion) -> f64 fails { ricemath_pressure.Error } {
+    ev_autofrettage(r_i, r_o, c, sy, criterion)?.v
+}
+
+priv fn ev_full(ri0: f64, ro0: f64, sy0: f64, crit: Criterion) -> Dual fails { ricemath_pressure.Error } {
+    need_pos(ri0, "r_i")?
+    need_pos(ro0, "r_o")?
+    need_pos(sy0, "sy")?
+    if ri0 >= ro0 { fail .OutOfRange { argument: "r_o" } }
+    let two = dual_k(3, 2.0)
+    let p = dual_mul(dual_mul(dual_mul(two, dual_k(3, k_of(crit))), dual_var(3, sy0, 2)), dual_ln(dual_div(dual_var(3, ro0, 1), dual_var(3, ri0, 0))))
+    finite_dual(p, "r_o")?
+}
+
+/// The pressure `2 k Sy ln(r_o/r_i)` in Pa at which the whole wall of a thick cylinder is plastic.
+pub fn full_yield_pressure(r_i: f64, r_o: f64, sy: f64, criterion: Criterion) -> f64 fails { ricemath_pressure.Error } {
+    ev_full(r_i, r_o, sy, criterion)?.v
+}
+
+// Returns the radial and the hoop output as two duals.
+priv fn residual_dual(ri: Dual, ro: Dual, c: Dual, sy: Dual, r: Dual, crit: Criterion) -> Vec<Dual> {
+    let n = 5
+    let one = dual_k(n, 1.0)
+    let two = dual_k(n, 2.0)
+    let y = dual_mul(dual_mul(two, dual_k(n, k_of(crit))), sy)
+    let pp = dual_add(dual_div(dual_sub(one, dual_div(dual_mul(c, c), dual_mul(ro, ro))), two), dual_ln(dual_div(c, ri)))
+    let p = dual_mul(y, pp)
+    let sr = y
+    let st = y
+    if r.v <= c.v {
+        sr = dual_mul(y, dual_sub(dual_ln(dual_div(r, ri)), pp))
+        st = dual_add(sr, y)
+    } else {
+        let h = dual_div(y, two)
+        sr = dual_mul(h, dual_sub(dual_div(dual_mul(c, c), dual_mul(ro, ro)), dual_div(dual_mul(c, c), dual_mul(r, r))))
+        st = dual_mul(h, dual_add(dual_div(dual_mul(c, c), dual_mul(ro, ro)), dual_div(dual_mul(c, c), dual_mul(r, r))))
+    }
+    let f = dual_div(dual_mul(dual_mul(p, ri), ri), dual_sub(dual_mul(ro, ro), dual_mul(ri, ri)))
+    let ur = dual_mul(f, dual_sub(one, dual_div(dual_mul(ro, ro), dual_mul(r, r))))
+    let ut = dual_mul(f, dual_add(one, dual_div(dual_mul(ro, ro), dual_mul(r, r))))
+    [dual_sub(sr, ur), dual_sub(st, ut)]
+}
+
+priv fn ev_residual(ri0: f64, ro0: f64, c0: f64, sy0: f64, r0: f64, crit: Criterion) -> Vec<Dual> fails { ricemath_pressure.Error } {
+    check_radii(ri0, ro0, c0)?
+    need_pos(sy0, "sy")?
+    if !(r0.is_finite() && r0 >= ri0 && r0 <= ro0) { fail .OutOfRange { argument: "r" } }
+    let out = residual_dual(dual_var(5, ri0, 0), dual_var(5, ro0, 1), dual_var(5, c0, 2), dual_var(5, sy0, 3), dual_var(5, r0, 4), crit)
+    for x in out { finite_dual(x, "r")? }
+    out
+}
+
+/// The residual stresses at radius `r` after autofrettage to `c`, and the check of reversed yielding.
+pub fn autofrettage_residual_stresses(r_i: f64, r_o: f64, c: f64, sy: f64, criterion: Criterion, r: f64) -> AutofrettageResidual fails { ricemath_pressure.Error } {
+    let e = ev_residual(r_i, r_o, c, sy, r, criterion)?
+    let p = autofrettage_pressure(r_i, r_o, c, sy, criterion)?
+    let limit = 2.0 * k_of(criterion) * sy * (1.0 - r_i * r_i / (r_o * r_o))
+    AutofrettageResidual { radial: e[0].v, hoop: e[1].v, bore_reyields: p > limit }
+}
+
+priv fn ev_thermal(e0: f64, alpha0: f64, nu0: f64, ri0: f64, ro0: f64, dt0: f64, r0: f64) -> Vec<Dual> fails { ricemath_pressure.Error } {
+    need_pos(e0, "e")?
+    need_pos(alpha0, "alpha")?
+    if !(nu0.is_finite() && nu0 >= -1.0 && nu0 <= 0.5) { fail .OutOfRange { argument: "nu" } }
+    need_pos(ri0, "r_i")?
+    need_pos(ro0, "r_o")?
+    if ri0 >= ro0 { fail .OutOfRange { argument: "r_o" } }
+    if !dt0.is_finite() { fail .OutOfRange { argument: "dt" } }
+    if !(r0.is_finite() && r0 >= ri0 && r0 <= ro0) { fail .OutOfRange { argument: "r" } }
+    let n = 7
+    let one = dual_k(n, 1.0)
+    let two = dual_k(n, 2.0)
+    let e = dual_var(n, e0, 0)
+    let alpha = dual_var(n, alpha0, 1)
+    let nu = dual_var(n, nu0, 2)
+    let ri = dual_var(n, ri0, 3)
+    let ro = dual_var(n, ro0, 4)
+    let dt = dual_var(n, dt0, 5)
+    let r = dual_var(n, r0, 6)
+    let big_l = dual_ln(dual_div(ro, ri))
+    let k = dual_div(dual_mul(dual_mul(e, alpha), dt), dual_mul(dual_mul(two, dual_sub(one, nu)), big_l))
+    let m = dual_div(dual_mul(ri, ri), dual_sub(dual_mul(ro, ro), dual_mul(ri, ri)))
+    let lr = dual_ln(dual_div(ro, r))
+    let neg_lr = dual_sub(dual_k(n, 0.0), lr)
+    let ror = dual_div(dual_mul(ro, ro), dual_mul(r, r))
+    let o0 = dual_mul(k, dual_sub(neg_lr, dual_mul(dual_mul(m, dual_sub(one, ror)), big_l)))
+    let o1 = dual_mul(k, dual_sub(dual_sub(one, lr), dual_mul(dual_mul(m, dual_add(one, ror)), big_l)))
+    let o2 = dual_mul(k, dual_sub(dual_sub(one, dual_mul(two, lr)), dual_mul(dual_mul(two, m), big_l)))
+    let out = [o0, o1, o2]
+    for x in out { finite_dual(x, "r")? }
+    out
+}
+
+/// Radial, hoop and axial thermal stress in Pa at radius `r` of a thick cylinder.
+pub fn thick_cylinder_thermal_stress(e: f64, alpha: f64, nu: f64, r_i: f64, r_o: f64, dt: f64, r: f64) -> ThermalStresses fails { ricemath_pressure.Error } {
+    let o = ev_thermal(e, alpha, nu, r_i, r_o, dt, r)?
+    ThermalStresses { radial: o[0].v, hoop: o[1].v, axial: o[2].v }
+}

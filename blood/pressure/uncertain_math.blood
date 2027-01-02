@@ -7,3 +7,6 @@ pub fn uncertain_exp10(x: f64) -> f64 { math_exp10(x) }
 
 /// log10 as in the Rust crate `libm`, for the uncertain module.
 pub fn uncertain_log10(x: f64) -> f64 { math_log10(x) }
+
+/// ln as in the Rust crate `libm` (`libm::log`), for the limit module.
+pub fn limit_log(x: f64) -> f64 { math_log(x) }
