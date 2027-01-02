@@ -10,3 +10,8 @@ Plan:
 - Inspected blood/ workspace, blood/policy.mjs, blood/contracts.mjs, blood/gate.test.mjs, tools/gate.d/65-blood.sh, tools/check_pages.py, tools/gen_pages.py, tools/gate_scope.py, swift/README.md, swift/gate.sh, and blood guide packages.
 - Confirmed blood 0.0.25 is installed, no git tags exist, blood/COMPILER-BUGS.md has no confirmed faults, and tools/gate_scope.py already has the blood entry.
 - Next: verify complete list of public functions in src/ (including macro-generated _u/_propagate) and design blood/example/ and blood/README.md.
+
+- Created blood/example/ (package.blood, main.blood) and added "example" to blood/workspace.blood; verified blood check, blood lint, blood build example.main, and exact output.
+- Wrote blood/README.md with pre-alpha/0.0.25 notice, install instructions (no invented tags), tested example + output, errors, function tables from docs/pages/functions.md, Not in this language line covering all 104 unported src/ public functions + 2 internal Not ported helpers, and release notes.
+- Updated tools/check_pages.py and tools/gen_pages.py, ran gen_pages.py to update Languages line across all 22 user pages, added CHANGELOG.d/blood-user-page.md, and added example + coverage checks to blood/policy.mjs, blood/contracts.mjs, blood/gate.test.mjs, and tools/gate.d/65-blood.sh.
+- Next: commit checkpoint and run all Blood step commands, cargo test, gen_*.py --check, page/coverage/lint checks.
