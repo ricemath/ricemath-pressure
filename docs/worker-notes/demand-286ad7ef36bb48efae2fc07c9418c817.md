@@ -8,3 +8,5 @@
 - Found root cause of review failure (`63 !== 55` in `blood/replay.mjs`): `blood/replay.mjs` still checked only the first 8 thickness functions (`+ 8`), whereas `examples/blood_functions/thickness.rs` emits all 16 (`+ 16`, total 63). Also fixed `CHANGELOG.d/blood-thickness-2.md` to start with `- ` per `AGENTS.md`.
 - Next: Read `tools/gate.sh` to inventory all individual checks, inspect previous Blood commits for conventions, and run the full Blood check/test/lint/replay sequence and workspace tests.
 - 2027-01-02T02:53:44Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: CHANGELOG.d/blood-thickness-2.md, blood/replay.mjs, docs/worker-notes/demand-286ad7ef36bb48efae2fc07c9418c817.md.
+- Full Blood step checks passed: policy, 14 static/numerical/gate Node tests, `blood check`, `blood test` (88/88 uncached), `blood lint`, `blood build check.main`, native replay (`Compared 42949 lines`), and 5/5 `blood/replay.mjs` tests.
+- Next: Run individual names, pages, lists, generator, coverage, lint gate commands, and `cargo test --workspace --offline -j 2 --no-fail-fast`.
