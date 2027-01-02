@@ -1,0 +1,189 @@
+namespace ricemath_pressure.external
+
+// The 11 public functions of src/external.rs, in source order: external_collapse_long, _u, _propagate,
+// external_collapse_finite, _u, _propagate, external_collapse, external_collapse_u, external_strain_factor,
+// _u and _propagate. All are f64 only, so there is no `_f32` twin. Ported: external_collapse_long,
+// external_collapse_finite, external_collapse and external_strain_factor.
+// Not ported: external_collapse_long_u: needs the uncertainty engine of src/cylinder.rs (propagate, Uncertain, Propagated, Warning), which no earlier Blood task ported
+// Not ported: external_collapse_long_propagate: needs the uncertainty engine of src/cylinder.rs (propagate, Uncertain, Propagated, Warning), which no earlier Blood task ported
+// Not ported: external_collapse_finite_u: needs the uncertainty engine of src/cylinder.rs (propagate, Uncertain, Propagated, Warning), which no earlier Blood task ported
+// Not ported: external_collapse_finite_propagate: needs the uncertainty engine of src/cylinder.rs (propagate, Uncertain, Propagated, Warning), which no earlier Blood task ported
+// Not ported: external_collapse_u: needs the uncertainty engine of src/cylinder.rs (propagate, Uncertain, Propagated, Warning), which no earlier Blood task ported
+// Not ported: external_strain_factor_u: needs the uncertainty engine of src/cylinder.rs (propagate, Uncertain, Propagated, Warning), which no earlier Blood task ported
+// Not ported: external_strain_factor_propagate: needs the uncertainty engine of src/cylinder.rs (propagate, Uncertain, Propagated, Warning), which no earlier Blood task ported
+// The private forward-mode Dual is ported because the plain calls check the gradient for NotFinite.
+// Dual::ln and Dual::neg are not used by a ported function and are left out.
+
+/// A value with its partial derivatives (forward-mode derivative, exact).
+priv struct Dual {
+    v: f64,
+    d: Vec<f64>,
+}
+
+priv fn dual_k(n: u64, v: f64) -> Dual { Dual { v, d: Vec.filled<f64>(n, 0.0) } }
+
+priv fn dual_var(n: u64, v: f64, i: u64) -> Dual {
+    let d = Vec.filled<f64>(n, 0.0)
+    d[i] = 1.0
+    Dual { v, d }
+}
+
+priv fn dual_chain(a: Dual, v: f64, slope: f64) -> Dual {
+    let d: Vec<f64> = []
+    for x in a.d { d.push(x * slope) }
+    Dual { v, d }
+}
+
+priv fn dual_sqrt(a: Dual) -> Dual {
+    let s = a.v.sqrt()
+    dual_chain(a, s, 0.5 / s)
+}
+
+priv fn dual_sub(a: Dual, o: Dual) -> Dual {
+    let d: Vec<f64> = []
+    for i in 0..a.d.len() { d.push(a.d[i] - o.d[i]) }
+    Dual { v: a.v - o.v, d }
+}
+
+priv fn dual_mul(a: Dual, o: Dual) -> Dual {
+    let d: Vec<f64> = []
+    for i in 0..a.d.len() { d.push(a.d[i] * o.v + a.v * o.d[i]) }
+    Dual { v: a.v * o.v, d }
+}
+
+priv fn dual_div(a: Dual, o: Dual) -> Dual {
+    let q = a.v / o.v
+    let d: Vec<f64> = []
+    for i in 0..a.d.len() { d.push((a.d[i] - q * o.d[i]) / o.v) }
+    Dual { v: q, d }
+}
+
+// One dual output with one output value; NotFinite when the value or a slope is not finite.
+priv fn ev1(x: Dual, argument: str) -> Dual fails { ricemath_pressure.Error } {
+    if !x.v.is_finite() { fail .NotFinite { argument: argument.clone() } }
+    for g in x.d {
+        if !g.is_finite() { fail .NotFinite { argument: argument.clone() } }
+    }
+    x
+}
+
+// exact::ratio(242, 100) and exact::ratio(45, 100): the nearest f64 is the quotient of the two integers.
+priv fn coefficient() -> f64 { 242.0 / 100.0 }
+priv fn offset() -> f64 { 45.0 / 100.0 }
+
+priv fn need_pos(x: f64, argument: str) fails { ricemath_pressure.Error } {
+    if !x.is_finite() || x <= 0.0 { fail .OutOfRange { argument: argument.clone() } }
+}
+
+priv fn need_nu(nu: f64) fails { ricemath_pressure.Error } {
+    if !(nu.is_finite() && nu >= -1.0 && nu <= 0.5) { fail .OutOfRange { argument: "nu" } }
+}
+
+// Formula `a`: 2 E / (1 - nu^2) (t/D)^3. `x = t/D`.
+priv fn long_dual(e: Dual, nu: Dual, x: Dual) -> Dual {
+    let n = e.d.len()
+    let one = dual_k(n, 1.0)
+    let top = dual_div(dual_mul(dual_k(n, 2.0), e), dual_sub(one, dual_mul(nu, nu)))
+    dual_mul(dual_mul(dual_mul(top, x), x), x)
+}
+
+// 2.42 E x^2.5 / (1 - nu^2)^0.75, with `x = t/D`.
+priv fn finite_coefficient(e: Dual, nu: Dual, x: Dual) -> Dual {
+    let n = e.d.len()
+    let s = dual_sub(dual_k(n, 1.0), dual_mul(nu, nu))
+    let top = dual_mul(dual_mul(dual_mul(dual_mul(dual_k(n, coefficient()), e), x), x), dual_sqrt(x))
+    dual_div(top, dual_mul(dual_sqrt(s), dual_sqrt(dual_sqrt(s))))
+}
+
+// Formula `[9]`: the coefficient divided by `L/D - 0.45 sqrt(t/D)`.
+priv fn finite_dual(e: Dual, nu: Dual, x: Dual, l_over_d: Dual) -> Dual fails { ricemath_pressure.Error } {
+    let n = e.d.len()
+    let den = dual_sub(l_over_d, dual_mul(dual_k(n, offset()), dual_sqrt(x)))
+    if den.v <= 0.0 { fail .OutOfRange { argument: "length" } }
+    dual_div(finite_coefficient(e, nu, x), den)
+}
+
+priv fn check_shell(e: f64, nu: f64, t: f64, d: f64) fails { ricemath_pressure.Error } {
+    need_pos(e, "e")?
+    need_nu(nu)?
+    need_pos(t, "t")?
+    need_pos(d, "d")?
+    if t >= d { fail .OutOfRange { argument: "t" } }
+}
+
+priv fn ev_long(e: f64, nu: f64, t: f64, d: f64) -> Dual fails { ricemath_pressure.Error } {
+    check_shell(e, nu, t, d)?
+    let x = dual_div(dual_var(4, t, 2), dual_var(4, d, 3))
+    ev1(long_dual(dual_var(4, e, 0), dual_var(4, nu, 1), x), "t")?
+}
+
+priv fn ev_finite(e: f64, nu: f64, t: f64, d: f64, length: f64) -> Dual fails { ricemath_pressure.Error } {
+    check_shell(e, nu, t, d)?
+    need_pos(length, "length")?
+    let x = dual_div(dual_var(5, t, 2), dual_var(5, d, 3))
+    let r = finite_dual(dual_var(5, e, 0), dual_var(5, nu, 1), x, dual_div(dual_var(5, length, 4), dual_var(5, d, 3)))?
+    ev1(r, "length")?
+}
+
+/// Elastic collapse pressure in Pa of a long tube (formula `a`); `d` is the diameter to the neutral axis.
+pub fn external_collapse_long(e: f64, nu: f64, t: f64, d: f64) -> f64 fails { ricemath_pressure.Error } {
+    ev_long(e, nu, t, d)?.v
+}
+
+/// Elastic collapse pressure in Pa of a tube with a finite unsupported length (formula `[9]`).
+pub fn external_collapse_finite(e: f64, nu: f64, t: f64, d: f64, length: f64) -> f64 fails { ricemath_pressure.Error } {
+    ev_finite(e, nu, t, d, length)?.v
+}
+
+/// Which formula gave the larger collapse pressure.
+@derive(Eq, Show)
+pub enum CollapseMode {
+    LongTube,
+    FiniteLength,
+}
+
+/// The collapse pressure in Pa and the formula that gave it.
+@derive(Eq, Show)
+pub struct ExternalCollapse {
+    pub pressure: f64,
+    pub governing: CollapseMode,
+}
+
+/// The larger of the long-tube and finite-length values, and the one that is larger.
+pub fn external_collapse(e: f64, nu: f64, t: f64, d: f64, length: f64) -> ExternalCollapse fails { ricemath_pressure.Error } {
+    let a = external_collapse_long(e, nu, t, d)?
+    need_pos(length, "length")?
+    match try external_collapse_finite(e, nu, t, d, length) {
+        .Ok(b) => if b > a {
+            ExternalCollapse { pressure: b, governing: .FiniteLength }
+        } else {
+            ExternalCollapse { pressure: a, governing: .LongTube }
+        },
+        .Err(.OutOfRange { argument }) => {
+            if argument != "length" { fail .OutOfRange { argument: argument.clone() } }
+            ExternalCollapse { pressure: a, governing: .LongTube }
+        },
+        .Err(other) => { fail other },
+    }
+}
+
+priv fn ev_strain(nu: f64, d: f64, t: f64, length: f64) -> Dual fails { ricemath_pressure.Error } {
+    check_shell(1.0, nu, t, d)?
+    need_pos(length, "length")?
+    let x = dual_div(dual_var(4, t, 2), dual_var(4, d, 1))
+    let one_e = dual_k(4, 1.0)
+    let n = dual_var(4, nu, 0)
+    let a = long_dual(one_e, n, x)
+    let b = try finite_dual(one_e, n, x, dual_div(dual_var(4, length, 3), dual_var(4, d, 1)))
+    let p = match b {
+        .Ok(b) => if b.v > a.v { b } else { a },
+        .Err(_) => a,
+    }
+    // hoop strain at collapse: p D / (2 t E), E = 1 here because E cancels
+    ev1(dual_div(dual_mul(p, dual_var(4, d, 1)), dual_mul(dual_k(4, 2.0), dual_var(4, t, 2))), "length")?
+}
+
+/// The hoop strain `p_cr D / (2 t E)` at elastic collapse (no unit); `E` cancels.
+pub fn external_strain_factor(nu: f64, d: f64, t: f64, length: f64) -> f64 fails { ricemath_pressure.Error } {
+    ev_strain(nu, d, t, length)?.v
+}
