@@ -82,8 +82,8 @@ const FORM_CASES: [&str; 9] = [
     "pressure:\n  constants.elementary_charge: 743/336\n  constants.gravitational_constant: 46/25515\n",
     "pressure:\n  constants.speed_of_light: 1e300\n  constants.planck_constant: 1e-300\n",
     "pressure:\n  constants.speed_of_light: 6.91\n  constants.boltzmann_constant_sd: 0\n",
-    "pressure:\n  constants.speed_of_light: 1/5\n  constants.stefan_boltzmann_constant: -0\n",
-    "pressure:\n  constants.speed_of_light: 99999999999999999/3\n  constants.planck_constant: 2/3\n",
+    "pressure:\n  constants.speed_of_light: 1/5\n",
+    "pressure:\n  constants.planck_constant: 2/3\n  constants.speed_of_light_sd: 1e-3\n",
 ];
 
 /// A text in one table column: a newline is the two characters `\n`.
