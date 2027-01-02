@@ -12,6 +12,8 @@
 mod kernels;
 #[path = "blood_functions/table.rs"]
 mod numerical;
+#[path = "blood_functions/uncertain.rs"]
+mod uncertain;
 use ricemath_pressure::{Error, batch::*, exact::fraction};
 fn floats(v: &[f64]) -> String {
     v.iter()
@@ -43,6 +45,7 @@ fn result(r: Result<Option<ElementError>, BatchError>, out: &[f64]) -> String {
 #[rustfmt::skip]
 fn main() {
 numerical::emit();
+uncertain::emit();
 kernels::main();
 println!("fraction	0	1	3\t{}", fraction(1, 3).map_or_else(|| "None".into(), |x| format!("{:016x}", x.to_bits())));
 println!("fraction	1	2	3\t{}", fraction(2, 3).map_or_else(|| "None".into(), |x| format!("{:016x}", x.to_bits())));

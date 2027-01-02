@@ -48,7 +48,8 @@ test('Given Rust fixtures and APIs, when a fresh table is generated, then every 
         });
         assert.ok(new Set(inputs).size >= 2000, `${name}: distinct input coverage`);
     }
-    assert.equal(counts.size, functions.length + errors.length + 14);
+    for (const name of ['Measured_new', 'Measured_exact', 'Measured_value']) assert.ok(counts.get(name) >= 3, name);
+    assert.equal(counts.size, functions.length + errors.length + 14 + 3);
     const pairs = new Set(rows.filter(row => row.startsWith('fraction\t'))
         .map(row => row.split('\t').slice(2, 4).join('\t')));
     const fixtures = readFileSync('tests/fixtures/exact_numbers.tsv', 'utf8').trimEnd().split('\n').slice(1);
@@ -103,8 +104,10 @@ test('Given removed, duplicate or changed-bit cases, when replayed, then each co
         if (name === 'batch_kernel') continue;
         const fields = rows[index].split('\t');
         const result = fields.at(-1);
-        const changed = (BigInt('0x' + result.slice(0, 16)) ^ 1n).toString(16).padStart(16, '0');
-        fields[fields.length - 1] = changed + result.slice(16);
+        // An error name has no leading bits: change its text instead.
+        fields[fields.length - 1] = /^[0-9a-f]{16}/.test(result)
+            ? (BigInt('0x' + result.slice(0, 16)) ^ 1n).toString(16).padStart(16, '0') + result.slice(16)
+            : result + 'x';
         reject(rows.map((row, i) => i === index ? fields.join('\t') : row).join('\n') + '\n');
     }
 });

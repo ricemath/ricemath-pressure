@@ -1,0 +1,42 @@
+namespace ricemath_pressure.uncertain
+
+test "measured new keeps value and standard deviation" {
+    let g = try Measured.new(6.6743e-11, 1.5e-15)
+    let .Ok(m) = g else { assert false }
+    assert m.value() == 6.6743e-11
+    assert m.std_dev() == 1.5e-15
+}
+
+test "measured new refuses bad standard deviation with empty input" {
+    for s in [-1.0f64, std.f64.from_bits(0x7ff8000000000000), std.f64.from_bits(0x7ff0000000000000)] {
+        let r = try Measured.new(1.0, s)
+        assert r == .Err(UncertainError.BadStdDev { input: "" })
+    }
+    let e = UncertainError.BadStdDev { input: "" }
+    assert e.message() == "std_dev is negative, infinite or NaN"
+    assert UncertainError.BadStdDev { input: "d" }.message() == "std_dev of input `d` is negative, infinite or NaN"
+}
+
+test "measured new does not check the value" {
+    let r = try Measured.new(std.f64.from_bits(0x7ff8000000000000), 0.0)
+    let .Ok(m) = r else { assert false }
+    assert m.value().is_nan()
+    assert m.std_dev() == 0.0
+}
+
+test "measured exact has zero standard deviation" {
+    assert Measured.exact(299792458.0).value() == 299792458.0
+    assert Measured.exact(1.5).std_dev() == 0.0
+}
+
+test "measured value edge values" {
+    assert Measured.exact(-0.0).value().to_bits() == 0x8000000000000000
+    assert Measured.exact(std.f64.from_bits(0x7ff0000000000000)).value().is_infinite()
+}
+
+test "uncertain error texts" {
+    assert UncertainError.BadCorrelation { reason: "is not symmetric" }.message() == "correlation matrix is not symmetric"
+    assert UncertainError.Unavailable(Unavailable { reason: "seam" }).message() == "unavailable: seam"
+    let e: ricemath_pressure.Error = .OutOfRange { argument: "p" }
+    assert UncertainError.Plain(e).message() == "argument `p` is outside its range"
+}

@@ -1,0 +1,62 @@
+namespace ricemath_pressure.uncertain
+
+// Rust `Measured<T>` is generic but only `impl Measured<f64>` exists, so one f64 type is ported.
+// The first three public functions of src/uncertain.rs: Measured::new, Measured::exact, Measured::value.
+// Not ported: from_parts (crate-private, no ported function needs it).
+
+/// One output that could not be given, with the reason.
+@derive(Eq, Show)
+pub struct Unavailable {
+    pub reason: str,
+}
+
+pub fn Unavailable.message(u: Unavailable) -> str { "unavailable: ${u.reason}" }
+
+/// The error of the forms with uncertainty.
+@derive(Eq, Show)
+pub enum UncertainError {
+    BadStdDev { input: str },
+    BadCorrelation { reason: str },
+    Unavailable(Unavailable),
+    Plain(ricemath_pressure.Error),
+}
+
+pub fn UncertainError.message(error: UncertainError) -> str {
+    match error {
+        .BadStdDev { input } => if input.is_empty() {
+            "std_dev is negative, infinite or NaN"
+        } else {
+            "std_dev of input `$input` is negative, infinite or NaN"
+        },
+        .BadCorrelation { reason } => "correlation matrix $reason",
+        .Unavailable(u) => u.message(),
+        .Plain(e) => e.message(),
+    }
+}
+
+/// A number with its standard deviation. A standard deviation of 0 means the number is exact.
+@derive(Eq, Show)
+pub struct Measured {
+    value: f64,
+    std_dev: f64,
+}
+
+/// Makes a measured number; the standard deviation must be finite and not negative.
+pub fn Measured.new(value: f64, std_dev: f64) -> Measured fails { UncertainError } {
+    if std_dev.is_finite() && std_dev >= 0.0 {
+        Measured { value, std_dev }
+    } else {
+        fail .BadStdDev { input: "" }
+    }
+}
+
+/// Makes an exact number (standard deviation 0).
+pub fn Measured.exact(value: f64) -> Measured {
+    Measured { value, std_dev: 0.0 }
+}
+
+/// The value.
+pub fn Measured.value(m: Measured) -> f64 { m.value }
+
+/// The standard deviation (used by the check of the stored field).
+pub fn Measured.std_dev(m: Measured) -> f64 { m.std_dev }
