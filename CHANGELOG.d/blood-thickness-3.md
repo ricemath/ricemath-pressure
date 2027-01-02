@@ -1,0 +1,1 @@
+- Blood port: integration of the thickness port: the Blood gate step, scope entry and change log are joined and checked.
