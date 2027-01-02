@@ -88,7 +88,7 @@ priv fn num_get(s: Settings, i: u64) -> ricemath_pressure.uncertain.Measured {
     }
 }
 
-priv fn num_put(s: mut Settings, i: u64, move m: ricemath_pressure.uncertain.Measured) {
+priv fn num_put(mut s: Settings, i: u64, move m: ricemath_pressure.uncertain.Measured) {
     match i {
         0 => { s.constants.gravitational_constant = m },
         1 => { s.constants.speed_of_light = m },
@@ -107,7 +107,7 @@ priv fn num_in_range(v: f64) -> bool {
 /// A set field of the table: selects a named set by key (false when the key is unknown).
 priv fn set_entry(key: str) -> bool { key == "constants" }
 
-priv fn set_select(s: mut Settings, name: str) -> bool {
+priv fn set_select(mut s: Settings, name: str) -> bool {
     match Constants.by_key(name) {
         .Some(c) => {
             s.constants = c
@@ -119,14 +119,14 @@ priv fn set_select(s: mut Settings, name: str) -> bool {
 
 namespace ricemath_pressure.config
 
-// The first three public functions of src/config.rs in source order: Settings::apply_yaml,
-// Settings::apply_env_text and Settings::apply_env_var. They are methods of `Settings` in Rust; here
+// The first three public functions of src/config.rs in source order: ricemath_pressure.settings.Settings::apply_yaml,
+// ricemath_pressure.settings.Settings::apply_env_text and ricemath_pressure.settings.Settings::apply_env_var. They are methods of `ricemath_pressure.settings.Settings` in Rust; here
 // they are free functions with the settings as the first argument.
 // Not ported: apply_text is generic over a `Source` trait with two implementations; it is one
 // function with a `yaml` flag. Key is a `str` of at most 96 ASCII bytes.
 // The yaml and env readers take the text as ASCII: a byte range of a text with a multi-byte
 // character is not a supported input of the ported readers.
-// Not ported: Settings::from_yaml, Settings::yaml and Settings::fingerprint (the next child).
+// Not ported: ricemath_pressure.settings.Settings::from_yaml, ricemath_pressure.settings.Settings::yaml and ricemath_pressure.settings.Settings::fingerprint (the next child).
 
 /// The kind of a config error.
 @derive(Eq, Show)
@@ -280,14 +280,14 @@ priv fn unsupported(c: u8) -> bool {
 }
 
 /// Appends a byte to a key; false when the key is full or the byte is not ASCII.
-priv fn key_push_byte(key: mut str, c: u8) -> bool {
+priv fn key_push_byte(mut key: str, c: u8) -> bool {
     if key.len() == max_key() || c > 127 { return false }
     key.push(std.text.from_utf8_slice([c]) ?? "")
     true
 }
 
 /// Appends a text to a key; false when it does not fit or is not ASCII.
-priv fn key_push_str(key: mut str, s: str) -> bool {
+priv fn key_push_str(mut key: str, s: str) -> bool {
     for i in 0..s.len() {
         if !key_push_byte(mut key, s.byte(i)) { return false }
     }
@@ -391,7 +391,7 @@ priv fn kv_item(r: Reader, key: str, kv: Kv) -> Item {
 }
 
 /// The next `key: value` of the `.yml` form; `.None` at the end of the text.
-priv fn yaml_next(r: mut Reader) -> Option<Item> fails { ConfigError } {
+priv fn yaml_next(mut r: Reader) -> Option<Item> fails { ConfigError } {
     while true {
         if r.pos >= r.text.len() {
             if r.has_pending {
@@ -540,7 +540,7 @@ priv fn env_key(rest: str) -> Option<str> {
 }
 
 /// The next `NAME=value` line of this library in the `.env` form; `.None` at the end of the text.
-priv fn env_next(r: mut Reader) -> Option<Item> fails { ConfigError } {
+priv fn env_next(mut r: Reader) -> Option<Item> fails { ConfigError } {
     while true {
         if r.pos >= r.text.len() { return .None }
         let base = r.pos
@@ -595,7 +595,7 @@ priv fn env_next(r: mut Reader) -> Option<Item> fails { ConfigError } {
     .None
 }
 
-priv fn next_item(r: mut Reader) -> Option<Item> fails { ConfigError } {
+priv fn next_item(mut r: Reader) -> Option<Item> fails { ConfigError } {
     if r.yaml { yaml_next(mut r)? } else { env_next(mut r)? }
 }
 
@@ -663,7 +663,7 @@ priv fn parse_number(text: str) -> Option<f64> {
 /// Reads the meaning of one item and checks it. The settings are not changed.
 priv fn classify(item: Item) -> Op fails { ConfigError } {
     let key = item.key.clone()
-    if num_entry(key) is .Some(index) {
+    if ricemath_pressure.settings.num_entry(key) is .Some(index) {
         let v = match parse_number(item.value) {
             .Some(v) => v,
             .None => { fail fail_at(.BadNumber, item.line, item.value_span) },
@@ -672,7 +672,7 @@ priv fn classify(item: Item) -> Op fails { ConfigError } {
         return .Value { index, v }
     }
     if key.ends_with("_sd") {
-        if num_entry(sub(key, 0, key.len() - 3)) is .Some(index) {
+        if ricemath_pressure.settings.num_entry(sub(key, 0, key.len() - 3)) is .Some(index) {
             let v = match parse_number(item.value) {
                 .Some(v) => v,
                 .None => { fail fail_at(.BadNumber, item.line, item.value_span) },
@@ -681,37 +681,37 @@ priv fn classify(item: Item) -> Op fails { ConfigError } {
             return .Sd { index, v }
         }
     }
-    let set_key = if set_entry(key) {
+    let set_key = if ricemath_pressure.settings.set_entry(key) {
         key.clone()
-    } else if key.ends_with(".set") && set_entry(sub(key, 0, key.len() - 4)) {
+    } else if key.ends_with(".set") && ricemath_pressure.settings.set_entry(sub(key, 0, key.len() - 4)) {
         sub(key, 0, key.len() - 4)
     } else {
         ""
     }
     if !set_key.is_empty() {
-        let scratch = Settings.new()
-        if !set_select(mut scratch, item.value) { fail fail_at(.UnknownSet, item.line, item.value_span) }
+        let scratch = ricemath_pressure.settings.Settings.new()
+        if !ricemath_pressure.settings.set_select(mut scratch, item.value) { fail fail_at(.UnknownSet, item.line, item.value_span) }
         return .Select { key: set_key, name: item.value.clone() }
     }
     fail fail_at(.UnknownKey, item.line, item.key_span)
 }
 
-priv fn apply_op(settings: mut Settings, op: Op) {
+priv fn apply_op(mut settings: ricemath_pressure.settings.Settings, op: Op) {
     match op {
         .Select { key, name } => {
-            let _ = set_select(mut settings, name)
+            let _ = ricemath_pressure.settings.set_select(mut settings, name)
         },
-        .Value { index, v } => { num_put(mut settings, index, measured_exact(v)) },
+        .Value { index, v } => { ricemath_pressure.settings.num_put(mut settings, index, ricemath_pressure.settings.measured_exact(v)) },
         .Sd { index, v } => {
-            let old = num_get(settings, index)
-            num_put(mut settings, index, measured_parts(old.value, v))
+            let old = ricemath_pressure.settings.num_get(settings, index)
+            ricemath_pressure.settings.num_put(mut settings, index, ricemath_pressure.settings.measured_parts(old.value, v))
         },
     }
 }
 
 /// Applies a text in four passes: check everything, select sets, set values, set standard deviations.
 /// A set is replaced before its coefficients change, and a value without `_sd` is exact (rules 5 and 6).
-priv fn apply_text(settings: mut Settings, text: str, yaml: bool, check_duplicates: bool) -> u64 fails { ConfigError } {
+priv fn apply_text(mut settings: ricemath_pressure.settings.Settings, text: str, yaml: bool, check_duplicates: bool) -> u64 fails { ConfigError } {
     let count: u64 = 0
     let source = Reader.new(text, yaml)
     while true {
@@ -755,18 +755,18 @@ priv fn apply_text(settings: mut Settings, text: str, yaml: bool, check_duplicat
 
 /// Applies the text of a `.yml` file; returns the number of `key: value` lines applied.
 /// The settings are not changed when it fails.
-pub fn apply_yaml(settings: mut ricemath_pressure.settings.Settings, text: str) -> u64 fails { ConfigError } {
+pub fn apply_yaml(mut settings: ricemath_pressure.settings.Settings, text: str) -> u64 fails { ConfigError } {
     apply_text(mut settings, text, true, true)?
 }
 
 /// Applies the text of a `.env` file; returns the number of lines applied.
 /// The settings are not changed when it fails.
-pub fn apply_env_text(settings: mut ricemath_pressure.settings.Settings, text: str) -> u64 fails { ConfigError } {
+pub fn apply_env_text(mut settings: ricemath_pressure.settings.Settings, text: str) -> u64 fails { ConfigError } {
     apply_text(mut settings, text, false, false)?
 }
 
 /// Applies one environment variable; returns `false` when the name is not for this library.
-pub fn apply_env_var(settings: mut ricemath_pressure.settings.Settings, name: str, value: str) -> bool fails { ConfigError } {
+pub fn apply_env_var(mut settings: ricemath_pressure.settings.Settings, name: str, value: str) -> bool fails { ConfigError } {
     if !name.starts_with(env_prefix()) { return false }
     let key_span = span(0, name.len())
     let key = match env_key(sub(name, env_prefix().len(), name.len())) {
