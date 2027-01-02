@@ -10,19 +10,19 @@
 )]
 #[path = "blood_functions/config.rs"]
 mod config;
-#[path = "blood_functions/settings.rs"]
-mod settings;
 #[path = "blood_kernel_table.rs"]
 mod kernels;
 #[path = "blood_functions/table.rs"]
 mod numerical;
 #[path = "blood_functions/piping.rs"]
 mod piping;
+#[path = "blood_functions/settings.rs"]
+mod settings;
 #[path = "blood_functions/thickness.rs"]
 mod thickness;
 #[path = "blood_functions/uncertain.rs"]
 mod uncertain;
-use ricemath_pressure::{Error, batch::*, exact::fraction};
+use ricemath_pressure::{batch::*, exact::fraction, Error};
 fn floats(v: &[f64]) -> String {
     v.iter()
         .map(|x| format!("{:016x}", x.to_bits()))
