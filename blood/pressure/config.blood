@@ -801,8 +801,8 @@ priv fn dec_of(v: f64) -> Dec {
     let exp: i64 = 0
     if find_byte(text, 101, 0, text.len()) is .Some(e) {
         mant = sub(text, 0, e)
-        let r: Result<i64, std.Malformed> = try std.num.parse_i64(sub(text, e + 1, text.len()))
-        exp = match r { .Ok(n) => n, .Err(_) => 0 }
+        let r: Option<i64> = try std.num.parse_i64(sub(text, e + 1, text.len()))
+        exp = match r { .Some(n) => n, .None => 0 }
     }
     let all = ""
     let int_len: i64 = mant.len().to_i64()
