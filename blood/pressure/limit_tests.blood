@@ -1,0 +1,71 @@
+namespace ricemath_pressure.limit
+
+priv fn oor(argument: str) -> ricemath_pressure.Error { .OutOfRange { argument: argument.clone() } }
+priv fn nonfinite(argument: str) -> ricemath_pressure.Error { .NotFinite { argument: argument.clone() } }
+priv fn near(x: f64, want: f64, tol: f64) -> bool { (x - want).abs() < tol }
+priv fn nan() -> f64 { std.f64.from_bits(0x7ff8000000000000) }
+
+test "largest_unsupported_length doc value any length and errors in check order" {
+    let l = largest_unsupported_length(1e6, 200e9, 0.3, 0.01, 1.0, 2.0) ?? .AnyLength
+    match l {
+        .Length(x) => assert x > 1.0,
+        .AnyLength => assert false,
+    }
+    assert (try largest_unsupported_length(1.0, 200e9, 0.3, 0.01, 1.0, 1.0)) == .Ok(.AnyLength)
+    assert (try largest_unsupported_length(0.0, 200e9, 0.3, 0.01, 1.0, 2.0)) == .Err(oor("p"))
+    assert (try largest_unsupported_length(1e6, 200e9, 0.3, 0.01, 1.0, 0.0)) == .Err(oor("design_factor"))
+    assert (try largest_unsupported_length(1e6, 0.0, 0.3, 0.01, 1.0, 2.0)) == .Err(oor("e"))
+    assert (try largest_unsupported_length(1e6, 200e9, 0.7, 0.01, 1.0, 2.0)) == .Err(oor("nu"))
+    assert (try largest_unsupported_length(1e6, 200e9, 0.3, 1.0, 1.0, 2.0)) == .Err(oor("t"))
+    assert (try largest_unsupported_length(nan(), 200e9, 0.3, 0.01, 1.0, 2.0)) == .Err(oor("p"))
+}
+
+test "autofrettage_pressure doc value and errors" {
+    let p = autofrettage_pressure(0.1, 0.2, 0.1, 1.0, .VonMisesClosedEnds) ?? 0.0
+    assert near(p, 0.433012701892, 1e-11)
+    assert near(autofrettage_pressure(0.1, 0.2, 0.2, 1.0, .Tresca) ?? 0.0, 0.6931471805599453, 1e-12)
+    assert (try autofrettage_pressure(0.0, 0.2, 0.1, 1.0, .Tresca)) == .Err(oor("r_i"))
+    assert (try autofrettage_pressure(0.1, 0.0, 0.1, 1.0, .Tresca)) == .Err(oor("r_o"))
+    assert (try autofrettage_pressure(0.2, 0.1, 0.15, 1.0, .Tresca)) == .Err(oor("r_o"))
+    assert (try autofrettage_pressure(0.1, 0.2, 0.05, 1.0, .Tresca)) == .Err(oor("c"))
+    assert (try autofrettage_pressure(0.1, 0.2, 0.3, 1.0, .Tresca)) == .Err(oor("c"))
+    assert (try autofrettage_pressure(0.1, 0.2, 0.15, 0.0, .Tresca)) == .Err(oor("sy"))
+    assert (try autofrettage_pressure(1e-300, 1.0, 1.0, 1.0, .Tresca)) == .Err(nonfinite("c"))
+}
+
+test "full_yield_pressure doc value and errors" {
+    let p = full_yield_pressure(0.1, 0.2, 1.0, .Tresca) ?? 0.0
+    assert near(p, 0.6931471805599453, 1e-12)
+    assert (try full_yield_pressure(0.0, 0.2, 1.0, .Tresca)) == .Err(oor("r_i"))
+    assert (try full_yield_pressure(0.1, 0.0, 1.0, .Tresca)) == .Err(oor("r_o"))
+    assert (try full_yield_pressure(0.1, 0.2, 0.0, .Tresca)) == .Err(oor("sy"))
+    assert (try full_yield_pressure(0.1, 0.1, 1.0, .VonMisesClosedEnds)) == .Err(oor("r_o"))
+    assert (try full_yield_pressure(1e-300, 1.0, 1.0, .Tresca)) == .Err(nonfinite("r_o"))
+}
+
+test "autofrettage_residual_stresses values errors and bore reyield" {
+    let r = try autofrettage_residual_stresses(0.1, 0.2, 0.15, 1.0, .Tresca, 0.12)
+    assert r is .Ok(_)
+    let x = autofrettage_residual_stresses(0.1, 0.2, 0.15, 1.0, .Tresca, 0.12) ?? AutofrettageResidual { radial: 0.0, hoop: 0.0, bore_reyields: true }
+    assert x.radial.is_finite() && x.hoop.is_finite() && !x.bore_reyields
+    let w = autofrettage_residual_stresses(0.1, 1.0, 1.0, 1.0, .Tresca, 0.5) ?? AutofrettageResidual { radial: 0.0, hoop: 0.0, bore_reyields: false }
+    assert w.bore_reyields
+    assert (try autofrettage_residual_stresses(0.0, 0.2, 0.15, 1.0, .Tresca, 0.12)) == .Err(oor("r_i"))
+    assert (try autofrettage_residual_stresses(0.1, 0.2, 0.3, 1.0, .Tresca, 0.12)) == .Err(oor("c"))
+    assert (try autofrettage_residual_stresses(0.1, 0.2, 0.15, 0.0, .Tresca, 0.12)) == .Err(oor("sy"))
+    assert (try autofrettage_residual_stresses(0.1, 0.2, 0.15, 1.0, .Tresca, 0.05)) == .Err(oor("r"))
+    assert (try autofrettage_residual_stresses(0.1, 0.2, 0.15, 1.0, .Tresca, 0.25)) == .Err(oor("r"))
+    assert (try autofrettage_residual_stresses(0.1, 0.2, 0.15, 1.0, .Tresca, nan())) == .Err(oor("r"))
+}
+
+test "thick_cylinder_thermal_stress values and errors in check order" {
+    let x = thick_cylinder_thermal_stress(200e9, 1.2e-5, 0.3, 0.1, 0.2, 100.0, 0.15) ?? ThermalStresses { radial: nan(), hoop: nan(), axial: nan() }
+    assert x.radial.is_finite() && x.hoop.is_finite() && x.axial.is_finite()
+    assert (try thick_cylinder_thermal_stress(0.0, 1.2e-5, 0.3, 0.1, 0.2, 100.0, 0.15)) == .Err(oor("e"))
+    assert (try thick_cylinder_thermal_stress(200e9, 0.0, 0.3, 0.1, 0.2, 100.0, 0.15)) == .Err(oor("alpha"))
+    assert (try thick_cylinder_thermal_stress(200e9, 1.2e-5, 0.6, 0.1, 0.2, 100.0, 0.15)) == .Err(oor("nu"))
+    assert (try thick_cylinder_thermal_stress(200e9, 1.2e-5, 0.3, 0.0, 0.2, 100.0, 0.15)) == .Err(oor("r_i"))
+    assert (try thick_cylinder_thermal_stress(200e9, 1.2e-5, 0.3, 0.2, 0.1, 100.0, 0.15)) == .Err(oor("r_o"))
+    assert (try thick_cylinder_thermal_stress(200e9, 1.2e-5, 0.3, 0.1, 0.2, nan(), 0.15)) == .Err(oor("dt"))
+    assert (try thick_cylinder_thermal_stress(200e9, 1.2e-5, 0.3, 0.1, 0.2, 100.0, 0.05)) == .Err(oor("r"))
+}
