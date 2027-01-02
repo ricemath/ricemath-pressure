@@ -1,18 +1,21 @@
-//! Table lines for the first six public functions of src/piping.rs; Rust gives the results.
+//! Table lines for the 13 public functions of src/piping.rs; Rust gives the results.
 #![expect(clippy::print_stdout, reason = "the table is printed for the replay")]
 use ricemath_pressure::Error;
 use ricemath_pressure::piping::{
     pipe_bending_stress, pipe_order_thickness, pipe_pressure_from_thickness,
-    pipe_pressure_thickness, pipe_pressure_thickness_simple, pipe_thickness_with_allowances,
+    pipe_pressure_thickness, pipe_pressure_thickness_simple, pipe_sustained_check,
+    pipe_sustained_stress, pipe_thickness_with_allowances, pipe_torsion_stress,
+    pipe_displacement_stress, saddle_bending_moments, saddle_longitudinal_stress,
+    saddle_shear_stress,
 };
 
 fn hx(x: f64) -> String {
     format!("{:016x}", x.to_bits())
 }
 
-fn line(name: &str, i: usize, inputs: &[f64], r: Result<f64, Error>) {
+fn line(name: &str, i: usize, inputs: &[f64], r: Result<Vec<f64>, Error>) {
     let out = match r {
-        Ok(x) => hx(x),
+        Ok(x) => x.iter().map(|y| hx(*y)).collect::<Vec<_>>().join(","),
         Err(Error::OutOfRange { argument }) => format!("OutOfRange:{argument}"),
         Err(Error::NotFinite { argument }) => format!("NotFinite:{argument}"),
         Err(_) => unreachable!("new error needs replay coverage"),
@@ -38,7 +41,7 @@ pub(crate) fn emit() {
             "pipe_pressure_thickness",
             i,
             v,
-            pipe_pressure_thickness(v[0], v[1], v[2]),
+            XXpipe_pressure_thickness(v[0], v[1], v[2])
         );
     }
     let cases: [[f64; 3]; 8] = [
@@ -56,7 +59,7 @@ pub(crate) fn emit() {
             "pipe_pressure_thickness_simple",
             i,
             v,
-            pipe_pressure_thickness_simple(v[0], v[1], v[2]),
+            XXpipe_pressure_thickness_simple(v[0], v[1], v[2])
         );
     }
     let cases: [[f64; 3]; 8] = [
@@ -74,7 +77,7 @@ pub(crate) fn emit() {
             "pipe_pressure_from_thickness",
             i,
             v,
-            pipe_pressure_from_thickness(v[0], v[1], v[2]),
+            XXpipe_pressure_from_thickness(v[0], v[1], v[2])
         );
     }
     let cases: [[f64; 2]; 7] = [
@@ -91,7 +94,7 @@ pub(crate) fn emit() {
             "pipe_thickness_with_allowances",
             i,
             v,
-            pipe_thickness_with_allowances(v[0], v[1]),
+            XXpipe_thickness_with_allowances(v[0], v[1])
         );
     }
     let cases: [[f64; 2]; 8] = [
@@ -109,7 +112,7 @@ pub(crate) fn emit() {
             "pipe_order_thickness",
             i,
             v,
-            pipe_order_thickness(v[0], v[1]),
+            XXpipe_order_thickness(v[0], v[1])
         );
     }
     let cases: [[f64; 5]; 9] = [
@@ -128,7 +131,7 @@ pub(crate) fn emit() {
             "pipe_bending_stress",
             i,
             v,
-            pipe_bending_stress(v[0], v[1], v[2], v[3], v[4]),
+            XXpipe_bending_stress(v[0], v[1], v[2], v[3], v[4])
         );
     }
 }

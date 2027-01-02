@@ -101,22 +101,30 @@ pub fn pipe_torsion_stress(m_t: f64, z: f64) -> f64 fails { ricemath_pressure.Er
 }
 
 // The combined stress and its gradient; the flag is true when the derivative is not defined.
-priv fn comb_parts(s_a: f64, s_b: f64, s_t: f64) -> (f64, [f64], bool) {
+priv fn comb_parts(s_a: f64, s_b: f64, s_t: f64) -> (f64, Vec<f64>, bool) {
     let u = s_a.abs() + s_b
     let rad = (u * u + 4.0 * s_t * s_t).sqrt()
-    if rad == 0.0 { return (0.0, [0.0, 0.0, 0.0], true) }
+    if rad == 0.0 {
+        let zeros: Vec<f64> = [0.0, 0.0, 0.0].clone()
+        return (0.0, zeros, true)
+    }
     let sign = if s_a < 0.0 { -1.0 } else { 1.0 }
-    (rad, [sign * u / rad, u / rad, 4.0 * s_t / rad], s_a == 0.0)
+    let g: Vec<f64> = [sign * u / rad, u / rad, 4.0 * s_t / rad].clone()
+    (rad, g, s_a == 0.0)
 }
 
 // The bending stress and its gradient; the flag is true for a zero radicand.
-priv fn bend_parts(m_in: f64, m_out: f64, i_in: f64, i_out: f64, z: f64) -> (f64, [f64], bool) {
+priv fn bend_parts(m_in: f64, m_out: f64, i_in: f64, i_out: f64, z: f64) -> (f64, Vec<f64>, bool) {
     let a = i_in * m_in
     let b = i_out * m_out
     let rad = (a * a + b * b).sqrt()
-    if rad == 0.0 { return (0.0, [0.0, 0.0, 0.0, 0.0, 0.0], true) }
+    if rad == 0.0 {
+        let zeros: Vec<f64> = [0.0, 0.0, 0.0, 0.0, 0.0].clone()
+        return (0.0, zeros, true)
+    }
     let s = rad / z
-    (s, [a * i_in / (rad * z), b * i_out / (rad * z), a * m_in / (rad * z), b * m_out / (rad * z), -s / z], false)
+    let g: Vec<f64> = [a * i_in / (rad * z), b * i_out / (rad * z), a * m_in / (rad * z), b * m_out / (rad * z), -s / z].clone()
+    (s, g, false)
 }
 
 /// Displacement stress range in Pa: `sqrt((|s_a| + s_b)^2 + 4 s_t^2)`.
