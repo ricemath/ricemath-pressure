@@ -129,7 +129,7 @@ namespace ricemath_pressure.config
 // Not ported: ricemath_pressure.settings.Settings::from_yaml, ricemath_pressure.settings.Settings::yaml and ricemath_pressure.settings.Settings::fingerprint (the next child).
 
 /// The kind of a config error.
-@derive(Eq, Show)
+@derive(Copy, Eq, Show)
 pub enum ConfigErrorKind {
     UnknownKey,
     UnknownSet,
@@ -196,7 +196,7 @@ priv fn section() -> str { "pressure" }
 /// The longest key (bytes).
 priv fn max_key() -> u64 { 96 }
 
-@derive(Eq, Show)
+@derive(Copy, Eq, Show)
 priv struct Span {
     start: u64,
     end: u64,
@@ -385,7 +385,7 @@ priv fn parse_kv(text: str, line: u64, a: u64, b: u64) -> Kv fails { ConfigError
 
 priv fn kv_item(r: Reader, key: str, kv: Kv) -> Item {
     Item {
-        key, value: sub(r.text, kv.vstart, kv.vend), line: r.line,
+        key: key.clone(), value: sub(r.text, kv.vstart, kv.vend), line: r.line,
         key_span: span(kv.kstart, kv.kend), value_span: span(kv.vstart, kv.vend),
     }
 }
