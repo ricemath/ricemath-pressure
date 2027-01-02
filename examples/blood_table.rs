@@ -10,6 +10,8 @@
 )]
 #[path = "blood_functions/config.rs"]
 mod config;
+#[path = "blood_functions/settings.rs"]
+mod settings;
 #[path = "blood_kernel_table.rs"]
 mod kernels;
 #[path = "blood_functions/table.rs"]
@@ -55,6 +57,7 @@ piping::emit();
 thickness::emit();
 uncertain::emit();
 config::emit();
+settings::emit();
 kernels::main();
 println!("fraction	0	1	3\t{}", fraction(1, 3).map_or_else(|| "None".into(), |x| format!("{:016x}", x.to_bits())));
 println!("fraction	1	2	3\t{}", fraction(2, 3).map_or_else(|| "None".into(), |x| format!("{:016x}", x.to_bits())));
