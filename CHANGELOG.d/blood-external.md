@@ -1,0 +1,1 @@
+- Port the four plain public functions of the external module to Blood, with native tests and replay against the Rust table; the seven `_u` and `_propagate` forms are listed as not ported.
