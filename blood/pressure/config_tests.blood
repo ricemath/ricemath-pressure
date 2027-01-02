@@ -6,7 +6,7 @@ priv fn err(kind: ConfigErrorKind, line: u64, start: u64, end: u64) -> ConfigErr
 
 priv fn c() -> ricemath_pressure.settings.Settings { ricemath_pressure.settings.Settings.new() }
 
-priv fn yaml(text: str) -> Result<u64, ConfigError> {
+priv fn yaml_result(text: str) -> Result<u64, ConfigError> {
     let s = c()
     try apply_yaml(mut s, text)
 }
@@ -154,4 +154,79 @@ test "ConfigError messages are the Rust Display texts" {
     assert err(.UnknownKey, 2, 12, 29).message() == "line 2: unknown key"
     assert ConfigErrorKind.BadNumber.message() == "not a finite number"
     assert ConfigErrorKind.NotSupported.message() == "correct YAML outside the supported subset"
+}
+
+test "from_yaml is the defaults plus apply_yaml, Rust doc value" {
+    let s = try from_yaml("pressure:\n  constants: codata2022\n")
+    assert s == .Ok(c())
+    let t = try from_yaml("pressure:\n  constants.speed_of_light: 3e8\n")
+    match t {
+        .Ok(v) => { assert v.constants.speed_of_light.value == 3e8 },
+        .Err(_) => { assert false },
+    }
+    assert (try from_yaml("")) == .Ok(c())
+}
+
+test "from_yaml returns the apply_yaml error with Rust position" {
+    assert (try from_yaml("pressure:\n  constants.gravity: 1\n")) == .Err(err(.UnknownKey, 2, 12, 29))
+    assert (try from_yaml("pressure:\n  constants.speed_of_light: -1\n")) == .Err(err(.OutOfRange, 2, 38, 40))
+    assert (try from_yaml("pressure:\n  constants: other\n")) == .Err(err(.UnknownSet, 2, 23, 28))
+}
+
+test "yaml of the defaults starts with the section and writes each constant with its set" {
+    let text = yaml(c())
+    assert text.starts_with("pressure:\n  constants:  # codata2022\n    set: codata2022  # codata2022\n")
+    assert text.contains("    gravitational_constant: 0.000000000066743  # codata2022\n")
+    assert text.contains("    gravitational_constant_sd: 0.0000000000000015  # codata2022\n")
+    assert text.contains("    speed_of_light: 299792458  # codata2022\n")
+}
+
+test "yaml writes a long decimal as a fraction only when the standard deviation is 0" {
+    let s = c()
+    assert (try apply_yaml(mut s, "pressure:\n  constants.speed_of_light: 1/3\n  constants.planck_constant: 0.1\n")) == .Ok(2)
+    let text = yaml(s)
+    assert text.contains("    speed_of_light: 1/3  # codata2022\n")
+    assert text.contains("    planck_constant: 0.1  # codata2022\n")
+    let t = c()
+    assert (try apply_yaml(mut t, "pressure:\n  constants.speed_of_light: 6.91\n")) == .Ok(1)
+    assert yaml(t).contains("    speed_of_light: 6.91  # codata2022\n")
+}
+
+test "yaml text read back by from_yaml gives equal settings" {
+    let s = c()
+    assert (try apply_yaml(mut s, "pressure:\n  constants.boltzmann_constant: 743/336\n  constants.planck_constant_sd: 2e-40\n")) == .Ok(2)
+    assert (try from_yaml(yaml(s))) == .Ok(s)
+    assert (try from_yaml(yaml(c()))) == .Ok(c())
+}
+
+test "fingerprint is fixed by the defaults and changes with a setting" {
+    let a = c()
+    let b = c()
+    assert (try apply_yaml(mut b, "pressure:\n  constants.speed_of_light: 3e8\n")) == .Ok(1)
+    assert fingerprint(a) == fingerprint(c())
+    assert fingerprint(a) != fingerprint(b)
+    assert fingerprint(a) == 0x74cf898c6c0f7258
+}
+
+test "written_fraction rules of the Rust unit test" {
+    assert written_fraction(1.0 / 3.0) == .Some((1, 3))
+    assert written_fraction(743.0 / 336.0) == .Some((743, 336))
+    assert written_fraction(46.0 / 25515.0) == .Some((46, 25515))
+    assert written_fraction(-1.0 / 3.0) == .Some((-1, 3))
+    assert written_fraction(0.1) == .None
+    assert written_fraction(6.91) == .None
+    assert written_fraction(-0.2) == .None
+    assert written_fraction(3.0) == .None
+    assert written_fraction(std.f64.from_bits(0x7ff8000000000000)) == .None
+}
+
+test "display_f64 writes the Rust Display form without an exponent" {
+    assert display_f64(0.0) == "0"
+    assert display_f64(1.0) == "1"
+    assert display_f64(0.25) == "0.25"
+    assert display_f64(-2.5) == "-2.5"
+    assert display_f64(1e-5) == "0.00001"
+    assert display_f64(1.5e3) == "1500"
+    assert display_f64(1e21) == "1000000000000000000000"
+    assert display_f64(std.f64.from_bits(0x7ff0000000000000)) == "inf"
 }
