@@ -102,7 +102,7 @@ priv const PIO2: [f64; 8] = [
     2.16741683877804819444e-51,
 ]
 
-priv fn scalbn(x0: f64, n0: i32) -> f64 {
+pub fn scalbn(x0: f64, n0: i32) -> f64 {
     let x = x0
     let n = n0
     let f_exp_max = std.f64.from_bits(0x7fe0000000000000)
