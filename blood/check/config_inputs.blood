@@ -49,6 +49,46 @@ priv fn config_keys() -> Vec<str> {
     keys.push("apply_env_var\t7\tRICEMATH_PRESSURE_CONSTANTS\tother")
     keys.push("apply_env_var\t8\tRICEMATH_PRESSURE_CONSTANTS__STEFAN_BOLTZMANN_CONSTANT_SD\t1e-9")
     keys.push("apply_env_var\t9\tRICEMATH_PRESSURE_CONSTANTS\tcodata2022")
+    keys.push("from_yaml\t0\tpressure:\\n  constants.speed_of_light: 3e8\\n")
+    keys.push("from_yaml\t1\tpressure:\\n  constants:\\n    speed_of_light: 1/4 # q\\n    planck_constant_sd: 2e-40\\n    set: \"codata2022\"\\n")
+    keys.push("from_yaml\t2\t---\\nother:\\n  x: 1\\npressure: # c\\n  constants.boltzmann_constant: 5\\n")
+    keys.push("from_yaml\t3\t")
+    keys.push("from_yaml\t4\tpressure:\\n  constants.gravity: 1\\n")
+    keys.push("from_yaml\t5\tpressure:\\n  constants.speed_of_light: abc\\n")
+    keys.push("from_yaml\t6\tpressure:\\n  constants.speed_of_light: -1\\n")
+    keys.push("from_yaml\t7\tpressure:\\n  constants.speed_of_light_sd: -1\\n")
+    keys.push("from_yaml\t8\tpressure:\\n  constants: other\\n")
+    keys.push("from_yaml\t9\tpressure:\\n  constants.speed_of_light 1\\n")
+    keys.push("from_yaml\t10\tpressure:\\n  a:\\n    b:\\n      c: 1\\n")
+    keys.push("from_yaml\t11\tpressure:\\n  constants.speed_of_light: 1\\n  constants.speed_of_light: 2\\n")
+    keys.push("from_yaml\t12\tpressure:\\n  constants.speed_of_light: 1\\npressure:\\n")
+    keys.push("from_yaml\t13\tpressure:\\n  - a\\n")
+    keys.push("from_yaml\t14\tpressure: {a: 1}\\n")
+    keys.push("from_yaml\t15\tpressure:\\n  constants:\\n")
+    keys.push("from_yaml\t16\tpressure:\\n  constants.speed_of_light: 1 2\\n")
+    keys.push("from_yaml\t17\tpressure:\\n  constants.speed_of_light: 1_0\\n")
+    keys.push("from_yaml\t18\tpressure:\\n  constants.speed_of_light: .5\\n")
+    keys.push("from_yaml\t19\tpressure:\\n  constants.speed_of_light: 1e400\\n")
+    keys.push("from_yaml\t20\tpressure:\\n  constants.speed_of_light: +.5e1\\n")
+    keys.push("from_yaml\t21\tpressure:\\n  constants.speed_of_light: 1e\\n")
+    keys.push("yaml\t0\t")
+    keys.push("yaml\t1\tpressure:\\n  constants.speed_of_light: 3e8\\n")
+    keys.push("yaml\t2\tpressure:\\n  constants.speed_of_light: 1/3\\n")
+    keys.push("yaml\t3\tpressure:\\n  constants.boltzmann_constant: 0.1\\n  constants.planck_constant_sd: 2e-40\\n")
+    keys.push("yaml\t4\tpressure:\\n  constants.elementary_charge: 743/336\\n  constants.gravitational_constant: 46/25515\\n")
+    keys.push("yaml\t5\tpressure:\\n  constants.speed_of_light: 1e300\\n  constants.planck_constant: 1e-300\\n")
+    keys.push("yaml\t6\tpressure:\\n  constants.speed_of_light: 6.91\\n  constants.boltzmann_constant_sd: 0\\n")
+    keys.push("yaml\t7\tpressure:\\n  constants.speed_of_light: 1/5\\n")
+    keys.push("yaml\t8\tpressure:\\n  constants.planck_constant: 2/3\\n  constants.speed_of_light_sd: 1e-3\\n")
+    keys.push("fingerprint\t0\t")
+    keys.push("fingerprint\t1\tpressure:\\n  constants.speed_of_light: 3e8\\n")
+    keys.push("fingerprint\t2\tpressure:\\n  constants.speed_of_light: 1/3\\n")
+    keys.push("fingerprint\t3\tpressure:\\n  constants.boltzmann_constant: 0.1\\n  constants.planck_constant_sd: 2e-40\\n")
+    keys.push("fingerprint\t4\tpressure:\\n  constants.elementary_charge: 743/336\\n  constants.gravitational_constant: 46/25515\\n")
+    keys.push("fingerprint\t5\tpressure:\\n  constants.speed_of_light: 1e300\\n  constants.planck_constant: 1e-300\\n")
+    keys.push("fingerprint\t6\tpressure:\\n  constants.speed_of_light: 6.91\\n  constants.boltzmann_constant_sd: 0\\n")
+    keys.push("fingerprint\t7\tpressure:\\n  constants.speed_of_light: 1/5\\n")
+    keys.push("fingerprint\t8\tpressure:\\n  constants.planck_constant: 2/3\\n  constants.speed_of_light_sd: 1e-3\\n")
     keys
 }
 priv fn config_text(s: str) -> str { s.replace("\\n", "\n") }
@@ -66,6 +106,13 @@ priv fn config_state(s: ricemath_pressure.settings.Settings) -> str {
 
 priv fn config_failed(e: ricemath_pressure.config.ConfigError) -> str {
     "Err:${e.kind.name()}:${e.line}:${e.start}:${e.end}"
+}
+
+priv fn config_form(text: str) -> ricemath_pressure.settings.Settings fails { ReplayError } {
+    match try ricemath_pressure.config.from_yaml(config_text(text)) {
+        .Ok(s) => s,
+        .Err(_) => { fail .Invalid },
+    }
 }
 
 priv fn replay_config(c: Vec<str>) -> str fails { ReplayError } {
@@ -91,6 +138,21 @@ priv fn replay_config(c: Vec<str>) -> str fails { ReplayError } {
                 .Ok(b) => "Ok:$b:${config_state(s)}",
                 .Err(e) => config_failed(e),
             }
+        },
+        "from_yaml" => {
+            if c.len() != 4 { fail .Invalid }
+            match try ricemath_pressure.config.from_yaml(config_text(c[2])) {
+                .Ok(s) => "Ok:${config_state(s)}",
+                .Err(e) => config_failed(e),
+            }
+        },
+        "yaml" => {
+            if c.len() != 4 { fail .Invalid }
+            ricemath_pressure.config.yaml(config_form(c[2])?).replace("\n", "\\n")
+        },
+        "fingerprint" => {
+            if c.len() != 4 { fail .Invalid }
+            hex(ricemath_pressure.config.fingerprint(config_form(c[2])?))
         },
         _ => { fail .Invalid },
     }
