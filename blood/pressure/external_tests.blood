@@ -1,0 +1,61 @@
+namespace ricemath_pressure.external
+
+priv fn oor(argument: str) -> ricemath_pressure.Error { .OutOfRange { argument: argument.clone() } }
+priv fn nonfinite(argument: str) -> ricemath_pressure.Error { .NotFinite { argument: argument.clone() } }
+priv fn near(x: f64, want: f64, tol: f64) -> bool { (x - want).abs() < tol }
+
+test "external_collapse_long Rust doc value and edge values" {
+    let p = external_collapse_long(200e9, 0.3, 0.01, 1.0) ?? 0.0
+    assert near(p, 439560.43956, 1e-3)
+    assert (try external_collapse_long(200e9, -1.0, 0.01, 1.0)) == .Err(nonfinite("t"))
+    assert (external_collapse_long(200e9, 0.5, 0.01, 1.0) ?? 0.0) > 0.0
+}
+
+test "external_collapse_long errors in check order" {
+    assert (try external_collapse_long(0.0, 0.3, 0.01, 1.0)) == .Err(oor("e"))
+    assert (try external_collapse_long(1.0, 0.7, 0.01, 1.0)) == .Err(oor("nu"))
+    assert (try external_collapse_long(1.0, 0.3, 0.0, 1.0)) == .Err(oor("t"))
+    assert (try external_collapse_long(1.0, 0.3, 0.01, 0.0)) == .Err(oor("d"))
+    assert (try external_collapse_long(1.0, 0.3, 1.0, 1.0)) == .Err(oor("t"))
+    assert (try external_collapse_long(std.f64.from_bits(0x7ff8000000000000), 0.3, 0.01, 1.0)) == .Err(oor("e"))
+    assert (try external_collapse_long(1e308, 0.3, 0.01, 1.0)) == .Err(nonfinite("t"))
+}
+
+test "external_collapse_finite Rust doc value and errors" {
+    let p = external_collapse_finite(200e9, 0.3, 0.01, 1.0, 1.0) ?? 0.0
+    assert near(p, 5439524.608, 1e-2)
+    assert (try external_collapse_finite(200e9, 0.3, 0.01, 1.0, 0.001)) == .Err(oor("length"))
+    assert (try external_collapse_finite(200e9, 0.3, 0.01, 1.0, 0.0)) == .Err(oor("length"))
+    assert (try external_collapse_finite(0.0, 0.3, 0.01, 1.0, 1.0)) == .Err(oor("e"))
+    assert (try external_collapse_finite(200e9, 0.7, 0.01, 1.0, 1.0)) == .Err(oor("nu"))
+    assert (try external_collapse_finite(200e9, 0.3, 0.01, 0.0, 1.0)) == .Err(oor("d"))
+    assert (try external_collapse_finite(1e308, 0.3, 0.01, 1.0, 1.0)) == .Err(nonfinite("length"))
+}
+
+test "external_collapse picks the larger formula" {
+    let a = external_collapse_long(200e9, 0.3, 0.01, 1.0) ?? 0.0
+    let b = external_collapse_finite(200e9, 0.3, 0.01, 1.0, 1.0) ?? 0.0
+    let c = try external_collapse(200e9, 0.3, 0.01, 1.0, 1.0)
+    assert c == .Ok(ExternalCollapse { pressure: b, governing: .FiniteLength })
+    let c2 = try external_collapse(200e9, 0.3, 0.01, 1.0, 1000.0)
+    assert c2 == .Ok(ExternalCollapse { pressure: a, governing: .LongTube })
+}
+
+test "external_collapse short tube gives the long-tube value and errors" {
+    let a = external_collapse_long(200e9, 0.3, 0.01, 1.0) ?? 0.0
+    assert (try external_collapse(200e9, 0.3, 0.01, 1.0, 0.001)) == .Ok(ExternalCollapse { pressure: a, governing: .LongTube })
+    assert (try external_collapse(200e9, 0.3, 0.01, 1.0, 0.0)) == .Err(oor("length"))
+    assert (try external_collapse(0.0, 0.3, 0.01, 1.0, 1.0)) == .Err(oor("e"))
+    assert (try external_collapse(200e9, 0.7, 0.01, 1.0, 1.0)) == .Err(oor("nu"))
+    assert (try external_collapse(200e9, 0.3, 1.0, 1.0, 1.0)) == .Err(oor("t"))
+}
+
+test "external_strain_factor Rust doc value and errors" {
+    let f = external_strain_factor(0.3, 1.0, 0.01, 1000.0) ?? 0.0
+    assert near(f, 1e-4 / 0.91, 1e-12)
+    assert (try external_strain_factor(0.7, 1.0, 0.01, 1.0)) == .Err(oor("nu"))
+    assert (try external_strain_factor(0.3, 0.0, 0.01, 1.0)) == .Err(oor("d"))
+    assert (try external_strain_factor(0.3, 1.0, 0.0, 1.0)) == .Err(oor("t"))
+    assert (try external_strain_factor(0.3, 1.0, 1.0, 1.0)) == .Err(oor("t"))
+    assert (try external_strain_factor(0.3, 1.0, 0.01, 0.0)) == .Err(oor("length"))
+}
