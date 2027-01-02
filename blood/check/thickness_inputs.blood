@@ -192,20 +192,28 @@ priv fn thickness_keys() -> Vec<str> {
 
 priv fn replay_thickness(c: Vec<str>) -> str fails { ReplayError } {
     let n = match c[0] {
-        "ellipsoidal_head_thickness" => 5,
+        "ellipsoidal_head_thickness" | "ellipsoidal_head_pressure" | "conical_shell_thickness" | "conical_shell_pressure" => 5,
+        "flat_circular_cover_thickness" | "flat_circular_cover_pressure" => 6,
+        "opening_area_balance" => 8,
+        "flange_bolt_loads" => 6,
         _ => 4,
     }
     if c.len() != n + 3 { fail .Invalid }
     let a: Vec<f64> = []
-    for i in 2..c.len() - 1 { a.push(decode_float(c[i])?) }
-    let r = try thickness_call(c[0].clone(), a)
+    let float_count = if n == 6 && c[0] != "flange_bolt_loads" { 5 } else { n }
+    for i in 2..2 + float_count { a.push(decode_float(c[i])?) }
+    // The cover edge is a decimal integer: 0 is Clamped, 1 is FreeTurning.
+    let edge = if float_count == 5 && n == 6 { decimal(c[7])? } else { 0 }
+    if edge > 1 { fail .Invalid }
+    let r = try thickness_call(c[0].clone(), a, edge)
     match r {
         .Ok(x) => encode_list(x),
         .Err(e) => error_name(e),
     }
 }
 
-priv fn thickness_call(name: str, a: [f64]) -> Vec<f64> fails { ricemath_pressure.Error } {
+priv fn thickness_call(name: str, a: [f64], edge: u64) -> Vec<f64> fails { ricemath_pressure.Error } {
+    let e = if edge == 0 { ricemath_pressure.thickness.CoverEdge.Clamped } else { ricemath_pressure.thickness.CoverEdge.FreeTurning }
     match name {
         "cylinder_thickness_hoop" => floats([ricemath_pressure.thickness.cylinder_thickness_hoop(a[0], a[1], a[2], a[3])?]),
         "cylinder_pressure_hoop" => floats([ricemath_pressure.thickness.cylinder_pressure_hoop(a[0], a[1], a[2], a[3])?]),
@@ -217,6 +225,23 @@ priv fn thickness_call(name: str, a: [f64]) -> Vec<f64> fails { ricemath_pressur
             let s = ricemath_pressure.thickness.ellipsoidal_head_stresses(a[0], a[1], a[2], a[3])?
             floats([s.crown, s.equator_meridian, s.equator_hoop])
         },
-        _ => floats([ricemath_pressure.thickness.ellipsoidal_head_thickness(a[0], a[1], a[2], a[3], a[4])?]),
+        "ellipsoidal_head_thickness" => floats([ricemath_pressure.thickness.ellipsoidal_head_thickness(a[0], a[1], a[2], a[3], a[4])?]),
+        "ellipsoidal_head_pressure" => floats([ricemath_pressure.thickness.ellipsoidal_head_pressure(a[0], a[1], a[2], a[3], a[4])?]),
+        "conical_shell_stresses" => {
+            let s = ricemath_pressure.thickness.conical_shell_stresses(a[0], a[1], a[2], a[3])?
+            floats([s.hoop, s.meridian])
+        },
+        "conical_shell_thickness" => floats([ricemath_pressure.thickness.conical_shell_thickness(a[0], a[1], a[2], a[3], a[4])?]),
+        "conical_shell_pressure" => floats([ricemath_pressure.thickness.conical_shell_pressure(a[0], a[1], a[2], a[3], a[4])?]),
+        "flat_circular_cover_thickness" => floats([ricemath_pressure.thickness.flat_circular_cover_thickness(a[0], a[1], a[2], a[3], a[4], e)?]),
+        "flat_circular_cover_pressure" => floats([ricemath_pressure.thickness.flat_circular_cover_pressure(a[0], a[1], a[2], a[3], a[4], e)?]),
+        "opening_area_balance" => {
+            let s = ricemath_pressure.thickness.opening_area_balance(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7])?
+            floats([s.removed, s.shell, s.nozzle, s.extra, s.spare, s.difference])
+        },
+        _ => {
+            let s = ricemath_pressure.thickness.flange_bolt_loads(a[0], a[1], a[2], a[3], a[4], a[5])?
+            floats([s.operating, s.seating, s.governing, s.bolt_area])
+        },
     }
 }
