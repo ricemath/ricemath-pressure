@@ -1,0 +1,106 @@
+namespace check
+
+// Input identities only; the same cases as examples/blood_functions/external.rs.
+priv fn external_cases() -> Vec<(str, Vec<str>)> {
+    let v: Vec<(str, Vec<str>)> = []
+    v.push(("external_collapse_long", ["42474876e8000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000"]))
+    v.push(("external_collapse_long", ["0000000000000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000"]))
+    v.push(("external_collapse_long", ["3ff0000000000000", "3fe6666666666666", "3f847ae147ae147b", "3ff0000000000000"]))
+    v.push(("external_collapse_long", ["42474876e8000000", "3fd3333333333333", "0000000000000000", "3ff0000000000000"]))
+    v.push(("external_collapse_long", ["42474876e8000000", "3fd3333333333333", "3f847ae147ae147b", "0000000000000000"]))
+    v.push(("external_collapse_long", ["42474876e8000000", "3fd3333333333333", "3ff0000000000000", "3ff0000000000000"]))
+    v.push(("external_collapse_long", ["7ff8000000000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000"]))
+    v.push(("external_collapse_long", ["42474876e8000000", "bff0000000000000", "3f847ae147ae147b", "3ff0000000000000"]))
+    v.push(("external_collapse_long", ["42474876e8000000", "3fe0000000000000", "3f847ae147ae147b", "3ff0000000000000"]))
+    v.push(("external_collapse_long", ["7fe1ccf385ebc8a0", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000"]))
+    v.push(("external_collapse_long", ["42474876e8000000", "3fd3333333333333", "01a56e1fc2f8f359", "3ff0000000000000"]))
+    v.push(("external_collapse_long", ["42474876e8000000", "bff000001ad7f29b", "3f847ae147ae147b", "3ff0000000000000"]))
+    v.push(("external_collapse_long", ["bff0000000000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000"]))
+    v.push(("external_collapse_finite", ["42474876e8000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "3ff0000000000000"]))
+    v.push(("external_collapse_finite", ["42474876e8000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "4008000000000000"]))
+    v.push(("external_collapse_finite", ["42474876e8000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "4034000000000000"]))
+    v.push(("external_collapse_finite", ["42474876e8000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "3f50624dd2f1a9fc"]))
+    v.push(("external_collapse_finite", ["42474876e8000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "0000000000000000"]))
+    v.push(("external_collapse_finite", ["42474876e8000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "bff0000000000000"]))
+    v.push(("external_collapse_finite", ["42474876e8000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "7ff8000000000000"]))
+    v.push(("external_collapse_finite", ["42474876e8000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "3fa70a3d70a3d70a"]))
+    v.push(("external_collapse_finite", ["42474876e8000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "7fe1ccf385ebc8a0"]))
+    v.push(("external_collapse_finite", ["42474876e8000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "3fa70a40cba22a62"]))
+    v.push(("external_collapse_finite", ["0000000000000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "3ff0000000000000"]))
+    v.push(("external_collapse_finite", ["42474876e8000000", "3fe6666666666666", "3f847ae147ae147b", "3ff0000000000000", "3ff0000000000000"]))
+    v.push(("external_collapse_finite", ["42474876e8000000", "3fd3333333333333", "0000000000000000", "3ff0000000000000", "3ff0000000000000"]))
+    v.push(("external_collapse_finite", ["42474876e8000000", "3fd3333333333333", "3f847ae147ae147b", "0000000000000000", "3ff0000000000000"]))
+    v.push(("external_collapse_finite", ["42474876e8000000", "3fd3333333333333", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"]))
+    v.push(("external_collapse_finite", ["7fe1ccf385ebc8a0", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "3ff0000000000000"]))
+    v.push(("external_collapse_finite", ["42474876e8000000", "3fe0000000000000", "3f847ae147ae147b", "3ff0000000000000", "3ff0000000000000"]))
+    v.push(("external_collapse", ["42474876e8000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "3ff0000000000000"]))
+    v.push(("external_collapse", ["42474876e8000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "408f400000000000"]))
+    v.push(("external_collapse", ["42474876e8000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "3f50624dd2f1a9fc"]))
+    v.push(("external_collapse", ["42474876e8000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "0000000000000000"]))
+    v.push(("external_collapse", ["42474876e8000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "bff0000000000000"]))
+    v.push(("external_collapse", ["42474876e8000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "7ff8000000000000"]))
+    v.push(("external_collapse", ["42474876e8000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "3fa70a3d70a3d70a"]))
+    v.push(("external_collapse", ["42474876e8000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "4034000000000000"]))
+    v.push(("external_collapse", ["0000000000000000", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "3ff0000000000000"]))
+    v.push(("external_collapse", ["42474876e8000000", "3fe6666666666666", "3f847ae147ae147b", "3ff0000000000000", "3ff0000000000000"]))
+    v.push(("external_collapse", ["42474876e8000000", "3fd3333333333333", "0000000000000000", "3ff0000000000000", "3ff0000000000000"]))
+    v.push(("external_collapse", ["42474876e8000000", "3fd3333333333333", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"]))
+    v.push(("external_collapse", ["7fe1ccf385ebc8a0", "3fd3333333333333", "3f847ae147ae147b", "3ff0000000000000", "3ff0000000000000"]))
+    v.push(("external_strain_factor", ["3fd3333333333333", "3ff0000000000000", "3f847ae147ae147b", "408f400000000000"]))
+    v.push(("external_strain_factor", ["3fd3333333333333", "3ff0000000000000", "3f847ae147ae147b", "3ff0000000000000"]))
+    v.push(("external_strain_factor", ["3fd3333333333333", "3ff0000000000000", "3f847ae147ae147b", "3f50624dd2f1a9fc"]))
+    v.push(("external_strain_factor", ["3fd3333333333333", "3ff0000000000000", "3f847ae147ae147b", "0000000000000000"]))
+    v.push(("external_strain_factor", ["3fd3333333333333", "3ff0000000000000", "3f847ae147ae147b", "7ff8000000000000"]))
+    v.push(("external_strain_factor", ["3fd3333333333333", "3ff0000000000000", "3f847ae147ae147b", "4008000000000000"]))
+    v.push(("external_strain_factor", ["3fe6666666666666", "3ff0000000000000", "3f847ae147ae147b", "3ff0000000000000"]))
+    v.push(("external_strain_factor", ["3fd3333333333333", "0000000000000000", "3f847ae147ae147b", "3ff0000000000000"]))
+    v.push(("external_strain_factor", ["3fd3333333333333", "3ff0000000000000", "0000000000000000", "3ff0000000000000"]))
+    v.push(("external_strain_factor", ["3fd3333333333333", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"]))
+    v.push(("external_strain_factor", ["7ff8000000000000", "3ff0000000000000", "3f847ae147ae147b", "3ff0000000000000"]))
+    v.push(("external_strain_factor", ["3fd3333333333333", "7fe1ccf385ebc8a0", "3f847ae147ae147b", "3ff0000000000000"]))
+    v.push(("external_strain_factor", ["bff0000000000000", "3ff0000000000000", "3f847ae147ae147b", "408f400000000000"]))
+    v
+}
+
+priv fn external_keys() -> Vec<str> {
+    let keys: Vec<str> = []
+    let cases = external_cases()
+    let counts: Map<str, u64> = Map.new()
+    for c in cases {
+        let i = counts.get(c.0.clone()) ?? 0
+        counts.insert(c.0.clone(), i + 1)
+        keys.push("${c.0}\t$i\t${std.text.join(c.1, "\t")}")
+    }
+    keys
+}
+
+priv fn external_call(name: str, a: [f64]) -> str fails { ricemath_pressure.Error } {
+    match name {
+        "external_collapse_long" => hex(ricemath_pressure.external.external_collapse_long(a[0], a[1], a[2], a[3])?.to_bits()),
+        "external_collapse_finite" => hex(ricemath_pressure.external.external_collapse_finite(a[0], a[1], a[2], a[3], a[4])?.to_bits()),
+        "external_collapse" => {
+            let c = ricemath_pressure.external.external_collapse(a[0], a[1], a[2], a[3], a[4])?
+            let mode = match c.governing {
+                .LongTube => "LongTube",
+                .FiniteLength => "FiniteLength",
+            }
+            "${hex(c.pressure.to_bits())},$mode"
+        },
+        _ => hex(ricemath_pressure.external.external_strain_factor(a[0], a[1], a[2], a[3])?.to_bits()),
+    }
+}
+
+priv fn replay_external(c: Vec<str>) -> str fails { ReplayError } {
+    let n = match c[0] {
+        "external_collapse_long" | "external_strain_factor" => 4,
+        _ => 5,
+    }
+    if c.len() != n + 3 { fail .Invalid }
+    let a: Vec<f64> = []
+    for i in 2..c.len() - 1 { a.push(decode_float(c[i])?) }
+    let r = try external_call(c[0].clone(), a)
+    match r {
+        .Ok(x) => x,
+        .Err(e) => error_name(e),
+    }
+}

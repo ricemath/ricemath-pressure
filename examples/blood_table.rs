@@ -10,6 +10,8 @@
 )]
 #[path = "blood_functions/config.rs"]
 mod config;
+#[path = "blood_functions/external.rs"]
+mod external;
 #[path = "blood_kernel_table.rs"]
 mod kernels;
 #[path = "blood_functions/table.rs"]
@@ -54,6 +56,7 @@ fn result(r: Result<Option<ElementError>, BatchError>, out: &[f64]) -> String {
 fn main() {
 numerical::emit();
 piping::emit();
+external::emit();
 thickness::emit();
 uncertain::emit();
 config::emit();
