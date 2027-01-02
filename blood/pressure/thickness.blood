@@ -136,21 +136,28 @@ pub fn ellipsoidal_head_stresses(p: f64, a: f64, b: f64, t: f64) -> EllipsoidalH
 
 // The largest stress in size for P = 1, t = 1: [m, dm/da, dm/db]. The Rust tie flag only marks the
 // uncertainty forms, so it is not needed here.
-priv fn ell_max(a: f64, b: f64) -> [f64] {
+priv fn ell_max(a: f64, b: f64) -> (f64, f64, f64) {
     let g = a - a * a * a / (2.0 * b * b)
     let sg = if g < 0.0 { -1.0 } else { 1.0 }
     let c0 = a * a / (2.0 * b)
     let c1 = a / 2.0
     let c2 = sg * g
-    let best = 0
+    let best: u64 = 0
     let m = c0
-    if c1 > m { best = 1
-        m = c1 }
-    if c2 > m { best = 2
-        m = c2 }
-    if best == 0 { [c0, a / b, -a * a / (2.0 * b * b)] }
-    else if best == 1 { [c1, 0.5, 0.0] }
-    else { [c2, sg * (1.0 - 3.0 * a * a / (2.0 * b * b)), sg * a * a * a / (b * b * b)] }
+    if c1 > m {
+        best = 1
+        m = c1
+    }
+    if c2 > m {
+        best = 2
+    }
+    if best == 0 {
+        return (c0, a / b, -a * a / (2.0 * b * b))
+    }
+    if best == 1 {
+        return (c1, 0.5, 0.0)
+    }
+    (c2, sg * (1.0 - 3.0 * a * a / (2.0 * b * b)), sg * a * a * a / (b * b * b))
 }
 
 /// Wall thickness `t` in m of an ellipsoidal head: `t = P m / (S E)`.
@@ -160,7 +167,7 @@ pub fn ellipsoidal_head_thickness(p: f64, a: f64, b: f64, s: f64, e: f64) -> f64
     need_eff(e)?
     let w = s * e
     let mm = ell_max(a, b)
-    let t = p * mm[0] / w
-    finite_ev([t], [mm[0] / w, p * mm[1] / w, p * mm[2] / w, -t / s, -t / e], "p")?
+    let t = p * mm.0 / w
+    finite_ev([t], [mm.0 / w, p * mm.1 / w, p * mm.2 / w, -t / s, -t / e], "p")?
     t
 }
