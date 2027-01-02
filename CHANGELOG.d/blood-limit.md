@@ -1,0 +1,1 @@
+- Blood: port the five plain public functions of src/limit.rs to blood/pressure/limit.blood (nine `_u` and `_propagate` forms are named Not ported), and replay them with the external, config and settings functions against the Rust table.

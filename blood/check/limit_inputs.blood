@@ -1,0 +1,139 @@
+namespace check
+
+// Input identities only; the same cases as examples/blood_functions/limit.rs. The results come
+// only from the Rust table. Generated from the same case list; a criterion is 0 (Tresca) or 1 (VonMisesClosedEnds).
+priv fn limit_keys() -> Vec<str> {
+    let keys: Vec<str> = []
+    keys.push("largest_unsupported_length\t0\t412e848000000000\t42474876e8000000\t3fd3333333333333\t3f847ae147ae147b\t3ff0000000000000\t4000000000000000")
+    keys.push("largest_unsupported_length\t1\t3ff0000000000000\t42474876e8000000\t3fd3333333333333\t3f847ae147ae147b\t3ff0000000000000\t3ff0000000000000")
+    keys.push("largest_unsupported_length\t2\t412e848000000000\t42474876e8000000\t3fd3333333333333\t3f847ae147ae147b\t3ff0000000000000\t3ff0000000000000")
+    keys.push("largest_unsupported_length\t3\t0000000000000000\t42474876e8000000\t3fd3333333333333\t3f847ae147ae147b\t3ff0000000000000\t4000000000000000")
+    keys.push("largest_unsupported_length\t4\t412e848000000000\t42474876e8000000\t3fd3333333333333\t3f847ae147ae147b\t3ff0000000000000\t0000000000000000")
+    keys.push("largest_unsupported_length\t5\t412e848000000000\t0000000000000000\t3fd3333333333333\t3f847ae147ae147b\t3ff0000000000000\t4000000000000000")
+    keys.push("largest_unsupported_length\t6\t412e848000000000\t42474876e8000000\t3fe6666666666666\t3f847ae147ae147b\t3ff0000000000000\t4000000000000000")
+    keys.push("largest_unsupported_length\t7\t412e848000000000\t42474876e8000000\t3fd3333333333333\t3ff0000000000000\t3ff0000000000000\t4000000000000000")
+    keys.push("largest_unsupported_length\t8\t7ff8000000000000\t42474876e8000000\t3fd3333333333333\t3f847ae147ae147b\t3ff0000000000000\t4000000000000000")
+    keys.push("largest_unsupported_length\t9\t412e848000000000\t42474876e8000000\t3fd3333333333333\t0000000000000000\t3ff0000000000000\t4000000000000000")
+    keys.push("largest_unsupported_length\t10\t412e848000000000\t42474876e8000000\t3fd3333333333333\t3f847ae147ae147b\t0000000000000000\t4000000000000000")
+    keys.push("largest_unsupported_length\t11\t412e848000000000\t42474876e8000000\tbff0000000000000\t3f847ae147ae147b\t3ff0000000000000\t4000000000000000")
+    keys.push("largest_unsupported_length\t12\t40f86a0000000000\t42474876e8000000\t3fe0000000000000\t3f947ae147ae147b\t4000000000000000\t4008000000000000")
+    keys.push("largest_unsupported_length\t13\tbff0000000000000\t42474876e8000000\t3fd3333333333333\t3f847ae147ae147b\t3ff0000000000000\t4000000000000000")
+    keys.push("autofrettage_pressure\t0\t3fb999999999999a\t3fc999999999999a\t3fb999999999999a\t3ff0000000000000\t1")
+    keys.push("autofrettage_pressure\t1\t3fb999999999999a\t3fc999999999999a\t3fc999999999999a\t3ff0000000000000\t0")
+    keys.push("autofrettage_pressure\t2\t3fb999999999999a\t3fc999999999999a\t3fc3333333333333\t3ff0000000000000\t0")
+    keys.push("autofrettage_pressure\t3\t3fb999999999999a\t3fc999999999999a\t3fc3333333333333\t3ff0000000000000\t1")
+    keys.push("autofrettage_pressure\t4\t0000000000000000\t3fc999999999999a\t3fb999999999999a\t3ff0000000000000\t0")
+    keys.push("autofrettage_pressure\t5\t3fb999999999999a\t0000000000000000\t3fb999999999999a\t3ff0000000000000\t0")
+    keys.push("autofrettage_pressure\t6\t3fc999999999999a\t3fb999999999999a\t3fc3333333333333\t3ff0000000000000\t0")
+    keys.push("autofrettage_pressure\t7\t3fb999999999999a\t3fb999999999999a\t3fb999999999999a\t3ff0000000000000\t0")
+    keys.push("autofrettage_pressure\t8\t3fb999999999999a\t3fc999999999999a\t3fa999999999999a\t3ff0000000000000\t0")
+    keys.push("autofrettage_pressure\t9\t3fb999999999999a\t3fc999999999999a\t3fd3333333333333\t3ff0000000000000\t0")
+    keys.push("autofrettage_pressure\t10\t3fb999999999999a\t3fc999999999999a\t7ff8000000000000\t3ff0000000000000\t0")
+    keys.push("autofrettage_pressure\t11\t3fb999999999999a\t3fc999999999999a\t3fc3333333333333\t0000000000000000\t0")
+    keys.push("autofrettage_pressure\t12\t01a56e1fc2f8f359\t3ff0000000000000\t3ff0000000000000\t3ff0000000000000\t0")
+    keys.push("autofrettage_pressure\t13\t3fb999999999999a\t3ff0000000000000\t3ff0000000000000\t41adcd6500000000\t1")
+    keys.push("autofrettage_pressure\t14\t3fb999999999999a\t3fc999999999999a\t3fc3333333333333\t7fee42d130773b76\t0")
+    keys.push("full_yield_pressure\t0\t3fb999999999999a\t3fc999999999999a\t3ff0000000000000\t0")
+    keys.push("full_yield_pressure\t1\t3fb999999999999a\t3fc999999999999a\t3ff0000000000000\t1")
+    keys.push("full_yield_pressure\t2\t3fa999999999999a\t3fe0000000000000\t41adcd6500000000\t1")
+    keys.push("full_yield_pressure\t3\t0000000000000000\t3fc999999999999a\t3ff0000000000000\t0")
+    keys.push("full_yield_pressure\t4\t3fb999999999999a\t0000000000000000\t3ff0000000000000\t0")
+    keys.push("full_yield_pressure\t5\t3fb999999999999a\t3fc999999999999a\t0000000000000000\t0")
+    keys.push("full_yield_pressure\t6\t3fc999999999999a\t3fb999999999999a\t3ff0000000000000\t0")
+    keys.push("full_yield_pressure\t7\t3fb999999999999a\t3fb999999999999a\t3ff0000000000000\t0")
+    keys.push("full_yield_pressure\t8\t7ff8000000000000\t3fc999999999999a\t3ff0000000000000\t0")
+    keys.push("full_yield_pressure\t9\t01a56e1fc2f8f359\t3ff0000000000000\t3ff0000000000000\t0")
+    keys.push("full_yield_pressure\t10\t3fb999999999999a\t3fc999999999999a\tbff0000000000000\t1")
+    keys.push("autofrettage_residual_stresses\t0\t3fb999999999999a\t3fc999999999999a\t3fc3333333333333\t3ff0000000000000\t0\t3fbeb851eb851eb8")
+    keys.push("autofrettage_residual_stresses\t1\t3fb999999999999a\t3fc999999999999a\t3fc3333333333333\t3ff0000000000000\t1\t3fc70a3d70a3d70a")
+    keys.push("autofrettage_residual_stresses\t2\t3fb999999999999a\t3fc999999999999a\t3fc3333333333333\t3ff0000000000000\t0\t3fb999999999999a")
+    keys.push("autofrettage_residual_stresses\t3\t3fb999999999999a\t3fc999999999999a\t3fc3333333333333\t3ff0000000000000\t0\t3fc999999999999a")
+    keys.push("autofrettage_residual_stresses\t4\t3fb999999999999a\t3ff0000000000000\t3ff0000000000000\t3ff0000000000000\t0\t3fe0000000000000")
+    keys.push("autofrettage_residual_stresses\t5\t3fb999999999999a\t3fc999999999999a\t3fc3333333333333\t3ff0000000000000\t0\t3fc3333333333333")
+    keys.push("autofrettage_residual_stresses\t6\t0000000000000000\t3fc999999999999a\t3fc3333333333333\t3ff0000000000000\t0\t3fbeb851eb851eb8")
+    keys.push("autofrettage_residual_stresses\t7\t3fb999999999999a\t3fc999999999999a\t3fd3333333333333\t3ff0000000000000\t0\t3fbeb851eb851eb8")
+    keys.push("autofrettage_residual_stresses\t8\t3fb999999999999a\t3fc999999999999a\t3fc3333333333333\t0000000000000000\t0\t3fbeb851eb851eb8")
+    keys.push("autofrettage_residual_stresses\t9\t3fb999999999999a\t3fc999999999999a\t3fc3333333333333\t3ff0000000000000\t0\t3fa999999999999a")
+    keys.push("autofrettage_residual_stresses\t10\t3fb999999999999a\t3fc999999999999a\t3fc3333333333333\t3ff0000000000000\t0\t3fd0000000000000")
+    keys.push("autofrettage_residual_stresses\t11\t3fb999999999999a\t3fc999999999999a\t3fc3333333333333\t3ff0000000000000\t0\t7ff8000000000000")
+    keys.push("autofrettage_residual_stresses\t12\t3fb999999999999a\t3fc999999999999a\t3fa999999999999a\t3ff0000000000000\t1\t3fbeb851eb851eb8")
+    keys.push("autofrettage_residual_stresses\t13\t01a56e1fc2f8f359\t3ff0000000000000\t3ff0000000000000\t3ff0000000000000\t0\t3ff0000000000000")
+    keys.push("thick_cylinder_thermal_stress\t0\t42474876e8000000\t3ee92a737110e454\t3fd3333333333333\t3fb999999999999a\t3fc999999999999a\t4059000000000000\t3fc3333333333333")
+    keys.push("thick_cylinder_thermal_stress\t1\t42474876e8000000\t3ee92a737110e454\t3fd3333333333333\t3fb999999999999a\t3fc999999999999a\t4059000000000000\t3fb999999999999a")
+    keys.push("thick_cylinder_thermal_stress\t2\t42474876e8000000\t3ee92a737110e454\t3fd3333333333333\t3fb999999999999a\t3fc999999999999a\t4059000000000000\t3fc999999999999a")
+    keys.push("thick_cylinder_thermal_stress\t3\t42474876e8000000\t3ee92a737110e454\t3fd3333333333333\t3fb999999999999a\t3fc999999999999a\tc049000000000000\t3fbeb851eb851eb8")
+    keys.push("thick_cylinder_thermal_stress\t4\t42474876e8000000\t3ee92a737110e454\t3fd3333333333333\t3fb999999999999a\t3fc999999999999a\t0000000000000000\t3fc3333333333333")
+    keys.push("thick_cylinder_thermal_stress\t5\t0000000000000000\t3ee92a737110e454\t3fd3333333333333\t3fb999999999999a\t3fc999999999999a\t4059000000000000\t3fc3333333333333")
+    keys.push("thick_cylinder_thermal_stress\t6\t42474876e8000000\t0000000000000000\t3fd3333333333333\t3fb999999999999a\t3fc999999999999a\t4059000000000000\t3fc3333333333333")
+    keys.push("thick_cylinder_thermal_stress\t7\t42474876e8000000\t3ee92a737110e454\t3fe3333333333333\t3fb999999999999a\t3fc999999999999a\t4059000000000000\t3fc3333333333333")
+    keys.push("thick_cylinder_thermal_stress\t8\t42474876e8000000\t3ee92a737110e454\tbff0000000000000\t3fb999999999999a\t3fc999999999999a\t4059000000000000\t3fc3333333333333")
+    keys.push("thick_cylinder_thermal_stress\t9\t42474876e8000000\t3ee92a737110e454\tbff8000000000000\t3fb999999999999a\t3fc999999999999a\t4059000000000000\t3fc3333333333333")
+    keys.push("thick_cylinder_thermal_stress\t10\t42474876e8000000\t3ee92a737110e454\t3fd3333333333333\t0000000000000000\t3fc999999999999a\t4059000000000000\t3fc3333333333333")
+    keys.push("thick_cylinder_thermal_stress\t11\t42474876e8000000\t3ee92a737110e454\t3fd3333333333333\t3fc999999999999a\t3fb999999999999a\t4059000000000000\t3fc3333333333333")
+    keys.push("thick_cylinder_thermal_stress\t12\t42474876e8000000\t3ee92a737110e454\t3fd3333333333333\t3fb999999999999a\t3fc999999999999a\t7ff8000000000000\t3fc3333333333333")
+    keys.push("thick_cylinder_thermal_stress\t13\t42474876e8000000\t3ee92a737110e454\t3fd3333333333333\t3fb999999999999a\t3fc999999999999a\t4059000000000000\t3fa999999999999a")
+    keys.push("thick_cylinder_thermal_stress\t14\t42474876e8000000\t3ee92a737110e454\t3fd3333333333333\t3fb999999999999a\t3fc999999999999a\t4059000000000000\t7ff8000000000000")
+    keys.push("thick_cylinder_thermal_stress\t15\t7fe1ccf385ebc8a0\t3ee92a737110e454\t3fd3333333333333\t3fb999999999999a\t3fc999999999999a\t4202a05f20000000\t3fc3333333333333")
+    keys.push("thick_cylinder_thermal_stress\t16\t42474876e8000000\t3ee92a737110e454\t3fe0000000000000\t01a56e1fc2f8f359\t3ff0000000000000\t4059000000000000\t3fe0000000000000")
+    keys
+}
+
+
+priv fn limit_criterion(s: str) -> ricemath_pressure.limit.Criterion fails { ReplayError } {
+    match decimal(s)? {
+        0 => .Tresca,
+        1 => .VonMisesClosedEnds,
+        _ => { fail .Invalid },
+    }
+}
+
+priv fn limit_call(name: str, a: [f64], crit: ricemath_pressure.limit.Criterion, ) -> str fails { ricemath_pressure.Error } {
+    match name {
+        "largest_unsupported_length" => {
+            match ricemath_pressure.limit.largest_unsupported_length(a[0], a[1], a[2], a[3], a[4], a[5])? {
+                .AnyLength => "AnyLength",
+                .Length(x) => "Length:${hex(x.to_bits())}",
+            }
+        },
+        "autofrettage_pressure" => hex(ricemath_pressure.limit.autofrettage_pressure(a[0], a[1], a[2], a[3], crit)?.to_bits()),
+        "full_yield_pressure" => hex(ricemath_pressure.limit.full_yield_pressure(a[0], a[1], a[2], crit)?.to_bits()),
+        "autofrettage_residual_stresses" => {
+            let r = ricemath_pressure.limit.autofrettage_residual_stresses(a[0], a[1], a[2], a[3], crit, a[4])?
+            "${hex(r.radial.to_bits())},${hex(r.hoop.to_bits())},${r.bore_reyields}"
+        },
+        _ => {
+            let r = ricemath_pressure.limit.thick_cylinder_thermal_stress(a[0], a[1], a[2], a[3], a[4], a[5], a[6])?
+            "${hex(r.radial.to_bits())},${hex(r.hoop.to_bits())},${hex(r.axial.to_bits())}"
+        },
+    }
+}
+
+priv fn replay_limit(c: Vec<str>) -> str fails { ReplayError } {
+    // Arguments of each function; the criterion, when there is one, is a decimal number.
+    let crit_at = match c[0] {
+        "autofrettage_pressure" | "autofrettage_residual_stresses" => 4,
+        "full_yield_pressure" => 3,
+        _ => 99,
+    }
+    let n = match c[0] {
+        "largest_unsupported_length" | "autofrettage_residual_stresses" => 6,
+        "autofrettage_pressure" => 5,
+        "full_yield_pressure" => 4,
+        _ => 7,
+    }
+    if c.len() != n + 3 { fail .Invalid }
+    let a: Vec<f64> = []
+    let crit = ricemath_pressure.limit.Criterion.Tresca
+    for i in 0..n {
+        if i == crit_at {
+            crit = limit_criterion(c[i + 2])?
+        } else {
+            a.push(decode_float(c[i + 2])?)
+        }
+    }
+    let r = try limit_call(c[0].clone(), a, crit)
+    match r {
+        .Ok(x) => x,
+        .Err(e) => error_name(e),
+    }
+}
