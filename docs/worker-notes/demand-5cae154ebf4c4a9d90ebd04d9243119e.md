@@ -1,0 +1,7 @@
+# Worker Notes: PRESS-BLOOD-9-USER-PAGE-AND-EXAMPLE
+
+Plan:
+1. Inspect existing blood/ workspace, blood/COMPILER-BUGS.md, blood/pressure/, tools/gate.d/ (Blood step), tools/check_pages.py, tools/gen_pages.py, tools/gate_scope.py, and another recent language README for structure.
+2. Create blood/example/ workspace member with a complete tested example, and write blood/README.md with pre-alpha notice, Blood 0.0.25 note, install instructions, example + output, error handling, function list (from docs/pages/functions.md), release notes, Not in this language line, Languages line, footer, `<!-- user-page -->`.
+3. Update tools/check_pages.py, tools/gen_pages.py, tools/gate_scope.py (if needed), run generators to update Languages lines across all user pages, update Blood gate step to build/run blood/example/ and verify code+output match blood/README.md and verify public src/ vs blood/pressure/ + Not in this language, and add CHANGELOG.d/ entry.
+4. Verify all checks: Blood step commands, cargo test --workspace --offline -j 2 --no-fail-fast, gen_*.py --check, check_pages.py, gate_scope.py --self-test, lint checks.
