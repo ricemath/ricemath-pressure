@@ -43,7 +43,7 @@ export function checkPolicy(root) {
             fail(name, 'native package contract differs');
         }
     };
-    equal('blood/workspace.blood', 'Workspace { members: ["pressure", "check"], toolchain: "0.0.25" }');
+    equal('blood/workspace.blood', 'Workspace { members: ["pressure", "check", "example"], toolchain: "0.0.25" }');
     equal('blood/pressure/package.blood', `Package { name: "ricemath_pressure", version: "${version}", caps: [] }`);
     const ignored = read('.gitignore').split(/\r?\n/);
     for (const pattern of ['blood/.blood/', 'blood/*/.blood/']) {
@@ -88,6 +88,64 @@ export function validateSummary(output, count) {
     if (/\bcached=/.test(output) && [...output.matchAll(/\bcached=(\S+)/g)].some(m => m[1] !== '0')) bad();
 }
 
+export function checkExample(root, output) {
+    const page = readFileSync(resolve(root, 'blood/README.md'), 'utf8');
+    const idx = page.indexOf('\n## Example\n');
+    if (idx < 0) throw new Error('blood/README.md: missing ## Example section');
+    const section = page.slice(idx);
+    const code = section.match(/```blood\n([\s\S]*?)```/);
+    const want = section.match(/```text\n([\s\S]*?)```/);
+    if (!code || !want) throw new Error('blood/README.md: missing example code or output block');
+    const main = readFileSync(resolve(root, 'blood/example/main.blood'), 'utf8');
+    if (code[1] !== main) throw new Error('blood/README.md: example code differs from blood/example/main.blood');
+    if (want[1] !== output) throw new Error('blood/README.md: example output differs from blood/example output');
+}
+
+export function checkCoverage(root) {
+    const srcFns = new Set();
+    for (const entry of readdirSync(resolve(root, 'src'))) {
+        if (!entry.endsWith('.rs')) continue;
+        const text = readFileSync(resolve(root, 'src', entry), 'utf8').replace(/\/\/[^\n]*/g, '');
+        for (const m of text.matchAll(/\bpub\s+(?:const\s+)?fn\s+(\w+)\s*[<(]/g)) srcFns.add(m[1]);
+        if (entry === 'cylinder.rs') {
+            for (const m of text.matchAll(/\bsingle_forms!\(\s*(\w+)\s*,\s*(\w+)\s*,/g)) {
+                srcFns.add(m[1]);
+                srcFns.add(m[2]);
+            }
+        } else if (entry === 'thickness.rs' || entry === 'piping.rs') {
+            for (const m of text.matchAll(/\b(?:single|multi)_forms!\(\s*(\w+)\s*,\s*(\w+)\s*,\s*(\w+)\s*,/g)) {
+                srcFns.add(m[1]);
+                srcFns.add(m[2]);
+                srcFns.add(m[3]);
+            }
+        }
+    }
+    const bloodFns = new Set();
+    const notPorted = new Set();
+    for (const entry of readdirSync(resolve(root, 'blood/pressure'))) {
+        if (!entry.endsWith('.blood') || entry.endsWith('_tests.blood') || entry === 'package.blood') continue;
+        const text = readFileSync(resolve(root, 'blood/pressure', entry), 'utf8');
+        for (const m of text.matchAll(/^\s*pub fn ([A-Za-z_][\w.]*)\(/gm)) {
+            bloodFns.add(m[1]);
+            if (m[1].includes('.')) bloodFns.add(m[1].split('.').at(-1));
+        }
+        for (const m of text.matchAll(/^\s*\/\/\s*Not ported:\s*(\w+)\b/gm)) notPorted.add(m[1]);
+    }
+    const page = readFileSync(resolve(root, 'blood/README.md'), 'utf8');
+    const line = page.split(/\r?\n/).find(l => l.startsWith('Not in this language:'));
+    if (!line) throw new Error('blood/README.md: missing Not in this language: line');
+    const listed = new Set([...line.matchAll(/`(\w+)`/g)].map(m => m[1]));
+    const missing = [...srcFns].filter(name => !bloodFns.has(name) && !listed.has(name)).sort();
+    if (missing.length) {
+        throw new Error(`blood/README.md: src/ public functions missing from blood/pressure/ and Not in this language: ${missing.join(', ')}`);
+    }
+    const missingNotPorted = [...notPorted].filter(name => !listed.has(name)).sort();
+    if (missingNotPorted.length) {
+        throw new Error(`blood/README.md: // Not ported: names missing from Not in this language: ${missingNotPorted.join(', ')}`);
+    }
+    return { srcCount: srcFns.size, bloodCount: bloodFns.size, listedCount: listed.size };
+}
+
 function freshWork(root) {
     const work = resolve(root, 'target/blood/work');
     rmSync(work, { recursive: true, force: true });
@@ -114,8 +172,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
             mkdirSync(resolve(root, 'target/blood'), { recursive: true });
         } else if (action === 'work') freshWork(root);
         else if (action === 'summary') validateSummary(readFileSync(0, 'utf8'), checkPolicy(root));
-        else if (action === 'check') console.log(`Blood policy: ok, ${checkPolicy(root)} source tests`);
-        else throw new Error('expected prepare, work, summary or check');
+        else if (action === 'example') {
+            checkExample(root, readFileSync(0, 'utf8'));
+            console.log('Blood example: ok, code and output match blood/README.md');
+        } else if (action === 'coverage') {
+            const info = checkCoverage(root);
+            console.log(`Blood coverage: ok, ${info.srcCount} Rust public functions accounted for`);
+        } else if (action === 'check') console.log(`Blood policy: ok, ${checkPolicy(root)} source tests`);
+        else throw new Error('expected prepare, work, summary, example, coverage or check');
     } catch (error) {
         console.error(`ERROR: ${error.message}`);
         process.exitCode = 1;
