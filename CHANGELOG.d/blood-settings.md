@@ -1,0 +1,1 @@
+- Blood: port the eight public functions of src/settings.rs to blood/pressure/settings.blood, and replay the six config and eight settings functions together against the Rust table.

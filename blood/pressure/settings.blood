@@ -1,0 +1,227 @@
+namespace ricemath_pressure.settings
+
+// All of src/settings.rs. The eight public functions, in source order: Constants::by_key,
+// Settings::info, Settings::get, Settings::set, Settings::set_fraction, Settings::set_named,
+// Settings::validate and named_set_value. They are methods in Rust; here they are free functions
+// with the settings as the first argument (`Settings.get(s, key)`). The helpers that are
+// `pub(crate)` in Rust are `pub` here, because src/config.rs uses them.
+// `NumEntry.get` and `NumEntry.put` (function pointers) are the indexed functions `num_get` and `num_put`.
+// No function of src/settings.rs is omitted.
+
+/// The physical constants, in SI units. Each is finite and above 0.
+@derive(Eq, Show)
+pub struct Constants {
+    gravitational_constant: ricemath_pressure.uncertain.Measured,
+    speed_of_light: ricemath_pressure.uncertain.Measured,
+    planck_constant: ricemath_pressure.uncertain.Measured,
+    boltzmann_constant: ricemath_pressure.uncertain.Measured,
+    elementary_charge: ricemath_pressure.uncertain.Measured,
+    stefan_boltzmann_constant: ricemath_pressure.uncertain.Measured,
+    key: str,
+    citation: str,
+}
+
+/// All settings of the library.
+@derive(Eq, Show)
+pub struct Settings {
+    constants: Constants,
+}
+
+pub fn measured_exact(v: f64) -> ricemath_pressure.uncertain.Measured {
+    ricemath_pressure.uncertain.Measured.exact(v)
+}
+
+pub fn measured_parts(v: f64, sd: f64) -> ricemath_pressure.uncertain.Measured {
+    ricemath_pressure.uncertain.Measured.new(v, sd) ?? ricemath_pressure.uncertain.Measured.exact(v)
+}
+
+/// The CODATA 2022 recommended values (Table XXXII of the adjustment paper).
+pub fn Constants.codata2022() -> Constants {
+    Constants {
+        gravitational_constant: measured_parts(6.67430e-11, 0.00015e-11),
+        speed_of_light: measured_exact(299_792_458.0),
+        planck_constant: measured_exact(6.626_070_15e-34),
+        boltzmann_constant: measured_exact(1.380_649e-23),
+        elementary_charge: measured_exact(1.602_176_634e-19),
+        stefan_boltzmann_constant: measured_exact(5.670_374_419_184_429_4e-8),
+        key: "codata2022",
+        citation: "CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: direct",
+    }
+}
+
+/// Finds a named set.
+pub fn Constants.by_key(key: str) -> Option<Constants> {
+    if key == "codata2022" { .Some(Constants.codata2022()) } else { .None }
+}
+
+/// The default settings.
+pub fn Settings.new() -> Settings {
+    Settings { constants: Constants.codata2022() }
+}
+
+/// The number of numeric keys of the table.
+pub fn num_count() -> u64 { 6 }
+
+pub fn num_key(i: u64) -> str {
+    match i {
+        0 => "constants.gravitational_constant",
+        1 => "constants.speed_of_light",
+        2 => "constants.planck_constant",
+        3 => "constants.boltzmann_constant",
+        4 => "constants.elementary_charge",
+        _ => "constants.stefan_boltzmann_constant",
+    }
+}
+
+/// The index of a numeric key in the table.
+pub fn num_entry(key: str) -> Option<u64> {
+    for i in 0..num_count() {
+        if num_key(i) == key { return .Some(i) }
+    }
+    .None
+}
+
+pub fn num_get(s: Settings, i: u64) -> ricemath_pressure.uncertain.Measured {
+    match i {
+        0 => s.constants.gravitational_constant.clone(),
+        1 => s.constants.speed_of_light.clone(),
+        2 => s.constants.planck_constant.clone(),
+        3 => s.constants.boltzmann_constant.clone(),
+        4 => s.constants.elementary_charge.clone(),
+        _ => s.constants.stefan_boltzmann_constant.clone(),
+    }
+}
+
+pub fn num_put(mut s: Settings, i: u64, move m: ricemath_pressure.uncertain.Measured) {
+    match i {
+        0 => { s.constants.gravitational_constant = m },
+        1 => { s.constants.speed_of_light = m },
+        2 => { s.constants.planck_constant = m },
+        3 => { s.constants.boltzmann_constant = m },
+        4 => { s.constants.elementary_charge = m },
+        _ => { s.constants.stefan_boltzmann_constant = m },
+    }
+}
+
+/// The range of every numeric key: finite, above 0 (the bound is open) and at most infinity.
+pub fn num_in_range(v: f64) -> bool {
+    v.is_finite() && v <= std.f64.from_bits(0x7ff0000000000000) && v > 0.0
+}
+
+/// A set field of the table: selects a named set by key (false when the key is unknown).
+pub fn set_entry(key: str) -> bool { key == "constants" }
+
+pub fn set_select(mut s: Settings, name: str) -> bool {
+    match Constants.by_key(name) {
+        .Some(c) => {
+            s.constants = c
+            true
+        },
+        .None => false,
+    }
+}
+
+/// One line of `spec/settings.tsv`: the description of a setting.
+@derive(Eq, Show)
+pub struct SettingInfo {
+    key: str,
+    unit: str,
+    citation: str,
+    locator: str,
+    exact: bool,
+    text: str,
+}
+
+/// One entry for each numeric field and each set field, in the order of `spec/settings.tsv`.
+pub fn Settings.info() -> Vec<SettingInfo> {
+    let v: Vec<SettingInfo> = []
+    v.push(SettingInfo {
+        key: "constants",
+        unit: "",
+        citation: "spec/constants.tsv",
+        locator: "",
+        exact: false,
+        text: "The physical constants. Each constant is finite and above 0.",
+    })
+    v
+}
+
+priv fn coefficient(c: Constants, name: str) -> Option<ricemath_pressure.uncertain.Measured> {
+    match name {
+        "gravitational_constant" => .Some(c.gravitational_constant.clone()),
+        "speed_of_light" => .Some(c.speed_of_light.clone()),
+        "planck_constant" => .Some(c.planck_constant.clone()),
+        "boltzmann_constant" => .Some(c.boltzmann_constant.clone()),
+        "elementary_charge" => .Some(c.elementary_charge.clone()),
+        "stefan_boltzmann_constant" => .Some(c.stefan_boltzmann_constant.clone()),
+        _ => .None,
+    }
+}
+
+/// Reads a number by key. `name_sd` reads the standard deviation of `name` (as the `value`).
+pub fn Settings.get(s: Settings, key: str) -> Option<ricemath_pressure.uncertain.Measured> {
+    if num_entry(key) is .Some(i) { return .Some(num_get(s, i)) }
+    if !key.ends_with("_sd") { return .None }
+    let base = key[0..key.len() - 3].clone()
+    match num_entry(base) {
+        .Some(i) => .Some(measured_exact(num_get(s, i).std_dev)),
+        .None => .None,
+    }
+}
+
+priv fn cfg_err(kind: ricemath_pressure.config.ConfigErrorKind) -> ricemath_pressure.config.ConfigError {
+    ricemath_pressure.config.ConfigError { kind, line: 0, start: 0, end: 0 }
+}
+
+/// Sets a number by key. For `name_sd` the `value` of the argument becomes the standard deviation.
+/// The settings are not changed when it fails.
+pub fn Settings.set(mut s: Settings, key: str, move value: ricemath_pressure.uncertain.Measured) fails { ricemath_pressure.config.ConfigError } {
+    if num_entry(key) is .Some(i) {
+        if !num_in_range(value.value) { fail cfg_err(.OutOfRange) }
+        num_put(mut s, i, value)
+        return
+    }
+    if !key.ends_with("_sd") { fail cfg_err(.UnknownKey) }
+    let index = match num_entry(key[0..key.len() - 3].clone()) {
+        .Some(i) => i,
+        .None => { fail cfg_err(.UnknownKey) },
+    }
+    let sd = value.value
+    if sd.is_nan() || sd < 0.0 { fail cfg_err(.NegativeStdDev) }
+    if !sd.is_finite() { fail cfg_err(.OutOfRange) }
+    let old = num_get(s, index)
+    num_put(mut s, index, measured_parts(old.value, sd))
+}
+
+/// Sets a number by key to the fraction `num/den`, with a standard deviation of 0.
+/// The settings are not changed when it fails.
+pub fn Settings.set_fraction(mut s: Settings, key: str, num: i64, den: i64) fails { ricemath_pressure.config.ConfigError } {
+    let v = match ricemath_pressure.exact.fraction(num, den) {
+        .Some(v) => v,
+        .None => { fail cfg_err(.BadNumber) },
+    }
+    Settings.set(mut s, key, measured_exact(v))?
+}
+
+/// Selects a named set for a set field.
+pub fn Settings.set_named(mut s: Settings, key: str, set_key: str) fails { ricemath_pressure.config.ConfigError } {
+    if !set_entry(key) { fail cfg_err(.UnknownKey) }
+    if !set_select(mut s, set_key) { fail cfg_err(.UnknownSet) }
+}
+
+/// Checks that each value is finite and in its range.
+pub fn Settings.validate(s: Settings) fails { ricemath_pressure.config.ConfigError } {
+    for i in 0..num_count() {
+        let m = num_get(s, i)
+        if !num_in_range(m.value) { fail cfg_err(.OutOfRange) }
+        if !(m.std_dev.is_finite() && m.std_dev >= 0.0) { fail cfg_err(.NegativeStdDev) }
+    }
+}
+
+/// One coefficient of a named set of any kind.
+pub fn named_set_value(set_key: str, name: str) -> Option<ricemath_pressure.uncertain.Measured> {
+    match Constants.by_key(set_key) {
+        .Some(c) => coefficient(c, name),
+        .None => .None,
+    }
+}

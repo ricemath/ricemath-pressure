@@ -1,0 +1,2 @@
+- start: resolve merge conflicts in blood/check/main.blood, blood/replay.mjs; then port limit.rs
+- conflicts resolved (both dispatch arms kept; replay count 8->12)
