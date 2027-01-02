@@ -126,7 +126,10 @@ namespace ricemath_pressure.config
 // function with a `yaml` flag. Key is a `str` of at most 96 ASCII bytes.
 // The yaml and env readers take the text as ASCII: a byte range of a text with a multi-byte
 // character is not a supported input of the ported readers.
-// Not ported: ricemath_pressure.settings.Settings::from_yaml, ricemath_pressure.settings.Settings::yaml and ricemath_pressure.settings.Settings::fingerprint (the next child).
+// The last three public functions, from_yaml, yaml and fingerprint, are free functions too. `yaml`
+// returns the text as a `str` (Rust returns a `Display` value). Blood prints a float with an
+// exponent, so `display_f64` rebuilds the Rust `Display` text from the shortest digits.
+// No function of src/config.rs is omitted.
 
 /// The kind of a config error.
 @derive(Copy, Eq, Show)
@@ -777,4 +780,125 @@ pub fn apply_env_var(mut settings: ricemath_pressure.settings.Settings, name: st
     let op = classify(item)?
     apply_op(mut settings, op)
     true
+}
+
+/// The defaults, then `apply_yaml`.
+pub fn from_yaml(text: str) -> ricemath_pressure.settings.Settings fails { ConfigError } {
+    let s = ricemath_pressure.settings.Settings.new()
+    apply_yaml(mut s, text)?
+    s
+}
+
+/// The shortest decimal digits of a positive finite number and the place of the decimal point.
+priv struct Dec {
+    digits: str,
+    point: i64,
+}
+
+priv fn dec_of(v: f64) -> Dec {
+    let text = "${v.abs()}"
+    let mant = text.clone()
+    let exp: i64 = 0
+    if find_byte(text, 101, 0, text.len()) is .Some(e) {
+        mant = sub(text, 0, e)
+        let r: Option<i64> = try std.num.parse_i64(sub(text, e + 1, text.len()))
+        exp = match r { .Some(n) => n, .None => 0 }
+    }
+    let all = ""
+    let int_len: i64 = mant.len().to_i64()
+    for i in 0..mant.len() {
+        if mant.byte(i) == 46 { int_len = i.to_i64() } else { all.push(sub(mant, i, i + 1)) }
+    }
+    let point = int_len + exp
+    let a: u64 = 0
+    let b: u64 = all.len()
+    while a < b && all.byte(a) == 48 {
+        a = a + 1
+        point = point - 1
+    }
+    while b > a && all.byte(b - 1) == 48 { b = b - 1 }
+    Dec { digits: sub(all, a, b), point }
+}
+
+priv fn zeros(n: i64) -> str {
+    let t = ""
+    let i: i64 = 0
+    while i < n {
+        t.push("0")
+        i = i + 1
+    }
+    t
+}
+
+/// The Rust `Display` text of an f64 (no exponent).
+priv fn display_f64(v: f64) -> str {
+    let bits: u64 = v.to_bits()
+    let neg = (bits >> 63) == 1
+    let sign = if neg { "-" } else { "" }
+    if v.is_nan() { return "NaN" }
+    if !v.is_finite() { return "${sign}inf" }
+    let d = dec_of(v)
+    let n: i64 = d.digits.len().to_i64()
+    if n == 0 { return "${sign}0" }
+    if d.point <= 0 { return "${sign}0.${zeros(-d.point)}${d.digits}" }
+    if d.point < n { return "${sign}${sub(d.digits, 0, d.point.to_u64())}.${sub(d.digits, d.point.to_u64(), n.to_u64())}" }
+    "${sign}${d.digits}${zeros(d.point - n)}"
+}
+
+/// The libm `round` for a value below 2^52 in magnitude: halves go away from zero.
+priv fn round_half_away(x: f64) -> f64 {
+    let t = x.trunc()
+    if (x - t).abs() >= 0.5 { if x < 0.0 { t - 1.0 } else { t + 1.0 } } else { t }
+}
+
+/// The fraction that `yaml` writes for an exact value (`spec/exact.md` section 4 rule 5), or `.None`.
+priv fn written_fraction(v: f64) -> Option<(i64, i64)> {
+    if !v.is_finite() || v.trunc().to_bits() == v.to_bits() { return .None }
+    if dec_of(v).digits.len() <= 15 { return .None }
+    let q: i64 = 2
+    while q <= 100000 {
+        let scaled = round_half_away(v * q.to_f64())
+        if scaled.abs() >= 9.0e15 { return .None }
+        let p: i64 = scaled.to_i64()
+        if ricemath_pressure.exact.fraction(p, q) == .Some(v) { return .Some((p, q)) }
+        q = q + 1
+    }
+    .None
+}
+
+priv fn write_number(mut out: str, indent: str, name: str, m: ricemath_pressure.uncertain.Measured, cite: str) {
+    out.push("${indent}${name}: ")
+    let frac: Option<(i64, i64)> = if m.std_dev == 0.0 { written_fraction(m.value) } else { .None }
+    match frac {
+        .Some(pq) => out.push("${pq.0}/${pq.1}"),
+        .None => out.push(display_f64(m.value)),
+    }
+    out.push("  # ${cite}\n")
+    if m.std_dev != 0.0 { out.push("${indent}${name}_sd: ${display_f64(m.std_dev)}  # ${cite}\n") }
+}
+
+/// The full settings as config text. `from_yaml` of this text gives equal settings.
+pub fn yaml(settings: ricemath_pressure.settings.Settings) -> str {
+    let out = "${section()}:\n"
+    let cite = settings.constants.key.clone()
+    out.push("  constants:  # ${cite}\n")
+    out.push("    set: ${cite}  # ${cite}\n")
+    for i in 0..ricemath_pressure.settings.num_count() {
+        let key = ricemath_pressure.settings.num_key(i)
+        let name = sub(key, "constants.".len(), key.len())
+        write_number(mut out, "    ", name, ricemath_pressure.settings.num_get(settings, i), cite)
+    }
+    out
+}
+
+/// FNV-1a (64 bit) of the bytes of `yaml`. It identifies a set of settings; it is not a security hash.
+@overflow(wrap)
+pub fn fingerprint(settings: ricemath_pressure.settings.Settings) -> u64 {
+    let text = yaml(settings)
+    let h: u64 = 0xcbf29ce484222325
+    for i in 0..text.len() {
+        h = h ^ text.byte(i).to_u64()
+        h = h * 0x100000001b3
+    }
+    h
 }
