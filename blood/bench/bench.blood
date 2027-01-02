@@ -1,0 +1,480 @@
+namespace bench
+
+// Benchmarks for the 40 most-used public computing functions of ricemath_pressure.
+// Inputs are fixed values taken from examples/blood_table.rs (and examples/blood_functions/*.rs).
+
+priv fn fill_repeat(pattern: [f64], count: u64) -> Vec<f64> {
+    let out: Vec<f64> = Vec.with_capacity(count)
+    let m = pattern.len()
+    for i in 0..count {
+        out.push(pattern[i % m])
+    }
+    out
+}
+
+priv fn zeros(count: u64) -> Vec<f64> {
+    let out: Vec<f64> = Vec.with_capacity(count)
+    for _ in 0..count {
+        out.push(0.0)
+    }
+    out
+}
+
+// --- ricemath_pressure.thickness (9) ---
+
+pub fn bench_cylinder_thickness_hoop(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_pressure.thickness.cylinder_thickness_hoop(2000000.0, 0.5, 138000000.0, 0.85) ?? 0.0
+        acc = acc.wrapping_add(std.f64.to_bits(v))
+    }
+    acc
+}
+
+pub fn bench_cylinder_pressure_hoop(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_pressure.thickness.cylinder_pressure_hoop(0.00859908266373, 0.5, 138000000.0, 0.85) ?? 0.0
+        acc = acc.wrapping_add(std.f64.to_bits(v))
+    }
+    acc
+}
+
+pub fn bench_sphere_thickness(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_pressure.thickness.sphere_thickness(2000000.0, 0.5, 138000000.0, 0.85) ?? 0.0
+        acc = acc.wrapping_add(std.f64.to_bits(v))
+    }
+    acc
+}
+
+pub fn bench_ellipsoidal_head_stresses(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = try {
+            let s = ricemath_pressure.thickness.ellipsoidal_head_stresses(2000000.0, 0.5, 0.25, 0.01)?
+            std.f64.to_bits(s.crown) ^ std.f64.to_bits(s.equator_meridian) ^ std.f64.to_bits(s.equator_hoop)
+        } catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_ellipsoidal_head_thickness(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_pressure.thickness.ellipsoidal_head_thickness(2000000.0, 0.5, 0.25, 138000000.0, 0.85) ?? 0.0
+        acc = acc.wrapping_add(std.f64.to_bits(v))
+    }
+    acc
+}
+
+pub fn bench_conical_shell_stresses(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = try {
+            let s = ricemath_pressure.thickness.conical_shell_stresses(2000000.0, 0.5, 0.01, 0.5)?
+            std.f64.to_bits(s.hoop) ^ std.f64.to_bits(s.meridian)
+        } catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_conical_shell_thickness(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_pressure.thickness.conical_shell_thickness(2000000.0, 0.5, 138000000.0, 0.85, 0.5) ?? 0.0
+        acc = acc.wrapping_add(std.f64.to_bits(v))
+    }
+    acc
+}
+
+pub fn bench_flat_circular_cover_thickness(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_pressure.thickness.flat_circular_cover_thickness(
+            1000000.0, 0.3, 100000000.0, 1.0, 0.3, ricemath_pressure.thickness.CoverEdge.Clamped,
+        ) ?? 0.0
+        acc = acc.wrapping_add(std.f64.to_bits(v))
+    }
+    acc
+}
+
+pub fn bench_flange_bolt_loads(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = try {
+            let r = ricemath_pressure.thickness.flange_bolt_loads(
+                0.5, 0.01, 2000000.0, 20000000.0, 40000000.0, 150000000.0,
+            )?
+            std.f64.to_bits(r.operating) ^ std.f64.to_bits(r.seating) ^ std.f64.to_bits(r.governing) ^ std.f64.to_bits(r.bolt_area)
+        } catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+// --- ricemath_pressure.piping (9) ---
+
+pub fn bench_pipe_pressure_thickness(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_pressure.piping.pipe_pressure_thickness(5000000.0, 0.2191, 138000000.0) ?? 0.0
+        acc = acc.wrapping_add(std.f64.to_bits(v))
+    }
+    acc
+}
+
+pub fn bench_pipe_pressure_thickness_simple(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_pressure.piping.pipe_pressure_thickness_simple(5000000.0, 0.2191, 138000000.0) ?? 0.0
+        acc = acc.wrapping_add(std.f64.to_bits(v))
+    }
+    acc
+}
+
+pub fn bench_pipe_thickness_with_allowances(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_pressure.piping.pipe_thickness_with_allowances(0.0039, 0.0015) ?? 0.0
+        acc = acc.wrapping_add(std.f64.to_bits(v))
+    }
+    acc
+}
+
+pub fn bench_pipe_order_thickness(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_pressure.piping.pipe_order_thickness(0.005, 0.125) ?? 0.0
+        acc = acc.wrapping_add(std.f64.to_bits(v))
+    }
+    acc
+}
+
+pub fn bench_pipe_bending_stress(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_pressure.piping.pipe_bending_stress(3000.0, 4000.0, 1.0, 1.0, 0.0001) ?? 0.0
+        acc = acc.wrapping_add(std.f64.to_bits(v))
+    }
+    acc
+}
+
+pub fn bench_pipe_displacement_stress(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_pressure.piping.pipe_displacement_stress(3.0, 1.0, 1.0) ?? 0.0
+        acc = acc.wrapping_add(std.f64.to_bits(v))
+    }
+    acc
+}
+
+pub fn bench_pipe_sustained_stress(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_pressure.piping.pipe_sustained_stress(
+            0.0, 0.2, 0.01, 100000.0, 0.0, 3000.0, 2000.0, 1.0, 1.0, 0.005, 0.0001,
+        ) ?? 0.0
+        acc = acc.wrapping_add(std.f64.to_bits(v))
+    }
+    acc
+}
+
+pub fn bench_saddle_longitudinal_stress(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_pressure.piping.saddle_longitudinal_stress(10000.0, 1.0, 0.01, 0.5) ?? 0.0
+        acc = acc.wrapping_add(std.f64.to_bits(v))
+    }
+    acc
+}
+
+pub fn bench_saddle_shear_stress(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_pressure.piping.saddle_shear_stress(10000.0, 1.0, 0.01) ?? 0.0
+        acc = acc.wrapping_add(std.f64.to_bits(v))
+    }
+    acc
+}
+
+// --- ricemath_pressure.external (4) ---
+
+pub fn bench_external_collapse_long(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_pressure.external.external_collapse_long(200000000000.0, 0.3, 0.01, 1.0) ?? 0.0
+        acc = acc.wrapping_add(std.f64.to_bits(v))
+    }
+    acc
+}
+
+pub fn bench_external_collapse_finite(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_pressure.external.external_collapse_finite(200000000000.0, 0.3, 0.01, 1.0, 1.0) ?? 0.0
+        acc = acc.wrapping_add(std.f64.to_bits(v))
+    }
+    acc
+}
+
+pub fn bench_external_collapse(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = try {
+            let c = ricemath_pressure.external.external_collapse(200000000000.0, 0.3, 0.01, 1.0, 1.0)?
+            let tag: u64 = match c.governing {
+                .LongTube => 1u64,
+                .FiniteLength => 2u64,
+            }
+            std.f64.to_bits(c.pressure) ^ tag
+        } catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_external_strain_factor(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_pressure.external.external_strain_factor(0.3, 1.0, 0.01, 1.0) ?? 0.0
+        acc = acc.wrapping_add(std.f64.to_bits(v))
+    }
+    acc
+}
+
+// --- ricemath_pressure.limit (5) ---
+
+pub fn bench_largest_unsupported_length(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = try {
+            let r = ricemath_pressure.limit.largest_unsupported_length(
+                1000000.0, 200000000000.0, 0.3, 0.01, 1.0, 2.0,
+            )?
+            match r {
+                .AnyLength => 0u64,
+                .Length(x) => std.f64.to_bits(x),
+            }
+        } catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_autofrettage_pressure(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_pressure.limit.autofrettage_pressure(
+            0.1, 0.2, 0.15, 1.0, ricemath_pressure.limit.Criterion.VonMisesClosedEnds,
+        ) ?? 0.0
+        acc = acc.wrapping_add(std.f64.to_bits(v))
+    }
+    acc
+}
+
+pub fn bench_full_yield_pressure(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_pressure.limit.full_yield_pressure(
+            0.1, 0.2, 1.0, ricemath_pressure.limit.Criterion.Tresca,
+        ) ?? 0.0
+        acc = acc.wrapping_add(std.f64.to_bits(v))
+    }
+    acc
+}
+
+pub fn bench_autofrettage_residual_stresses(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = try {
+            let r = ricemath_pressure.limit.autofrettage_residual_stresses(
+                0.1, 0.2, 0.15, 1.0, ricemath_pressure.limit.Criterion.Tresca, 0.12,
+            )?
+            let flag: u64 = if r.bore_reyields { 1u64 } else { 0u64 }
+            std.f64.to_bits(r.radial) ^ std.f64.to_bits(r.hoop) ^ flag
+        } catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_thick_cylinder_thermal_stress(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = try {
+            let r = ricemath_pressure.limit.thick_cylinder_thermal_stress(
+                200000000000.0, 1.2e-5, 0.3, 0.1, 0.2, 100.0, 0.15,
+            )?
+            std.f64.to_bits(r.radial) ^ std.f64.to_bits(r.hoop) ^ std.f64.to_bits(r.axial)
+        } catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+// --- ricemath_pressure.batch (8; 200-element slices from examples/blood_table.rs) ---
+
+pub fn bench_pipe_pressure_thickness_batch(mut b: std.perf.Bencher) -> u64 {
+    let p = fill_repeat([5000000.0, 1000.0, 100000000.0], 200)
+    let d_o = fill_repeat([0.2191], 200)
+    let s = fill_repeat([138000000.0], 200)
+    let out = zeros(200)
+    let acc: u64 = 0u64
+    while b.step() {
+        let _ = try { ricemath_pressure.batch.pipe_pressure_thickness_batch(p, d_o, s, mut out)? } catch { _ => .None }
+        acc = acc.wrapping_add(std.f64.to_bits(out[0]) ^ std.f64.to_bits(out[199]))
+    }
+    acc
+}
+
+pub fn bench_pipe_pressure_thickness_simple_batch(mut b: std.perf.Bencher) -> u64 {
+    let p = fill_repeat([5000000.0, 1000.0, 100000000.0], 200)
+    let d_o = fill_repeat([0.2191], 200)
+    let s = fill_repeat([138000000.0], 200)
+    let out = zeros(200)
+    let acc: u64 = 0u64
+    while b.step() {
+        let _ = try { ricemath_pressure.batch.pipe_pressure_thickness_simple_batch(p, d_o, s, mut out)? } catch { _ => .None }
+        acc = acc.wrapping_add(std.f64.to_bits(out[0]) ^ std.f64.to_bits(out[199]))
+    }
+    acc
+}
+
+pub fn bench_pipe_bending_stress_batch(mut b: std.perf.Bencher) -> u64 {
+    let m_in = fill_repeat([3000.0, -2500.0], 200)
+    let m_out = fill_repeat([4000.0, 1800.0], 200)
+    let i_in = fill_repeat([1.0, 1.9], 200)
+    let i_out = fill_repeat([1.0, 1.3], 200)
+    let z = fill_repeat([0.0001, 0.00022], 200)
+    let out = zeros(200)
+    let acc: u64 = 0u64
+    while b.step() {
+        let _ = try { ricemath_pressure.batch.pipe_bending_stress_batch(m_in, m_out, i_in, i_out, z, mut out)? } catch { _ => .None }
+        acc = acc.wrapping_add(std.f64.to_bits(out[0]) ^ std.f64.to_bits(out[199]))
+    }
+    acc
+}
+
+pub fn bench_pipe_displacement_stress_batch(mut b: std.perf.Bencher) -> u64 {
+    let s_a = fill_repeat([-10000000.0, 30000000.0], 200)
+    let s_b = fill_repeat([20000000.0, 10000000.0], 200)
+    let s_t = fill_repeat([20000000.0, -4000000.0], 200)
+    let out = zeros(200)
+    let acc: u64 = 0u64
+    while b.step() {
+        let _ = try { ricemath_pressure.batch.pipe_displacement_stress_batch(s_a, s_b, s_t, mut out)? } catch { _ => .None }
+        acc = acc.wrapping_add(std.f64.to_bits(out[0]) ^ std.f64.to_bits(out[199]))
+    }
+    acc
+}
+
+pub fn bench_saddle_shear_stress_batch(mut b: std.perf.Bencher) -> u64 {
+    let v = fill_repeat([50000.0], 200)
+    let r = fill_repeat([1.0], 200)
+    let t = fill_repeat([0.01], 200)
+    let out = zeros(200)
+    let acc: u64 = 0u64
+    while b.step() {
+        let _ = try { ricemath_pressure.batch.saddle_shear_stress_batch(v, r, t, mut out)? } catch { _ => .None }
+        acc = acc.wrapping_add(std.f64.to_bits(out[0]) ^ std.f64.to_bits(out[199]))
+    }
+    acc
+}
+
+pub fn bench_saddle_longitudinal_stress_batch(mut b: std.perf.Bencher) -> u64 {
+    let m = fill_repeat([137890.625, -12109.375], 200)
+    let r = fill_repeat([1.0, 0.9], 200)
+    let t = fill_repeat([0.01, 0.006], 200)
+    let k1 = fill_repeat([1.0, 1.4], 200)
+    let out = zeros(200)
+    let acc: u64 = 0u64
+    while b.step() {
+        let _ = try { ricemath_pressure.batch.saddle_longitudinal_stress_batch(m, r, t, k1, mut out)? } catch { _ => .None }
+        acc = acc.wrapping_add(std.f64.to_bits(out[0]) ^ std.f64.to_bits(out[199]))
+    }
+    acc
+}
+
+pub fn bench_cylinder_thickness_hoop_batch(mut b: std.perf.Bencher) -> u64 {
+    let p = fill_repeat([2000000.0, 1000.0, 60000000.0], 200)
+    let r = fill_repeat([0.5], 200)
+    let s = fill_repeat([138000000.0], 200)
+    let e = fill_repeat([0.85], 200)
+    let out = zeros(200)
+    let acc: u64 = 0u64
+    while b.step() {
+        let _ = try { ricemath_pressure.batch.cylinder_thickness_hoop_batch(p, r, s, e, mut out)? } catch { _ => .None }
+        acc = acc.wrapping_add(std.f64.to_bits(out[0]) ^ std.f64.to_bits(out[199]))
+    }
+    acc
+}
+
+pub fn bench_cylinder_pressure_hoop_batch(mut b: std.perf.Bencher) -> u64 {
+    let t = fill_repeat([0.008, 0.03, 1.0e-5], 200)
+    let r = fill_repeat([0.5], 200)
+    let s = fill_repeat([138000000.0], 200)
+    let e = fill_repeat([0.85], 200)
+    let out = zeros(200)
+    let acc: u64 = 0u64
+    while b.step() {
+        let _ = try { ricemath_pressure.batch.cylinder_pressure_hoop_batch(t, r, s, e, mut out)? } catch { _ => .None }
+        acc = acc.wrapping_add(std.f64.to_bits(out[0]) ^ std.f64.to_bits(out[199]))
+    }
+    acc
+}
+
+// --- ricemath_pressure.exact, uncertain, config (5) ---
+
+pub fn bench_fraction(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_pressure.exact.fraction(743, 336) ?? 0.0
+        acc = acc.wrapping_add(std.f64.to_bits(v))
+    }
+    acc
+}
+
+pub fn bench_linear_from_log10(mut b: std.perf.Bencher) -> u64 {
+    let m = ricemath_pressure.uncertain.Measured.new(6.6743e-11, 1.5e-15) ?? ricemath_pressure.uncertain.Measured.exact(0.0)
+    let acc: u64 = 0u64
+    while b.step() {
+        let (v, lo, hi) = ricemath_pressure.uncertain.linear_from_log10(m)
+        acc = acc.wrapping_add(std.f64.to_bits(v) ^ std.f64.to_bits(lo) ^ std.f64.to_bits(hi))
+    }
+    acc
+}
+
+pub fn bench_log10_from_linear(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = try {
+            let m = ricemath_pressure.uncertain.log10_from_linear(6.6743e-11, 1.5e-15)?
+            std.f64.to_bits(m.value()) ^ std.f64.to_bits(m.std_dev())
+        } catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_yaml(mut b: std.perf.Bencher) -> u64 {
+    let s = ricemath_pressure.settings.Settings.new()
+    let acc: u64 = 0u64
+    while b.step() {
+        let text = ricemath_pressure.config.yaml(s)
+        acc = acc.wrapping_add(text.len())
+    }
+    acc
+}
+
+pub fn bench_fingerprint(mut b: std.perf.Bencher) -> u64 {
+    let s = ricemath_pressure.settings.Settings.new()
+    let acc: u64 = 0u64
+    while b.step() {
+        acc = acc.wrapping_add(ricemath_pressure.config.fingerprint(s))
+    }
+    acc
+}

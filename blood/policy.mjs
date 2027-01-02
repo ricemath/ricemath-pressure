@@ -43,8 +43,9 @@ export function checkPolicy(root) {
             fail(name, 'native package contract differs');
         }
     };
-    equal('blood/workspace.blood', 'Workspace { members: ["pressure", "check", "example"], toolchain: "0.0.25" }');
+    equal('blood/workspace.blood', 'Workspace { members: ["pressure", "check", "example", "bench"], toolchain: "0.0.25" }');
     equal('blood/pressure/package.blood', `Package { name: "ricemath_pressure", version: "${version}", caps: [] }`);
+    equal('blood/bench/package.blood', 'Package { name: "bench" deps: [Dep { name: "ricemath_pressure" }] caps: [] }');
     const ignored = read('.gitignore').split(/\r?\n/);
     for (const pattern of ['blood/.blood/', 'blood/*/.blood/']) {
         if (!ignored.includes(pattern)) fail('.gitignore', `missing ${pattern}`);

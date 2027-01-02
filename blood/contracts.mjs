@@ -20,7 +20,7 @@ test('Given the POSIX gate shell, when its tool-check fragment is sourced, then 
 });
 test('Workspace and package contracts', () => {
     const workspace = read('blood/workspace.blood');
-    assert.match(workspace, /members:\s*\["pressure",\s*"check",\s*"example"\]/);
+    assert.match(workspace, /members:\s*\["pressure",\s*"check",\s*"example",\s*"bench"\]/);
     assert.match(workspace, /toolchain:\s*"0\.0\.25"/);
     const library = read('blood/pressure/package.blood');
     assert.match(library, /name:\s*"ricemath_pressure"/);
@@ -37,6 +37,11 @@ test('Workspace and package contracts', () => {
     assert.match(example, /deps:\s*\[Dep\s*\{\s*name:\s*"ricemath_pressure"\s*\}\]/);
     assert.match(example, /caps:\s*\[\.Stdio\]/);
     assert.doesNotMatch(example, /\bffi\s*:/);
+    const bench = read('blood/bench/package.blood');
+    assert.match(bench, /name:\s*"bench"/);
+    assert.match(bench, /deps:\s*\[Dep\s*\{\s*name:\s*"ricemath_pressure"\s*\}\]/);
+    assert.match(bench, /caps:\s*\[\]/);
+    assert.doesNotMatch(bench, /\bffi\s*:/);
     assert.ok(read('.gitignore').includes('blood/.blood/'));
     assert.ok(read('.gitignore').includes('blood/*/.blood/'));
 });
@@ -70,7 +75,7 @@ test('Native module interfaces', () => {
 
 test('Native Blood only', () => {
     const forbiddenMath = /\.(?:exp|exp2|expm1|ln|log1p|log2|log10|pow|sin|cos|sin_cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|cbrt|hypot|erf|erfc)\s*\(/;
-    for (const folder of ['pressure', 'check', 'example']) {
+    for (const folder of ['pressure', 'check', 'example', 'bench']) {
         for (const name of readdirSync(root + `blood/${folder}`)) {
             if (!name.endsWith('.blood')) continue;
             const text = code(read(`blood/${folder}/${name}`));
