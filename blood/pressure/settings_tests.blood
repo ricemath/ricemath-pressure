@@ -1,0 +1,154 @@
+namespace ricemath_pressure.settings
+
+// Tests of the eight public functions of src/settings.rs: a normal case, each error case and
+// the edge values of the Rust doc tests.
+
+priv fn mv(o: Option<ricemath_pressure.uncertain.Measured>) -> ricemath_pressure.uncertain.Measured {
+    o ?? ricemath_pressure.uncertain.Measured.exact(-777.0)
+}
+
+priv fn s0() -> Settings { Settings.new() }
+
+priv fn kind_of(r: Result<(), ricemath_pressure.config.ConfigError>) -> ricemath_pressure.config.ConfigErrorKind {
+    match r {
+        .Ok(_) => .BadSyntax,
+        .Err(e) => e.kind,
+    }
+}
+
+priv fn line_of(r: Result<(), ricemath_pressure.config.ConfigError>) -> u64 {
+    match r {
+        .Ok(_) => 999,
+        .Err(e) => e.line + e.start + e.end,
+    }
+}
+
+test "Constants.by_key finds codata2022 and nothing else" {
+    assert Constants.by_key("codata2022") == .Some(Constants.codata2022())
+    assert Constants.by_key("none") == .None
+    assert Constants.by_key("") == .None
+    assert Constants.by_key("CODATA2022") == .None
+    assert Constants.codata2022().key == "codata2022"
+}
+
+test "Settings.info has the constants line" {
+    let v = Settings.info()
+    assert v.len() == 1
+    assert v[0].key == "constants"
+    assert v[0].unit == ""
+    assert v[0].citation == "spec/constants.tsv"
+    assert v[0].locator == ""
+    assert v[0].exact == false
+    assert v[0].text == "The physical constants. Each constant is finite and above 0."
+}
+
+test "Settings.get reads a value, a standard deviation and refuses other keys" {
+    let s = s0()
+    assert mv(Settings.get(s, "constants.speed_of_light")).value == 299_792_458.0
+    assert mv(Settings.get(s, "constants.gravitational_constant_sd")).value == 0.00015e-11
+    assert mv(Settings.get(s, "constants.speed_of_light_sd")).value == 0.0
+    assert mv(Settings.get(s, "constants.speed_of_light_sd")).std_dev == 0.0
+    assert Settings.get(s, "nope") == .None
+    assert Settings.get(s, "constants") == .None
+    assert Settings.get(s, "nope_sd") == .None
+    assert Settings.get(s, "_sd") == .None
+    assert Settings.get(s, "constants.speed_of_light_sd_sd") == .None
+}
+
+test "Settings.set sets a value and keeps the settings on an error" {
+    let s = s0()
+    assert (try Settings.set(mut s, "constants.speed_of_light", ricemath_pressure.uncertain.Measured.exact(3.0e8))) == .Ok(())
+    assert mv(Settings.get(s, "constants.speed_of_light")).value == 3.0e8
+    let before = mv(Settings.get(s, "constants.speed_of_light")).value
+    let m = ricemath_pressure.uncertain.Measured.exact(-1.0)
+    assert kind_of(try Settings.set(mut s, "constants.speed_of_light", m)) == .OutOfRange
+    assert mv(Settings.get(s, "constants.speed_of_light")).value == before
+}
+
+test "Settings.set refuses zero, infinity and NaN values" {
+    let s = s0()
+    let vs: Vec<f64> = [0.0, std.f64.from_bits(0x7ff0000000000000), std.f64.from_bits(0x7ff8000000000000), std.f64.from_bits(0x8000000000000000)]
+    for v in vs {
+        let m = ricemath_pressure.uncertain.Measured.exact(v)
+        assert kind_of(try Settings.set(mut s, "constants.planck_constant", m)) == .OutOfRange
+    }
+    assert line_of(try Settings.set(mut s, "constants.planck_constant", ricemath_pressure.uncertain.Measured.exact(0.0))) == 0
+}
+
+test "Settings.set sets a standard deviation and refuses bad ones" {
+    let s = s0()
+    let sd = ricemath_pressure.uncertain.Measured.exact(2.0e-40)
+    assert (try Settings.set(mut s, "constants.planck_constant_sd", sd)) == .Ok(())
+    assert s.constants.planck_constant.value == 6.626_070_15e-34
+    assert s.constants.planck_constant.std_dev == 2.0e-40
+    let zero = ricemath_pressure.uncertain.Measured.exact(0.0)
+    assert (try Settings.set(mut s, "constants.planck_constant_sd", zero)) == .Ok(())
+    assert s.constants.planck_constant.std_dev == 0.0
+    let neg = ricemath_pressure.uncertain.Measured.exact(-1.0)
+    assert kind_of(try Settings.set(mut s, "constants.planck_constant_sd", neg)) == .NegativeStdDev
+    let nan = ricemath_pressure.uncertain.Measured.exact(std.f64.from_bits(0x7ff8000000000000))
+    assert kind_of(try Settings.set(mut s, "constants.planck_constant_sd", nan)) == .NegativeStdDev
+    let inf = ricemath_pressure.uncertain.Measured.exact(std.f64.from_bits(0x7ff0000000000000))
+    assert kind_of(try Settings.set(mut s, "constants.planck_constant_sd", inf)) == .OutOfRange
+    assert s.constants.planck_constant.std_dev == 0.0
+}
+
+test "Settings.set refuses unknown keys" {
+    let s = s0()
+    let one = ricemath_pressure.uncertain.Measured.exact(1.0)
+    assert kind_of(try Settings.set(mut s, "nope", one.clone())) == .UnknownKey
+    assert kind_of(try Settings.set(mut s, "nope_sd", one.clone())) == .UnknownKey
+    assert kind_of(try Settings.set(mut s, "_sd", one.clone())) == .UnknownKey
+    assert kind_of(try Settings.set(mut s, "constants", one.clone())) == .UnknownKey
+}
+
+test "Settings.set_fraction sets num/den and refuses a bad fraction" {
+    let s = s0()
+    assert (try Settings.set_fraction(mut s, "constants.gravitational_constant", 1, 4)) == .Ok(())
+    assert mv(Settings.get(s, "constants.gravitational_constant")).value == 0.25
+    assert mv(Settings.get(s, "constants.gravitational_constant")).std_dev == 0.0
+    assert kind_of(try Settings.set_fraction(mut s, "constants.speed_of_light", 1, 0)) == .BadNumber
+    assert kind_of(try Settings.set_fraction(mut s, "constants.speed_of_light", 1, -2)) == .BadNumber
+    assert kind_of(try Settings.set_fraction(mut s, "constants.speed_of_light", 9007199254740993, 1)) == .BadNumber
+    assert kind_of(try Settings.set_fraction(mut s, "constants.speed_of_light", -1, 2)) == .OutOfRange
+    assert kind_of(try Settings.set_fraction(mut s, "nope", 1, 2)) == .UnknownKey
+    assert (try Settings.set_fraction(mut s, "constants.speed_of_light_sd", 1, 8)) == .Ok(())
+    assert s.constants.speed_of_light.std_dev == 0.125
+}
+
+test "Settings.set_named selects a set and refuses unknown keys and sets" {
+    let s = s0()
+    assert (try Settings.set_named(mut s, "constants", "codata2022")) == .Ok(())
+    assert s == s0()
+    assert kind_of(try Settings.set_named(mut s, "constants", "other")) == .UnknownSet
+    assert kind_of(try Settings.set_named(mut s, "nope", "codata2022")) == .UnknownKey
+    assert kind_of(try Settings.set_named(mut s, "constants.speed_of_light", "codata2022")) == .UnknownKey
+}
+
+test "Settings.validate accepts the default and refuses each bad field" {
+    let s = s0()
+    assert (try Settings.validate(s)) == .Ok(())
+    s.constants.speed_of_light = ricemath_pressure.uncertain.Measured.exact(-1.0)
+    assert kind_of(try Settings.validate(s)) == .OutOfRange
+    s.constants.speed_of_light = ricemath_pressure.uncertain.Measured.exact(std.f64.from_bits(0x7ff0000000000000))
+    assert kind_of(try Settings.validate(s)) == .OutOfRange
+    s.constants.speed_of_light = ricemath_pressure.uncertain.Measured.exact(std.f64.from_bits(0x7ff8000000000000))
+    assert kind_of(try Settings.validate(s)) == .OutOfRange
+    s.constants.speed_of_light = ricemath_pressure.uncertain.Measured.exact(1.0)
+    assert (try Settings.validate(s)) == .Ok(())
+    s.constants.elementary_charge = ricemath_pressure.uncertain.Measured { value: 1.0, std_dev: -1.0 }
+    assert kind_of(try Settings.validate(s)) == .NegativeStdDev
+    s.constants.elementary_charge = ricemath_pressure.uncertain.Measured { value: 1.0, std_dev: std.f64.from_bits(0x7ff0000000000000) }
+    assert kind_of(try Settings.validate(s)) == .NegativeStdDev
+}
+
+test "named_set_value reads each coefficient and refuses unknown names" {
+    assert mv(named_set_value("codata2022", "planck_constant")).value == 6.626_070_15e-34
+    assert mv(named_set_value("codata2022", "speed_of_light")).value == 299_792_458.0
+    assert mv(named_set_value("codata2022", "gravitational_constant")).std_dev == 0.00015e-11
+    assert mv(named_set_value("codata2022", "boltzmann_constant")).value == 1.380_649e-23
+    assert mv(named_set_value("codata2022", "elementary_charge")).value == 1.602_176_634e-19
+    assert mv(named_set_value("codata2022", "stefan_boltzmann_constant")).value == 5.670_374_419_184_429_4e-8
+    assert named_set_value("codata2022", "nope") == .None
+    assert named_set_value("none", "planck_constant") == .None
+}
