@@ -3,14 +3,7 @@ namespace ricemath_pressure.piping
 // The first six public functions of src/piping.rs, in source order: pipe_pressure_thickness,
 // pipe_pressure_thickness_simple, pipe_pressure_from_thickness, pipe_thickness_with_allowances,
 // pipe_order_thickness and pipe_bending_stress. All are f64 only, so there is no `_f32` twin.
-// Not ported: pipe_torsion_stress: left to the next piping task.
-// Not ported: pipe_displacement_stress: left to the next piping task.
-// Not ported: pipe_sustained_stress: left to the next piping task.
-// Not ported: pipe_sustained_check: left to the next piping task.
-// Not ported: saddle_bending_moments: left to the next piping task.
-// Not ported: saddle_longitudinal_stress: left to the next piping task.
-// Not ported: saddle_shear_stress: left to the next piping task.
-// Not ported: the `_u` and `_propagate` forms: they belong to the uncertainty task.
+// The other seven public functions are the work of the next piping task.
 
 priv fn need_fin(x: f64, argument: str) fails { ricemath_pressure.Error } {
     if !x.is_finite() { fail .OutOfRange { argument: argument.clone() } }

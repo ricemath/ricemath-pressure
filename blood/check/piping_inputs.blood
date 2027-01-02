@@ -1,0 +1,95 @@
+namespace check
+
+// Input identities only; the same cases as examples/blood_functions/piping.rs.
+priv fn piping_cases() -> Vec<(str, Vec<str>)> {
+    let v: Vec<(str, Vec<str>)> = []
+    v.push(("pipe_pressure_thickness", ["415312d000000000", "3fcc0b780346dc5d", "41a0736d00000000"]))
+    v.push(("pipe_pressure_thickness", ["0000000000000000", "3fcc0b780346dc5d", "41a0736d00000000"]))
+    v.push(("pipe_pressure_thickness", ["414c3a9000000000", "3fc58adab9f559b4", "41a0736d00000000"]))
+    v.push(("pipe_pressure_thickness", ["41a0736d00000000", "3fcc0b780346dc5d", "41a0736d00000000"]))
+    v.push(("pipe_pressure_thickness", ["bff0000000000000", "3fcc0b780346dc5d", "41a0736d00000000"]))
+    v.push(("pipe_pressure_thickness", ["415312d000000000", "0000000000000000", "41a0736d00000000"]))
+    v.push(("pipe_pressure_thickness", ["415312d000000000", "3fcc0b780346dc5d", "0000000000000000"]))
+    v.push(("pipe_pressure_thickness", ["7ff8000000000000", "3fcc0b780346dc5d", "41a0736d00000000"]))
+    v.push(("pipe_pressure_thickness", ["40f86a0000000000", "7fe1ccf385ebc8a0", "416312d000000000"]))
+    v.push(("pipe_pressure_thickness_simple", ["415312d000000000", "3fcc0b780346dc5d", "41a0736d00000000"]))
+    v.push(("pipe_pressure_thickness_simple", ["0000000000000000", "3fcc0b780346dc5d", "41a0736d00000000"]))
+    v.push(("pipe_pressure_thickness_simple", ["414c3a9000000000", "3fc58adab9f559b4", "41a0736d00000000"]))
+    v.push(("pipe_pressure_thickness_simple", ["bff0000000000000", "3fcc0b780346dc5d", "41a0736d00000000"]))
+    v.push(("pipe_pressure_thickness_simple", ["415312d000000000", "bff0000000000000", "41a0736d00000000"]))
+    v.push(("pipe_pressure_thickness_simple", ["415312d000000000", "3fcc0b780346dc5d", "0000000000000000"]))
+    v.push(("pipe_pressure_thickness_simple", ["7ff8000000000000", "3fcc0b780346dc5d", "41a0736d00000000"]))
+    v.push(("pipe_pressure_thickness_simple", ["7fe1ccf385ebc8a0", "4000000000000000", "01a56e1fc2f8f359"]))
+    v.push(("pipe_pressure_from_thickness", ["3f6ff2e48e8a71de", "3fcc0b780346dc5d", "41a0736d00000000"]))
+    v.push(("pipe_pressure_from_thickness", ["0000000000000000", "3fcc0b780346dc5d", "41a0736d00000000"]))
+    v.push(("pipe_pressure_from_thickness", ["3f7d14e3bcd35a86", "3fc58adab9f559b4", "41a0736d00000000"]))
+    v.push(("pipe_pressure_from_thickness", ["3fbc28f5c28f5c29", "3fcc0b780346dc5d", "41a0736d00000000"]))
+    v.push(("pipe_pressure_from_thickness", ["bff0000000000000", "3fcc0b780346dc5d", "41a0736d00000000"]))
+    v.push(("pipe_pressure_from_thickness", ["3f6ff2e48e8a71de", "0000000000000000", "41a0736d00000000"]))
+    v.push(("pipe_pressure_from_thickness", ["3f6ff2e48e8a71de", "3fcc0b780346dc5d", "0000000000000000"]))
+    v.push(("pipe_pressure_from_thickness", ["7ff8000000000000", "3fcc0b780346dc5d", "41a0736d00000000"]))
+    v.push(("pipe_thickness_with_allowances", ["3f6ff2e48e8a71de", "3f589374bc6a7efa"]))
+    v.push(("pipe_thickness_with_allowances", ["0000000000000000", "0000000000000000"]))
+    v.push(("pipe_thickness_with_allowances", ["3f7d14e3bcd35a86", "3f554c985f06f694"]))
+    v.push(("pipe_thickness_with_allowances", ["bff0000000000000", "3ff0000000000000"]))
+    v.push(("pipe_thickness_with_allowances", ["3ff0000000000000", "bff0000000000000"]))
+    v.push(("pipe_thickness_with_allowances", ["3ff0000000000000", "7ff8000000000000"]))
+    v.push(("pipe_thickness_with_allowances", ["7fee42d130773b76", "7fee42d130773b76"]))
+    v.push(("pipe_order_thickness", ["3f747ae147ae147b", "3fc0000000000000"]))
+    v.push(("pipe_order_thickness", ["0000000000000000", "0000000000000000"]))
+    v.push(("pipe_order_thickness", ["3f7d14e3bcd35a86", "3fc0000000000000"]))
+    v.push(("pipe_order_thickness", ["3f747ae147ae147b", "3ff0000000000000"]))
+    v.push(("pipe_order_thickness", ["3f747ae147ae147b", "bfb999999999999a"]))
+    v.push(("pipe_order_thickness", ["bff0000000000000", "3fb999999999999a"]))
+    v.push(("pipe_order_thickness", ["3f747ae147ae147b", "7ff8000000000000"]))
+    v.push(("pipe_order_thickness", ["7fe1ccf385ebc8a0", "3fe0000000000000"]))
+    v.push(("pipe_bending_stress", ["40a7700000000000", "40af400000000000", "3ff0000000000000", "3ff0000000000000", "3f1a36e2eb1c432d"]))
+    v.push(("pipe_bending_stress", ["0000000000000000", "0000000000000000", "3ff0000000000000", "3ff0000000000000", "3f1a36e2eb1c432d"]))
+    v.push(("pipe_bending_stress", ["c0ace80000000000", "40a6a80000000000", "3ff11eb851eb851f", "3ff4f5c28f5c28f6", "3f264840e1719f80"]))
+    v.push(("pipe_bending_stress", ["7ff8000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"]))
+    v.push(("pipe_bending_stress", ["3ff0000000000000", "3ff0000000000000", "bff0000000000000", "3ff0000000000000", "3ff0000000000000"]))
+    v.push(("pipe_bending_stress", ["3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "0000000000000000"]))
+    v.push(("pipe_bending_stress", ["6974e718d7d7625a", "6974e718d7d7625a", "6974e718d7d7625a", "6974e718d7d7625a", "3ff0000000000000"]))
+    v.push(("pipe_bending_stress", ["3ff0000000000000", "7ff8000000000000", "3ff0000000000000", "3ff0000000000000", "3ff0000000000000"]))
+    v.push(("pipe_bending_stress", ["3ff0000000000000", "3ff0000000000000", "7ff8000000000000", "3ff0000000000000", "3ff0000000000000"]))
+    v
+}
+
+priv fn piping_keys() -> Vec<str> {
+    let keys: Vec<str> = []
+    let cases = piping_cases()
+    let counts: Map<str, u64> = Map.new()
+    for c in cases {
+        let i = counts.get(c.0.clone()).unwrap_or(0)
+        counts.insert(c.0.clone(), i + 1)
+        keys.push("${c.0}\t$i\t${std.text.join(c.1, "\t")}")
+    }
+    keys
+}
+
+priv fn piping_call(name: str, a: [f64]) -> f64 fails { ricemath_pressure.Error } {
+    match name {
+        "pipe_pressure_thickness" => ricemath_pressure.piping.pipe_pressure_thickness(a[0], a[1], a[2])?,
+        "pipe_pressure_thickness_simple" => ricemath_pressure.piping.pipe_pressure_thickness_simple(a[0], a[1], a[2])?,
+        "pipe_pressure_from_thickness" => ricemath_pressure.piping.pipe_pressure_from_thickness(a[0], a[1], a[2])?,
+        "pipe_thickness_with_allowances" => ricemath_pressure.piping.pipe_thickness_with_allowances(a[0], a[1])?,
+        "pipe_order_thickness" => ricemath_pressure.piping.pipe_order_thickness(a[0], a[1])?,
+        _ => ricemath_pressure.piping.pipe_bending_stress(a[0], a[1], a[2], a[3], a[4])?,
+    }
+}
+
+priv fn replay_piping(c: Vec<str>) -> str fails { ReplayError } {
+    let want = match c[0] {
+        "pipe_thickness_with_allowances" | "pipe_order_thickness" => 5,
+        "pipe_bending_stress" => 8,
+        _ => 6,
+    }
+    if c.len() != want { fail .Invalid }
+    let a: Vec<f64> = []
+    for i in 2..c.len() - 1 { a.push(decode_float(c[i])?) }
+    let r = try piping_call(c[0].clone(), a)
+    match r {
+        .Ok(x) => hex(x.to_bits()),
+        .Err(e) => error_name(e),
+    }
+}
