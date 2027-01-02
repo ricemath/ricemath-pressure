@@ -27,3 +27,7 @@ if [ "$BLOOD_REPLAY_OUTPUT" != "Compared $BLOOD_TABLE_LINES lines" ]; then
 fi
 printf '%s\n' "$BLOOD_REPLAY_OUTPUT"
 node --test blood/replay.mjs
+node blood/policy.mjs coverage
+node blood/policy.mjs work
+(cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood build example.main -o ../example)
+target/blood/example | node blood/policy.mjs example

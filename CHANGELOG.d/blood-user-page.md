@@ -1,0 +1,1 @@
+- Blood: add the user page blood/README.md, the tested workspace example blood/example/, Blood in the Languages line of every user page, and gate checks for the example, its output, and the Rust/Blood public function coverage list.

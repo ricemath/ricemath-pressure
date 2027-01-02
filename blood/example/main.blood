@@ -1,0 +1,29 @@
+namespace example
+
+/// Calculate a cylinder wall thickness, size a pipe wall, and handle an input error.
+pub fn main() fails { ricemath_pressure.Error, std.sys.IoError } {
+    provide { std.sys.Host } {
+        // Cylinder wall thickness for 2 MPa internal pressure, 0.5 m inner radius,
+        // 137.9 MPa permitted stress and joint efficiency 1.0 (all SI: Pa, m).
+        let t_cyl = ricemath_pressure.thickness.cylinder_thickness_hoop(
+            2.0e6, 0.5, 137.9e6, 1.0,
+        )?
+        std.sys.Stdio.write_out("cylinder wall: $t_cyl m\n")?
+
+        // Pipe wall selection: pressure thickness, corrosion allowance (3 mm), mill tolerance (12.5%).
+        let t_pipe = ricemath_pressure.piping.pipe_pressure_thickness(
+            5.0e6, 0.2191, 137.9e6,
+        )?
+        let t_allow = ricemath_pressure.piping.pipe_thickness_with_allowances(t_pipe, 0.003)?
+        let t_order = ricemath_pressure.piping.pipe_order_thickness(t_allow, 0.125)?
+        std.sys.Stdio.write_out("pipe order wall: $t_order m\n")?
+
+        // A wrong input fails with ricemath_pressure.Error; catch it with `try`.
+        let bad: Result<f64, ricemath_pressure.Error> =
+            try ricemath_pressure.thickness.cylinder_thickness_hoop(-1.0, 0.5, 137.9e6, 1.0)
+        match bad {
+            .Ok(_) => std.sys.Stdio.write_out("unexpected ok\n")?,
+            .Err(e) => std.sys.Stdio.write_out("error: ${e.message()}\n")?,
+        }
+    }
+}

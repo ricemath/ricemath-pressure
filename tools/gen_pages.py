@@ -28,6 +28,7 @@ LANGUAGES = (
     ("PHP", "php", "php/README.md", "php"),
     ("Swift", "swift", "swift/README.md", "swift"),
     ("Visual Basic", "vb", "vb/README.md", "vb"),
+    ("Blood", "blood", "blood/README.md", "blood"),
 )
 FOOTER = (
     "---\n"

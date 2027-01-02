@@ -4,7 +4,7 @@ import test from 'node:test';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { checkPolicy, validateSummary } from './policy.mjs';
+import { checkCoverage, checkExample, checkPolicy, validateSummary } from './policy.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const read = name => readFileSync(resolve(root, name), 'utf8');
@@ -30,8 +30,10 @@ test('Given invalid packages or sources, when checked, then each offending file 
             ['blood/pressure/package.blood', text => text.replace('caps: []', 'caps: [], deps: []')],
             ['blood/pressure/package.blood', text => text.replace('caps: []', 'caps: [], test_deps: []')],
             ['blood/check/package.blood', text => text + '\nffi: []\n'],
+            ['blood/example/package.blood', text => text + '\nffi: []\n'],
             ['blood/pressure/exact.blood', text => text + '\nextern fn bad()\n'],
             ['blood/check/main.blood', text => text + '\nextern service Bad\n'],
+            ['blood/example/main.blood', text => text + '\nextern fn bad()\n'],
             ['blood/pressure/exact.blood', text => text + '\nstd.sys.Fs.read_text("x")\n'],
             ['blood/pressure/exact_tests.blood', text => text + '\nstd.f64.sin(0)\n'],
             ['blood/pressure/exact.blood', text => text + '\nexp(0)\n'],
@@ -102,4 +104,42 @@ test('Given the joined gate, when inspected, then Blood follows languages and pr
     assert.equal(syntax.status, 0, syntax.stderr);
     assert.ok(gate.indexOf('step "Visual Basic:') < gate.indexOf('for part in tools/gate.d/'));
     assert.match(read('tools/gate_scope.py'), /"blood": \(r"Blood", \("blood\/",\), \("blood",\)\),/);
+});
+
+test('Given blood/README.md and blood/example, when checked, then code and output drift fail', () => {
+    const page = read('blood/README.md');
+    const want = page.slice(page.indexOf('\n## Example\n')).match(/```text\n([\s\S]*?)```/)[1];
+    checkExample(root, want);
+    assert.throws(() => checkExample(root, want + 'extra\n'), /example output differs/);
+    mkdirSync(resolve(root, 'target/blood'), { recursive: true });
+    const dir = mkdtempSync(resolve(root, 'target/blood/example-'));
+    try {
+        cpSync(resolve(root, 'blood/README.md'), resolve(dir, 'blood/README.md'));
+        cpSync(resolve(root, 'blood/example/main.blood'), resolve(dir, 'blood/example/main.blood'));
+        checkExample(dir, want);
+        writeFileSync(resolve(dir, 'blood/example/main.blood'), read('blood/example/main.blood') + '// drift\n');
+        assert.throws(() => checkExample(dir, want), /example code differs/);
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
+});
+
+test('Given src/ and blood/pressure/, when coverage is checked, then an unlisted Rust function fails and is named', () => {
+    const info = checkCoverage(root);
+    assert.ok(info.srcCount > 0);
+    mkdirSync(resolve(root, 'target/blood'), { recursive: true });
+    const dir = mkdtempSync(resolve(root, 'target/blood/coverage-'));
+    try {
+        cpSync(resolve(root, 'src'), resolve(dir, 'src'), { recursive: true });
+        cpSync(resolve(root, 'blood/pressure'), resolve(dir, 'blood/pressure'), {
+            recursive: true, filter: path => !path.split('/').includes('.blood'),
+        });
+        cpSync(resolve(root, 'blood/README.md'), resolve(dir, 'blood/README.md'));
+        checkCoverage(dir);
+        const exactRs = resolve(dir, 'src/exact.rs');
+        writeFileSync(exactRs, readFileSync(exactRs, 'utf8') + '\npub fn unlisted_probe_fn() -> f64 { 0.0 }\n');
+        assert.throws(() => checkCoverage(dir), /unlisted_probe_fn/);
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
 });
