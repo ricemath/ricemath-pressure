@@ -1,9 +1,10 @@
 namespace ricemath_pressure.piping
 
-// The first six public functions of src/piping.rs, in source order: pipe_pressure_thickness,
+// The 13 public functions of src/piping.rs, in source order: pipe_pressure_thickness,
 // pipe_pressure_thickness_simple, pipe_pressure_from_thickness, pipe_thickness_with_allowances,
-// pipe_order_thickness and pipe_bending_stress. All are f64 only, so there is no `_f32` twin.
-// The other seven public functions are the work of the next piping task.
+// pipe_order_thickness, pipe_bending_stress, pipe_torsion_stress, pipe_displacement_stress,
+// pipe_sustained_stress, pipe_sustained_check, saddle_bending_moments, saddle_longitudinal_stress
+// and saddle_shear_stress. All are f64 only, so there is no `_f32` twin. All 13 are ported.
 
 priv fn need_fin(x: f64, argument: str) fails { ricemath_pressure.Error } {
     if !x.is_finite() { fail .OutOfRange { argument: argument.clone() } }
@@ -90,4 +91,167 @@ pub fn pipe_bending_stress(m_in: f64, m_out: f64, i_in: f64, i_out: f64, z: f64)
     if rad == 0.0 { return 0.0 }
     let s = rad / z
     finite_ev(s, [a * i_in / (rad * z), b * i_out / (rad * z), a * m_in / (rad * z), b * m_out / (rad * z), -s / z], "m_in")?
+}
+
+/// Torsion stress in Pa: `m_t / (2 z)`.
+pub fn pipe_torsion_stress(m_t: f64, z: f64) -> f64 fails { ricemath_pressure.Error } {
+    need_fin(m_t, "m_t")?
+    need_pos(z, "z")?
+    finite_ev(m_t / (2.0 * z), [1.0 / (2.0 * z), -m_t / (2.0 * z * z)], "m_t")?
+}
+
+// Makes an owned list from values; a list literal is a view that cannot leave a function.
+priv fn floats(xs: [f64]) -> Vec<f64> {
+    let v: Vec<f64> = []
+    for x in xs { v.push(x) }
+    v
+}
+
+// The combined stress and its gradient; the flag is true when the derivative is not defined.
+priv fn comb_parts(s_a: f64, s_b: f64, s_t: f64) -> (f64, Vec<f64>, bool) {
+    let u = s_a.abs() + s_b
+    let rad = (u * u + 4.0 * s_t * s_t).sqrt()
+    if rad == 0.0 {
+        let zeros = floats([0.0, 0.0, 0.0])
+        return (0.0, zeros, true)
+    }
+    let sign = if s_a < 0.0 { -1.0 } else { 1.0 }
+    let g = floats([sign * u / rad, u / rad, 4.0 * s_t / rad])
+    (rad, g, s_a == 0.0)
+}
+
+// The bending stress and its gradient; the flag is true for a zero radicand.
+priv fn bend_parts(m_in: f64, m_out: f64, i_in: f64, i_out: f64, z: f64) -> (f64, Vec<f64>, bool) {
+    let a = i_in * m_in
+    let b = i_out * m_out
+    let rad = (a * a + b * b).sqrt()
+    if rad == 0.0 {
+        let zeros = floats([0.0, 0.0, 0.0, 0.0, 0.0])
+        return (0.0, zeros, true)
+    }
+    let s = rad / z
+    let g = floats([a * i_in / (rad * z), b * i_out / (rad * z), a * m_in / (rad * z), b * m_out / (rad * z), -s / z])
+    (s, g, false)
+}
+
+/// Displacement stress range in Pa: `sqrt((|s_a| + s_b)^2 + 4 s_t^2)`.
+pub fn pipe_displacement_stress(s_a: f64, s_b: f64, s_t: f64) -> f64 fails { ricemath_pressure.Error } {
+    need_fin(s_a, "s_a")?
+    need_nonneg(s_b, "s_b")?
+    need_fin(s_t, "s_t")?
+    let c = comb_parts(s_a, s_b, s_t)
+    finite_ev(c.0, c.1, "s_a")?
+}
+
+/// Sustained stress in Pa of a pipe under pressure, axial force and moments.
+pub fn pipe_sustained_stress(p: f64, d: f64, t: f64, f_axial: f64, m_in: f64, m_out: f64, m_t: f64, i_in: f64, i_out: f64, area: f64, z: f64) -> f64 fails { ricemath_pressure.Error } {
+    need_nonneg(p, "p")?
+    need_pos(d, "d")?
+    need_pos(t, "t")?
+    need_fin(f_axial, "f_axial")?
+    need_fin(m_in, "m_in")?
+    need_fin(m_out, "m_out")?
+    need_nonneg(i_in, "i_in")?
+    need_nonneg(i_out, "i_out")?
+    need_pos(z, "z")?
+    need_fin(m_t, "m_t")?
+    need_pos(area, "area")?
+    if 2.0 * t >= d { fail .OutOfRange { argument: "t" } }
+    let di = d - 2.0 * t
+    let sa = (f_axial + p * std.f64.PI * di * di / 4.0) / area
+    let bp = bend_parts(m_in, m_out, i_in, i_out, z)
+    let gb = bp.1
+    let st = m_t / (2.0 * z)
+    let cp = comb_parts(sa, bp.0, st)
+    let gc = cp.1
+    let dsa = [std.f64.PI * di * di / (4.0 * area), p * std.f64.PI * di / (2.0 * area), -p * std.f64.PI * di / area, 1.0 / area]
+    let g = [
+        gc[0] * dsa[0], gc[0] * dsa[1], gc[0] * dsa[2], gc[0] * dsa[3],
+        gc[1] * gb[0], gc[1] * gb[1], gc[2] / (2.0 * z),
+        gc[1] * gb[2], gc[1] * gb[3],
+        -gc[0] * sa / area,
+        gc[1] * gb[4] - gc[2] * st / z,
+    ]
+    finite_ev(cp.0, g, "p")?
+}
+
+/// The result of the sustained stress check: the ratio `s_l / s_h` and the margin `s_h - s_l` in Pa.
+@derive(Eq, Show)
+pub struct SustainedCheck {
+    pub ratio: f64,
+    pub margin: f64,
+}
+
+/// The check of the sustained stress `s_l` against the permitted stress `s_h`.
+pub fn pipe_sustained_check(s_l: f64, s_h: f64) -> SustainedCheck fails { ricemath_pressure.Error } {
+    need_nonneg(s_l, "s_l")?
+    need_pos(s_h, "s_h")?
+    let ratio = s_l / s_h
+    let margin = s_h - s_l
+    finite_ev(ratio, [1.0 / s_h, -s_l / (s_h * s_h), -1.0, 1.0], "s_l")?
+    finite_ev(margin, [], "s_l")?
+    SustainedCheck { ratio, margin }
+}
+
+/// The bending moments of a vessel on two saddles in N m: at midspan (positive) and at the saddle.
+@derive(Eq, Show)
+pub struct SaddleMoments {
+    pub midspan: f64,
+    pub saddle: f64,
+}
+
+/// The bending moments of a vessel on two saddles.
+pub fn saddle_bending_moments(q: f64, l: f64, r: f64, h: f64, a: f64) -> SaddleMoments fails { ricemath_pressure.Error } {
+    need_nonneg(q, "q")?
+    need_pos(l, "l")?
+    need_nonneg(r, "r")?
+    need_nonneg(h, "h")?
+    need_nonneg(a, "a")?
+    if 2.0 * a > l { fail .OutOfRange { argument: "a" } }
+    let w = r * r - h * h
+    let dd = 1.0 + 4.0 * h / (3.0 * l)
+    let dl = -4.0 * h / (3.0 * l * l)
+    let dh = 4.0 / (3.0 * l)
+    let n2 = l + 2.0 * w / l
+    let g = a - a * a / l + w / (2.0 * l)
+    let v0 = q * n2 / (4.0 * dd) - q * a
+    let v1 = q * (g / dd - a)
+    let dd2 = dd * dd
+    let g0 = [
+        n2 / (4.0 * dd) - a,
+        q * ((1.0 - 2.0 * w / (l * l)) / (4.0 * dd) - n2 * dl / (4.0 * dd2)),
+        q * (4.0 * r / l) / (4.0 * dd),
+        q * ((-4.0 * h / l) / (4.0 * dd) - n2 * dh / (4.0 * dd2)),
+        -q,
+    ]
+    let g1 = [
+        g / dd - a,
+        q * ((a * a / (l * l) - w / (2.0 * l * l)) / dd - g * dl / dd2),
+        q * r / (l * dd),
+        q * (-h / (l * dd) - g * dh / dd2),
+        q * ((1.0 - 2.0 * a / l) / dd - 1.0),
+    ]
+    // Rust checks the values first, then the gradient rows, for one argument name.
+    finite_ev(v0, g0, "q")?
+    finite_ev(v1, g1, "q")?
+    SaddleMoments { midspan: v0, saddle: v1 }
+}
+
+/// Longitudinal stress in Pa at a saddle: `m / (k1 pi r^2 t)`.
+pub fn saddle_longitudinal_stress(m: f64, r: f64, t: f64, k1: f64) -> f64 fails { ricemath_pressure.Error } {
+    need_fin(m, "m")?
+    need_pos(r, "r")?
+    need_pos(t, "t")?
+    need_pos(k1, "k1")?
+    let s = m / (k1 * std.f64.PI * r * r * t)
+    finite_ev(s, [1.0 / (k1 * std.f64.PI * r * r * t), -2.0 * s / r, -s / t, -s / k1], "m")?
+}
+
+/// Shear stress in Pa at a saddle: `v / (pi r t)`.
+pub fn saddle_shear_stress(v: f64, r: f64, t: f64) -> f64 fails { ricemath_pressure.Error } {
+    need_fin(v, "v")?
+    need_pos(r, "r")?
+    need_pos(t, "t")?
+    let s = v / (std.f64.PI * r * t)
+    finite_ev(s, [1.0 / (std.f64.PI * r * t), -s / r, -s / t], "v")?
 }

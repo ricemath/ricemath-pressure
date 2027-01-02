@@ -70,3 +70,77 @@ test "pipe_bending_stress normal case, zero radicand and errors" {
     assert (try pipe_bending_stress(1.0, 1.0, 1.0, 1.0, 0.0)) == .Err(oor("z"))
     assert (try pipe_bending_stress(1e200, 1e200, 1e200, 1e200, 1.0)) == .Err(nonfinite("m_in"))
 }
+
+test "pipe_torsion_stress normal case and errors" {
+    assert (pipe_torsion_stress(2000.0, 1e-4) ?? 0.0) == 2000.0 / (2.0 * 1e-4)
+    assert (pipe_torsion_stress(0.0, 1.0) ?? 1.0) == 0.0
+    assert (try pipe_torsion_stress(std.f64.from_bits(0x7ff8000000000000), 1.0)) == .Err(oor("m_t"))
+    assert (try pipe_torsion_stress(1.0, 0.0)) == .Err(oor("z"))
+    assert (try pipe_torsion_stress(1e308, 1e-10)) == .Err(nonfinite("m_t"))
+}
+
+test "pipe_displacement_stress normal case, zero radicand and errors" {
+    assert near(pipe_displacement_stress(3.0, 1.0, 1.0) ?? 0.0, 4.4721359549995796, 1e-12)
+    assert near(pipe_displacement_stress(-3.0, 1.0, 1.0) ?? 0.0, 4.4721359549995796, 1e-12)
+    assert (pipe_displacement_stress(0.0, 0.0, 0.0) ?? 1.0) == 0.0
+    assert (try pipe_displacement_stress(std.f64.from_bits(0x7ff8000000000000), 1.0, 1.0)) == .Err(oor("s_a"))
+    assert (try pipe_displacement_stress(1.0, -1.0, 1.0)) == .Err(oor("s_b"))
+    assert (try pipe_displacement_stress(1.0, 1.0, std.f64.from_bits(0x7ff8000000000000))) == .Err(oor("s_t"))
+    assert (try pipe_displacement_stress(1e200, 1e200, 1e200)) == .Err(nonfinite("s_a"))
+}
+
+test "pipe_sustained_stress normal case and errors in check order" {
+    let s = pipe_sustained_stress(0.0, 0.2, 0.01, 1e5, 0.0, 3e3, 2e3, 1.0, 1.0, 5e-3, 1e-4) ?? 0.0
+    assert s > 0.0
+    assert (try pipe_sustained_stress(-1.0, 0.2, 0.01, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 5e-3, 1e-4)) == .Err(oor("p"))
+    assert (try pipe_sustained_stress(0.0, 0.0, 0.01, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 5e-3, 1e-4)) == .Err(oor("d"))
+    assert (try pipe_sustained_stress(0.0, 0.2, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 5e-3, 1e-4)) == .Err(oor("t"))
+    assert (try pipe_sustained_stress(0.0, 0.2, 0.01, std.f64.from_bits(0x7ff8000000000000), 0.0, 0.0, 0.0, 1.0, 1.0, 5e-3, 1e-4)) == .Err(oor("f_axial"))
+    assert (try pipe_sustained_stress(0.0, 0.2, 0.01, 0.0, 0.0, 0.0, 0.0, -1.0, 1.0, 5e-3, 1e-4)) == .Err(oor("i_in"))
+    assert (try pipe_sustained_stress(0.0, 0.2, 0.01, 0.0, 0.0, 0.0, std.f64.from_bits(0x7ff8000000000000), 1.0, 1.0, 5e-3, 1e-4)) == .Err(oor("m_t"))
+    assert (try pipe_sustained_stress(0.0, 0.2, 0.01, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 1e-4)) == .Err(oor("area"))
+    assert (try pipe_sustained_stress(0.0, 0.2, 0.1, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 5e-3, 1e-4)) == .Err(oor("t"))
+    assert (try pipe_sustained_stress(0.0, 0.2, 0.01, 1e308, 1e308, 1e308, 0.0, 1e308, 1e308, 5e-3, 1e-4)) == .Err(nonfinite("p"))
+}
+
+test "pipe_sustained_check ratio, margin and errors" {
+    let c = pipe_sustained_check(90e6, 120e6) ?? SustainedCheck { ratio: 0.0, margin: 0.0 }
+    assert c.ratio == 90e6 / 120e6
+    assert c.margin == 120e6 - 90e6
+    assert (pipe_sustained_check(0.0, 1.0) ?? c).ratio == 0.0
+    assert (try pipe_sustained_check(-1.0, 1.0)) == .Err(oor("s_l"))
+    assert (try pipe_sustained_check(1.0, 0.0)) == .Err(oor("s_h"))
+    assert (try pipe_sustained_check(1e308, 1e-300)) == .Err(nonfinite("s_l"))
+}
+
+test "saddle_bending_moments normal case and errors in check order" {
+    let m = saddle_bending_moments(1e5, 10.0, 1.0, 0.25, 2.0) ?? SaddleMoments { midspan: 0.0, saddle: 0.0 }
+    assert m.midspan != 0.0
+    assert m.saddle != 0.0
+    assert (try saddle_bending_moments(-1.0, 10.0, 1.0, 0.25, 2.0)) == .Err(oor("q"))
+    assert (try saddle_bending_moments(1.0, 0.0, 1.0, 0.25, 2.0)) == .Err(oor("l"))
+    assert (try saddle_bending_moments(1.0, 10.0, -1.0, 0.25, 2.0)) == .Err(oor("r"))
+    assert (try saddle_bending_moments(1.0, 10.0, 1.0, -1.0, 2.0)) == .Err(oor("h"))
+    assert (try saddle_bending_moments(1.0, 10.0, 1.0, 0.25, -1.0)) == .Err(oor("a"))
+    assert (try saddle_bending_moments(1.0, 10.0, 1.0, 0.25, 5.5)) == .Err(oor("a"))
+    assert (try saddle_bending_moments(1e308, 10.0, 1.0, 0.25, 2.0)) == .Err(nonfinite("q"))
+}
+
+test "saddle_longitudinal_stress normal case and errors" {
+    assert (saddle_longitudinal_stress(1e4, 1.0, 0.01, 0.5) ?? 0.0) == 1e4 / (0.5 * std.f64.PI * 1.0 * 1.0 * 0.01)
+    assert (saddle_longitudinal_stress(0.0, 1.0, 1.0, 1.0) ?? 1.0) == 0.0
+    assert (try saddle_longitudinal_stress(std.f64.from_bits(0x7ff8000000000000), 1.0, 1.0, 1.0)) == .Err(oor("m"))
+    assert (try saddle_longitudinal_stress(1.0, 0.0, 1.0, 1.0)) == .Err(oor("r"))
+    assert (try saddle_longitudinal_stress(1.0, 1.0, 0.0, 1.0)) == .Err(oor("t"))
+    assert (try saddle_longitudinal_stress(1.0, 1.0, 1.0, 0.0)) == .Err(oor("k1"))
+    assert (try saddle_longitudinal_stress(1e308, 1e-10, 1.0, 1.0)) == .Err(nonfinite("m"))
+}
+
+test "saddle_shear_stress normal case and errors" {
+    assert (saddle_shear_stress(1e4, 1.0, 0.01) ?? 0.0) == 1e4 / (std.f64.PI * 1.0 * 0.01)
+    assert (saddle_shear_stress(0.0, 1.0, 1.0) ?? 1.0) == 0.0
+    assert (try saddle_shear_stress(std.f64.from_bits(0x7ff8000000000000), 1.0, 1.0)) == .Err(oor("v"))
+    assert (try saddle_shear_stress(1.0, 0.0, 1.0)) == .Err(oor("r"))
+    assert (try saddle_shear_stress(1.0, 1.0, 0.0)) == .Err(oor("t"))
+    assert (try saddle_shear_stress(1e308, 1e-10, 1.0)) == .Err(nonfinite("v"))
+}
