@@ -26,7 +26,10 @@ priv fn uncertain_keys() -> Vec<str> {
         keys.push("Measured_exact\t$i\t${hex(values[i])}")
         if std_is_valid(std.f64.from_bits(stds[i])) {
             keys.push("Measured_value\t$i\t${hex(values[i])}\t${hex(stds[i])}")
+            keys.push("Measured_std_dev\t$i\t${hex(values[i])}\t${hex(stds[i])}")
+            keys.push("linear_from_log10\t$i\t${hex(values[i])}\t${hex(stds[i])}")
         }
+        keys.push("log10_from_linear\t$i\t${hex(values[i])}\t${hex(stds[i])}")
     }
     keys
 }
@@ -55,6 +58,34 @@ priv fn replay_uncertain(c: Vec<str>) -> str fails { ReplayError } {
             let r = try ricemath_pressure.uncertain.Measured.new(decode_float(c[2])?, decode_float(c[3])?)
             match r {
                 .Ok(m) => hex(m.value().to_bits()),
+                .Err(_) => { fail .Invalid },
+            }
+        },
+        "Measured_std_dev" => {
+            if c.len() != 5 { fail .Invalid }
+            let r = try ricemath_pressure.uncertain.Measured.new(decode_float(c[2])?, decode_float(c[3])?)
+            match r {
+                .Ok(m) => hex(m.std_dev().to_bits()),
+                .Err(_) => { fail .Invalid },
+            }
+        },
+        "linear_from_log10" => {
+            if c.len() != 5 { fail .Invalid }
+            let r = try ricemath_pressure.uncertain.Measured.new(decode_float(c[2])?, decode_float(c[3])?)
+            match r {
+                .Ok(m) => {
+                    let (a, lo, hi) = ricemath_pressure.uncertain.linear_from_log10(m)
+                    "${hex(a.to_bits())},${hex(lo.to_bits())},${hex(hi.to_bits())}"
+                },
+                .Err(_) => { fail .Invalid },
+            }
+        },
+        "log10_from_linear" => {
+            if c.len() != 5 { fail .Invalid }
+            let r = try ricemath_pressure.uncertain.log10_from_linear(decode_float(c[2])?, decode_float(c[3])?)
+            match r {
+                .Ok(m) => measured_text(m),
+                .Err(.OutOfRange { argument }) => "OutOfRange:$argument",
                 .Err(_) => { fail .Invalid },
             }
         },

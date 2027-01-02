@@ -48,7 +48,7 @@ test('Given Rust fixtures and APIs, when a fresh table is generated, then every 
         });
         assert.ok(new Set(inputs).size >= 2000, `${name}: distinct input coverage`);
     }
-    for (const name of ['Measured_new', 'Measured_exact', 'Measured_value']) assert.ok(counts.get(name) >= 3, name);
+    for (const name of ['Measured_new', 'Measured_exact', 'Measured_value', 'Measured_std_dev', 'linear_from_log10', 'log10_from_linear']) assert.ok(counts.get(name) >= 3, name);
     assert.equal(counts.size, functions.length + errors.length + 14 + 3);
     const pairs = new Set(rows.filter(row => row.startsWith('fraction\t'))
         .map(row => row.split('\t').slice(2, 4).join('\t')));
