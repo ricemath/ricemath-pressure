@@ -1,2 +1,3 @@
 - start: resolve merge conflicts in blood/check/main.blood, blood/replay.mjs; then port limit.rs
 - conflicts resolved (both dispatch arms kept; replay count 8->12)
+- 2027-01-02T04:49:05Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: CHANGELOG.d/blood-settings.md, blood/check/main.blood, blood/check/settings_inputs.blood, blood/pressure/config.blood, blood/pressure/settings.blood, blood/pressure/settings_tests.blood, blood/replay.mjs, docs/worker-notes/demand-fb232adba6ee4a5f933be1381e81af77.md, examples/blood_functions/settings.rs, examples/blood_table.rs, tools/lint/baseline.d/99-blood-settings.txt.
