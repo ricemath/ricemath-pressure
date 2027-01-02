@@ -3,14 +3,14 @@ namespace check
 // Input identities only; the same bit patterns as examples/blood_functions/uncertain.rs.
 priv fn uncertain_values() -> Vec<u64> {
     let v: Vec<u64> = []
-    for x in [0x3dd2589effed8acc, 0x3ff0000000000000, 0x8000000000000000, 0x7ff8000000000000,
+    for x in [0x3dd2589effed8accu64, 0x3ff0000000000000, 0x8000000000000000, 0x7ff8000000000000,
         0xfff0000000000000, 0x7fefffffffffffff, 0x41b1de784a000000] { v.push(x) }
     v
 }
 
 priv fn uncertain_stds() -> Vec<u64> {
     let v: Vec<u64> = []
-    for x in [0x3cdb05876e5b0120, 0, 0x8000000000000000, 0xbff0000000000000,
+    for x in [0x3cdb05876e5b0120u64, 0, 0x8000000000000000, 0xbff0000000000000,
         0x7ff8000000000000, 0x7ff0000000000000, 0x7fefffffffffffff] { v.push(x) }
     v
 }
