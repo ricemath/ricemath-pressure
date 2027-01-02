@@ -1,1 +1,1 @@
-Blood thickness: the other eight public functions (ellipsoidal_head_pressure to flange_bolt_loads) are ported, with unit tests, table cases and replay checks.
+- Blood port: the remaining eight public functions of src/thickness.rs (ellipsoidal_head_pressure to flange_bolt_loads) in blood/pressure/thickness.blood, with tests, table lines and replay checks.

@@ -5,3 +5,5 @@
 - Next: Inspect git log, `tools/gate.d/`, `blood/`, and `examples/blood_table.rs`.
 - 2027-01-02T02:51:13Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-286ad7ef36bb48efae2fc07c9418c817.md.
 - 2027-01-02T02:52:14Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-286ad7ef36bb48efae2fc07c9418c817.md.
+- Found root cause of review failure (`63 !== 55` in `blood/replay.mjs`): `blood/replay.mjs` still checked only the first 8 thickness functions (`+ 8`), whereas `examples/blood_functions/thickness.rs` emits all 16 (`+ 16`, total 63). Also fixed `CHANGELOG.d/blood-thickness-2.md` to start with `- ` per `AGENTS.md`.
+- Next: Read `tools/gate.sh` to inventory all individual checks, inspect previous Blood commits for conventions, and run the full Blood check/test/lint/replay sequence and workspace tests.
