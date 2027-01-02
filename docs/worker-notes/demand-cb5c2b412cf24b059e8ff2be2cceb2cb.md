@@ -2,3 +2,4 @@ plan: read src/config.rs, port first 3 pub fns to blood/pressure/config.blood, t
 turn ~8: read config.rs/settings.rs; settings not in blood, small (1 const set). Will put Settings minimal + config in config.blood. Next: check blood lang guide, uncertain.blood Measured API, example layout
 turn ~12: explored replay: examples/blood_functions/uncertain.rs + check/uncertain_inputs.blood + main.blood replay_uncertain are template; replay.mjs count line must +3. Writing config.blood next.
 - 2027-01-02T03:23:26Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-cb5c2b412cf24b059e8ff2be2cceb2cb.md.
+turn ~16: design: config.blood holds minimal settings ns + config ns; offset-based parsing; table lines apply_yaml/apply_env_text/apply_env_var (text arg escaped \n). writing now
