@@ -1,7 +1,7 @@
 namespace ricemath_pressure.piping
 
-priv fn oor(argument: str) -> ricemath_pressure.Error { .OutOfRange { argument } }
-priv fn nonfinite(argument: str) -> ricemath_pressure.Error { .NotFinite { argument } }
+priv fn oor(argument: str) -> ricemath_pressure.Error { .OutOfRange { argument: argument.clone() } }
+priv fn nonfinite(argument: str) -> ricemath_pressure.Error { .NotFinite { argument: argument.clone() } }
 priv fn near(x: f64, want: f64, tol: f64) -> bool { (x - want).abs() < tol }
 
 test "pipe_pressure_thickness normal case and Rust doc value" {

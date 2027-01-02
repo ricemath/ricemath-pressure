@@ -60,7 +60,7 @@ priv fn piping_keys() -> Vec<str> {
     let cases = piping_cases()
     let counts: Map<str, u64> = Map.new()
     for c in cases {
-        let i = counts.get(c.0.clone()).unwrap_or(0)
+        let i = counts.get(c.0.clone()) ?? 0
         counts.insert(c.0.clone(), i + 1)
         keys.push("${c.0}\t$i\t${std.text.join(c.1, "\t")}")
     }
