@@ -118,7 +118,7 @@ priv fn coefficient() -> f64 { 242.0 / 100.0 }
 priv fn k_of(c: Criterion) -> f64 {
     match c {
         .Tresca => 1.0 / 2.0,
-        .VonMisesClosedEnds => 1.0 / (3.0).sqrt(),
+        .VonMisesClosedEnds => 1.0 / (3.0f64).sqrt(),
     }
 }
 
@@ -193,8 +193,8 @@ priv fn residual_dual(ri: Dual, ro: Dual, c: Dual, sy: Dual, r: Dual, crit: Crit
     let y = dual_mul(dual_mul(two, dual_k(n, k_of(crit))), sy)
     let pp = dual_add(dual_div(dual_sub(one, dual_div(dual_mul(c, c), dual_mul(ro, ro))), two), dual_ln(dual_div(c, ri)))
     let p = dual_mul(y, pp)
-    let sr = y
-    let st = y
+    let sr = y.clone()
+    let st = y.clone()
     if r.v <= c.v {
         sr = dual_mul(y, dual_sub(dual_ln(dual_div(r, ri)), pp))
         st = dual_add(sr, y)
@@ -214,7 +214,7 @@ priv fn ev_residual(ri0: f64, ro0: f64, c0: f64, sy0: f64, r0: f64, crit: Criter
     need_pos(sy0, "sy")?
     if !(r0.is_finite() && r0 >= ri0 && r0 <= ro0) { fail .OutOfRange { argument: "r" } }
     let out = residual_dual(dual_var(5, ri0, 0), dual_var(5, ro0, 1), dual_var(5, c0, 2), dual_var(5, sy0, 3), dual_var(5, r0, 4), crit)
-    for x in out { finite_dual(x, "r")? }
+    for x in out { finite_dual(x.clone(), "r")? }
     out
 }
 
@@ -255,7 +255,7 @@ priv fn ev_thermal(e0: f64, alpha0: f64, nu0: f64, ri0: f64, ro0: f64, dt0: f64,
     let o1 = dual_mul(k, dual_sub(dual_sub(one, lr), dual_mul(dual_mul(m, dual_add(one, ror)), big_l)))
     let o2 = dual_mul(k, dual_sub(dual_sub(one, dual_mul(two, lr)), dual_mul(dual_mul(two, m), big_l)))
     let out = [o0, o1, o2]
-    for x in out { finite_dual(x, "r")? }
+    for x in out { finite_dual(x.clone(), "r")? }
     out
 }
 
