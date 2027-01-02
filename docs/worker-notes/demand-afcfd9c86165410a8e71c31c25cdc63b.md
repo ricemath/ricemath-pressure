@@ -1,0 +1,10 @@
+# Worker notes: PRESS-BLOOD-10A (demand-afcfd9c86165410a8e71c31c25cdc63b)
+
+Plan:
+1. Read repository rules, blood/ workspace, Blood guides, examples/blood_table.rs, and Blood gate step.
+2. Add blood/bench/ workspace member with Bencher functions (up to 40) using fixed inputs from examples/blood_table.rs.
+3. Update Blood gate step to compile blood/bench/ with `blood check` (no timing, preserve isolation & missing-tool checks).
+4. Run `blood bench --save before` at least twice and `blood profile --alloc` on the unchanged library, then write blood/PERFORMANCE.md.
+5. Run cargo tests, importer tests, Blood gate step, and manual gate checks; verify everything passes and commit.
+
+- [start] Starting exploration of blood/, guides, examples/blood_table.rs, and gate steps.
