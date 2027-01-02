@@ -100,16 +100,23 @@ pub fn pipe_torsion_stress(m_t: f64, z: f64) -> f64 fails { ricemath_pressure.Er
     finite_ev(m_t / (2.0 * z), [1.0 / (2.0 * z), -m_t / (2.0 * z * z)], "m_t")?
 }
 
+// Makes an owned list from values; a list literal is a view that cannot leave a function.
+priv fn floats(xs: [f64]) -> Vec<f64> {
+    let v: Vec<f64> = []
+    for x in xs { v.push(x) }
+    v
+}
+
 // The combined stress and its gradient; the flag is true when the derivative is not defined.
 priv fn comb_parts(s_a: f64, s_b: f64, s_t: f64) -> (f64, Vec<f64>, bool) {
     let u = s_a.abs() + s_b
     let rad = (u * u + 4.0 * s_t * s_t).sqrt()
     if rad == 0.0 {
-        let zeros: Vec<f64> = [0.0, 0.0, 0.0].clone()
+        let zeros = floats([0.0, 0.0, 0.0])
         return (0.0, zeros, true)
     }
     let sign = if s_a < 0.0 { -1.0 } else { 1.0 }
-    let g: Vec<f64> = [sign * u / rad, u / rad, 4.0 * s_t / rad].clone()
+    let g = floats([sign * u / rad, u / rad, 4.0 * s_t / rad])
     (rad, g, s_a == 0.0)
 }
 
@@ -119,11 +126,11 @@ priv fn bend_parts(m_in: f64, m_out: f64, i_in: f64, i_out: f64, z: f64) -> (f64
     let b = i_out * m_out
     let rad = (a * a + b * b).sqrt()
     if rad == 0.0 {
-        let zeros: Vec<f64> = [0.0, 0.0, 0.0, 0.0, 0.0].clone()
+        let zeros = floats([0.0, 0.0, 0.0, 0.0, 0.0])
         return (0.0, zeros, true)
     }
     let s = rad / z
-    let g: Vec<f64> = [a * i_in / (rad * z), b * i_out / (rad * z), a * m_in / (rad * z), b * m_out / (rad * z), -s / z].clone()
+    let g = floats([a * i_in / (rad * z), b * i_out / (rad * z), a * m_in / (rad * z), b * m_out / (rad * z), -s / z])
     (s, g, false)
 }
 
