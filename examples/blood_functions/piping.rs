@@ -34,7 +34,12 @@ pub(crate) fn emit() {
         [100000.0, 1e+308, 10000000.0],
     ];
     for (i, v) in cases.iter().enumerate() {
-        line("pipe_pressure_thickness", i, v, pipe_pressure_thickness(v[0], v[1], v[2]));
+        line(
+            "pipe_pressure_thickness",
+            i,
+            v,
+            pipe_pressure_thickness(v[0], v[1], v[2]),
+        );
     }
     let cases: [[f64; 3]; 8] = [
         [5000000.0, 0.2191, 138000000.0],
@@ -47,7 +52,12 @@ pub(crate) fn emit() {
         [1e+308, 2.0, 1e-300],
     ];
     for (i, v) in cases.iter().enumerate() {
-        line("pipe_pressure_thickness_simple", i, v, pipe_pressure_thickness_simple(v[0], v[1], v[2]));
+        line(
+            "pipe_pressure_thickness_simple",
+            i,
+            v,
+            pipe_pressure_thickness_simple(v[0], v[1], v[2]),
+        );
     }
     let cases: [[f64; 3]; 8] = [
         [0.0039, 0.2191, 138000000.0],
@@ -60,7 +70,12 @@ pub(crate) fn emit() {
         [f64::NAN, 0.2191, 138000000.0],
     ];
     for (i, v) in cases.iter().enumerate() {
-        line("pipe_pressure_from_thickness", i, v, pipe_pressure_from_thickness(v[0], v[1], v[2]));
+        line(
+            "pipe_pressure_from_thickness",
+            i,
+            v,
+            pipe_pressure_from_thickness(v[0], v[1], v[2]),
+        );
     }
     let cases: [[f64; 2]; 7] = [
         [0.0039, 0.0015],
@@ -72,7 +87,12 @@ pub(crate) fn emit() {
         [1.7e+308, 1.7e+308],
     ];
     for (i, v) in cases.iter().enumerate() {
-        line("pipe_thickness_with_allowances", i, v, pipe_thickness_with_allowances(v[0], v[1]));
+        line(
+            "pipe_thickness_with_allowances",
+            i,
+            v,
+            pipe_thickness_with_allowances(v[0], v[1]),
+        );
     }
     let cases: [[f64; 2]; 8] = [
         [0.005, 0.125],
@@ -85,7 +105,12 @@ pub(crate) fn emit() {
         [1e+308, 0.5],
     ];
     for (i, v) in cases.iter().enumerate() {
-        line("pipe_order_thickness", i, v, pipe_order_thickness(v[0], v[1]));
+        line(
+            "pipe_order_thickness",
+            i,
+            v,
+            pipe_order_thickness(v[0], v[1]),
+        );
     }
     let cases: [[f64; 5]; 9] = [
         [3000.0, 4000.0, 1.0, 1.0, 0.0001],
@@ -99,6 +124,11 @@ pub(crate) fn emit() {
         [1.0, 1.0, f64::NAN, 1.0, 1.0],
     ];
     for (i, v) in cases.iter().enumerate() {
-        line("pipe_bending_stress", i, v, pipe_bending_stress(v[0], v[1], v[2], v[3], v[4]));
+        line(
+            "pipe_bending_stress",
+            i,
+            v,
+            pipe_bending_stress(v[0], v[1], v[2], v[3], v[4]),
+        );
     }
 }
