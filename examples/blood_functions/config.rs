@@ -1,4 +1,4 @@
-//! Table lines for the first three public functions of src/config.rs; Rust gives the results.
+//! Table lines for the six public functions of src/config.rs; Rust gives the results.
 #![expect(clippy::print_stdout, reason = "the table is printed for the replay")]
 use ricemath_pressure::config::ConfigError;
 use ricemath_pressure::settings::Settings;
@@ -73,6 +73,19 @@ const VAR_CASES: [(&str, &str); 10] = [
     ("RICEMATH_PRESSURE_CONSTANTS", "codata2022"),
 ];
 
+/// `.yml` texts that apply: the settings they make are written by `yaml` and hashed by `fingerprint`.
+const FORM_CASES: [&str; 9] = [
+    "",
+    "pressure:\n  constants.speed_of_light: 3e8\n",
+    "pressure:\n  constants.speed_of_light: 1/3\n",
+    "pressure:\n  constants.boltzmann_constant: 0.1\n  constants.planck_constant_sd: 2e-40\n",
+    "pressure:\n  constants.elementary_charge: 743/336\n  constants.gravitational_constant: 46/25515\n",
+    "pressure:\n  constants.speed_of_light: 1e300\n  constants.planck_constant: 1e-300\n",
+    "pressure:\n  constants.speed_of_light: 6.91\n  constants.boltzmann_constant_sd: 0\n",
+    "pressure:\n  constants.speed_of_light: 1/5\n  constants.stefan_boltzmann_constant: -0\n",
+    "pressure:\n  constants.speed_of_light: 99999999999999999/3\n  constants.planck_constant: 2/3\n",
+];
+
 /// A text in one table column: a newline is the two characters `\n`.
 fn esc(text: &str) -> String {
     text.replace('\n', "\\n")
@@ -118,5 +131,22 @@ pub(crate) fn emit() {
             Err(e) => failed(&e),
         };
         println!("apply_env_var\t{i}\t{}\t{}\t{out}", esc(name), esc(value));
+    }
+    for (i, text) in YAML_CASES.iter().enumerate() {
+        let out = match Settings::from_yaml(text) {
+            Ok(s) => format!("Ok:{}", state(&s)),
+            Err(e) => failed(&e),
+        };
+        println!("from_yaml\t{i}\t{}\t{out}", esc(text));
+    }
+    for (i, text) in FORM_CASES.iter().enumerate() {
+        if let Ok(s) = Settings::from_yaml(text) {
+            println!("yaml\t{i}\t{}\t{}", esc(text), esc(&s.yaml().to_string()));
+        }
+    }
+    for (i, text) in FORM_CASES.iter().enumerate() {
+        if let Ok(s) = Settings::from_yaml(text) {
+            println!("fingerprint\t{i}\t{}\t{:016x}", esc(text), s.fingerprint());
+        }
     }
 }
