@@ -1,0 +1,7 @@
+namespace ricemath_pressure.math_kernels
+
+// Public doors for the private libm cos, sin and tan ports (math_cos.blood, math_sin.blood,
+// math_tan.blood), which stay `priv`. Only the thickness module calls them.
+pub fn thickness_cos(x: f64) -> f64 { math_cos(x) }
+pub fn thickness_sin(x: f64) -> f64 { math_sin(x) }
+pub fn thickness_tan(x: f64) -> f64 { math_tan(x) }
