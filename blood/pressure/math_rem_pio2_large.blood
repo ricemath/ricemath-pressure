@@ -102,7 +102,7 @@ priv const PIO2: [f64; 8] = [
     2.16741683877804819444e-51,
 ]
 
-pub fn scalbn(x0: f64, n0: i32) -> f64 {
+priv fn scalbn(x0: f64, n0: i32) -> f64 {
     let x = x0
     let n = n0
     let f_exp_max = std.f64.from_bits(0x7fe0000000000000)
@@ -128,7 +128,7 @@ pub fn scalbn(x0: f64, n0: i32) -> f64 {
 }
 
 // x: pieces of 24 bits; y: 2 outputs (prec 1); returns n mod 8. e0 <= 16360.
-pub fn rem_pio2_large(x: [f64], mut y: [f64], e0: i32, prec: u64) -> i32 {
+priv fn rem_pio2_large(x: [f64], mut y: [f64], e0: i32, prec: u64) -> i32 {
     let x1p24 = std.f64.from_bits(0x4170000000000000)
     let x1p_24 = std.f64.from_bits(0x3e70000000000000)
     let nx: u64 = x.len()

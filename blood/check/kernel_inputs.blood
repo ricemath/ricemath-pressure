@@ -52,8 +52,8 @@ priv fn kernel_keys() -> Vec<str> {
         let mag = match k % 4 {
             0 => kernel_unit(state) * 8.0,
             1 => kernel_unit(state) * 1e6,
-            2 => std.f64.from_bits(0x3ff0000000000000 | (state >> 12)) * ricemath_pressure.math_kernels.scalbn(1.0, (state % 1000).to_i32() + 20),
-            _ => std.f64.from_bits(0x3ff0000000000000 | (state >> 12)) * ricemath_pressure.math_kernels.scalbn(1.0, ((state >> 5) % 60).to_i32()),
+            2 => std.f64.from_bits(0x3ff0000000000000 | (state >> 12)) * scalbn(1.0, (state % 1000).to_i32() + 20),
+            _ => std.f64.from_bits(0x3ff0000000000000 | (state >> 12)) * scalbn(1.0, ((state >> 5) % 60).to_i32()),
         }
         let r = if state & 1 == 0 { mag } else { -mag }
         if !r.is_finite() || r.abs() > std.f64.from_bits(0x3fe921fb54442d18) { rin.push(r) }
@@ -61,13 +61,13 @@ priv fn kernel_keys() -> Vec<str> {
     state = 0x9e3779b97f4a7c15
     for unused in 0..2000 {
         state = state * 6364136223846793005 + 1442695040888963407
-        let mag = std.f64.from_bits(0x3ff0000000000000 | (state >> 12)) * ricemath_pressure.math_kernels.scalbn(1.0, (state % 1000).to_i32() + 21)
+        let mag = std.f64.from_bits(0x3ff0000000000000 | (state >> 12)) * scalbn(1.0, (state % 1000).to_i32() + 21)
         rin.push(if state & 1 == 0 { mag } else { -mag })
     }
     let id: u64 = 0
     let large_id: u64 = 0
     for x in rin {
-        let (n, y0, _) = ricemath_pressure.math_kernels.rem_pio2(x)
+        let (n, y0, _) = rem_pio2(x)
         keys.push("rem_pio2\t$id\t${hex(x.to_bits())}\t$n\t${hex(y0.to_bits())}")
         id += 1
         if x.is_finite() && x.abs() >= 1647099.0 {
@@ -84,7 +84,7 @@ priv fn kernel_keys() -> Vec<str> {
             let e0 = ((x.to_bits() >> 32).to_u32() & 0x7fffffff).to_i32() >> 20
             e0 -= 0x3ff + 23
             let y = Vec.filled<f64>(2, 0.0)
-            let nn = ricemath_pressure.math_kernels.rem_pio2_large(tx, mut y, e0, 1)
+            let nn = rem_pio2_large(tx, mut y, e0, 1)
             keys.push("rem_pio2_large\t$large_id\t${encode_list(tx)}\t$e0\t$nn\t${hex(y[0].to_bits())}")
             large_id += 1
         }

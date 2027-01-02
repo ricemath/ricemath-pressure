@@ -3,7 +3,7 @@
 // Ported to Rust in 2025 by Trevor Gross.
 namespace ricemath_pressure.math_kernels
 
-pub fn cbrt_leading_zeros(x: u64) -> u32 {
+priv fn cbrt_leading_zeros(x: u64) -> u32 {
     let n: u32 = 0
     let v = x
     while (v >> 63) == 0 {
@@ -14,7 +14,7 @@ pub fn cbrt_leading_zeros(x: u64) -> u32 {
 }
 
 @overflow(wrap)
-pub fn math_cbrt(x: f64) -> f64 {
+priv fn math_cbrt(x: f64) -> f64 {
     let ESCALE: [f64; 3] = [
         1.0,
         std.f64.from_bits(0x3ff428a2f98d728b),

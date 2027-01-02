@@ -67,9 +67,9 @@ pub fn Measured.std_dev(m: Measured) -> f64 { m.std_dev }
 pub fn linear_from_log10(value_dex: Measured) -> (f64, f64, f64) {
     let v = value_dex.value
     let s = value_dex.std_dev
-    let k = ricemath_pressure.math_kernels.math_exp10(v)
-    let lo = ricemath_pressure.math_kernels.math_exp10(v - s)
-    let hi = ricemath_pressure.math_kernels.math_exp10(v + s)
+    let k = ricemath_pressure.math_kernels.uncertain_exp10(v)
+    let lo = ricemath_pressure.math_kernels.uncertain_exp10(v - s)
+    let hi = ricemath_pressure.math_kernels.uncertain_exp10(v + s)
     (k, lo, hi)
 }
 
@@ -83,5 +83,5 @@ pub fn log10_from_linear(value: f64, std_dev: f64) -> Measured fails { ricemath_
     }
     // core::f64::consts::LN_10
     let ln_10 = std.f64.from_bits(0x40026bb1bbb55516u64)
-    Measured { value: ricemath_pressure.math_kernels.math_log10(value), std_dev: std_dev / (value * ln_10) }
+    Measured { value: ricemath_pressure.math_kernels.uncertain_log10(value), std_dev: std_dev / (value * ln_10) }
 }
