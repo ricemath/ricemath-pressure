@@ -22,7 +22,7 @@ mod settings;
 mod thickness;
 #[path = "blood_functions/uncertain.rs"]
 mod uncertain;
-use ricemath_pressure::{batch::*, exact::fraction, Error};
+use ricemath_pressure::{Error, batch::*, exact::fraction};
 fn floats(v: &[f64]) -> String {
     v.iter()
         .map(|x| format!("{:016x}", x.to_bits()))

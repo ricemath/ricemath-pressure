@@ -1,6 +1,6 @@
 //! Table lines for the eight public functions of src/settings.rs; Rust gives the results.
 #![expect(clippy::print_stdout, reason = "the table is printed for the replay")]
-use ricemath_pressure::settings::{named_set_value, Constants, Settings};
+use ricemath_pressure::settings::{Constants, Settings, named_set_value};
 use ricemath_pressure::uncertain::Measured;
 
 /// The six numeric keys of the settings table, in table order.
