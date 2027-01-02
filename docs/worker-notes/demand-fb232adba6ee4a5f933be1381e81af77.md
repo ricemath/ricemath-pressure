@@ -4,3 +4,4 @@
 - wrote blood/pressure/limit.blood (5 plain ported, 9 _u/_propagate Not ported), limit_log bridge; next: tests, rust example, check inputs
 - base 'blood check/test' fails on check/kernel_inputs.blood unbound scalbn/rem_pio2_large (pre-existing at base); verify pressure alone in tmp copy
 - limit port done; pressure tests 127 pass; replay of 43245 lines matches (tmp copy with math kernels ns swap). next: changelog, lint baseline, fmt, mw-test replay.mjs
+- replay.mjs, contracts.mjs pass; finishing
