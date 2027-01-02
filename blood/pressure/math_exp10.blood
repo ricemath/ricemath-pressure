@@ -1,7 +1,7 @@
 // Port of libm 0.2.16 src/math/exp10.rs and src/math/modf.rs (MIT, see NOTICE).
 namespace ricemath_pressure.math_kernels
 
-priv fn math_modf(x: f64) -> (f64, f64) {
+pub fn math_modf(x: f64) -> (f64, f64) {
     let u = x.to_bits()
     let e = ((u >> 52) & 0x7ff).to_i32() - 0x3ff
     if e >= 52 {

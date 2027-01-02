@@ -9,7 +9,7 @@
 // ====================================================
 namespace ricemath_pressure.math_kernels
 
-priv fn math_sin(x: f64) -> f64 {
+pub fn math_sin(x: f64) -> f64 {
     let ix = (x.to_bits() >> 32).to_u32() & 0x7fffffff
     if ix <= 0x3fe921fb {
         // |x| < 2**-26: libm returns x (only flag side effects differ).

@@ -25,12 +25,12 @@ priv const T12: f64 = 2.59073051863633712884e-05
 priv const PIO4: f64 = 7.85398163397448278999e-01
 priv const PIO4_LO: f64 = 3.06161699786838301793e-17
 
-priv fn zero_low_word(x: f64) -> f64 {
+pub fn zero_low_word(x: f64) -> f64 {
     std.f64.from_bits(x.to_bits() & 0xFFFFFFFF00000000)
 }
 
 // Kernel tan on ~[-pi/4, pi/4]; y is the tail of x; odd selects -1/tan.
-priv fn k_tan(x0: f64, y0: f64, odd: i32) -> f64 {
+pub fn k_tan(x0: f64, y0: f64, odd: i32) -> f64 {
     let x = x0
     let y = y0
     let hx: u32 = (x.to_bits() >> 32).to_u32()

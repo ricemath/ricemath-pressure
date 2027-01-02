@@ -18,7 +18,7 @@ priv const PIO2_2T: f64 = 2.02226624879595063154e-21
 priv const PIO2_3: f64 = 2.02226624871116645580e-21
 priv const PIO2_3T: f64 = 8.47842766036889956997e-32
 
-priv fn medium(x: f64, ix: u32) -> (i32, f64, f64) {
+pub fn medium(x: f64, ix: u32) -> (i32, f64, f64) {
     let to_int = 1.5 / EPS
     let tmp = x * INV_PIO2 + to_int
     let f_n = tmp - to_int
@@ -48,7 +48,7 @@ priv fn medium(x: f64, ix: u32) -> (i32, f64, f64) {
 }
 
 // Remainder of x rem pi/2 as (n, y0, y1); the caller handles |x| ~<= pi/4.
-priv fn rem_pio2(x: f64) -> (i32, f64, f64) {
+pub fn rem_pio2(x: f64) -> (i32, f64, f64) {
     let x1p24 = std.f64.from_bits(0x4170000000000000)
     let sign: i32 = (x.to_bits() >> 63).to_i32()
     let ix: u32 = ((x.to_bits() >> 32) & 0x7fffffff).to_u32()

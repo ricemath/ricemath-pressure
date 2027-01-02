@@ -6,7 +6,7 @@
 // is preserved.
 namespace ricemath_pressure.math_kernels
 
-priv fn math_cos(x: f64) -> f64 {
+pub fn math_cos(x: f64) -> f64 {
     let ix = (x.to_bits() >> 32).to_u32() & 0x7fffffff
     if ix <= 0x3fe921fb {
         if ix < 0x3e46a09e {
