@@ -7,3 +7,4 @@ turn ~19: config.blood written, running blood check
 turn ~30: config.blood compiles; config_tests.blood 96/97 pass; next: fix 1 test, rust example config.rs table, check/config_inputs.blood, main.blood dispatch, replay.mjs count
 turn ~36: rust example config.rs done+registered; check/config_inputs.blood + main.blood dispatch written; next build replay & run, replay.mjs count
 turn ~40: replay.mjs updated; mini replay of 45 config lines matches Rust. base check pkg broken (scalbn unbound) pre-existing. running mw-test contracts/gate
+turn ~46: committed; running focused cargo tests
