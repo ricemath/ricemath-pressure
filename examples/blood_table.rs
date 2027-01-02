@@ -14,6 +14,8 @@ mod config;
 mod external;
 #[path = "blood_kernel_table.rs"]
 mod kernels;
+#[path = "blood_functions/limit.rs"]
+mod limit;
 #[path = "blood_functions/table.rs"]
 mod numerical;
 #[path = "blood_functions/piping.rs"]
@@ -57,6 +59,7 @@ fn main() {
 numerical::emit();
 piping::emit();
 external::emit();
+limit::emit();
 thickness::emit();
 uncertain::emit();
 config::emit();

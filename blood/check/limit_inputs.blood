@@ -78,3 +78,62 @@ priv fn limit_keys() -> Vec<str> {
     keys
 }
 
+
+priv fn limit_criterion(s: str) -> ricemath_pressure.limit.Criterion fails { ReplayError } {
+    match decimal(s)? {
+        0 => .Tresca,
+        1 => .VonMisesClosedEnds,
+        _ => { fail .Invalid },
+    }
+}
+
+priv fn limit_call(name: str, a: [f64], crit: ricemath_pressure.limit.Criterion, ) -> str fails { ricemath_pressure.Error } {
+    match name {
+        "largest_unsupported_length" => {
+            match ricemath_pressure.limit.largest_unsupported_length(a[0], a[1], a[2], a[3], a[4], a[5])? {
+                .AnyLength => "AnyLength",
+                .Length(x) => "Length:${hex(x.to_bits())}",
+            }
+        },
+        "autofrettage_pressure" => hex(ricemath_pressure.limit.autofrettage_pressure(a[0], a[1], a[2], a[3], crit)?.to_bits()),
+        "full_yield_pressure" => hex(ricemath_pressure.limit.full_yield_pressure(a[0], a[1], a[2], crit)?.to_bits()),
+        "autofrettage_residual_stresses" => {
+            let r = ricemath_pressure.limit.autofrettage_residual_stresses(a[0], a[1], a[2], a[3], crit, a[4])?
+            "${hex(r.radial.to_bits())},${hex(r.hoop.to_bits())},${r.bore_reyields}"
+        },
+        _ => {
+            let r = ricemath_pressure.limit.thick_cylinder_thermal_stress(a[0], a[1], a[2], a[3], a[4], a[5], a[6])?
+            "${hex(r.radial.to_bits())},${hex(r.hoop.to_bits())},${hex(r.axial.to_bits())}"
+        },
+    }
+}
+
+priv fn replay_limit(c: Vec<str>) -> str fails { ReplayError } {
+    // Arguments of each function; the criterion, when there is one, is a decimal number.
+    let crit_at = match c[0] {
+        "autofrettage_pressure" | "autofrettage_residual_stresses" => 4,
+        "full_yield_pressure" => 3,
+        _ => 99,
+    }
+    let n = match c[0] {
+        "largest_unsupported_length" | "autofrettage_residual_stresses" => 6,
+        "autofrettage_pressure" => 5,
+        "full_yield_pressure" => 4,
+        _ => 7,
+    }
+    if c.len() != n + 3 { fail .Invalid }
+    let a: Vec<f64> = []
+    let crit = ricemath_pressure.limit.Criterion.Tresca
+    for i in 0..n {
+        if i == crit_at {
+            crit = limit_criterion(c[i + 2])?
+        } else {
+            a.push(decode_float(c[i + 2])?)
+        }
+    }
+    let r = try limit_call(c[0].clone(), a, crit)
+    match r {
+        .Ok(x) => x,
+        .Err(e) => error_name(e),
+    }
+}
