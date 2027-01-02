@@ -1,0 +1,117 @@
+namespace ricemath_pressure.thickness
+
+priv fn oor(argument: str) -> ricemath_pressure.Error { .OutOfRange { argument: argument.clone() } }
+priv fn nonfinite(argument: str) -> ricemath_pressure.Error { .NotFinite { argument: argument.clone() } }
+priv fn near(x: f64, want: f64, tol: f64) -> bool { (x - want).abs() < tol }
+priv fn nan() -> f64 { std.f64.from_bits(0x7ff8000000000000) }
+
+test "cylinder_thickness_hoop normal case and Rust doc value" {
+    let t = cylinder_thickness_hoop(2e6, 0.5, 138e6, 0.85) ?? 0.0
+    assert near(t, 8.59908266373e-3, 1e-12)
+    assert (cylinder_thickness_hoop(0.0, 0.5, 138e6, 0.85) ?? 1.0) == 0.0
+}
+
+test "cylinder_thickness_hoop errors in check order" {
+    assert (try cylinder_thickness_hoop(-1.0, 0.0, 0.0, 0.0)) == .Err(oor("p"))
+    assert (try cylinder_thickness_hoop(1.0, 0.0, 0.0, 0.0)) == .Err(oor("r"))
+    assert (try cylinder_thickness_hoop(1.0, 1.0, 0.0, 0.0)) == .Err(oor("s"))
+    assert (try cylinder_thickness_hoop(1.0, 1.0, 1.0, 0.0)) == .Err(oor("e"))
+    assert (try cylinder_thickness_hoop(1.0, 1.0, 1.0, 1.5)) == .Err(oor("e"))
+    assert (try cylinder_thickness_hoop(117.3e6, 0.5, 138e6, 0.85)) == .Err(oor("p"))
+    assert (try cylinder_thickness_hoop(nan(), 0.5, 138e6, 0.85)) == .Err(oor("p"))
+}
+
+test "cylinder_pressure_hoop inverts the thickness and checks errors" {
+    let t = cylinder_thickness_hoop(2e6, 0.5, 138e6, 0.85) ?? 0.0
+    let p = cylinder_pressure_hoop(t, 0.5, 138e6, 0.85) ?? 0.0
+    assert near(p, 2e6, 1e-3)
+    assert (cylinder_pressure_hoop(0.0, 0.5, 138e6, 0.85) ?? 1.0) == 0.0
+    assert (try cylinder_pressure_hoop(-1.0, 1.0, 1.0, 1.0)) == .Err(oor("t"))
+    assert (try cylinder_pressure_hoop(1.0, 0.0, 1.0, 1.0)) == .Err(oor("r"))
+    assert (try cylinder_pressure_hoop(1.0, 1.0, 0.0, 1.0)) == .Err(oor("s"))
+    assert (try cylinder_pressure_hoop(1.0, 1.0, 1.0, 0.0)) == .Err(oor("e"))
+    assert (try cylinder_pressure_hoop(1e10, 1e-300, 1.0, 1.0)) == .Err(nonfinite("t"))
+}
+
+test "cylinder_thickness_axial normal case, no upper pressure limit and errors" {
+    let t = cylinder_thickness_axial(2e6, 0.5, 138e6, 0.85) ?? 0.0
+    assert near(t, 4.24455831973e-3, 1e-12)
+    assert (cylinder_thickness_axial(0.0, 0.5, 138e6, 0.85) ?? 1.0) == 0.0
+    assert (cylinder_thickness_axial(1e9, 0.5, 138e6, 0.85) ?? 0.0) > 0.0
+    assert (try cylinder_thickness_axial(-1.0, 1.0, 1.0, 1.0)) == .Err(oor("p"))
+    assert (try cylinder_thickness_axial(1.0, 0.0, 1.0, 1.0)) == .Err(oor("r"))
+    assert (try cylinder_thickness_axial(1.0, 1.0, 0.0, 1.0)) == .Err(oor("s"))
+    assert (try cylinder_thickness_axial(1.0, 1.0, 1.0, 2.0)) == .Err(oor("e"))
+    assert (try cylinder_thickness_axial(nan(), 1.0, 1.0, 1.0)) == .Err(oor("p"))
+    assert (try cylinder_thickness_axial(1e308, 1e308, 1.0, 1.0)) == .Err(nonfinite("p"))
+}
+
+test "cylinder_pressure_axial Rust doc value and errors" {
+    let p = cylinder_pressure_axial(4.24455831973e-3, 0.5, 138e6, 0.85) ?? 0.0
+    assert near(p, 2e6, 1.0)
+    assert (cylinder_pressure_axial(0.0, 0.5, 138e6, 0.85) ?? 1.0) == 0.0
+    assert (try cylinder_pressure_axial(-1.0, 1.0, 1.0, 1.0)) == .Err(oor("t"))
+    assert (try cylinder_pressure_axial(1.0, -1.0, 1.0, 1.0)) == .Err(oor("r"))
+    assert (try cylinder_pressure_axial(1.0, 1.0, -1.0, 1.0)) == .Err(oor("s"))
+    assert (try cylinder_pressure_axial(1.0, 1.0, 1.0, 0.0)) == .Err(oor("e"))
+    assert (try cylinder_pressure_axial(1e10, 1e-300, 1.0, 1.0)) == .Err(nonfinite("t"))
+}
+
+test "sphere_thickness Rust doc value, limit 2 s e and errors" {
+    let t = sphere_thickness(2e6, 0.5, 138e6, 0.85) ?? 0.0
+    assert near(t, 4.26278026775e-3, 1e-12)
+    assert (sphere_thickness(0.0, 0.5, 138e6, 0.85) ?? 1.0) == 0.0
+    assert (try sphere_thickness(-1.0, 1.0, 1.0, 1.0)) == .Err(oor("p"))
+    assert (try sphere_thickness(1.0, 0.0, 1.0, 1.0)) == .Err(oor("r"))
+    assert (try sphere_thickness(1.0, 1.0, 0.0, 1.0)) == .Err(oor("s"))
+    assert (try sphere_thickness(1.0, 1.0, 1.0, 0.0)) == .Err(oor("e"))
+    assert (try sphere_thickness(2.0, 1.0, 1.0, 1.0)) == .Err(oor("p"))
+    assert (try sphere_thickness(nan(), 1.0, 1.0, 1.0)) == .Err(oor("p"))
+}
+
+test "sphere_pressure Rust doc value and errors" {
+    let p = sphere_pressure(4.26278026775e-3, 0.5, 138e6, 0.85) ?? 0.0
+    assert near(p, 2e6, 1.0)
+    assert (sphere_pressure(0.0, 0.5, 138e6, 0.85) ?? 1.0) == 0.0
+    assert (try sphere_pressure(-1.0, 1.0, 1.0, 1.0)) == .Err(oor("t"))
+    assert (try sphere_pressure(1.0, 0.0, 1.0, 1.0)) == .Err(oor("r"))
+    assert (try sphere_pressure(1.0, 1.0, 0.0, 1.0)) == .Err(oor("s"))
+    assert (try sphere_pressure(1.0, 1.0, 1.0, 0.0)) == .Err(oor("e"))
+    assert (try sphere_pressure(1e10, 1e-300, 1.0, 1.0)) == .Err(nonfinite("t"))
+}
+
+test "ellipsoidal_head_stresses Rust doc value, sphere case and errors" {
+    let s = ellipsoidal_head_stresses(2e6, 0.5, 0.25, 0.01) ?? EllipsoidalHeadStresses { crown: 0.0, equator_meridian: 0.0, equator_hoop: 0.0 }
+    assert near(s.crown, 1e8, 1.0)
+    assert near(s.equator_hoop, -1e8, 1.0)
+    assert near(s.equator_meridian, 5e7, 1.0)
+    let q = ellipsoidal_head_stresses(2e6, 0.5, 0.5, 0.01) ?? EllipsoidalHeadStresses { crown: 0.0, equator_meridian: 0.0, equator_hoop: 0.0 }
+    assert near(q.crown, q.equator_meridian, 1e-3)
+    assert near(q.crown, q.equator_hoop, 1e-3)
+    assert (try ellipsoidal_head_stresses(-1.0, 1.0, 1.0, 1.0)) == .Err(oor("p"))
+    assert (try ellipsoidal_head_stresses(1.0, 0.0, 1.0, 1.0)) == .Err(oor("a"))
+    assert (try ellipsoidal_head_stresses(1.0, 1.0, 0.0, 1.0)) == .Err(oor("b"))
+    assert (try ellipsoidal_head_stresses(1.0, 1.0, 1.0, 0.0)) == .Err(oor("t"))
+    assert (try ellipsoidal_head_stresses(1e308, 1e308, 1.0, 1.0)) == .Err(nonfinite("p"))
+}
+
+test "ellipsoidal_head_thickness Rust doc value, largest-stress branches and errors" {
+    let t = ellipsoidal_head_thickness(2e6, 0.5, 0.25, 138e6, 0.85) ?? 0.0
+    assert near(t, 2e6 * 0.5 / (138e6 * 0.85), 1e-12)
+    assert (ellipsoidal_head_thickness(0.0, 0.5, 0.25, 138e6, 0.85) ?? 1.0) == 0.0
+    // a = b: the crown candidate a^2 / (2 b) = a / 2 is not larger than the second one, so m = a / 2
+    assert near(ellipsoidal_head_thickness(1e6, 0.5, 0.5, 138e6, 0.85) ?? 0.0, 1e6 * 0.25 / (138e6 * 0.85), 1e-12)
+    // a far larger than b: the negative equator hoop candidate |a - a^3 / (2 b^2)| = 49 is the largest
+    assert near(ellipsoidal_head_thickness(1e6, 1.0, 0.1, 138e6, 0.85) ?? 0.0, 1e6 * 49.0 / (138e6 * 0.85), 1e-9)
+    // a = 2 b: the crown candidate a^2 / (2 b) = a is the largest
+    assert near(ellipsoidal_head_thickness(1e6, 1.0, 0.5, 138e6, 0.85) ?? 0.0, 1e6 * 1.0 / (138e6 * 0.85), 1e-12)
+    // a far smaller than b: the equator hoop candidate 0.0995 is the largest
+    assert near(ellipsoidal_head_thickness(1e6, 0.1, 1.0, 138e6, 0.85) ?? 0.0, 1e6 * 0.0995 / (138e6 * 0.85), 1e-12)
+    assert (try ellipsoidal_head_thickness(-1.0, 1.0, 1.0, 1.0, 1.0)) == .Err(oor("p"))
+    assert (try ellipsoidal_head_thickness(1.0, 0.0, 1.0, 1.0, 1.0)) == .Err(oor("a"))
+    assert (try ellipsoidal_head_thickness(1.0, 1.0, 0.0, 1.0, 1.0)) == .Err(oor("b"))
+    assert (try ellipsoidal_head_thickness(1.0, 1.0, 1.0, 0.0, 1.0)) == .Err(oor("s"))
+    assert (try ellipsoidal_head_thickness(1.0, 1.0, 1.0, 1.0, 0.0)) == .Err(oor("e"))
+    assert (try ellipsoidal_head_thickness(1.0, 1.0, 1.0, 1.0, 1.5)) == .Err(oor("e"))
+    assert (try ellipsoidal_head_thickness(1e308, 1e308, 1.0, 1.0, 1.0)) == .Err(nonfinite("p"))
+}

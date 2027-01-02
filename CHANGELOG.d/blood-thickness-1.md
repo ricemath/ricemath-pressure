@@ -1,0 +1,1 @@
+- Blood port: the first eight public functions of src/thickness.rs (cylinder, sphere and ellipsoidal head) in blood/pressure/thickness.blood, with tests, table lines and replay checks.
