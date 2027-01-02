@@ -11,3 +11,5 @@
 - Full Blood step checks passed: policy, 14 static/numerical/gate Node tests, `blood check`, `blood test` (88/88 uncached), `blood lint`, `blood build check.main`, native replay (`Compared 42949 lines`), and 5/5 `blood/replay.mjs` tests.
 - Next: Run individual names, pages, lists, generator, coverage, lint gate commands, and `cargo test --workspace --offline -j 2 --no-fail-fast`.
 - 2027-01-02T02:55:45Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: CHANGELOG.d/blood-thickness-2.md, blood/replay.mjs, docs/worker-notes/demand-286ad7ef36bb48efae2fc07c9418c817.md.
+- `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace --offline --locked -j 2 --no-fail-fast`, generator `--check` scripts, page/table/plain-word/basics/language-function checks, `gate_scope --self-test`, and lint standard v1 all passed.
+- Final step: Verify `cargo doc` and `check_assistant.py`, ensure clean git tree and commit final worker notes, then report completion and criteria evidence.
